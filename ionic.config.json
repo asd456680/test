@@ -1,0 +1,7 @@
+{
+  "name": "easypos",
+  "integrations": {
+    "cordova": {}
+  },
+  "type": "angular"
+}
