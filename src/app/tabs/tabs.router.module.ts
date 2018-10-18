@@ -6,6 +6,12 @@ import { HomePage } from '../home/home.page';
 import { AboutPage } from '../about/about.page';
 import { ContactPage } from '../contact/contact.page';
 
+import { OrderPage } from '../order/order.page';
+import { ReportPage } from '../report/report.page';
+import { PersonPage } from '../person/person.page';
+import { AccountPage } from '../account/account.page';
+
+
 const routes: Routes = [
   {
     path: 'tabs',
@@ -13,9 +19,10 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: '/tabs/(home:home)',
+        redirectTo: '/tabs/(order:order)',
         pathMatch: 'full',
       },
+      //------------old----------------
       {
         path: 'home',
         outlet: 'home',
@@ -30,12 +37,33 @@ const routes: Routes = [
         path: 'contact',
         outlet: 'contact',
         component: ContactPage
+      },
+      //------------------------------
+      {
+        path: 'order',
+        outlet: 'order',
+        component: OrderPage
+      },
+      {
+        path: 'report',
+        outlet: 'report',
+        component: ReportPage
+      },
+      {
+        path: 'person',
+        outlet: 'person',
+        component: PersonPage
+      },
+      {
+        path: 'account',
+        outlet: 'account',
+        component: AccountPage
       }
     ]
   },
   {
     path: '',
-    redirectTo: '/tabs/(home:home)',
+    redirectTo: '/tabs/(order:order)',
     pathMatch: 'full'
   }
 ];
