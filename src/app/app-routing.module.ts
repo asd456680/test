@@ -6,7 +6,9 @@ const routes: Routes = [
   { path: 'person', loadChildren: './person/person.module#PersonPageModule' },
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
-  { path: 'order', loadChildren: './order/order.module#OrderPageModule' }
+  { path: 'order', loadChildren: './order/order.module#OrderPageModule' },
+  { path: 'cart', loadChildren: './cart/cart.module#CartPageModule' },
+  { path: 'login', loadChildren: './login/login.module#LoginPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

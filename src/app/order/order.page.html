@@ -1,9 +1,71 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>order</ion-title>
+    <ion-title>銷售</ion-title>
+    <!--
+    <ion-buttons slot="start">
+      <ion-menu-button autoHide="false" (click)="clickedmeun()"></ion-menu-button>
+    </ion-buttons>
+    -->
   </ion-toolbar>
+
+  <!--
+  <ion-buttons slot="primary">
+    <ion-button (click)="clickedStar()">
+      <ion-icon slot="icon-only" name="star"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+  -->
 </ion-header>
 
-<ion-content padding>
-HIHIHIHIHIIHHIIHIHIHIHII
+
+
+
+<ion-content>
+  <main>
+    <div id='menu1'>
+      <div *ngFor="let classList of menuClass,let i = index" (click)="changeItems(classList,i)">
+        {{classList}}
+      </div>
+    </div>
+
+
+    <div id='detail'>
+      <div *ngFor="let itemDetail of items" (click)="toDetail(itemDetail)">
+        {{itemDetail}}
+      </div>
+
+    </div>
+  </main>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-title>購物車</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToCart()">
+        <ion-icon slot="icon-only" name="star"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>
+
+
+<!--
+<ion-toolbar>
+  <ion-buttons slot="secondary">
+    <ion-button>
+      <ion-icon slot="icon-only" name="contact"></ion-icon>
+    </ion-button>
+    <ion-button>
+      <ion-icon slot="icon-only" name="search"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+  <ion-title>Default Buttons</ion-title>
+  <ion-buttons slot="primary">
+    <ion-button color="secondary">
+      <ion-icon slot="icon-only" name="more"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</ion-toolbar>
+
+-->
