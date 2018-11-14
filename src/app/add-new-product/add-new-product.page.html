@@ -1,0 +1,43 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>新增商品</ion-title>
+    <!--
+      <ion-buttons slot="end">
+        <ion-button (click)="saveClass()" href="/tabs/(order:order)"> 保存 </ion-button>
+      </ion-buttons>
+  -->
+  </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-item>
+    <ion-label color="danger">商品名稱</ion-label>
+    <ion-input placeholder="分類名稱" [(ngModel)]="className"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">發票機</ion-label>
+    <ion-toggle color="success"></ion-toggle>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">貼紙機</ion-label>
+    <ion-toggle color="success"></ion-toggle>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">前場標籤</ion-label>
+    <ion-toggle color="success"></ion-toggle>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">後場標籤</ion-label>
+    <ion-toggle color="success"></ion-toggle>
+  </ion-item>
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="secondary">
+
+      <ion-button (click)="saveClass()" href="/tabs/(order:order)" color="danger" fill="outline"> 保存 </ion-button>
+      <!--<ion-button (click)="deleteClass()" href="/tabs/(order:order)" color="danger"> 刪除 </ion-button>-->
+    </ion-buttons>
+
+  </ion-toolbar>
+</ion-footer>

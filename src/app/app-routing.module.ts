@@ -8,7 +8,9 @@ const routes: Routes = [
   { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
   { path: 'order', loadChildren: './order/order.module#OrderPageModule' },
   { path: 'cart', loadChildren: './cart/cart.module#CartPageModule' },
-  { path: 'login', loadChildren: './login/login.module#LoginPageModule' }
+  { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
+  { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
+  { path: 'addNewProduct', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
