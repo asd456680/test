@@ -12,48 +12,51 @@ let that;
 })
 export class AddNewClassPage implements OnInit {
   public menuClass = [];
+  public menuList = [];
+
   className: string;
 
 
-  constructor(private navStorage: NativeStorage,public navCtrl: NavController) {
+  constructor(private navStorage: NativeStorage, public navCtrl: NavController) {
     that = this;
+  }
 
-
-    //alert('1 .' + this.menuClass);
-
+  ngOnInit() {
+    //alert('ngOnInit');
     this.navStorage.getItem('menus')
       .then(
       data => this.menuClass = data.menuClass,//console.log(data),
       error => console.error(error)
       );
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuList = data.menuList,
+      error => console.error(error)
+      );
   }
 
-  ngOnInit() {
-    //this.navCtrl.navigateBack()
+  ionViewWillEnter() {
+    alert(' will  menuClass is ' + this.menuClass);
+    alert(' will  menuList is ' + this.menuList);
   }
 
   saveClass() {
-
-    //alert('2 .' + this.menuClass);
-
     this.menuClass.push(this.className);
-    //alert('3 .' + this.menuClass);
+
+
+
+    //this.menuList.push();
+    //this.menuList[this.menuClass.length-1][0].push(this.className);
+    // this.menuList[this.menuList.length][0] = this.className;
+    alert('2 .' + this.menuList);
 
     this.navStorage.setItem('menus', {
-      menuClass: this.menuClass
-      /*,menuList: [
-        ['AAA', 'a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-        ['BBB', 'b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-        ['CCC', 'c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-      ]*/
+      menuClass: this.menuClass,
+      menuList: this.menuList
     }).then(
-      () => console.log('Stored New menus'),
+      () => alert('Stored New Class'),
       error => console.error('Error storing item', error)
       );
     console.log('saveClass and goToOrder');
-
   }
-
-
-
 }

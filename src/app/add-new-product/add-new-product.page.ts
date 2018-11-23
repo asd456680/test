@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
+import { Storage } from '@ionic/storage';
 
 let that;
 
@@ -11,41 +12,58 @@ let that;
   styleUrls: ['./add-new-product.page.scss'],
 })
 export class AddNewProductPage implements OnInit {
-
   public menuClass = [];
+  public menuList = [];
+  itemName: string;
   className: string;
 
-  constructor(private navStorage: NativeStorage,public navCtrl: NavController) {
+
+  constructor(private navStorage: NativeStorage, public navCtrl: NavController,
+    private storage: Storage) {
     that = this;
+  }
 
-
-    //alert('1 .' + this.menuClass);
-
+  ngOnInit() {
+    this.storage.get('className').then((val) => {
+      this.className = val;
+    });
     this.navStorage.getItem('menus')
       .then(
       data => this.menuClass = data.menuClass,//console.log(data),
       error => console.error(error)
       );
+    alert('menuClass is ' + this.menuClass);
+
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuList = data.menuList,
+      error => console.error(error)
+      );
+    alert('menuList is ' + this.menuList);
+
+    alert('2. menuClass is ' + this.menuClass);
+    alert('2. menuList is ' + this.menuList);
+
   }
 
-  ngOnInit() {
-    //this.navCtrl.navigateBack()
+  ionViewWillEnter() {
+    
   }
 
-  saveClass() {
+  saveProduct() {
 
-    //alert('2 .' + this.menuClass);
+    alert('2 .' + this.menuList);
 
-    this.menuClass.push(this.className);
-    //alert('3 .' + this.menuClass);
+    for (var i = 0; i < this.menuClass.length; i++) {
+      if (this.className == this.menuList[i][0]) {
+        this.menuList[i].push(this.itemName);
+        alert('3 .for裡 ' + this.menuList[i]);
+      }
+    }
+    alert('4 .' + this.menuList);
 
     this.navStorage.setItem('menus', {
-      menuClass: this.menuClass
-      /*,menuList: [
-        ['AAA', 'a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-        ['BBB', 'b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-        ['CCC', 'c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-      ]*/
+      menuList: this.menuList
     }).then(
       () => console.log('Stored New menus'),
       error => console.error('Error storing item', error)
