@@ -24,7 +24,7 @@
   </ion-refresher>
   <main>
     <div id='menu1'>
-      <div *ngFor="let classList of menuClass,let i = index" (click)="changeItems(classList,i)" class="listItem">
+      <div *ngFor="let classList of menuClass,let i = index" (click)="showList(classList)" class="listItem">
         {{classList}}
       </div>
       <!--<ion-button (click)="addClass(i)" color="light" class="listItem" href='/addNewClass'>-->

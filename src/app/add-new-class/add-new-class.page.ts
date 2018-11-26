@@ -22,41 +22,47 @@ export class AddNewClassPage implements OnInit {
   }
 
   ngOnInit() {
-    //alert('ngOnInit');
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuClass = data.menuClass,//console.log(data),
-      error => console.error(error)
-      );
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuList = data.menuList,
-      error => console.error(error)
-      );
+    this.getClass();
+    this.getList();
   }
 
-  ionViewWillEnter() {
-    alert(' will  menuClass is ' + this.menuClass);
-    alert(' will  menuList is ' + this.menuList);
+  ionViewWillLeave() {
+    //alert('ionViewWillLeave');
+    this.getClass();
+    this.getList();
   }
+
 
   saveClass() {
+    
+    
     this.menuClass.push(this.className);
+    console.log("this.menuClass : " + this.menuClass);
 
 
-
-    //this.menuList.push();
-    //this.menuList[this.menuClass.length-1][0].push(this.className);
-    // this.menuList[this.menuList.length][0] = this.className;
-    alert('2 .' + this.menuList);
 
     this.navStorage.setItem('menus', {
       menuClass: this.menuClass,
       menuList: this.menuList
     }).then(
-      () => alert('Stored New Class'),
+      () => console.log('Stored New Class'),
       error => console.error('Error storing item', error)
       );
     console.log('saveClass and goToOrder');
+  }
+
+  getClass() {
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuClass = data.menuClass,
+      error => console.error(error)
+      );
+  }
+  getList() {
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuList = data.menuList,
+      error => console.error(error)
+      );
   }
 }

@@ -6,9 +6,6 @@ import { Storage } from '@ionic/storage';
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { AddNewClassPage } from '../add-new-class/add-new-class.page';
-
-
-
 /*
 import { Firebase } from '@ionic-native/firebase';
 */
@@ -21,10 +18,7 @@ import { Firebase } from '@ionic-native/firebase';
 })
 export class OrderPage implements OnInit {
   public menuClass;
-  public menuList
-  public menu = [];
-
-
+  public menuList = [];
   className: string;
 
   public product = [
@@ -37,23 +31,13 @@ export class OrderPage implements OnInit {
     that = this;
 
   }
-
-
   doRefresh(event) {
     console.log('Begin async operation');
     alert('doRefresh ');
 
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuClass = data.menuClass,//console.log(data),
-      error => console.error(error)
-      );
-    //alert('menuClass is ' + this.menuClass);
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuList = data.menuList,
-      error => console.error(error)
-      );
+    this.getClass();
+    this.getList();
+
     setTimeout(() => {
       console.log('Async operation has ended');
       event.target.complete();
@@ -70,47 +54,26 @@ export class OrderPage implements OnInit {
     this.firebase.onTokenRefresh()
       .subscribe((token: string) => console.log(`Got a new token ${token}`));
     */
-
-    this.navStorage.setItem('menus', {
-      menuClass: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'],
-      menuList: [
-        ['AAA', 'a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-        ['BBB', 'b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-        ['CCC', 'c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-      ],
-      menu: {
-        AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-        BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-        CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-      }
-
-    }).then(
-      () => console.log('Stored menus'),
-      error => console.error('Error storing item', error)
-      );
   }
 
   ionViewDidLoad() {
+    //alert('DidLoad');
     /*頁面加載後運行。此事件僅在每個頁面創建時發生一次。
       如果頁面已離開但已緩存，則此事件將不會在後續查看時再次觸發。
       該ionViewDidLoad活動是放置頁面設置代碼的好地方。
     */
-    //------------------------------------------------------------------------------------------------------------------
-    /*
-        this.navStorage.setItem('menus', {
-          menuClass: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'],
-          menuList: [
-            ['AAA', 'a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-            ['BBB', 'b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-            ['CCC', 'c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-          ]
-        }).then(
-          () => console.log('Stored menus'),
-          error => console.error('Error storing item', error)
-          );
-    */
-    //------------------------------------------------------------------------------------------------------------------
-
+    this.navStorage.setItem('menus', {
+      menuClass: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'],
+      menuList: [
+        { AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'] },
+        { BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'] },
+        { CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'] },
+        { DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333'] }
+      ]
+    }).then(
+      () => console.log('Stored menus'),
+      error => console.error('Error storing item', error)
+      );
   }
   ionViewDidEnter() {
     //alert('DidEnter ');
@@ -119,62 +82,39 @@ export class OrderPage implements OnInit {
   ionViewWillEnter() {
     //頁面即將進入並成為活動頁面時運行。
     //alert('WillEnter 的 getItem');
-    //------------------------------------------------------------------------------------------------------------------
-    /*
-        this.navStorage.setItem('menus', {
-          menuClass: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'],
-          menuList: [
-            ['AAA', 'a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-            ['BBB', 'b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-            ['CCC', 'c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333']
-          ]
-        }).then(
-          () => console.log('Stored menus'),
-          error => console.error('Error storing item', error)
-          );
-    */
-    //------------------------------------------------------------------------------------------------------------------
-
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuClass = data.menuClass,//console.log(data),
-      error => console.error(error)
-      );
-    //alert('menuClass is ' + this.menuClass);
-    this.navStorage.getItem('menus')
-      .then(
-      data => this.menuList = data.menuList,
-      error => console.error(error)
-      );
-    //alert('menuList is ' + this.menuList);
-
+    this.getClass();
+    this.getList();
   }
-  changeItems(classList, i) {
-    console.log(classList);
-    console.log(i);
-    
-      if (classList == this.menuList[i][0]) {
-        console.log(that.menuList[i]);
-        that.items = that.menuList[i];
-      }
-    /*
-    for (var classa in this.menu) {
-      if (this.menu.hasOwnProperty(classList)) {
-        that.items = classa; 
-      }
-    }
-    */
+  showList(className) {
+    this.getList();
+    that.items = this.menuList[className];
   }
+
   addClass(i) {
     //this.navCtrl.navigateForward('/addNewClass');
     console.log('Open AddNewClassPage');
   }
+
   addItem(items) {
     this.storage.set('className', items[0]).then(
       () => console.log('success'),
       error => console.log(error)
     );
     alert('set' + "  " + items[0]);
+  }
 
+  getClass() {
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuClass = data.menuClass,
+      error => console.error(error)
+      );
+  }
+  getList() {
+    this.navStorage.getItem('menus')
+      .then(
+      data => this.menuList = data.menuList,
+      error => console.error(error)
+      );
   }
 }
