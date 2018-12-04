@@ -18,7 +18,7 @@ import { Firebase } from '@ionic-native/firebase';
 })
 export class OrderPage implements OnInit {
   public menuClass;
-  public menuList = [];
+  public menuList;
   className: string;
 
   public product = [
@@ -54,6 +54,7 @@ export class OrderPage implements OnInit {
     this.firebase.onTokenRefresh()
       .subscribe((token: string) => console.log(`Got a new token ${token}`));
     */
+
   }
 
   ionViewDidLoad() {
@@ -63,13 +64,15 @@ export class OrderPage implements OnInit {
       該ionViewDidLoad活動是放置頁面設置代碼的好地方。
     */
     this.navStorage.setItem('menus', {
-      menuClass: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'],
-      menuList: [
-        { AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'] },
-        { BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'] },
-        { CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'] },
-        { DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333'] }
-      ]
+      menuClass: ['AAA', 'BBB', 'CCC', 'DDD'],
+      menuList:
+      {
+        AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
+        BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
+        CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'],
+        DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333']
+      }
+
     }).then(
       () => console.log('Stored menus'),
       error => console.error('Error storing item', error)
@@ -80,6 +83,24 @@ export class OrderPage implements OnInit {
   }
 
   ionViewWillEnter() {
+    //==========================================================
+    /*
+    this.navStorage.setItem('menus', {
+      menuClass: ['AAA', 'BBB', 'CCC', 'DDD'],
+      menuList:
+      {
+        AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
+        BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
+        CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'],
+        DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333']
+      }
+
+    }).then(
+      () => console.log('Stored menus'),
+      error => console.error('Error storing item', error)
+      );
+    */ 
+  //============================================================*/
     //頁面即將進入並成為活動頁面時運行。
     //alert('WillEnter 的 getItem');
     this.getClass();
