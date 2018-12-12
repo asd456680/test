@@ -15,30 +15,24 @@
 
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content 
-    pullingIcon="arrow-dropdown" 
-    pullingText="下拉更新" 
-    refreshingSpinner="circles" 
-    refreshingText="更新中....">
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中....">
     </ion-refresher-content>
   </ion-refresher>
+
   <main>
     <div id='menu1'>
-      <div *ngFor="let classList of menuClass,let i = index" (click)="showList(classList)" class="listItem">
+      <div *ngFor="let classList of menuClass | async" (click)="showList(classList)" class="listItem">
         {{classList}}
       </div>
-      <!--<ion-button (click)="addClass(i)" color="light" class="listItem" href='/addNewClass'>-->
       <ion-button (click)="addClass(i)" color="light" class="listItem" href='/addNewClass'>
         <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
       </ion-button>
     </div>
-
-
     <div id='detail'>
-      <div *ngFor="let itemDetail of items ,let i = index" (click)="toDetail(itemDetail)" class="listItem">
-        {{itemDetail}}
+      <div *ngFor="let item of list " (click)="toDetail(item)" class="listItem">
+        {{item}}
       </div>
-      <ion-button (click)="addItem(items)" color="light" class="listItem" href='/addNewProduct'>
+      <ion-button (click)="addItem()" color="light" class="listItem" href='/addNewProduct'>
         <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
       </ion-button>
     </div>

@@ -10,7 +10,7 @@ const routes: Routes = [
   { path: 'cart', loadChildren: './cart/cart.module#CartPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
-  { path: 'addNewProduct', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' }
+  { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

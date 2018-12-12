@@ -2,8 +2,12 @@ import { Component, OnInit } from '@angular/core';
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
+import * as firebase from 'Firebase';
 
 let that;
+import { AngularFireDatabase } from '@angular/fire/database';
+import { Observable } from 'rxjs/Observable';
+
 
 @Component({
   selector: 'app-add-new-class',
@@ -11,75 +15,63 @@ let that;
   styleUrls: ['./add-new-class.page.scss'],
 })
 export class AddNewClassPage implements OnInit {
+  /*
   public menuClass = [];
   public menuList = [];
-
+*/
   className: string;
 
 
-  constructor(private navStorage: NativeStorage, public navCtrl: NavController) {
+  menuClass;
+  menuList;
+
+  constructor(private navStorage: NativeStorage, public navCtrl: NavController,
+    private afDB: AngularFireDatabase) {
     that = this;
+    this.menuClass = afDB.list('menuClass');
+    this.menuList = afDB.list('menuList');
   }
 
   ngOnInit() {
-    this.getClass();
-    this.getList();
+
   }
-
-  ionViewWillLeave() {
-    //alert('ionViewWillLeave');
-    this.getClass();
-    this.getList();
-  }
-
-
   saveClass() {
+
+
+    //===============================================================
     var className = this.className;
 
-    //for (var classA in this.menuClass) {
-    if (this.menuClass.hasOwnProperty(className) || this.menuList.hasOwnProperty(className)) {
-      alert("已存在此分類");
-      console.log("this.menuClass : " + this.menuClass);
-      console.log("this.menuList : " + this.menuList);
+    this.menuClass.forEach(classA => {
+      console.log('===============================');
 
-    }
-    else {
-      var menuList = this.menuList;
-
-      alert("else");
-      this.menuClass.push(className);
-
-      console.log("this.menuClass : " + this.menuClass);
-
-      this.menuList[className] = [];
-
-      console.log("className" + className);
-
-      this.menuList.push(this.menuList[className]);
-
-      console.log("this.menuList[className]: " + menuList[className]);
-
-      for (var key in this.menuList) {
-        if (this.menuList.hasOwnProperty(key)) {
-          console.log(key + " : " + this.menuList[key]);
-
-        }
+      console.log(classA);
+      if (classA.hasOwnProperty(className)) {
+        alert("已存在此分類");
       }
-      console.log("this.menuList : " + this.menuList);
-      this.menuList = menuList;
-
-      //=============================setItem===========================================
-      this.navStorage.setItem('menus', {
-        menuClass: this.menuClass,
-        menuList: this.menuList
-      }).then(
-        () => console.log('Stored New Class'),
-        error => console.error('Error storing item', error)
+      else {
+        alert("else");
+        this.afDB.list('menuClass/' + className).set(className, className).then(
+          () => console.log('Stored New Class'),
+          error => console.error('Error storing item', error)
         );
-      console.log('saveClass and goToOrder');
-      //========================================================================
+        console.log("this.menuClass : ");
+        console.log(this.menuClass);
+        this.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品');
 
-    }
+        //=============================setItem===========================================
+        /*this.navStorage.setItem('menus', {
+          menuClass: this.menuClass,
+          menuList: this.menuList
+        }).then(
+          () => console.log('Stored New Class'),
+          error => console.error('Error storing item', error)
+          );
+          */
+        console.log('saveClass and goToOrder');
+        //========================================================================
+
+      }
+    });
   }
 
   getClass() {

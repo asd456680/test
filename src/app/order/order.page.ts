@@ -1,14 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 
-let that;
 import { NavController } from '@ionic/angular';
 import { Storage } from '@ionic/storage';
-
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
-import { AddNewClassPage } from '../add-new-class/add-new-class.page';
-/*
-import { Firebase } from '@ionic-native/firebase';
-*/
+let that;
+
+import { AngularFireDatabase } from '@angular/fire/database';
+import { Observable } from 'rxjs/Observable';
 
 
 @Component({
@@ -16,27 +14,38 @@ import { Firebase } from '@ionic-native/firebase';
   templateUrl: './order.page.html',
   styleUrls: ['./order.page.scss'],
 })
-export class OrderPage implements OnInit {
-  public menuClass;
-  public menuList;
-  className: string;
 
+
+export class OrderPage implements OnInit {
+  //public menuClass;
+  //public menuList;
   public product = [
     { name: 'a11111111', price: '55', class: 'AAA', picture: 'a1' },
     { name: 'b11111111', price: '33', class: 'BBB', picture: 'b1' },
     { name: 'a22222222', price: '11', class: 'AAA', picture: 'a2' }
   ];
-  constructor(public navCtrl: NavController/*,private firebase: Firebase*/,
-    private storage: Storage, private navStorage: NativeStorage) {
-    that = this;
 
+  className: string;
+  list;
+  menuClass: Observable<any[]>;
+  menuList: Observable<any[]>;
+
+
+  constructor(public navCtrl: NavController, private storage: Storage,
+    private navStorage: NativeStorage, private afDB: AngularFireDatabase) {
+
+    this.menuClass = afDB.list('menuClass').valueChanges();
+    this.menuList = afDB.list('menuList').valueChanges();
   }
+
+
   doRefresh(event) {
     console.log('Begin async operation');
-    alert('doRefresh ');
-
-    this.getClass();
-    this.getList();
+    //alert('doRefresh ');
+    this.menuClass = this.afDB.list('menuClass').valueChanges();
+    this.menuList = this.afDB.list('menuList').valueChanges();
+    //this.getClass();
+    //this.getList();
 
     setTimeout(() => {
       console.log('Async operation has ended');
@@ -46,14 +55,6 @@ export class OrderPage implements OnInit {
 
   ngOnInit() {
     //alert('ngOnInit ');
-    /*
-    this.firebase.getToken()
-      .then(token => console.log(`The token is ${token}`)) // save the token server-side and use it to push notifications to this device
-      .catch(error => console.error('Error getting token', error));
-    
-    this.firebase.onTokenRefresh()
-      .subscribe((token: string) => console.log(`Got a new token ${token}`));
-    */
 
   }
 
@@ -63,26 +64,16 @@ export class OrderPage implements OnInit {
       如果頁面已離開但已緩存，則此事件將不會在後續查看時再次觸發。
       該ionViewDidLoad活動是放置頁面設置代碼的好地方。
     */
-    this.navStorage.setItem('menus', {
-      menuClass: ['AAA', 'BBB', 'CCC', 'DDD'],
-      menuList:
-      {
-        AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],
-        BBB: ['b11111111', 'b2222222222', 'b3333333333', 'b3333333333', 'b3333333333', 'b3333333333'],
-        CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'],
-        DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333']
-      }
+    //setItem
 
-    }).then(
-      () => console.log('Stored menus'),
-      error => console.error('Error storing item', error)
-      );
   }
   ionViewDidEnter() {
     //alert('DidEnter ');
   }
 
   ionViewWillEnter() {
+    //頁面即將進入並成為活動頁面時運行。
+
     //==========================================================
     /*
     this.navStorage.setItem('menus', {
@@ -99,16 +90,41 @@ export class OrderPage implements OnInit {
       () => console.log('Stored menus'),
       error => console.error('Error storing item', error)
       );
-    */ 
-  //============================================================*/
-    //頁面即將進入並成為活動頁面時運行。
-    //alert('WillEnter 的 getItem');
-    this.getClass();
-    this.getList();
+    */
+    //============================================================*/
+    //this.getClass();
+    //this.getList();
   }
   showList(className) {
-    this.getList();
-    that.items = this.menuList[className];
+    var aaaa = this.menuList;
+    aaaa.forEach(aaa => {
+      //console.log(aaa);
+      aaa.forEach(aa => {
+        /*
+        console.log('------');
+        console.log(aa);
+        */
+        for (var dbClassName in aa) {
+          /*
+          console.log('=========');
+          console.log(dbClassName);
+          console.log(aa[dbClassName]);
+*/
+          if (dbClassName == className) {
+            //console.log(className);
+            //console.log(dbClassName);
+            var a = aa[dbClassName];
+            var res = a.split(",");
+            //console.log(res);
+            this.list = res;
+          }
+        }
+      });
+    });
+
+    //JSON.parse(aaa);
+
+    //this.getList();
   }
 
   addClass(i) {
@@ -117,11 +133,7 @@ export class OrderPage implements OnInit {
   }
 
   addItem(items) {
-    this.storage.set('className', items[0]).then(
-      () => console.log('success'),
-      error => console.log(error)
-    );
-    alert('set' + "  " + items[0]);
+    console.log('Open AddNewProductPage');
   }
 
   getClass() {
