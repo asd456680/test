@@ -26,12 +26,14 @@ export class AddNewProductPage implements OnInit {
   }
 
   ngOnInit() {
+    /*
     this.storage.get('className').then((val) => {
       this.className = val;
       console.log(this.className);
     });
     this.getClass();
     this.getList();
+    */
     this.className = this.route.snapshot.paramMap.get('className');
   }
 

@@ -28,8 +28,8 @@ export class AddNewClassPage implements OnInit {
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
     private afDB: AngularFireDatabase) {
     that = this;
-    this.menuClass = afDB.list('menuClass');
-    this.menuList = afDB.list('menuList');
+    this.menuClass = afDB.list('menuClass').valueChanges();
+    this.menuList = afDB.list('menuList').valueChanges();
   }
 
   ngOnInit() {
@@ -40,38 +40,51 @@ export class AddNewClassPage implements OnInit {
 
     //===============================================================
     var className = this.className;
-
+    var fbHasThisName;
     this.menuClass.forEach(classA => {
-      console.log('===============================');
-
+      console.log('=============classA==================');
       console.log(classA);
-      if (classA.hasOwnProperty(className)) {
-        alert("已存在此分類");
-      }
-      else {
-        alert("else");
-        this.afDB.list('menuClass/' + className).set(className, className).then(
-          () => console.log('Stored New Class'),
-          error => console.error('Error storing item', error)
-        );
-        console.log("this.menuClass : ");
-        console.log(this.menuClass);
-        this.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品');
 
-        //=============================setItem===========================================
-        /*this.navStorage.setItem('menus', {
-          menuClass: this.menuClass,
-          menuList: this.menuList
-        }).then(
-          () => console.log('Stored New Class'),
-          error => console.error('Error storing item', error)
-          );
-          */
-        console.log('saveClass and goToOrder');
-        //========================================================================
+      fbHasThisName = classA.filter(function (item, array) {
+        return item == className;
+      });
+      console.log(fbHasThisName);
 
+      //空陣列轉為布林值
+      if (fbHasThisName.length == 0) {
+        fbHasThisName = false; console.log(fbHasThisName);
+        //Boolean(fbHasThisName) == false; console.log(fbHasThisName);
+        //console.log(fbHasThisName);
       }
     });
+
+    if (fbHasThisName) {
+      alert("已存在此分類");
+      console.log("已存在此分類");
+    }
+    else {
+      console.log("正在新增分類");
+      alert("正在新增分類");
+      this.afDB.list('menuClass').set(className, className).then(
+        () => console.log('add New Class'),
+        error => console.error('firebase Error storing item', error)
+      );
+
+      this.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品');
+
+      //=============================setItem===========================================
+      /*this.navStorage.setItem('menus', {
+        menuClass: this.menuClass,
+        menuList: this.menuList
+      }).then(
+        () => console.log('Stored New Class'),
+        error => console.error('Error storing item', error)
+        );
+        */
+      console.log('saveClass and goToOrder');
+      //========================================================================
+
+    }
   }
 
   getClass() {

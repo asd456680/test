@@ -7,6 +7,7 @@ let that;
 
 import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -32,7 +33,8 @@ export class OrderPage implements OnInit {
 
 
   constructor(public navCtrl: NavController, private storage: Storage,
-    private navStorage: NativeStorage, private afDB: AngularFireDatabase) {
+    private navStorage: NativeStorage, private router: Router,
+    private afDB: AngularFireDatabase) {
 
     this.menuClass = afDB.list('menuClass').valueChanges();
     this.menuList = afDB.list('menuList').valueChanges();
@@ -114,17 +116,15 @@ export class OrderPage implements OnInit {
             //console.log(className);
             //console.log(dbClassName);
             var a = aa[dbClassName];
+            //this.list = a;
             var res = a.split(",");
             //console.log(res);
             this.list = res;
+            this.className = className;
           }
         }
       });
     });
-
-    //JSON.parse(aaa);
-
-    //this.getList();
   }
 
   addClass(i) {
@@ -132,8 +132,9 @@ export class OrderPage implements OnInit {
     console.log('Open AddNewClassPage');
   }
 
-  addItem(items) {
+  addItem() {
     console.log('Open AddNewProductPage');
+    this.router.navigateByUrl('/addNewProduct/' + this.className);
   }
 
   getClass() {
