@@ -7,6 +7,7 @@ import * as firebase from 'Firebase';
 let that;
 import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -26,7 +27,7 @@ export class AddNewClassPage implements OnInit {
   menuList;
 
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
-    private afDB: AngularFireDatabase) {
+    private router: Router, private afDB: AngularFireDatabase) {
     that = this;
     this.menuClass = afDB.list('menuClass').valueChanges();
     this.menuList = afDB.list('menuList').valueChanges();
@@ -36,55 +37,35 @@ export class AddNewClassPage implements OnInit {
 
   }
   saveClass() {
-
-
-    //===============================================================
-    var className = this.className;
-    var fbHasThisName;
+    var className: string = this.className;
+    var fbHasThisName: boolean = false;
+    var count = 0;//新增分類後forEach會再跑一次  因此需要count限制只跑一次
     this.menuClass.forEach(classA => {
-      console.log('=============classA==================');
-      console.log(classA);
-
-      fbHasThisName = classA.filter(function (item, array) {
-        return item == className;
-      });
-      console.log(fbHasThisName);
-
-      //空陣列轉為布林值
-      if (fbHasThisName.length == 0) {
-        fbHasThisName = false; console.log(fbHasThisName);
-        //Boolean(fbHasThisName) == false; console.log(fbHasThisName);
-        //console.log(fbHasThisName);
+      if (count == 0) {
+        fbHasThisName = classA.some(function (item, index, array) {
+          console.log(index);
+          return item == className;
+        });
+        console.log(fbHasThisName);
+        if (fbHasThisName) {
+          alert("已存在此分類");
+        } else {
+          that.afDB.list('menuClass').set(className, className).then(
+            () => console.log('menuClass add New Class'),
+            error => console.log("error's 已存在此分類")
+          );
+          that.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品').then(
+            () => console.log('menuList add New Class'),
+            error => console.error("firebase can't storage", error)
+          );
+          alert("已成功新增，正在回到訂單畫面");
+          that.router.navigateByUrl('/tabs/(order:order)');
+          console.log('saveClass and goToOrder');
+        }
+        count += 1;
+        console.log("count: ", count);
       }
     });
-
-    if (fbHasThisName) {
-      alert("已存在此分類");
-      console.log("已存在此分類");
-    }
-    else {
-      console.log("正在新增分類");
-      alert("正在新增分類");
-      this.afDB.list('menuClass').set(className, className).then(
-        () => console.log('add New Class'),
-        error => console.error('firebase Error storing item', error)
-      );
-
-      this.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品');
-
-      //=============================setItem===========================================
-      /*this.navStorage.setItem('menus', {
-        menuClass: this.menuClass,
-        menuList: this.menuList
-      }).then(
-        () => console.log('Stored New Class'),
-        error => console.error('Error storing item', error)
-        );
-        */
-      console.log('saveClass and goToOrder');
-      //========================================================================
-
-    }
   }
 
   getClass() {

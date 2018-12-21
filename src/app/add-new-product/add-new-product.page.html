@@ -8,7 +8,7 @@
 <ion-content padding>
   <ion-item>
     <ion-label color="danger">商品名稱</ion-label>
-    <ion-input placeholder="分類名稱" [(ngModel)]="itemName"></ion-input>
+    <ion-input placeholder="商品名稱" [(ngModel)]="itemName"></ion-input>
   </ion-item>
 
   <ion-item>
@@ -22,6 +22,12 @@
       <ion-icon name="ios-arrow-forward" color="danger"></ion-icon>
     </ion-button>
   </ion-item>
+
+    <ion-item>
+    <ion-label color="danger">商品描述</ion-label>
+    <ion-input placeholder="黑糖用的是純黑糖，建議全糖唷！！" [(ngModel)]="suggest"></ion-input>
+  </ion-item>
+
 </ion-content>
 <ion-footer>
   <ion-toolbar>

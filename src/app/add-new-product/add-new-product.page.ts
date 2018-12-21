@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
-import { Storage } from '@ionic/storage';
+//import { Storage } from '@ionic/storage';
 import { ActivatedRoute } from '@angular/router';
 
 
@@ -21,16 +21,12 @@ export class AddNewProductPage implements OnInit {
 
 
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
-    private route: ActivatedRoute, private storage: Storage) {
+    private route: ActivatedRoute) {
     that = this;
   }
 
   ngOnInit() {
     /*
-    this.storage.get('className').then((val) => {
-      this.className = val;
-      console.log(this.className);
-    });
     this.getClass();
     this.getList();
     */
@@ -42,23 +38,15 @@ export class AddNewProductPage implements OnInit {
   }
 
   saveProduct() {
+    /*
+        this.navStorage.setItem('menus', {
+          menuList: this.menuList
+        }).then(
+          () => console.log('Stored New menus'),
+          error => console.error('Error storing item', error)
+          );
+        */
 
-    console.log('2 .' + this.menuList);
-
-    for (var i = 0; i < this.menuClass.length; i++) {
-      if (this.className == this.menuList[i][0]) {
-        this.menuList[i].push(this.itemName);
-        console.log('3 .for裡 ' + this.menuList[i]);
-      }
-    }
-    console.log('4 .' + this.menuList);
-
-    this.navStorage.setItem('menus', {
-      menuList: this.menuList
-    }).then(
-      () => console.log('Stored New menus'),
-      error => console.error('Error storing item', error)
-      );
     console.log('saveClass and goToOrder');
 
   }
