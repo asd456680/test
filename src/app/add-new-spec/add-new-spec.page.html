@@ -1,21 +1,19 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>addNewSpec</ion-title>
+    <ion-title>商品規格</ion-title>
+        <ion-back-button (click)="backTo"></ion-back-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content padding>
-
-
-  <ion-item>
-    <ion-label color="danger">目前分類</ion-label>
-    <ion-label>{{className}}</ion-label>
-  </ion-item>
-
+  <ion-label color="danger">規格</ion-label>
   <ion-item>
     <ion-button (click)="addSpec()" color="light" class="listItem">
-      <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
+      <ion-icon name="ios-add" color="danger"></ion-icon>
     </ion-button>
   </ion-item>
 
+  <ion-button (click)="addSpeClass()" color="danger" class="listItem">
+    <ion-icon name="ios-add"></ion-icon>新增分類
+  </ion-button>
 </ion-content>

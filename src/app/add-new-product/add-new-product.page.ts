@@ -6,6 +6,7 @@ import { NavController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
+import { Router } from '@angular/router';
 
 
 let that;
@@ -23,7 +24,7 @@ export class AddNewProductPage implements OnInit {
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
-    private route: ActivatedRoute, private afDB: AngularFireDatabase) {
+    private route: ActivatedRoute, private afDB: AngularFireDatabase, private router: Router) {
     that = this;
     this.menuClass = afDB.list('menuClass').valueChanges();
     this.menuList = afDB.list('menuList').valueChanges();
@@ -38,6 +39,12 @@ export class AddNewProductPage implements OnInit {
   }
 
   ionViewWillEnter() {
+
+  }
+
+  goToSpec() {
+    //this.router.navigateByUrl('/addNewSpec/' + this.className);
+    this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.itemName);
 
   }
 
