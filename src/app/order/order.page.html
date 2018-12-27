@@ -29,7 +29,7 @@
       </ion-button>
     </div>
     <div id='detail'>
-      <div *ngFor="let item of list " class="listItem">
+      <div *ngFor="let item of list " class="listItem" (click)="addToCart(item)">
         {{item}}
       </div>
       <ion-button (click)="addItem()" color="light" class="listItem" ><!--href="'/addNewProduct/'+list"-->

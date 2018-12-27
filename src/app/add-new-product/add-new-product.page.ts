@@ -4,6 +4,8 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
 //import { Storage } from '@ionic/storage';
 import { ActivatedRoute } from '@angular/router';
+import { AngularFireDatabase } from '@angular/fire/database';
+import { Observable } from 'rxjs/Observable';
 
 
 let that;
@@ -14,15 +16,17 @@ let that;
   styleUrls: ['./add-new-product.page.scss'],
 })
 export class AddNewProductPage implements OnInit {
-  public menuClass = [];
-  public menuList = [];
+
   itemName: string;
   className: string;
-
-
+  descript: string;
+  menuClass: Observable<any[]>;
+  menuList: Observable<any[]>;
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute, private afDB: AngularFireDatabase) {
     that = this;
+    this.menuClass = afDB.list('menuClass').valueChanges();
+    this.menuList = afDB.list('menuList').valueChanges();
   }
 
   ngOnInit() {
@@ -38,18 +42,29 @@ export class AddNewProductPage implements OnInit {
   }
 
   saveProduct() {
-    /*
+    var className = this.className;
+    var itemName = this.itemName;
+    var descript = this.descript;
+
+
+    this.afDB.list('menuList/' + className + '/' + itemName).set('name', itemName);
+    this.afDB.list('menuList/' + className + '/' + itemName).set("descript", descript);
+    //this.afDB.list('menuList/' + className + '/' + itemName).set("specify", specify);
+    //this.afDB.list('menuList/' + className + '/' + itemName).set("picture", picture);
+
+    /*=================================navStorage.setItem========================================================
         this.navStorage.setItem('menus', {
           menuList: this.menuList
         }).then(
           () => console.log('Stored New menus'),
           error => console.error('Error storing item', error)
           );
-        */
+       ======================================================================================== */
 
     console.log('saveClass and goToOrder');
 
   }
+  /*
   getClass() {
     this.navStorage.getItem('menus')
       .then(
@@ -64,5 +79,5 @@ export class AddNewProductPage implements OnInit {
       error => console.error(error)
       );
   }
-
+*/
 }

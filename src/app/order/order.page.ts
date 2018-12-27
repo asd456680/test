@@ -30,7 +30,7 @@ export class OrderPage implements OnInit {
   list;
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
-
+  bag=[];
 
   constructor(public navCtrl: NavController, private storage: Storage,
     private navStorage: NativeStorage, private router: Router,
@@ -98,30 +98,28 @@ export class OrderPage implements OnInit {
     //this.getList();
   }
   showList(className) {
-    var aaaa = this.menuList;
-    aaaa.forEach(aaa => {
-      //console.log(aaa);
-      aaa.forEach(aa => {
-        /*
-        console.log('------');
-        console.log(aa);
-        */
-        for (var dbClassName in aa) {
-          /*
-          console.log('=========');
-          console.log(dbClassName);
-          console.log(aa[dbClassName]);
-*/
-          if (dbClassName == className) {
-            //console.log(className);
-            //console.log(dbClassName);
-            var a = aa[dbClassName];
-            //this.list = a;
-            var res = a.split(",");
-            //console.log(res);
-            this.list = res;
-            this.className = className;
-          }
+    this.className = className;
+    var menuList = this.afDB.list('menuList/' + className).valueChanges();
+    menuList.forEach(allClass => {
+      console.log("allClass: ", allClass);//milkTea
+      var products = [];
+      allClass.forEach(aClass => {
+        console.log("aClass: ", aClass);//blackTea or greenTea
+        products.push(aClass["name"]);
+      });
+      console.log("products: ", products);
+      this.list = products;
+    });
+  }
+
+  addToCart(productName) {
+    var menuList = this.afDB.list('menuList/' + this.className).valueChanges();
+    menuList.forEach(allClass => {
+      console.log("allClass: ", allClass);
+      allClass.forEach(aClass => {
+        if (productName == aClass["name"]) {
+          this.bag.push(aClass["name"]);
+          console.log("bag: ", this.bag);
         }
       });
     });
