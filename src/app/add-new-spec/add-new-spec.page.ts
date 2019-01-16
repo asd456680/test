@@ -4,6 +4,8 @@ import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
+import { NavController } from '@ionic/angular';
+
 
 @Component({
   selector: 'app-add-new-spec',
@@ -12,31 +14,76 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class AddNewSpecPage implements OnInit {
 
+  speClass: string;
   specName: string;
   price: number;
-  menuClass: Observable<any[]>;
-  menuList: Observable<any[]>;
+  bag = [];
+  bagSpeClass = [];
+
+
+  itemSpeClassList: Observable<any[]>;
+  dbItemSpecNameList: Observable<any[]>;
+  SpecList = [];
+
 
   itemName: string;
   className: string;
 
-
-  constructor(public alertController: AlertController, private afDB: AngularFireDatabase
+  constructor(public navCtrl: NavController, public alertController: AlertController, private afDB: AngularFireDatabase
     , private route: ActivatedRoute, private router: Router) {
-    this.menuClass = afDB.list('menuClass').valueChanges();
-    this.menuList = afDB.list('menuList').valueChanges();
+
   }
 
   ngOnInit() {
     this.className = this.route.snapshot.paramMap.get('className');
-    //this.itemName = this.route.snapshot.paramMap.get('itemName');
+    this.itemName = this.route.snapshot.paramMap.get('itemName');
+    this.itemSpeClassList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').valueChanges();
+    this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+    this.dbItemSpecNameList.forEach(itemSpecNameList => {
+      //console.log(itemSpecNameList);
+      for (var i in itemSpecNameList) {
+        var count = 0;
+        //i=0 {中: {…}, 大: {…}, 小: {…}}
+        //i=1 {中辣: {…}, 小辣: {…}}
+        for (var j in itemSpecNameList[i]) {
+          count++;
+          //i=0
+          //中: {price: 50, speClass: "溫度", specName: "中杯"} 0
+          //大: {price: 60, speClass: "溫度", specName: "大杯"} 1
+          //小: {price: 40, speClass: "溫度", specName: "小杯"} 2
+          //i=1
+          //中辣: {price: 0, speClass: "辣度", specName: "中辣"} 0
+          //小辣: {price: 0, speClass: "辣度", specName: "小辣"} 1
+          if (itemSpecNameList[i].hasOwnProperty(j)) {
+            this.SpecList.push(itemSpecNameList[i][j]);
+          }
+        }
+      }
+    });
+    this.dbItemSpecNameList.subscribe(console.log);
   }
 
-
-  backTo() {
-    this.router.navigateByUrl('/addNewProduct/' + this.className);
+  addToBag(itemSpec) {
+    console.log("itemSpec: ", itemSpec);
+    var i;
+    var bagSpeClass = this.bagSpeClass;
+    var bagHasClass = bagSpeClass.some(function (specItem, index, bagSpeClass) {
+      console.log('some', specItem, index);
+      console.log("bagSpeClass: ", bagSpeClass);
+      if (specItem == itemSpec.speClass) { i = index }; console.log(i);
+      return specItem == itemSpec.speClass;
+    });
+    if (!bagHasClass) {//如果沒重複 push
+      bagSpeClass.push(itemSpec.speClass);
+      this.bag.push(itemSpec);
+    }
+    else {//如果有重複 取代
+      this.bag[i] = itemSpec;
+    } console.log(this.bag);
   }
-  async addSpec() {
+
+  async addSpec(itemSpeClass) {
+    console.log("itemSpeClass", itemSpeClass);
     const alert = await this.alertController.create({
       header: '新增規格',
       inputs: [
@@ -48,7 +95,7 @@ export class AddNewSpecPage implements OnInit {
         {
           name: 'price',
           type: 'number',
-          placeholder: '40'
+          placeholder: '價格'
         },
       ],
       buttons: [
@@ -62,16 +109,68 @@ export class AddNewSpecPage implements OnInit {
         }, {
           text: '確定',
           handler: data => {
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').set(data.specName, data.price);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('price', data.price);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('speClass', itemSpeClass);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('specName', data.specName);
+
+            //this.doRefresh(event);
           }
         }
       ]
     });
+    await alert.present();
 
+  }
+
+  async addSpeClass() {
+    const alert = await this.alertController.create({
+      header: '新增規格',
+      inputs: [
+        {
+          name: 'speClass',
+          type: 'text',
+          placeholder: '辣度/甜度'
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.speClass = data.speClass;
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').set(data.speClass, data.speClass);
+          }
+        }
+      ]
+    });
     await alert.present();
   }
 
-  addSpeClass() {
 
+  doRefresh(event) {
+    console.log('Begin async operation');
+    //alert('doRefresh ');
+    //this.getClass();
+    //this.getList();
+
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
+  }
+  goToSpec() {
+    console.log('goToSpec');
+    //this.router.navigateByUrl('/addNewProduct/' + this.className);
+    this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.itemName);
+  }
+
+  backTo() {
+    this.router.navigateByUrl('/addNewProduct/' + this.className);
   }
 }

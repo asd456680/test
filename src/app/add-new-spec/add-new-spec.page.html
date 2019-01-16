@@ -1,19 +1,30 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>商品規格</ion-title>
-        <ion-back-button (click)="backTo"></ion-back-button>
+    <ion-back-button defaultHref="/tabs/(order:order)"></ion-back-button>
   </ion-toolbar>
 </ion-header>
 
-<ion-content padding>
-  <ion-label color="danger">規格</ion-label>
-  <ion-item>
-    <ion-button (click)="addSpec()" color="light" class="listItem">
-      <ion-icon name="ios-add" color="danger"></ion-icon>
-    </ion-button>
-  </ion-item>
-
+<ion-content padding> 
+   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中....">
+    </ion-refresher-content>
+  </ion-refresher>
+  <div *ngFor="let itemSpeClass of itemSpeClassList | async">
+    <ion-label color="danger">{{itemSpeClass}}</ion-label>
+    <ion-item>
+      <div *ngFor="let itemSpec of SpecList">
+        <div *ngIf="itemSpec.speClass==itemSpeClass">
+          <ion-button color="light" (click)="addToBag(itemSpec)"> {{itemSpec.specName+' $'+itemSpec.price}} </ion-button>
+        </div>
+      </div>
+      <ion-button (click)="addSpec(itemSpeClass)" color="light" class="listItem">
+        <ion-icon name="ios-add" color="danger"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </div>
   <ion-button (click)="addSpeClass()" color="danger" class="listItem">
     <ion-icon name="ios-add"></ion-icon>新增分類
   </ion-button>
+  <div>{{bag}}</div>
 </ion-content>

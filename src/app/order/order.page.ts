@@ -75,7 +75,6 @@ export class OrderPage implements OnInit {
 
   ionViewWillEnter() {
     //頁面即將進入並成為活動頁面時運行。
-
     //==========================================================
     /*
     this.navStorage.setItem('menus', {
@@ -87,7 +86,6 @@ export class OrderPage implements OnInit {
         CCC: ['c11111111', 'c2222222222', 'c3333333333', 'c3333333333', 'c3333333333', 'c3333333333'],
         DDD: ['d11111111', 'd2222222222', 'd3333333333', 'd3333333333', 'd3333333333', 'd3333333333']
       }
-
     }).then(
       () => console.log('Stored menus'),
       error => console.error('Error storing item', error)
