@@ -54,12 +54,8 @@ export class AddNewClassPage implements OnInit {
             () => console.log('menuClass add New Class'),
             error => console.log("error's 已存在此分類")
           );
-          that.afDB.list('menuList/' + className).set(className, '點擊下方 ＋ 新增商品').then(
-            () => console.log('menuList add New Class'),
-            error => console.error("firebase can't storage", error)
-          );
-          alert("已成功新增，正在回到訂單畫面");
-          that.router.navigateByUrl('/tabs/(order:order)');
+          alert("已成功新增，正在前往「新增商品」");
+          this.router.navigateByUrl('/addNewProduct/' + className);
           console.log('saveClass and goToOrder');
         }
         count += 1;

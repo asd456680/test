@@ -60,7 +60,7 @@ export class AddNewSpecPage implements OnInit {
         }
       }
     });
-    this.dbItemSpecNameList.subscribe(console.log);
+    //this.dbItemSpecNameList.subscribe(console.log);
   }
 
   addToBag(itemSpec) {

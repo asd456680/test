@@ -3,13 +3,12 @@
     <ion-title>銷售</ion-title>
     <!--<ion-button slot="end" name="star" href="/orders">   orders   </ion-button>-->
     <ion-buttons slot="end">
-    <ion-button (click)="clickedStar()">
-      設定
-    </ion-button>
-  </ion-buttons>
-
+      <ion-button (click)="clickedStar()">
+        設定
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
-  
+
 </ion-header>
 
 <ion-content>
@@ -28,8 +27,12 @@
       </ion-button>
     </div>
     <div id='detail'>
-      <div *ngFor="let item of list " class="listItem" (click)="addToCart(item)">
-        {{item}}
+      <div *ngFor="let item of list " class="listItem" >
+        <div id="product">{{item.name}}</div>
+        <div id="addIcon" (click)="addToCart(itemName)">
+          {{item.price}}
+          <ion-icon name="ios-add-circle" color="danger" size="large"></ion-icon>
+        </div>
       </div>
       <ion-button (click)="addItem()" color="light" class="listItem">
         <!--href="'/addNewProduct/'+list"-->

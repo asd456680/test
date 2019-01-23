@@ -18,19 +18,20 @@ import { Router } from '@angular/router';
 
 
 export class OrderPage implements OnInit {
-  //public menuClass;
-  //public menuList;
-  public product = [
-    { name: 'a11111111', price: '55', class: 'AAA', picture: 'a1' },
-    { name: 'b11111111', price: '33', class: 'BBB', picture: 'b1' },
-    { name: 'a22222222', price: '11', class: 'AAA', picture: 'a2' }
-  ];
 
   className: string;
-  list;
+  itemName: string;
+  price: number;
+
+  list = [];
+
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
-  bag=[];
+
+  dbItemSpecNameList: Observable<any[]>;
+
+
+  bag = [];
 
   constructor(public navCtrl: NavController, private storage: Storage,
     private navStorage: NativeStorage, private router: Router,
@@ -38,6 +39,7 @@ export class OrderPage implements OnInit {
 
     this.menuClass = afDB.list('menuClass').valueChanges();
     this.menuList = afDB.list('menuList').valueChanges();
+
   }
 
 
@@ -96,26 +98,105 @@ export class OrderPage implements OnInit {
     //this.getList();
   }
   showList(className) {
+    this.list = [];
     this.className = className;
     var menuList = this.afDB.list('menuList/' + className).valueChanges();
     menuList.forEach(allClass => {
+      console.log("============================================================")
       console.log("allClass: ", allClass);//milkTea
-      var products = [];
+      this.price = 0;
+
       allClass.forEach(aClass => {
+        var products = [];
         console.log("aClass: ", aClass);//blackTea or greenTea
-        products.push(aClass["name"]);
+        this.itemName = aClass["name"];
+        //this.showPrice(this.itemName);
+        //====================================================
+        console.log('showPrice');
+        this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+        console.log(this.className, this.itemName);
+        this.dbItemSpecNameList.forEach(itemSpecNameList => {
+          console.log(this.itemName, " :", itemSpecNameList);
+          for (var i in itemSpecNameList) {
+            var countSpec = 0;
+            //i=0 {中: {…}, 大: {…}, 小: {…}}
+            //i=1 {中辣: {…}, 小辣: {…}}
+            for (var j in itemSpecNameList[i]) {
+              countSpec++;
+              console.log('speClass(j)', j, itemSpecNameList[i][j]['price']);
+              //i=0
+              //中: {price: 50, speClass: "規格", specName: "中杯"} 0
+              //大: {price: 60, speClass: "規格", specName: "大杯"} 1
+              //小: {price: 40, speClass: "規格", specName: "小杯"} 2
+              //i=1
+              //中辣: {price: 0, speClass: "辣度", specName: "中辣"} 0
+              //小辣: {price: 0, speClass: "辣度", specName: "小辣"} 1
+              if (itemSpecNameList[i][j]["speClass"] == "規格") {
+                var nowPrice = parseInt(itemSpecNameList[i][j]["price"]);
+                console.log("是規格", nowPrice, this.price);
+                if (countSpec == 1) {
+                  this.price = nowPrice;
+                  console.log("第一筆", this.price);
+                }
+                if (nowPrice < this.price) {
+                  console.log(nowPrice, "<", this.price);
+                  this.price = nowPrice;
+
+                }
+              }
+            }
+            products['price'] = this.price;
+          }
+        });
+        //====================================================
+        this.listPush(products);
       });
-      console.log("products: ", products);
-      this.list = products;
+    });
+  }
+  listPush(products) {
+    products['name'] = this.itemName;
+    this.list.push(products);
+    console.log("products: ", products);
+    console.log("list: ", this.list);
+  }
+  showPrice(itemName) {
+    console.log('showPrice');
+    this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + itemName + '/specify').valueChanges();
+    console.log(this.className, itemName, this.itemName);
+    this.dbItemSpecNameList.forEach(itemSpecNameList => {
+      console.log(itemSpecNameList);
+      for (var i in itemSpecNameList) {
+        var count = 0;
+        //i=0 {中: {…}, 大: {…}, 小: {…}}
+        //i=1 {中辣: {…}, 小辣: {…}}
+        for (var j in itemSpecNameList[i]) {
+          count++;
+          console.log('j', j, itemSpecNameList[i][j]['price']);
+          //i=0
+          //中: {price: 50, speClass: "溫度", specName: "中杯"} 0
+          //大: {price: 60, speClass: "溫度", specName: "大杯"} 1
+          //小: {price: 40, speClass: "溫度", specName: "小杯"} 2
+          //i=1
+          //中辣: {price: 0, speClass: "辣度", specName: "中辣"} 0
+          //小辣: {price: 0, speClass: "辣度", specName: "小辣"} 1
+          /*
+          if (itemSpecNameList[i].hasOwnProperty(j)) {
+            this.SpecList.push(itemSpecNameList[i][j]);
+          }
+          */
+          this.price = itemSpecNameList[i][j]['price'];
+        }
+      }
     });
   }
 
-  addToCart(productName) {
+
+  addToCart(itemName) {
     var menuList = this.afDB.list('menuList/' + this.className).valueChanges();
     menuList.forEach(allClass => {
       console.log("allClass: ", allClass);
       allClass.forEach(aClass => {
-        if (productName == aClass["name"]) {
+        if (itemName == aClass["name"]) {
           this.bag.push(aClass["name"]);
           console.log("bag: ", this.bag);
         }
