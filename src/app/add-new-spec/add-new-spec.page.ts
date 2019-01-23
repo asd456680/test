@@ -35,10 +35,20 @@ export class AddNewSpecPage implements OnInit {
   }
 
   ngOnInit() {
+    console.log('ngOnInit');
+    this.SpecList = [];
     this.className = this.route.snapshot.paramMap.get('className');
     this.itemName = this.route.snapshot.paramMap.get('itemName');
     this.itemSpeClassList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').valueChanges();
     this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+  }
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
+    this.showSpec();
+  }
+  showSpec() {
+    console.log('showSpec');
+    this.SpecList = [];
     this.dbItemSpecNameList.forEach(itemSpecNameList => {
       //console.log(itemSpecNameList);
       for (var i in itemSpecNameList) {
@@ -60,18 +70,26 @@ export class AddNewSpecPage implements OnInit {
         }
       }
     });
-    //this.dbItemSpecNameList.subscribe(console.log);
   }
+  doRefresh(event) {
+    console.log('Begin async operation');
+    this.showSpec();
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
+  }
+
 
   addToBag(itemSpec) {
     console.log("itemSpec: ", itemSpec);
     var i;
     var bagSpeClass = this.bagSpeClass;
-    var bagHasClass = bagSpeClass.some(function (specItem, index, bagSpeClass) {
-      console.log('some', specItem, index);
+    var bagHasClass = bagSpeClass.some(function (speClass, index, bagSpeClass) {
+      console.log('some', speClass, index);
       console.log("bagSpeClass: ", bagSpeClass);
-      if (specItem == itemSpec.speClass) { i = index }; console.log(i);
-      return specItem == itemSpec.speClass;
+      if (speClass == itemSpec.speClass) { i = index }; console.log(i);
+      return speClass == itemSpec.speClass;
     });
     if (!bagHasClass) {//如果沒重複 push
       bagSpeClass.push(itemSpec.speClass);
@@ -112,14 +130,13 @@ export class AddNewSpecPage implements OnInit {
             this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('price', data.price);
             this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('speClass', itemSpeClass);
             this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('specName', data.specName);
-
-            //this.doRefresh(event);
+            //this.navCtrl.navigateRoot(this.navCtrl.getActive().component);
+            //this.router.navigateByUrl('/goToSpec/' + this.className + '/' + this.itemName);
           }
         }
       ]
     });
     await alert.present();
-
   }
 
   async addSpeClass() {
@@ -145,6 +162,7 @@ export class AddNewSpecPage implements OnInit {
           handler: data => {
             this.speClass = data.speClass;
             this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').set(data.speClass, data.speClass);
+
           }
         }
       ]
@@ -152,22 +170,10 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
-
-  doRefresh(event) {
-    console.log('Begin async operation');
-    //alert('doRefresh ');
-    //this.getClass();
-    //this.getList();
-
-    setTimeout(() => {
-      console.log('Async operation has ended');
-      event.target.complete();
-    }, 2000);
-  }
-  goToSpec() {
+  goToSpec(itemSpeClass) {
     console.log('goToSpec');
     //this.router.navigateByUrl('/addNewProduct/' + this.className);
-    this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.itemName);
+    this.router.navigateByUrl('/goToSpec/' + this.className + '/' + this.itemName + '/' + itemSpeClass);
   }
 
   backTo() {

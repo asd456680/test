@@ -11,7 +11,8 @@ const routes: Routes = [
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
-  { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' }
+  { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
+  { path: 'goToSpec/:className/:itemName/:itemSpeClass', loadChildren: './go-to-spec/go-to-spec.module#GoToSpecPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

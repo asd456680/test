@@ -55,7 +55,7 @@ export class AddNewClassPage implements OnInit {
             error => console.log("error's 已存在此分類")
           );
           alert("已成功新增，正在前往「新增商品」");
-          this.router.navigateByUrl('/addNewProduct/' + className);
+          this.router.navigateByUrl('/tabs/(order:order)');
           console.log('saveClass and goToOrder');
         }
         count += 1;

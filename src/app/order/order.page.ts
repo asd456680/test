@@ -34,23 +34,16 @@ export class OrderPage implements OnInit {
   bag = [];
 
   constructor(public navCtrl: NavController, private storage: Storage,
-    private navStorage: NativeStorage, private router: Router,
-    private afDB: AngularFireDatabase) {
-
-    this.menuClass = afDB.list('menuClass').valueChanges();
-    this.menuList = afDB.list('menuList').valueChanges();
+    private navStorage: NativeStorage, private router: Router,private afDB: AngularFireDatabase) {
 
   }
 
 
   doRefresh(event) {
+    this.list = [];
     console.log('Begin async operation');
-    //alert('doRefresh ');
     this.menuClass = this.afDB.list('menuClass').valueChanges();
     this.menuList = this.afDB.list('menuList').valueChanges();
-    //this.getClass();
-    //this.getList();
-
     setTimeout(() => {
       console.log('Async operation has ended');
       event.target.complete();
@@ -58,24 +51,17 @@ export class OrderPage implements OnInit {
   }
 
   ngOnInit() {
-    //alert('ngOnInit ');
-
-  }
-
-  ionViewDidLoad() {
-    //alert('DidLoad');
-    /*頁面加載後運行。此事件僅在每個頁面創建時發生一次。
-      如果頁面已離開但已緩存，則此事件將不會在後續查看時再次觸發。
-      該ionViewDidLoad活動是放置頁面設置代碼的好地方。
-    */
-    //setItem
-
+    console.log('ngOnInit ');
+    this.menuClass = this.afDB.list('menuClass').valueChanges();
+    this.menuList = this.afDB.list('menuList').valueChanges();
   }
   ionViewDidEnter() {
-    //alert('DidEnter ');
+    console.log('DidEnter');
+    this.list = [];
   }
-
   ionViewWillEnter() {
+    console.log('WillEnter');
+    this.list = [];
     //頁面即將進入並成為活動頁面時運行。
     //==========================================================
     /*
@@ -105,7 +91,6 @@ export class OrderPage implements OnInit {
       console.log("============================================================")
       console.log("allClass: ", allClass);//milkTea
       this.price = 0;
-
       allClass.forEach(aClass => {
         var products = [];
         console.log("aClass: ", aClass);//blackTea or greenTea
@@ -123,7 +108,7 @@ export class OrderPage implements OnInit {
             //i=1 {中辣: {…}, 小辣: {…}}
             for (var j in itemSpecNameList[i]) {
               countSpec++;
-              console.log('speClass(j)', j, itemSpecNameList[i][j]['price']);
+              //console.log('speName:', j, "  $", itemSpecNameList[i][j]['price']);
               //i=0
               //中: {price: 50, speClass: "規格", specName: "中杯"} 0
               //大: {price: 60, speClass: "規格", specName: "大杯"} 1
@@ -133,15 +118,14 @@ export class OrderPage implements OnInit {
               //小辣: {price: 0, speClass: "辣度", specName: "小辣"} 1
               if (itemSpecNameList[i][j]["speClass"] == "規格") {
                 var nowPrice = parseInt(itemSpecNameList[i][j]["price"]);
-                console.log("是規格", nowPrice, this.price);
+                //console.log("是規格", nowPrice, this.price);
                 if (countSpec == 1) {
                   this.price = nowPrice;
-                  console.log("第一筆", this.price);
+                  //console.log("第一筆", this.price);
                 }
                 if (nowPrice < this.price) {
-                  console.log(nowPrice, "<", this.price);
+                  //console.log(nowPrice, "<", this.price);
                   this.price = nowPrice;
-
                 }
               }
             }

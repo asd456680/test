@@ -1,0 +1,23 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>goToSpec</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-label>目前正在新增分類：{{itemSpeClass}}</ion-label>
+
+  <ion-item>
+    <ion-input placeholder="大杯" [(ngModel)]="specName"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-input placeholder="價格" [(ngModel)]="price"></ion-input>
+  </ion-item>
+
+  <ion-button (click)="addSpec()" color="light" class="listItem">
+    保存 
+  </ion-button>
+
+
+</ion-content>

@@ -54,7 +54,7 @@ export class AddNewProductPage implements OnInit {
     var descript = this.descript;
     this.afDB.list('menuList/' + className + '/' + itemName).set('name', itemName);
     this.afDB.list('menuList/' + className + '/' + itemName).set("descript", descript);
-    this.afDB.list('menuList/' + this.className + '/' + itemName + '/speClass').set("規格", "規格");
+    //this.afDB.list('menuList/' + this.className + '/' + itemName + '/speClass').set("規格", "規格");
 
     //this.afDB.list('menuList/' + className + '/' + itemName).set("specify", specify);
     //this.afDB.list('menuList/' + className + '/' + itemName).set("picture", picture);
