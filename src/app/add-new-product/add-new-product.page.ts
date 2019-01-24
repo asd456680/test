@@ -23,14 +23,17 @@ export class AddNewProductPage implements OnInit {
   descript: string;
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
+  showPrice: number;
+
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
     private route: ActivatedRoute, private afDB: AngularFireDatabase, private router: Router) {
     that = this;
-    this.menuClass = afDB.list('menuClass').valueChanges();
-    this.menuList = afDB.list('menuList').valueChanges();
+
   }
 
   ngOnInit() {
+    this.menuClass = this.afDB.list('menuClass').valueChanges();
+    this.menuList = this.afDB.list('menuList').valueChanges();
     /*
     this.getClass();
     this.getList();
@@ -52,8 +55,16 @@ export class AddNewProductPage implements OnInit {
     var className = this.className;
     var itemName = this.itemName;
     var descript = this.descript;
+    var showPrice = this.showPrice;
     this.afDB.list('menuList/' + className + '/' + itemName).set('name', itemName);
-    this.afDB.list('menuList/' + className + '/' + itemName).set("descript", descript);
+    this.afDB.list('menuList/' + className + '/' + itemName).set('showPrice', showPrice);
+    if (descript) {
+      this.afDB.list('menuList/' + className + '/' + itemName).set("descript", descript);
+    }
+    else {
+      this.afDB.list('menuList/' + className + '/' + itemName).set("descript", "");
+    }
+
     //this.afDB.list('menuList/' + this.className + '/' + itemName + '/speClass').set("規格", "規格");
 
     //this.afDB.list('menuList/' + className + '/' + itemName).set("specify", specify);

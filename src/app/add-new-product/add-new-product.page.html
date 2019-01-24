@@ -6,14 +6,20 @@
 </ion-header>
 
 <ion-content padding>
+
+  <ion-item>
+    <ion-label color="danger">目前分類</ion-label>
+    <ion-label>{{className}}</ion-label>
+  </ion-item>
+
   <ion-item>
     <ion-label color="danger">商品名稱</ion-label>
     <ion-input placeholder="商品名稱" [(ngModel)]="itemName"></ion-input>
   </ion-item>
 
   <ion-item>
-    <ion-label color="danger">目前分類</ion-label>
-    <ion-label>{{className}}</ion-label>
+    <ion-label color="danger">價格區間</ion-label>
+    <ion-input placeholder="50~60" [(ngModel)]="showPrice"></ion-input>
   </ion-item>
 
   <ion-item>
@@ -25,7 +31,7 @@
 
   <ion-item>
     <ion-label color="danger">商品描述</ion-label>
-    <ion-input placeholder="黑糖用的是純黑糖，建議全糖唷！！" [(ngModel)]="descript"></ion-input>
+    <ion-input placeholder="黑糖黑糖黑糖 黑黑黑黑" [(ngModel)]="descript"></ion-input>
   </ion-item>
 
 </ion-content>

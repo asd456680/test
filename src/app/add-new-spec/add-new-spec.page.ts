@@ -14,20 +14,26 @@ import { NavController } from '@ionic/angular';
 })
 export class AddNewSpecPage implements OnInit {
 
+
+  itemName: string;
+  className: string;
+
   speClass: string;
   specName: string;
   price: number;
   bag = [];
   bagSpeClass = [];
 
+  selectName:string;
+  selectSpec=[];
 
   itemSpeClassList: Observable<any[]>;
-  dbItemSpecNameList: Observable<any[]>;
+  itemSpecNameList: Observable<any[]>;
   SpecList = [];
 
+  itemSpecList: Observable<any[]>;
+  itemSpeClass: string;
 
-  itemName: string;
-  className: string;
 
   constructor(public navCtrl: NavController, public alertController: AlertController, private afDB: AngularFireDatabase
     , private route: ActivatedRoute, private router: Router) {
@@ -40,17 +46,20 @@ export class AddNewSpecPage implements OnInit {
     this.className = this.route.snapshot.paramMap.get('className');
     this.itemName = this.route.snapshot.paramMap.get('itemName');
     this.itemSpeClassList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').valueChanges();
-    this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+    this.itemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
   }
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
     this.showSpec();
   }
+
   showSpec() {
+    console.log(this.itemSpeClass, this.itemSpecList);
     console.log('showSpec');
     this.SpecList = [];
-    this.dbItemSpecNameList.forEach(itemSpecNameList => {
-      //console.log(itemSpecNameList);
+    this.itemSpecNameList.forEach(itemSpecNameList => {
+      console.log(this.itemSpecNameList);
+      console.log(itemSpecNameList);
       for (var i in itemSpecNameList) {
         var count = 0;
         //i=0 {中: {…}, 大: {…}, 小: {…}}
@@ -127,9 +136,9 @@ export class AddNewSpecPage implements OnInit {
         }, {
           text: '確定',
           handler: data => {
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('price', data.price);
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('speClass', itemSpeClass);
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + itemSpeClass + '/' + data.specName).set('specName', data.specName);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('price', data.price);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('speClass', itemSpeClass);
+            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('specName', data.specName);
             //this.navCtrl.navigateRoot(this.navCtrl.getActive().component);
             //this.router.navigateByUrl('/goToSpec/' + this.className + '/' + this.itemName);
           }

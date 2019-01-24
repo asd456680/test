@@ -12,9 +12,15 @@
   </ion-refresher>
   <!--===============================-->
   <div>
+    <label for="">{{selectName}}</label>
+  </div>
+  <div>
+    <label for="">{{selectSpec}}</label>
+  </div>
+  <div>
     <ion-label color="danger">規格</ion-label>
     <ion-item>
-      <div *ngFor="let itemSpec of SpecList">
+      <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass=='規格'">
           <ion-button color="light" (click)="addToBag(itemSpec)"> {{itemSpec.specName+' $'+itemSpec.price}} </ion-button>
         </div>
@@ -28,7 +34,7 @@
   <div *ngFor="let itemSpeClass of itemSpeClassList | async">
     <ion-label color="danger">{{itemSpeClass}}</ion-label>
     <ion-item>
-      <div *ngFor="let itemSpec of SpecList">
+      <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass==itemSpeClass">
           <ion-button color="light" (click)="addToBag(itemSpec)"> {{itemSpec.specName+' $'+itemSpec.price}} </ion-button>
         </div>

@@ -19,18 +19,18 @@
 
   <main>
     <div id='menu1'>
-      <div *ngFor="let classList of menuClass | async" (click)="showList(classList)" class="listItem">
-        {{classList}}
+      <div *ngFor="let className of menuClass | async" (click)="showList(className)" class="listItem">
+        {{className}}
       </div>
       <ion-button (click)="addClass(i)" color="light" class="listItem" href='/addNewClass'>
         <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
       </ion-button>
     </div>
     <div id='detail'>
-      <div *ngFor="let item of list " class="listItem" >
+      <div *ngFor="let item of menuList | async" class="listItem" >
         <div id="product">{{item.name}}</div>
-        <div id="addIcon" (click)="addToCart(itemName)">
-          {{item.price}}
+        <div id="addIcon" (click)="addToCart(item.name)">
+          {{item.showPrice}}
           <ion-icon name="ios-add-circle" color="danger" size="large"></ion-icon>
         </div>
       </div>

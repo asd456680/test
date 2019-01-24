@@ -34,7 +34,7 @@ export class OrderPage implements OnInit {
   bag = [];
 
   constructor(public navCtrl: NavController, private storage: Storage,
-    private navStorage: NativeStorage, private router: Router,private afDB: AngularFireDatabase) {
+    private navStorage: NativeStorage, private router: Router, private afDB: AngularFireDatabase) {
 
   }
 
@@ -42,8 +42,6 @@ export class OrderPage implements OnInit {
   doRefresh(event) {
     this.list = [];
     console.log('Begin async operation');
-    this.menuClass = this.afDB.list('menuClass').valueChanges();
-    this.menuList = this.afDB.list('menuList').valueChanges();
     setTimeout(() => {
       console.log('Async operation has ended');
       event.target.complete();
@@ -53,7 +51,6 @@ export class OrderPage implements OnInit {
   ngOnInit() {
     console.log('ngOnInit ');
     this.menuClass = this.afDB.list('menuClass').valueChanges();
-    this.menuList = this.afDB.list('menuList').valueChanges();
   }
   ionViewDidEnter() {
     console.log('DidEnter');
@@ -86,18 +83,16 @@ export class OrderPage implements OnInit {
   showList(className) {
     this.list = [];
     this.className = className;
-    var menuList = this.afDB.list('menuList/' + className).valueChanges();
-    menuList.forEach(allClass => {
+    this.menuList = this.afDB.list('menuList/' + className).valueChanges();
+    this.menuList.forEach(allClass => {
       console.log("============================================================")
-      console.log("allClass: ", allClass);//milkTea
+      console.log("allClass: ", allClass);//BBB or milkTea
       this.price = 0;
       allClass.forEach(aClass => {
         var products = [];
         console.log("aClass: ", aClass);//blackTea or greenTea
         this.itemName = aClass["name"];
-        //this.showPrice(this.itemName);
-        //====================================================
-        console.log('showPrice');
+        console.log('=============showPrice============');
         this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
         console.log(this.className, this.itemName);
         this.dbItemSpecNameList.forEach(itemSpecNameList => {
@@ -137,6 +132,8 @@ export class OrderPage implements OnInit {
       });
     });
   }
+
+
   listPush(products) {
     products['name'] = this.itemName;
     this.list.push(products);
@@ -176,16 +173,11 @@ export class OrderPage implements OnInit {
 
 
   addToCart(itemName) {
-    var menuList = this.afDB.list('menuList/' + this.className).valueChanges();
-    menuList.forEach(allClass => {
-      console.log("allClass: ", allClass);
-      allClass.forEach(aClass => {
-        if (itemName == aClass["name"]) {
-          this.bag.push(aClass["name"]);
-          console.log("bag: ", this.bag);
-        }
-      });
-    });
+    this.navCtrl.navigateForward('/addNewSpec/' + this.className + '/' + itemName);
+    /*
+        this.bag.push(itemName);
+        console.log(itemName, "bag: ", this.bag);
+        */
   }
 
   addClass(i) {
