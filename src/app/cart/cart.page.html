@@ -1,9 +1,54 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>cart</ion-title>
+    <ion-title>購物車</ion-title>
+    <ion-back-button defaultHref="/tabs/(order:order)"></ion-back-button>
   </ion-toolbar>
+  <div id="info">
+    <div class="datalist">
+      <label>訂餐方式：</label>
+      <ion-button size="small">內用</ion-button>
+      <ion-button size="small">外帶</ion-button>
+      <ion-button size="small">外送</ion-button>
+    </div>
+    <div class="datalist">
+      <div id="datediv">取餐日期時間：</div>
+      <ion-datetime display-format="YYYY/MM/DD, HH:mm" id="dateTime"></ion-datetime>
+    </div>
+    <div class="datalist">
+      <ion-button (click)="addAddress()">
+        <ion-icon name="ios-add"></ion-icon>新增地址
+      </ion-button>
+    </div>
+  </div>
+  <div id="redbg"></div>
+  <ion-button fill="clear" disabled="true"></ion-button>
+  <ion-button fill="clear" id="trash" (click)="clear()">清空
+    <ion-icon name="ios-trash" size="large"></ion-icon>
+  </ion-button>
 </ion-header>
 
 <ion-content padding>
-
+  <div id="detail">
+    <div *ngFor="let itemId of cart | async" class="listItem">
+      <div id="spec">
+        <div id="name">{{itemId.itemName}} ({{itemId.spec}})</div>
+        <div id="amount">
+          <div id="total"> $ {{itemId.total}}</div>
+          <ion-icon name="ios-remove-circle" color="danger" size="large" (click)="rmAmount(itemId.key,itemId.amount)"></ion-icon>
+          <div> {{itemId.amount}} </div>
+          <ion-icon name="ios-add-circle" color="danger" size="large" (click)="addAmount(itemId.key,itemId.amount)"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="end">
+      <ion-button (click)='bagConfirm()' href='/tabs/(order:order)'>
+        確定支付
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

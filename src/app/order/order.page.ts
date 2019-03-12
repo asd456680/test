@@ -22,6 +22,7 @@ export class OrderPage implements OnInit {
   className: string;
   itemName: string;
   price: number;
+  userId: string;
 
   list = [];
 
@@ -49,8 +50,10 @@ export class OrderPage implements OnInit {
   }
 
   ngOnInit() {
+
     console.log('ngOnInit ');
     this.menuClass = this.afDB.list('menuClass').valueChanges();
+  this.userId='AAA';
   }
   ionViewDidEnter() {
     console.log('DidEnter');

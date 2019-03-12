@@ -9,14 +9,16 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { IonicStorageModule } from '@ionic/storage';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { FormsModule } from '@angular/forms';
+
 
 import { HttpModule } from '@angular/http';
 import { AngularFireDatabaseModule, AngularFireDatabase } from 'angularfire2/database';
 import { AngularFireModule } from 'angularfire2';
-//import { FirebaseProvider } from './../providers/firebase/firebase';
-
 import { Firebase } from '@ionic-native/firebase';
 import * as firebase from 'firebase';
+
+import { AngularFireAuthModule, AngularFireAuth } from 'angularfire2/auth';
 
 
 const firebaseConfig = {
@@ -37,8 +39,10 @@ const firebaseConfig = {
     AppRoutingModule,
     HttpModule,
     AngularFireDatabaseModule,
+    AngularFireAuthModule,
     AngularFireModule.initializeApp(firebaseConfig),
-    IonicStorageModule.forRoot()
+    IonicStorageModule.forRoot(),
+    FormsModule
   ],
   providers: [
     StatusBar,

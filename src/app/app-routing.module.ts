@@ -7,12 +7,12 @@ const routes: Routes = [
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
   { path: 'order', loadChildren: './order/order.module#OrderPageModule' },
-  { path: 'cart', loadChildren: './cart/cart.module#CartPageModule' },
-  { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
+  { path: 'cart/:userId', loadChildren: './cart/cart.module#CartPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
-  { path: 'goToSpec/:className/:itemName/:itemSpeClass', loadChildren: './go-to-spec/go-to-spec.module#GoToSpecPageModule' }
+  { path: 'goToSpec/:className/:itemName/:itemSpeClass', loadChildren: './go-to-spec/go-to-spec.module#GoToSpecPageModule' },
+  { path: 'login', loadChildren: './login/login.module#LoginPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

@@ -1,45 +1,20 @@
 <ion-header>
-  <ion-navbar>
-    <ion-title>
-      Login
-    </ion-title>
-  </ion-navbar>
+  <ion-toolbar>
+    <ion-title>login</ion-title>
+  </ion-toolbar>
 </ion-header>
 
-
 <ion-content padding>
+  <div *ngIf="afAuth.authState | async; let user; else showLogin">
+    <h1>Hello {{ user.displayName }} {{user.email}}</h1>
+    <h1>{{user.uid}}</h1>
+    <h1>註冊日期{{user.metadata.creationTime}}</h1>
+    <h1>上次登入{{user.metadata.lastSignInTime}}</h1>
 
-  <!--
-  <form id="login-form4">
-    <ion-list id="login-list8">
-      <ion-item id="login-input11">
-        <ion-label>
-          Email Address
-        </ion-label>
-        <ion-input type="text" [(ngModel)]="user.email" placeholder="example@gmail.com" name="cid"></ion-input>
-      </ion-item>
-      <ion-item id="login-input12">
-        <ion-label>
-          Password
-        </ion-label>
-        <ion-input type="password" [(ngModel)]="user.password" placeholder="" name="pid"></ion-input>
-      </ion-item>
-    </ion-list>
-    <div class="spacer" style="height:40px;" id="login-spacer2"></div>
-    <button ion-button color="stable" (click)="login(user)" block id="login-button2">
-      Log in
-    </button>
-    <button ion-button clear color="positive" (click)="register()" block>
-      Or create an account
-    </button>
-
-      </form>
-    -->
-
-
-    <!--<button ion-button clear color="positive" (click)="SignOut()" block>
-Sign out
-    </button>-->
-
-
+    <button (click)="logout()">Logout</button>
+  </div>
+  <ng-template #showLogin>
+    <p>Please login.</p>
+    <button (click)="login()">Login with Google</button>
+  </ng-template>
 </ion-content>

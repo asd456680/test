@@ -1,7 +1,14 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/addNewProduct/{{this.className}}"></ion-back-button>
+    </ion-buttons>
     <ion-title>商品規格</ion-title>
-    <ion-back-button defaultHref="/addNewProduct/{{this.className}}"></ion-back-button>
+    <ion-buttons slot="end">
+      <ion-button href='/tabs/(order:order)'>
+        <ion-icon name="ios-close" slot="icon-only" size='large'></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -11,18 +18,16 @@
     </ion-refresher-content>
   </ion-refresher>
   <!--===============================-->
-  <div>
-    <label for="">{{selectName}}</label>
-  </div>
-  <div>
-    <label for="">{{selectSpec}}</label>
-  </div>
+  <ion-label>{{itemName}}</ion-label>
   <div>
     <ion-label color="danger">規格</ion-label>
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass=='規格'">
-          <ion-button color="light" (click)="addToBag(itemSpec)"> {{itemSpec.specName+' $'+itemSpec.price}} </ion-button>
+          <ion-button #first ion-button color="light" (click)="addToBag(itemSpec,first)">
+            <!-- [ngClass]="getClass(first)"-->
+            {{itemSpec.specName+' $'+itemSpec.price}}
+          </ion-button>
         </div>
       </div>
       <ion-button (click)="addSpec('規格')" color="light" class="listItem">
@@ -36,7 +41,9 @@
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass==itemSpeClass">
-          <ion-button color="light" (click)="addToBag(itemSpec)"> {{itemSpec.specName+' $'+itemSpec.price}} </ion-button>
+          <ion-button #sencond ion-button color="light" (click)="addToBag(itemSpec,sencond)">
+            {{itemSpec.specName+' $'+itemSpec.price}}
+          </ion-button>
         </div>
       </div>
       <ion-button (click)="addSpec(itemSpeClass)" color="light" class="listItem">
@@ -49,3 +56,13 @@
   </ion-button>
   <div>{{bag}}</div>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="end">
+      <ion-button (click)='bagConfirm()' href='/tabs/(order:order)'>
+        送出
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>
