@@ -1,11 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
+import { AlertController } from '@ionic/angular';
+
+import { NavController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import { NavController } from '@ionic/angular';
 
-import { AlertController } from '@ionic/angular';
+import { AngularFireDatabase } from '@angular/fire/database';
+import { AngularFireAuth } from 'angularfire2/auth';
+import { PickerController } from '@ionic/angular';
+
 
 
 @Component({
@@ -15,82 +19,128 @@ import { AlertController } from '@ionic/angular';
 })
 export class CartPage implements OnInit {
   userId: string;
-
+  nowDate: String = new Date().toISOString();
+  cartTotal: number = 0;
 
   cart: Observable<any[]>;
-  cartList: Observable<any[]>;
+  cartId: Observable<any[]>;
+  custDetail: Observable<any[]>;
 
-  itemId;
-  amount;
+  payment;
+  showPayment;
+  custPhone;
+  storeId;
+  cartDBAddress;
 
-  constructor(public navCtrl: NavController, public alertController: AlertController, private afDB: AngularFireDatabase
-    , private route: ActivatedRoute, private router: Router) { }
+  constructor(public navCtrl: NavController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    private route: ActivatedRoute, private router: Router,
+    public pickerCtrl: PickerController
+  ) { }
 
   ngOnInit() {
-    this.userId = this.route.snapshot.paramMap.get('userId');
-    this.cart = this.afDB.list('cart').valueChanges();
-    this.cartList = this.afDB.list('cartList').valueChanges();
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) {
+        this.router.navigateByUrl('/login');
+        console.log('goToLogin');
+      }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber);
+      console.log(this.userId);
+
+      this.storeId = this.userId;
+      this.cartDBAddress = this.userId + '/cart/' + this.storeId;
+      this.cartId = this.afDB.list(this.cartDBAddress + '/itemId').valueChanges();
+      this.sumUpTotal();
+      //this.custDetail = this.afDB.list(this.cartDBAddress + '/custDetail').valueChanges();
+    });
+    console.log('ngOnInit');
+    this.payment = this.showPayment;
   }
 
+  sumUpTotal() {
+    this.cartId.forEach(itemId => {
+      var cartTotal = 0;
+      this.cartTotal = 0;
+      itemId.forEach(itemId => {
+        if (itemId['price'] > 0) {
+          cartTotal = itemId['price'] * itemId['amount'];
+        }
+        this.cartTotal += cartTotal;
+      });
+      console.log(this.cartTotal);
+    });
+  }
 
-  addAmount(itemId, amount) {
+  addAmount(itemId, amount, total) {
     console.log('addAmount');
     amount++;
-    this.afDB.list('cart/' + itemId).set('amount', amount);
+    this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
+    this.cartTotal = this.cartTotal + total;
   }
 
-  rmAmount(itemId, amount) {
+  rmAmount(itemId, amount, total) {
     console.log('rmAmount');
     if (amount > 1) {
       amount--;
+      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
     } else {
-      this.afDB.list('cart/' + itemId).remove();
+      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).remove();
     }
+    this.cartTotal = this.cartTotal - total;
   }
 
   clear() {
     console.log('clear');
-    this.afDB.list('cart').remove();
+    this.afDB.list(this.cartDBAddress + '/itemId').remove();
+  }
+  goToAddressList() {
+    console.log('goToAddressList');
+    this.router.navigateByUrl('/addressList');
   }
 
-  async addAddress() {
-    const alert = await this.alertController.create({
-      header: '取餐資料',
-      inputs: [
+  async choosePayment() {
+    var cash = '現金';
+    var card = '信用卡';
+    const picker = await this.pickerCtrl.create({
+      columns: [
         {
-          name: '電話',
-          type: 'text',
-          placeholder: '0909-000-000'
+          name: 'payment',
+          options: [
+            {
+              text: cash,
+              value: cash,
+            },
+            {
+              text: card,
+              value: card
+            },
+          ]
         },
-        {
-          name: '姓名',
-          type: 'text',
-          placeholder: '王大明'
-        },
-        {
-          name: '地址',
-          type: 'text',
-          placeholder: '台北市信義區ＯＯＯ路'
-        },
-      ],
-      buttons: [
-        {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
-        }, {
-          text: '確定',
-          handler: data => {
-
-          }
+      ], buttons: [{
+        text: 'Done',
+        handler: data => {
+          this.updatePayment(data['payment'].value);
         }
-      ]
+      }]
     });
-    await alert.present();
+    await picker.present();
   }
 
+  updatePayment(value) {
+    this.showPayment = value;
+    console.log(this.showPayment);
+    this.payment = value;
+    console.log('choosePayment', this.payment);
+    this.ngOnInit();
+  }
+
+  doRefresh(event) {
+    console.log('Begin async operation');
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
+  }
 
 }

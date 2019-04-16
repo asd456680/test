@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>快速開店</ion-title>
+    <ion-back-button defaultHref="/login"></ion-back-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-item>
+    <ion-label color="danger">信箱</ion-label>
+    <ion-input type="email" placeholder="email@Qpos.com" [(ngModel)]="userEmail"></ion-input>
+    <ion-button (click)="sendValidation()">
+      <ion-icon name="ios-send"></ion-icon>發送確認碼
+    </ion-button>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">Email確認碼</ion-label>
+    <ion-input placeholder="到信箱收信" [(ngModel)]="validation"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">密碼</ion-label>
+    <ion-input type="password" placeholder="密碼" [(ngModel)]="userPwd"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label color="danger">確認密碼</ion-label>
+    <ion-input type="password" placeholder="確認密碼" [(ngModel)]="surePwd"></ion-input>
+  </ion-item>
+  <ion-button (click)="register()">開店</ion-button>
+  <div>
+    <ion-button (click)="FBLogin()">
+      <ion-icon name="logo-facebook"></ion-icon>使用facebook開店
+    </ion-button>
+  </div>
+</ion-content>

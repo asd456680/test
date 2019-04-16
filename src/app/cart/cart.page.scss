@@ -1,36 +1,11 @@
 #info{
-    padding:1%;
-    margin: 4%;
     overflow: hidden;
     width:93%;
     //border:2px solid blue;
 }
-.datalist{
-    height:8vw;
-    //border:2px solid yellow;
-}
 
-#datediv{
-    margin-top: 2%;
-    position:absolute; 
-    display:inline-block;
-    width:30%;
-}
-#dateTime{
-    margin-left: 25%;
-    display:inline-block;
-    width:75%;
-    height:100%;
-}
-
-
-#detail{
-    margin-top: 3%;
-}
-.listItem{
-    padding: 1%;
-    height:15vw;
-    border-bottom: 1px solid #DDDDDD;
+#width{
+width:60%;
 }
 
 #redbg{
@@ -40,19 +15,13 @@
     position:absolute;
     right: 0px;
 }
+
+
 #spec{
+    width:100%;
     position:Relative;
-}
-#name{
-    display:inline-block;
 }
 
-#amount{
-    display:inline-block;
-    position:absolute;
-    right: 0%;
-}
 #amount>div{
-    display:inline-block;
-    position:Relative;
+   display:inline-block;
 }

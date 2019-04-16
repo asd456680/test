@@ -3,12 +3,10 @@
     <ion-title>銷售</ion-title>
     <!--<ion-button slot="end" name="star" href="/orders">   orders   </ion-button>-->
     <ion-buttons slot="end">
-      <ion-button (click)="clickedStar()">
-        設定
-      </ion-button>
+      <ion-button (click)="setting()">設定</ion-button>
+      <ion-button (click)="logout()">登出</ion-button>
     </ion-buttons>
   </ion-toolbar>
-
 </ion-header>
 
 <ion-content>
@@ -22,22 +20,27 @@
       <div *ngFor="let className of menuClass | async" (click)="showList(className)" class="listItem">
         {{className}}
       </div>
-      <ion-button (click)="addClass(i)" color="light" class="listItem" href='/addNewClass'>
+      <ion-button (click)="addClass()" color="light" class="listItem" href='/addNewClass'>
         <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
       </ion-button>
     </div>
     <div id='detail'>
-      <div *ngFor="let item of menuList | async" class="listItem" >
+      <div *ngFor="let item of menuList | async" class="listItem">
         <div id="product">{{item.name}}</div>
-        <div id="addIcon" (click)="addToCart(item.name)">
-          {{item.showPrice}}
-          <ion-icon name="ios-add-circle" color="danger" size="large"></ion-icon>
+        <div id="addIcon">
+          {{item.price}}起
+          <ion-icon name="ios-add-circle" color="danger" size="large" (click)="addToCart(item.name,item.specQuan,item.spec,item.price)"></ion-icon>
         </div>
       </div>
-      <ion-button (click)="addItem()" color="light" class="listItem">
-        <!--href="'/addNewProduct/'+list"-->
+      <!--<div *ngIf="className; else noData">-->
+      {{className}}
+      <ion-button (click)="addItem(className)" color="light" class="listItem">
+        <!--<ion-button (click)="addItem()" color="light" class="listItem" href='/addNewProduct/{{className}}'>-->
         <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
       </ion-button>
+      <!--</div>
+      <ng-template #noData><span>{{className}}請於左方新增類別</span></ng-template>-->
+
     </div>
   </main>
 </ion-content>
@@ -46,10 +49,25 @@
   <ion-toolbar>
     <ion-title>購物車</ion-title>
     <ion-buttons slot="end">
-      <ion-button href='/cart/{{this.userId}}'>
+      <ion-button href='/cart/{{userId}}'>
         <ion-icon slot="icon-only" name="ios-cart"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <!--
+    <ion-buttons>
+      <ion-button fill="clear" href="/order/asd456680">
+        <ion-icon name="ios-laptop"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" href="/login">
+        <ion-icon name="md-pie"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" href="/tabs/(report:report)">
+        <ion-icon name="contacts"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" href="/tabs/(account:account)">
+        <ion-icon name="ios-information-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>-->
   </ion-toolbar>
 </ion-footer>
 

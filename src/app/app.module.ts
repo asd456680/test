@@ -21,6 +21,10 @@ import * as firebase from 'firebase';
 import { AngularFireAuthModule, AngularFireAuth } from 'angularfire2/auth';
 
 
+import { NgxQRCodeModule } from 'ngx-qrcode2';
+
+
+
 const firebaseConfig = {
   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
   authDomain: "easypos-app.firebaseapp.com",
@@ -42,12 +46,13 @@ const firebaseConfig = {
     AngularFireAuthModule,
     AngularFireModule.initializeApp(firebaseConfig),
     IonicStorageModule.forRoot(),
-    FormsModule
+    FormsModule,
+    NgxQRCodeModule
   ],
   providers: [
     StatusBar,
     SplashScreen,
-    NativeStorage, 
+    NativeStorage,
     AngularFireDatabase,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],

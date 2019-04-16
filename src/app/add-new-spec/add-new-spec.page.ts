@@ -1,10 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { AlertController } from '@ionic/angular';
-import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
+import { NavController } from '@ionic/angular';
+
+import { AlertController } from '@ionic/angular';
+
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import { NavController } from '@ionic/angular';
+
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
 
 
 @Component({
@@ -19,56 +23,71 @@ export class AddNewSpecPage implements OnInit {
   speClass: string;
   specName: string;
   price: number;
+  itemSpec;
+
   bag = [];
   bagClass = [];
-  itemSpec;
+  oldSelectButton = [];
 
 
   cart: Observable<any[]>;
   itemSpeClassList: Observable<any[]>;
   itemSpecNameList: Observable<any[]>;
-  cartList: Observable<any[]>;
+  menuList: Observable<any[]>;
 
+  itemDBAddress;
 
-
-  oldSelectButton = [];
-
-
-
+  userId;
+  storeId;
 
   //==========沒用到的變數============
+  /*
   itemSpeClass: string;
   itemSpecList: string;
   SpecList = [];
   bagSpeClass = {};
-
+  */
   //================================
 
-  constructor(public navCtrl: NavController, public alertController: AlertController, private afDB: AngularFireDatabase
-    , private route: ActivatedRoute, private router: Router) {
+  constructor(public navCtrl: NavController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    private route: ActivatedRoute, private router: Router) {
 
   }
 
   ngOnInit() {
-    console.log('ngOnInit');
-    this.SpecList = [];
-    this.className = this.route.snapshot.paramMap.get('className');
-    this.itemName = this.route.snapshot.paramMap.get('itemName');
-    this.itemSpeClassList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').valueChanges();
-    this.itemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
-    this.cart = this.afDB.list('cart').valueChanges();
-    this.cartList = this.afDB.list('cartList').valueChanges();
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) {
+        this.router.navigateByUrl('/login');
+        console.log('goToLogin');
+      }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber);
+      //this.SpecList = [];
+      this.storeId = this.userId;
+      this.className = this.route.snapshot.paramMap.get('className');
+      this.itemName = this.route.snapshot.paramMap.get('itemName');
+
+      this.itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+
+      this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
+      this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
+
+    });
+    if (this.oldSelectButton) {
+      this.oldSelectButton['color'] = 'light';
+    }
   }
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
-    //this.showSpec();
     this.bagClass = [];
   }
+
   addToBag(itemSpec, selectButton) {
-    console.log("加進來的規格: ", itemSpec);
-    console.log("背包目前有的類別", this.bagClass);
+    //console.log("加進來的規格: ", itemSpec);
+    //console.log("背包目前有的類別", this.bagClass);
     if (selectButton.color == 'light') {
-      console.log("選定");
+      //console.log("選定");
       selectButton.color = 'danger';
       this.bag[itemSpec.speClass] = itemSpec;
       //===============背包有沒有這個類別================
@@ -89,20 +108,18 @@ export class AddNewSpecPage implements OnInit {
     else {
       console.log("取消");
       delete this.bag[itemSpec.speClass];
-      //this.oldSelectButton[itemSpec.speClass];
+      this.bagClass = this.bagClass.filter(function (speClass, index, bagClass) {
+        return speClass != itemSpec.speClass;
+      });
       selectButton.color = 'light';
     }
-    console.log(this.bag, this.oldSelectButton);
     this.oldSelectButton[itemSpec.speClass] = selectButton;
-
-    console.log('==========================================================');
-
     //this.bagConfirm();
-
   }
 
 
   bagConfirm() {
+    var cartDBAddress = this.userId + '/cart/' + this.storeId + '/itemId';
     var cartSpec = "";
     var cartPrice: number = 0;
     this.bagClass.forEach(bagItem => {
@@ -113,47 +130,18 @@ export class AddNewSpecPage implements OnInit {
       }
       cartPrice += parseInt(this.bag[bagItem].price);
     });
-
-    var key = this.afDB.list('cart').push({
+    var key = this.afDB.list(cartDBAddress).push({
       itemName: this.itemName,
       spec: cartSpec,
-      total: cartPrice,
+      price: cartPrice,
       amount: 1
     }).key;
     console.log(key);
-    this.afDB.list('cart/' + key).set('key', key);
-
-    //this.afDB.list('cartList').set(key, key);
-
-    /*
-        this.afDB.list('cart/' + this.itemName).set('itemName', this.itemName);
-        this.afDB.list('cart/' + this.itemName).set('spec', this.bag);
-        //this.afDB.list('cart/' + this.itemName).set('amount', '1');
-    */
-    /*
-      var i;
-      var bagSpeClass = this.bagSpeClass;
-      console.log(bagSpeClass); //背包擁有的規格分類
-      var bagHasClass = bagSpeClass.some(function (speClass, index, bagSpeClass) {
-        console.log('some', speClass, index);
-        console.log("bagSpeClass: ", bagSpeClass);
-        if (speClass == itemSpec.speClass) { i = index }; console.log(i);
-        return speClass == itemSpec.speClass;
-      });
-  
-      if (!bagHasClass) {//如果沒重複 push
-        bagSpeClass.push(itemSpec.speClass);
-        this.bag.push(itemSpec);
-      }
-      else {//如果有重複 取代
-        this.bag[i] = itemSpec;
-      }
-      */
-
+    this.afDB.list(cartDBAddress + '/' + key).set('key', key);
   }
 
+
   async addSpec(itemSpeClass) {
-    console.log("itemSpeClass", itemSpeClass);
     const alert = await this.alertController.create({
       header: '新增規格',
       inputs: [
@@ -179,16 +167,70 @@ export class AddNewSpecPage implements OnInit {
         }, {
           text: '確定',
           handler: data => {
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('price', data.price);
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('speClass', itemSpeClass);
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/specify/' + data.specName).set('specName', data.specName);
-            //this.navCtrl.navigateRoot(this.navCtrl.getActive().component);
-            //this.router.navigateByUrl('/goToSpec/' + this.className + '/' + this.itemName);
+            this.itemSpecNameList.forEach(specList => {
+              var specQuan = 0;
+              specList.forEach(spec => {
+                specQuan++;
+              });
+              this.afDB.list(this.itemDBAddress).set('specQuan', specQuan);
+              console.log('正確的規格數量', specQuan);
+            });
+            this.afDB.list(this.itemDBAddress).set('name', this.itemName);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('price', data.price);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('speClass', itemSpeClass);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('specName', data.specName);
+            this.setShowPrice(data.price, data.specName);
           }
         }
       ]
     });
     await alert.present();
+  }
+
+
+  setShowPrice(price, specName) {
+    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
+    this.menuList.forEach(classList => {
+      //classList =>
+      //0: {descript: "", name: "qqq", price: 30, spec: "30", specQuan: 2, …}
+      //1: {name: "ttt", price: "50", spec: "50", specQuan: 2, specify: {…}}
+      classList.forEach(item => {
+        //item =>{descript: "", name: "qqq", price: 30, spec: "30", specQuan: 2, …}
+        console.log('===============================');
+        if (item['name'] == this.itemName) {
+          //console.log("item['specQuan']=", item['specQuan']);
+          if (item['specQuan'] == 0) { //新建商品,此為第一筆,直接加
+            this.afDB.list(this.itemDBAddress).set('price', price);
+            this.afDB.list(this.itemDBAddress).set('spec', specName);
+          } else {
+            var specList = Object.values(item['specify']);
+            var countSpec = 0;
+            specList.forEach(spec => {
+              /* spec =>
+                { price: "30", speClass: "規格", specName: "30" }
+                { price: "50", speClass: "規格", specName: "50" }
+                { price: "60", speClass: "規格", specName: "60" }
+              */
+              if (spec['speClass'] == '規格') {
+                countSpec++;
+                var specPrice = parseInt(spec['price']);
+                var specSpecName = spec['specName'];
+                var showPrice = parseInt(item['price']);
+                if (showPrice > specPrice) {
+                  this.afDB.list(this.itemDBAddress).set('price', specPrice);
+                  this.afDB.list(this.itemDBAddress).set('spec', specSpecName);
+                  console.log(showPrice, '>', specPrice);
+                } else {
+                  console.log(showPrice, '<=', specPrice);
+                }
+                console.log('countSpec', countSpec);
+              }
+            });
+            console.log('================================');
+          }
+        }
+      });
+    });
   }
 
   async addSpeClass() {
@@ -213,8 +255,8 @@ export class AddNewSpecPage implements OnInit {
           text: '確定',
           handler: data => {
             this.speClass = data.speClass;
-            this.afDB.list('menuList/' + this.className + '/' + this.itemName + '/speClass').set(data.speClass, data.speClass);
-
+            this.afDB.list(this.itemDBAddress).set('name', this.itemName);
+            this.afDB.list(this.itemDBAddress + '/speClass').set(data.speClass, data.speClass);
           }
         }
       ]
@@ -222,11 +264,6 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
-  goToSpec(itemSpeClass) {
-    console.log('goToSpec');
-    //this.router.navigateByUrl('/addNewProduct/' + this.className);
-    this.router.navigateByUrl('/goToSpec/' + this.className + '/' + this.itemName + '/' + itemSpeClass);
-  }
 
 
 
@@ -271,8 +308,5 @@ export class AddNewSpecPage implements OnInit {
       event.target.complete();
     }, 2000);
   }
-  */
-  //===========================================================
-
-
+ */
 }

@@ -4,10 +4,10 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
 import * as firebase from 'Firebase';
 
-let that;
 import { AngularFireDatabase } from '@angular/fire/database';
 import { Observable } from 'rxjs/Observable';
 import { Router } from '@angular/router';
+import { AngularFireAuth } from 'angularfire2/auth';
 
 
 @Component({
@@ -16,25 +16,30 @@ import { Router } from '@angular/router';
   styleUrls: ['./add-new-class.page.scss'],
 })
 export class AddNewClassPage implements OnInit {
-  /*
-  public menuClass = [];
-  public menuList = [];
-*/
+
   className: string;
-
-
+  userId;
   menuClass;
   menuList;
 
   constructor(private navStorage: NativeStorage, public navCtrl: NavController,
-    private router: Router, private afDB: AngularFireDatabase) {
-    that = this;
-    this.menuClass = afDB.list('menuClass').valueChanges();
-    this.menuList = afDB.list('menuList').valueChanges();
+    private router: Router,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth) {
   }
 
   ngOnInit() {
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) {
+        this.router.navigateByUrl('/login');
+        console.log('goToLogin');
+      }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber);
+      console.log(this.userId);
+      this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
+      this.menuList = this.afDB.list(this.userId + '/menuList').valueChanges();
 
+    });
   }
   saveClass() {
     var className: string = this.className;
@@ -50,11 +55,11 @@ export class AddNewClassPage implements OnInit {
         if (fbHasThisName) {
           alert("已存在此分類");
         } else {
-          that.afDB.list('menuClass').set(className, className).then(
+          this.afDB.list(this.userId + '/menuClass').set(className, className).then(
             () => console.log('menuClass add New Class'),
-            error => console.log("error's 已存在此分類")
+            error => console.log("已存在此分類")
           );
-          alert("已成功新增，正在前往「新增商品」");
+          alert("已成功新增，正在前往「菜單頁」");
           this.router.navigateByUrl('/tabs/(order:order)');
           console.log('saveClass and goToOrder');
         }

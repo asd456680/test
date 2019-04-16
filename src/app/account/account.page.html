@@ -5,5 +5,13 @@
 </ion-header>
 
 <ion-content padding>
+  <div style="text-align:center">
+    <h1>
+      ngx-qrcode2 demo
+    </h1>
+  </div>
 
+
+  <ngx-qrcode qrc-element-type="url" [qrc-value]="value" qrc-version="256"></ngx-qrcode>
+  <!--<ngx-qrcode [(qrc-value)]="createdCode"></ngx-qrcode>-->
 </ion-content>

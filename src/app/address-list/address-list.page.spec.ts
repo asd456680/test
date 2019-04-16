@@ -1,22 +1,22 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GoToSpecPage } from './go-to-spec.page';
+import { AddressListPage } from './address-list.page';
 
-describe('GoToSpecPage', () => {
-  let component: GoToSpecPage;
-  let fixture: ComponentFixture<GoToSpecPage>;
+describe('AddressListPage', () => {
+  let component: AddressListPage;
+  let fixture: ComponentFixture<AddressListPage>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GoToSpecPage ],
+      declarations: [ AddressListPage ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GoToSpecPage);
+    fixture = TestBed.createComponent(AddressListPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
