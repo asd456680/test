@@ -1,23 +1,27 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>addressList</ion-title>
+    <ion-buttons>
+      <ion-back-button defaultHref="/cart/{{userId}}"></ion-back-button>
+      <ion-title>訂餐資訊</ion-title>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button href="/addCustAddress">新增</ion-button>
+    </ion-buttons>
   </ion-toolbar>
+  <ion-searchbar (ionInput)="onInput($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"></ion-searchbar>
 </ion-header>
 
-<ion-content padding>
-  <ion-item>
-    <ion-label>Toppings</ion-label>
-    <ion-select multiple="true" cancelText="Nah" okText="Okay!">
-      <ion-select-option value="bacon">Bacon</ion-select-option>
-      <ion-select-option value="olives">Black Olives</ion-select-option>
-      <ion-select-option value="xcheese">Extra Cheese</ion-select-option>
-      <ion-select-option value="peppers">Green Peppers</ion-select-option>
-      <ion-select-option value="mushrooms">Mushrooms</ion-select-option>
-      <ion-select-option value="onions">Onions</ion-select-option>
-      <ion-select-option value="pepperoni">Pepperoni</ion-select-option>
-      <ion-select-option value="pineapple">Pineapple</ion-select-option>
-      <ion-select-option value="sausage">Sausage</ion-select-option>
-      <ion-select-option value="Spinach">Spinach</ion-select-option>
-    </ion-select>
-  </ion-item>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中...."></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngFor="let itemDetail of showCustItem" class="listItem" (click)="chooseAddess(itemDetail)">
+    <ion-label>
+      電話：{{itemDetail.phone}}　|　姓名：{{itemDetail.name}}
+    </ion-label>
+    <ion-label>
+      地址：{{itemDetail.address.city}} {{itemDetail.address.dist}}　{{itemDetail.address.road}}
+    </ion-label>
+  </div>
 </ion-content>

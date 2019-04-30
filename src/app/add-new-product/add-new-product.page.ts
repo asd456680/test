@@ -23,14 +23,13 @@ export class AddNewProductPage implements OnInit {
   descript: string;
   userId;
   showPrice: number;
-  specQuan: number;
 
 
   itemSpecNameList: Observable<any[]>;
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
 
-  itemDBAddress;
+  //itemDBAddress;
 
   //=======================================
   /*
@@ -60,8 +59,6 @@ export class AddNewProductPage implements OnInit {
       this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
       this.menuList = this.afDB.list(this.userId + '/menuList').valueChanges();
       this.className = this.route.snapshot.paramMap.get('className');
-      this.itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-
     });
 
     /*
@@ -85,23 +82,15 @@ export class AddNewProductPage implements OnInit {
   }
 
   saveProduct() {
-    this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
-    this.itemSpecNameList.forEach(specList => {
-      this.specQuan = 0;
-      specList.forEach(spec => {
-        this.specQuan++
-      });
-      this.afDB.list(this.itemDBAddress).set('specQuan', this.specQuan);
-    });
-    this.afDB.list(this.itemDBAddress).set('name', this.itemName);
+    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+    console.log(itemDBAddress);
+    this.afDB.list(itemDBAddress).set('name', this.itemName);
     if (this.descript) {
-      this.afDB.list(this.itemDBAddress).set("descript", this.descript);
+      this.afDB.list(itemDBAddress).set("descript", this.descript);
     }
     else {
-      this.afDB.list(this.itemDBAddress).set("descript", "");
+      this.afDB.list(itemDBAddress).set("descript", "");
     }
-    //this.afDB.list(this.itemDBAddress).set('showPrice', this.showPrice);
-
     console.log('saveClass and goToOrder');
   }
 

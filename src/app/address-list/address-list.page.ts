@@ -23,6 +23,17 @@ import { PickerController } from '@ionic/angular';
 
 export class AddressListPage implements OnInit {
 
+  userId;
+  storeId;
+  cartDBAddress;
+  custDetail: Observable<any[]>;
+  custPhone: Observable<any[]>;
+
+  searchPhone;
+
+  custItems = [];
+  showCustItem = [];
+
 
   constructor(public navCtrl: NavController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
@@ -32,45 +43,55 @@ export class AddressListPage implements OnInit {
   }
 
   ngOnInit() {
-  }
-
-  async custAddress() {
-    const alert = await this.alertController.create({
-      header: '取餐資料',
-      inputs: [
-        {
-          name: '電話',
-          type: 'text',
-          placeholder: '0909-000-000'
-        },
-        {
-          name: '姓名',
-          type: 'text',
-          placeholder: '王大明'
-        },
-        {
-          name: '地址',
-          type: 'text',
-          placeholder: '台北市信義區ＯＯＯ路'
-        },
-      ],
-      buttons: [
-        {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
-        }, {
-          text: '確定',
-          handler: data => {
-
-          }
-        }
-      ]
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) {
+        this.router.navigateByUrl('/login');
+        console.log('goToLogin');
+      }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber);
+      console.log(this.userId);
+      this.storeId = this.userId;
+      this.cartDBAddress = this.userId + '/custDetail';
+      this.custDetail = this.afDB.list(this.cartDBAddress).valueChanges();
     });
-    await alert.present();
+    this.showCustItem = this.custItems;
   }
 
+
+  initItem() {
+    this.custDetail.forEach(item => {
+      if (item.length == 0) {
+        this.router.navigateByUrl('/addCustAddress')
+      }
+      this.custItems = [];
+      item.forEach(i => {
+        this.custItems.push(i);
+      });
+    });
+  }
+
+  onInput(ev: any) {
+    this.initItem();
+    const val = ev.target.value;
+    if (val && val.trim() != '') {
+      this.custItems = this.custItems.filter((item) => {
+        return (item['phone'].indexOf(val) > -1);
+      })
+    }
+    this.ngOnInit();
+  }
+
+  chooseAddess(itemDetail) {
+    this.afDB.list(this.userId + '/cart/' + this.storeId).set('custAddress', itemDetail);
+    this.router.navigateByUrl('/cart/' + this.userId);
+  }
+
+  doRefresh(event) {
+    console.log('Begin async operation');
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
+  }
 }

@@ -28,9 +28,10 @@ export class CartPage implements OnInit {
 
   payment;
   showPayment;
-  custPhone;
+  cust;
   storeId;
   cartDBAddress;
+  cartAddress;
 
   constructor(public navCtrl: NavController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
@@ -47,12 +48,11 @@ export class CartPage implements OnInit {
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
-
       this.storeId = this.userId;
       this.cartDBAddress = this.userId + '/cart/' + this.storeId;
       this.cartId = this.afDB.list(this.cartDBAddress + '/itemId').valueChanges();
+      this.cart = this.afDB.list(this.cartDBAddress).valueChanges();
       this.sumUpTotal();
-      //this.custDetail = this.afDB.list(this.cartDBAddress + '/custDetail').valueChanges();
     });
     console.log('ngOnInit');
     this.payment = this.showPayment;
@@ -68,14 +68,14 @@ export class CartPage implements OnInit {
         }
         this.cartTotal += cartTotal;
       });
-      console.log(this.cartTotal);
+      //console.log(this.cartTotal);
     });
   }
 
   addAmount(itemId, amount, total) {
     console.log('addAmount');
     amount++;
-    this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
+    this.afDB.list(this.cartDBAddress + '/itemId' + itemId).set('amount', amount);
     this.cartTotal = this.cartTotal + total;
   }
 
@@ -83,9 +83,9 @@ export class CartPage implements OnInit {
     console.log('rmAmount');
     if (amount > 1) {
       amount--;
-      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
+      this.afDB.list(this.cartDBAddress + '/itemId' + itemId).set('amount', amount);
     } else {
-      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).remove();
+      this.afDB.list(this.cartDBAddress + '/itemId' + itemId).remove();
     }
     this.cartTotal = this.cartTotal - total;
   }
@@ -94,14 +94,50 @@ export class CartPage implements OnInit {
     console.log('clear');
     this.afDB.list(this.cartDBAddress + '/itemId').remove();
   }
+
   goToAddressList() {
     console.log('goToAddressList');
     this.router.navigateByUrl('/addressList');
   }
 
+  goToPay() {
+    console.log('goToPay');
+    if (!this.payment) {
+      console.log('未選擇付款方式');
+    } else if (this.payment == '餐後付款') {
+      var custAddress, itemId;
+      this.cart.forEach(element => {
+        console.log(element);
+        if (element[0].hasOwnProperty('phone')) {
+          custAddress = element[0];
+          itemId = element[1];
+        } else {
+          custAddress = element[1];
+          itemId = element[0];
+        }
+        console.log(custAddress, itemId);
+        var key = this.afDB.list(this.userId + '/saveOrder').push({
+          custAddress: custAddress,
+          itemId: itemId
+        }).key;
+        console.log(key);
+        this.afDB.list(this.userId + '/saveOrder/' + key).set('key', key);
+        this.afDB.list(this.userId + '/saveOrder/' + key).set('storeId', this.storeId);
+        this.afDB.list(this.userId + '/cart/' + this.storeId).remove();
+        this.payment = "";
+        this.router.navigateByUrl('/tabs/(order:order)');
+        console.log(this.payment);
+      });
+    } else {
+      this.router.navigateByUrl('/checkOut');
+    }
+
+  }
+
   async choosePayment() {
     var cash = '現金';
     var card = '信用卡';
+    var unpaid = '餐後付款';
     const picker = await this.pickerCtrl.create({
       columns: [
         {
@@ -110,11 +146,13 @@ export class CartPage implements OnInit {
             {
               text: cash,
               value: cash,
-            },
-            {
+            }, {
               text: card,
               value: card
-            },
+            }, {
+              text: unpaid,
+              value: unpaid
+            }
           ]
         },
       ], buttons: [{
@@ -134,6 +172,7 @@ export class CartPage implements OnInit {
     console.log('choosePayment', this.payment);
     this.ngOnInit();
   }
+
 
   doRefresh(event) {
     console.log('Begin async operation');

@@ -21,7 +21,7 @@
         {{className}}
       </div>
       <ion-button (click)="addClass()" color="light" class="listItem" href='/addNewClass'>
-        <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
+        <ion-icon name="ios-add" color="danger"></ion-icon>新增分類
       </ion-button>
     </div>
     <div id='detail'>
@@ -29,14 +29,17 @@
         <div id="product">{{item.name}}</div>
         <div id="addIcon">
           {{item.price}}起
-          <ion-icon name="ios-add-circle" color="danger" size="large" (click)="addToCart(item.name,item.specQuan,item.spec,item.price)"></ion-icon>
+          <ion-icon name="ios-add-circle" color="danger" size="large" (click)="addToCart(item.name,item.specQuan,item.specify,item.price)"></ion-icon>
+          <!--  <ion-icon name="ios-remove-circle" color="danger" size="default" (click)="rmAmount(itemId.key,itemId.amount,itemId.total)"></ion-icon>
+          <div> {{item.amount}} </div>
+          <ion-icon name="ios-add-circle" color="danger" size="default" (click)="addAmount(itemId.key,itemId.amount,itemId.total)"></ion-icon>-->
         </div>
       </div>
       <!--<div *ngIf="className; else noData">-->
-      {{className}}
+
       <ion-button (click)="addItem(className)" color="light" class="listItem">
         <!--<ion-button (click)="addItem()" color="light" class="listItem" href='/addNewProduct/{{className}}'>-->
-        <ion-icon name="ios-add" color="danger" size="large"></ion-icon>
+        <ion-icon name="ios-add" color="danger"></ion-icon>新增商品
       </ion-button>
       <!--</div>
       <ng-template #noData><span>{{className}}請於左方新增類別</span></ng-template>-->
@@ -49,6 +52,9 @@
   <ion-toolbar>
     <ion-title>購物車</ion-title>
     <ion-buttons slot="end">
+      <ion-button *ngFor="let item of menuList | async">
+        {{item.amount}}
+      </ion-button>
       <ion-button href='/cart/{{userId}}'>
         <ion-icon slot="icon-only" name="ios-cart"></ion-icon>
       </ion-button>

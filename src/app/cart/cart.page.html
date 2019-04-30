@@ -8,6 +8,7 @@
     <ion-button size="small">內用</ion-button>
     <ion-button size="small">自取</ion-button>
     <ion-button size="small">外送</ion-button>
+    <ion-button size="small">訂位</ion-button>
   </ion-toolbar>
   <div id="info">
     <ion-item>
@@ -19,11 +20,14 @@
       <ion-label>支付方式： {{payment}}</ion-label>
       <ion-icon name="ios-arrow-forward"></ion-icon>
     </ion-item>
-
-    <ion-item>
-      <ion-label>客戶資訊： {{custPhone}}</ion-label>
-      <ion-icon name="ios-arrow-forward" (click)="goToAddressList()"></ion-icon>
-    </ion-item>
+    <div *ngFor="let detail of cart | async;let recordIndex = index;">
+      <div *ngIf="recordIndex==0">
+        <ion-item (click)="goToAddressList()">
+          <ion-label>客戶資訊： {{detail.phone}} | {{detail.name}}</ion-label>
+          <ion-icon name="ios-arrow-forward"></ion-icon>
+        </ion-item>
+      </div>
+    </div>
   </div>
 
   <div id="redbg"></div>
@@ -40,7 +44,7 @@
 
   <div id="detail">
     <ion-item id="spec" *ngFor="let itemId of cartId | async">
-      <ion-label>{{itemId.itemName}} ({{itemId.spec}})</ion-label>
+      <ion-label>{{itemId.itemName}}      ({{itemId.spec}})</ion-label>
       <ion-note slot="end" color="dark" id="amount">
         $ {{itemId.price}}
         <ion-icon name="ios-remove-circle" color="danger" size="default" (click)="rmAmount(itemId.key,itemId.amount,itemId.total)"></ion-icon>
@@ -56,7 +60,7 @@
     總額 ＄ {{cartTotal}}
     <ion-buttons slot="end">
       <!-- <ion-button (click)='bagConfirm()' href='/order/{{this.userId}}'>-->
-      <ion-button (click)='bagConfirm()' href='/tabs/(order:order)'>
+      <ion-button (click)='goToPay()'>
         確定支付
       </ion-button>
     </ion-buttons>

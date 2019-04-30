@@ -8,7 +8,6 @@ import { IonicModule } from '@ionic/angular';
 import { AddressListPage } from './address-list.page';
 
 
-
 const routes: Routes = [
   {
     path: '',
@@ -21,8 +20,8 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     IonicModule,
-    RouterModule.forChild(routes)    
+    RouterModule.forChild(routes)
   ],
   declarations: [AddressListPage]
 })
-export class AddressListPageModule {}
+export class AddressListPageModule { }

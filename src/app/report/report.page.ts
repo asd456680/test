@@ -1,4 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { NavController } from '@ionic/angular';
+
+import { PickerController } from '@ionic/angular';
+
 
 @Component({
   selector: 'app-report',
@@ -6,74 +10,102 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./report.page.scss'],
 })
 export class ReportPage implements OnInit {
-  customPickerOptions;
-  customYearValues;
-  customDayShortNames;
 
-  constructor() { }
+  city;
+  dist;
+
+  showCity;
+  showDist;
+  constructor(private navCtrl: NavController, public pickerCtrl: PickerController
+  ) {
+
+  }
 
   ngOnInit() {
-    this.customYearValues = [2020, 2016, 2008, 2004, 2000, 1996];
+    console.log('ngOnInit');
+    this.city = "";
+    this.dist = '';
+    this.city = this.showCity;
+    this.dist = this.showDist;
 
-    this.customDayShortNames = [
-      's\u00f8n',
-      'man',
-      'tir',
-      'ons',
-      'tor',
-      'fre',
-      'l\u00f8r'
-    ];
-    var cash = '現金';
-    var card = '信用卡';
-    this.customPickerOptions = {
-          options: [
-            {
-              text: cash,
-              value: cash,
-            },
-            {
-              text: card,
-              value: card
-            },
-          ],
-      buttons: [{
-        text: 'Save',
-        handler: data => console.log(data)
-      }]
-    }
   }
-  /*
-  async choosePayment() {
-    var cash = '現金';
-    var card = '信用卡';
+
+  async chooseCity() {
+    var city = '台北市', city2 = '新北市';
     const picker = await this.pickerCtrl.create({
       columns: [
         {
-          name: 'payment',
+          name: 'city',
           options: [
             {
-              text: cash,
-              value: cash,
+              text: city,
+              value: city,
             },
             {
-              text: card,
-              value: card
+              text: city2,
+              value: city2
             },
           ]
-        },
-      ], buttons: [{
+        }
+      ],
+      buttons: [{
         text: 'Done',
         handler: data => {
-          this.showPayment = data['payment'].value;
-          console.log(this.showPayment);
-          this.payment = this.showPayment;
-          console.log('choosePayment', this.payment);
+          this.updateShow('city', data['city'].value);
         }
       }]
     });
     await picker.present();
   }
-*/
+
+  async chooseDist() {
+    var dist = '文山區', dist2 = '八里區';
+    const picker = await this.pickerCtrl.create({
+      columns: [
+        {
+          name: 'dist',
+          options: [
+            {
+              text: dist,
+              value: dist,
+            },
+            {
+              text: dist2,
+              value: dist2
+            },
+          ]
+        }
+      ],
+      buttons: [{
+        text: 'Done',
+        handler: data => {
+          this.updateShow('dist', data['dist'].value);
+        }
+      }]
+    });
+    await picker.present();
+  }
+
+
+
+  updateShow(type, value) {
+    this.showCity = value;
+    this.city = value;
+    this.showDist = value;
+    this.dist = value;
+    console.log(type);
+    this.city = this.showCity;
+    this.dist = this.showDist;
+      this.ngOnInit();
+
+  }
+
+  doRefresh(event) {
+    console.log('Begin async operation');
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
+  }
 
 }

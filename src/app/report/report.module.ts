@@ -7,6 +7,8 @@ import { IonicModule } from '@ionic/angular';
 
 import { ReportPage } from './report.page';
 
+
+
 const routes: Routes = [
   {
     path: '',
@@ -23,4 +25,4 @@ const routes: Routes = [
   ],
   declarations: [ReportPage]
 })
-export class ReportPageModule {}
+export class ReportPageModule { }

@@ -12,6 +12,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { Observable } from 'rxjs/Observable';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 
 
 @Component({
@@ -34,8 +35,8 @@ export class OrderPage implements OnInit {
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
   dbItemSpecNameList: Observable<any[]>;
-
-  constructor(public navCtrl: NavController,
+  itemSpecNameList: Observable<any[]>;
+  constructor(public navCtrl: NavController, public toastController: ToastController,
     private storage: Storage, private navStorage: NativeStorage,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute) { }
@@ -44,6 +45,7 @@ export class OrderPage implements OnInit {
     this.list = [];
     console.log('Begin async operation');
     setTimeout(() => {
+      this.ngOnInit();
       console.log('Async operation has ended');
       event.target.complete();
     }, 2000);
@@ -51,7 +53,6 @@ export class OrderPage implements OnInit {
 
   ngOnInit() {
     //this.router.navigateByUrl('/order/asd456680');
-
     this.afAuth.authState.subscribe((data) => {
       if (!data) {
         this.router.navigateByUrl('/login');
@@ -61,26 +62,58 @@ export class OrderPage implements OnInit {
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
         this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
+        this.menuClass.forEach(className => {
+          this.className = className[0];
+          console.log(this.className);
+          this.showList(this.className);
+        });
         console.log(this.userId);
       }
     });
     /*
     this.userId = this.route.snapshot.paramMap.get('userId');
     console.log('userId', this.userId);
-        this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
+    this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
     this.storeId = this.userId;
-
     */
     this.list = [];
+
+
   }
 
   showList(className) {
+    console.log(className);
     this.list = [];
     this.className = className;
     this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
-
+    this.menuList.forEach(itemClass => {
+      itemClass.forEach(item => {
+        var minPrice = this.checkMinPrice(className, item, minPrice);
+        console.log(item['name'], 'minPrice', minPrice);
+      });
+    });
   }
 
+  checkMinPrice(className, item, minPrice) {
+    var spec = Object.values(item['specify']).filter(spec => spec['speClass'] == '規格');
+    var itemDBAddress = this.userId + '/menuList/' + className + '/' + item['name'];
+    for (var i = 0; i < spec.length; i++) {
+      var now = spec[i]['price'];
+      if (i == 0) {
+        minPrice = spec[0]['price'];
+      } else {
+        if (now < minPrice) {
+          minPrice = now;
+        }
+      }
+      this.afDB.list(itemDBAddress).set('specQuan', spec.length);
+      console.log(spec.length);
+    }
+    if (item['price'] != minPrice) {
+      this.afDB.list(itemDBAddress).set('price', minPrice);
+    }
+    return minPrice;
+  }
 
   addToCart(itemName, specQuan, spec, price) {
     if (specQuan == 1) {
@@ -92,16 +125,28 @@ export class OrderPage implements OnInit {
   }
 
   bagConfirm(spec, price) {
+    var specName = Object.values(spec)[0]['specName'];
     var cartDBAddress = this.userId + '/cart/' + this.storeId + '/itemId';
     var key = this.afDB.list(cartDBAddress).push({
       itemName: this.itemName,
-      spec: spec,
+      spec: specName,
       price: parseInt(price),
       amount: 1
     }).key;
     console.log(key);
     this.afDB.list(cartDBAddress + '/' + key).set('key', key);
+    this.presentToast();
   }
+
+  async presentToast() {
+    const toast = await this.toastController.create({
+      //position: 'middle',      
+      message: '可至購物車「修改、刪除」',
+      duration: 2000
+    });
+    toast.present();
+  }
+
 
   logout() {
     this.afAuth.auth.signOut();
@@ -141,18 +186,8 @@ export class OrderPage implements OnInit {
 
 
   /*
-   showPrice(itemName) {
-    this.dbItemSpecNameList = this.afDB.list('menuList/' + this.className + '/' + itemName + '/specify').valueChanges();
-    this.dbItemSpecNameList.forEach(itemSpecNameList => {
-      for (var i in itemSpecNameList) {
-        var count = 0;
-        for (var j in itemSpecNameList[i]) {
-          count++;
-          this.price = itemSpecNameList[i][j]['price'];
-        }
-      }
-    });
-  }
+  
+  
   
 
     ionViewDidEnter() {

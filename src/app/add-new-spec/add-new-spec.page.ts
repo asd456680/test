@@ -10,6 +10,8 @@ import { ActivatedRoute } from '@angular/router';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
 
+import { ToastController } from '@ionic/angular';
+
 
 @Component({
   selector: 'app-add-new-spec',
@@ -33,7 +35,7 @@ export class AddNewSpecPage implements OnInit {
   cart: Observable<any[]>;
   itemSpeClassList: Observable<any[]>;
   itemSpecNameList: Observable<any[]>;
-  menuList: Observable<any[]>;
+  itemDetail: Observable<any[]>;
 
   itemDBAddress;
 
@@ -49,7 +51,8 @@ export class AddNewSpecPage implements OnInit {
   */
   //================================
 
-  constructor(public navCtrl: NavController, public alertController: AlertController,
+  constructor(public navCtrl: NavController, public toastController: ToastController,
+    public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router) {
 
@@ -67,9 +70,7 @@ export class AddNewSpecPage implements OnInit {
       this.storeId = this.userId;
       this.className = this.route.snapshot.paramMap.get('className');
       this.itemName = this.route.snapshot.paramMap.get('itemName');
-
       this.itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-
       this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
       this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
 
@@ -138,6 +139,16 @@ export class AddNewSpecPage implements OnInit {
     }).key;
     console.log(key);
     this.afDB.list(cartDBAddress + '/' + key).set('key', key);
+    this.presentToast();
+  }
+
+  async presentToast() {
+    const toast = await this.toastController.create({
+      //position: 'middle',      
+      message: '可至購物車「修改、刪除」',
+      duration: 2000
+    });
+    toast.present();
   }
 
 
@@ -167,19 +178,10 @@ export class AddNewSpecPage implements OnInit {
         }, {
           text: '確定',
           handler: data => {
-            this.itemSpecNameList.forEach(specList => {
-              var specQuan = 0;
-              specList.forEach(spec => {
-                specQuan++;
-              });
-              this.afDB.list(this.itemDBAddress).set('specQuan', specQuan);
-              console.log('正確的規格數量', specQuan);
-            });
             this.afDB.list(this.itemDBAddress).set('name', this.itemName);
-            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('price', data.price);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('price', parseInt(data.price));
             this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('speClass', itemSpeClass);
             this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('specName', data.specName);
-            this.setShowPrice(data.price, data.specName);
           }
         }
       ]
@@ -187,49 +189,14 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
-
-  setShowPrice(price, specName) {
-    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
-    this.menuList.forEach(classList => {
-      //classList =>
-      //0: {descript: "", name: "qqq", price: 30, spec: "30", specQuan: 2, …}
-      //1: {name: "ttt", price: "50", spec: "50", specQuan: 2, specify: {…}}
-      classList.forEach(item => {
-        //item =>{descript: "", name: "qqq", price: 30, spec: "30", specQuan: 2, …}
-        console.log('===============================');
-        if (item['name'] == this.itemName) {
-          //console.log("item['specQuan']=", item['specQuan']);
-          if (item['specQuan'] == 0) { //新建商品,此為第一筆,直接加
-            this.afDB.list(this.itemDBAddress).set('price', price);
-            this.afDB.list(this.itemDBAddress).set('spec', specName);
-          } else {
-            var specList = Object.values(item['specify']);
-            var countSpec = 0;
-            specList.forEach(spec => {
-              /* spec =>
-                { price: "30", speClass: "規格", specName: "30" }
-                { price: "50", speClass: "規格", specName: "50" }
-                { price: "60", speClass: "規格", specName: "60" }
-              */
-              if (spec['speClass'] == '規格') {
-                countSpec++;
-                var specPrice = parseInt(spec['price']);
-                var specSpecName = spec['specName'];
-                var showPrice = parseInt(item['price']);
-                if (showPrice > specPrice) {
-                  this.afDB.list(this.itemDBAddress).set('price', specPrice);
-                  this.afDB.list(this.itemDBAddress).set('spec', specSpecName);
-                  console.log(showPrice, '>', specPrice);
-                } else {
-                  console.log(showPrice, '<=', specPrice);
-                }
-                console.log('countSpec', countSpec);
-              }
-            });
-            console.log('================================');
-          }
-        }
+  checkSpecQuan() {
+    this.itemSpecNameList.forEach(specList => {
+      var specQuan = 0;
+      specList.forEach(spec => {
+        specQuan++;
       });
+      console.log('checkSpecQuan', specQuan);
+      this.afDB.list(this.itemDBAddress).set('specQuan', specQuan);
     });
   }
 
