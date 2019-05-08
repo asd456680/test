@@ -5,6 +5,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { CartPage } from './cart.page';
 
+import * as moment from 'moment';
 
 
 const routes: Routes = [

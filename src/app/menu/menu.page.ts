@@ -16,13 +16,13 @@ import { ToastController } from '@ionic/angular';
 
 
 @Component({
-  selector: 'app-order',
-  templateUrl: './order.page.html',
-  styleUrls: ['./order.page.scss'],
+  selector: 'app-menu',
+  templateUrl: './menu.page.html',
+  styleUrls: ['./menu.page.scss'],
 })
 
 
-export class OrderPage implements OnInit {
+export class MenuPage implements OnInit {
 
   className: string;
   itemName: string;

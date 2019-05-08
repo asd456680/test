@@ -20,10 +20,10 @@ import { PickerController } from '@ionic/angular';
 })
 export class AddCustAddressPage implements OnInit {
 
-  city;
+  city='縣/市';
   dist;
-  showCity;
-  showDist;
+  showCity='縣/市';
+  showDist='區';
 
 
   userId;

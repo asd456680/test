@@ -163,7 +163,7 @@ export class AddNewSpecPage implements OnInit {
         },
         {
           name: 'price',
-          type: 'number',
+          type: 'tel',
           placeholder: '價格'
         },
       ],

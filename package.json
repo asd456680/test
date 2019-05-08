@@ -45,6 +45,7 @@
         "emulate": "1.0.2",
         "firebase": "^5.6.0",
         "ion-multi-picker": "^2.1.2",
+        "moment": "^2.24.0",
         "ngx-qrcode2": "0.0.9",
         "rxjs": "6.2.2",
         "rxjs-compat": "^6.3.3",

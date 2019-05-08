@@ -6,7 +6,7 @@ const routes: Routes = [
   { path: 'person', loadChildren: './person/person.module#PersonPageModule' },
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
-  { path: 'order/:userId', loadChildren: './order/order.module#OrderPageModule' },
+  { path: 'menu/:userId', loadChildren: './menu/menu.module#MenuPageModule' },
   { path: 'cart/:userId', loadChildren: './cart/cart.module#CartPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },

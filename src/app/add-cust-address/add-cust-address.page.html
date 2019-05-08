@@ -1,5 +1,6 @@
 <ion-header>
-  <ion-toolbar>
+  <ion-toolbar>    
+    <ion-button fill="clear" size="small" disabled="true"></ion-button>
     <ion-buttons>
       <ion-back-button defaultHref='/addressList'></ion-back-button>
       <ion-title>新增/修改資訊</ion-title>
@@ -10,7 +11,7 @@
 <ion-content padding>
   <ion-item>
     <ion-label>電話</ion-label>
-    <ion-input placeholder="0909321321" [(ngModel)]="phone"></ion-input>
+    <ion-input type="tel" placeholder="0909321321"  [(ngModel)]="phone"></ion-input>
   </ion-item>
   <ion-item>
     <ion-label>姓名</ion-label>
@@ -29,7 +30,7 @@
   </ion-item>
   <ion-item>
     <ion-label>統一編號</ion-label>
-    <ion-input placeholder="1234567" [(ngModel)]="taxID"></ion-input>
+    <ion-input type="tel" placeholder="1234567" [(ngModel)]="taxID"></ion-input>
   </ion-item>
   <ion-item>
     <ion-button fill="outline" color="danger" (click)='saveAddress()'>

@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { TabsPage } from './tabs.page';
 
 
-import { OrderPage } from '../order/order.page';
+import { MenuPage } from '../menu/menu.page';
 import { ReportPage } from '../report/report.page';
 import { PersonPage } from '../person/person.page';
 import { AccountPage } from '../account/account.page';
@@ -17,13 +17,13 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: '/tabs/(order:order)',
+        redirectTo: '/tabs/(menu:menu)',
         pathMatch: 'full',
       },
       {
-        path: 'order',
-        outlet: 'order',
-        component: OrderPage
+        path: 'menu',
+        outlet: 'menu',
+        component: MenuPage
       },
       {
         path: 'report',
@@ -44,7 +44,7 @@ const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: '/tabs/(order:order)',
+    redirectTo: '/tabs/(menu:menu)',
     pathMatch: 'full'
   }
 ];

@@ -1,9 +1,44 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>checkOut</ion-title>
+    <ion-button fill="clear" size="small" disabled="true"></ion-button>
+    <ion-buttons>
+      <ion-back-button defaultHref='/cart/{{userId}}'></ion-back-button>
+      <div *ngFor="let detail of cart | async">
+        <ion-title>{{detail.mealStyle}}</ion-title>
+      </div>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content padding>
+  <ion-item>
+    <ion-label>收入</ion-label>
+    <ion-input type='tel' [(ngModel)]="income" (ionChange)="incomeChange()"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label>找零　{{change}}</ion-label>
+  </ion-item>
 
+  <ion-item>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>訂單訊息</ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-label>發票列印</ion-label>
+    <ion-toggle color='success' [(ngModel)]="printInvoice" checked></ion-toggle>
+  </ion-item>
 </ion-content>
+
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons>
+      <!-- <ion-button (click)='bagConfirm()' href='/order/{{this.userId}}'>-->
+      <ion-button (click)='pay()'>
+        送出訂單
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

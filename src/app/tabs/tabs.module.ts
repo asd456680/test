@@ -9,7 +9,7 @@ import { TabsPageRoutingModule } from './tabs.router.module';
 import { TabsPage } from './tabs.page';
 
 
-import { OrderPageModule } from '../order/order.module';
+import { MenuPageModule } from '../menu/menu.module';
 import { ReportPageModule } from '../report/report.module';
 import { PersonPageModule } from '../person/person.module';
 import { AccountPageModule } from '../account/account.module';
@@ -23,7 +23,7 @@ import { AccountPageModule } from '../account/account.module';
     CommonModule,
     FormsModule,
     TabsPageRoutingModule,
-    OrderPageModule, 
+    MenuPageModule, 
     ReportPageModule,
     PersonPageModule,
     AccountPageModule,
