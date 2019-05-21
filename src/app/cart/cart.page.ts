@@ -10,6 +10,9 @@ import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { PickerController } from '@ionic/angular';
 
+import * as moment from 'moment';
+
+
 
 @Component({
   selector: 'app-cart',
@@ -19,8 +22,9 @@ import { PickerController } from '@ionic/angular';
 export class CartPage implements OnInit {
 
   userId: string;
-  nowDate: string = new Date().toISOString();
-  date;
+  nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+  //nowDate=new Date().toISOString();
+
   cartTotal: number = 0;
   storeId;
 
@@ -28,15 +32,18 @@ export class CartPage implements OnInit {
   cartId: Observable<any[]>;
   custDetail: Observable<any[]>;
 
-  payment;
-  showPayment;
-  cartDBAddress;
+
+  DBcart_store;
+
+
   phone;
   name;
-  mealStyle = 'stayIn';
+  mealStyle = '內用';
   ShowGoToPay = '下一步';
-  member;
   table;
+
+  adults;
+  kids;
 
 
   constructor(public navCtrl: NavController, public alertController: AlertController,
@@ -55,30 +62,22 @@ export class CartPage implements OnInit {
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
       this.storeId = this.userId;
-      this.cartDBAddress = this.userId + '/cart/' + this.storeId;
-      this.cart = this.afDB.list(this.cartDBAddress).valueChanges();
-      this.cartId = this.afDB.list(this.cartDBAddress + '/itemId').valueChanges();
+      this.DBcart_store = this.userId + '/cart/' + this.storeId;
+      this.cart = this.afDB.list(this.DBcart_store).valueChanges();
+      this.cartId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
       this.cart.forEach(cart => {
-        cart.forEach(detail => {
-          if (detail.hasOwnProperty('phone')) {
-            this.phone = detail.phone;
-            this.name = detail.name;
+        cart.forEach(other => {
+          if (other.hasOwnProperty('phone')) {
+            this.phone = other.phone;
+            this.name = other.name;
           }
         });
       });
+      this.setDateTime(this.nowDate);
       this.sumUpTotal();
-      console.log(this.nowDate);
     });
     console.log('ngOnInit');
-    this.payment = this.showPayment;
-
   }
-
-  hasProp(custAddress) {
-    return custAddress.hasOwnProperty('phone');
-  }
-
-
 
   sumUpTotal() {
     this.cartId.forEach(itemId => {
@@ -97,7 +96,7 @@ export class CartPage implements OnInit {
   addAmount(itemId, amount, total) {
     console.log('addAmount');
     amount++;
-    this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
+    this.afDB.list(this.DBcart_store + '/itemId/' + itemId).set('amount', amount);
     this.cartTotal = this.cartTotal + total;
   }
 
@@ -105,16 +104,16 @@ export class CartPage implements OnInit {
     console.log('rmAmount');
     if (amount > 1) {
       amount--;
-      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).set('amount', amount);
+      this.afDB.list(this.DBcart_store + '/itemId/' + itemId).set('amount', amount);
     } else {
-      this.afDB.list(this.cartDBAddress + '/itemId/' + itemId).remove();
+      this.afDB.list(this.DBcart_store + '/itemId/' + itemId).remove();
     }
     this.cartTotal = this.cartTotal - total;
   }
 
   clear() {
     console.log('clear');
-    this.afDB.list(this.cartDBAddress + '/itemId').remove();
+    this.afDB.list(this.DBcart_store + '/itemId').remove();
   }
 
   goToAddressList() {
@@ -122,86 +121,87 @@ export class CartPage implements OnInit {
     this.router.navigateByUrl('/addressList');
   }
 
-  goToPay() {
-    console.log('goToPay');
-    if (!this.payment) {
-      console.log('未選擇付款方式');
-    } else {
-      var payment = this.payment;
-      this.afDB.list(this.cartDBAddress + '/detail').set('mealStyle', this.mealStyle);
-      this.afDB.list(this.cartDBAddress + '/detail').set('dateTime', this.nowDate);
-
-      if (this.mealStyle == 'stayIn') {
-        this.afDB.list(this.cartDBAddress + '/detail').set('table', this.table);
-      }
-
-      if (this.mealStyle == 'reserve') {
-        this.afDB.list(this.cartDBAddress + '/detail').set('member', this.member);
-      } else {
-        this.afDB.list(this.cartDBAddress + '/detail').set('payment', payment);
-      }
-
-      this.payment = "";
-      console.log(this.payment);
-      this.router.navigateByUrl('/checkOut');
-    }
-  }
-
   changeMeal(mealStyle) {
-    if (mealStyle == 'stayIn') {
-
-    } else if (mealStyle == 'toGo') {
-
-    } else if (mealStyle == 'delivery') {
-
-    } else if (mealStyle == 'reserve') {
-      this.ShowGoToPay = '完成訂位';
+    if (mealStyle == '排隊') {
+      this.ShowGoToPay = '保存菜單';
     } else {
-      this.ShowGoToPay = '下一步';
+      this.ShowGoToPay = '結帳';
     }
     this.mealStyle = mealStyle;
     this.ngOnInit();
   }
 
+  setDateTime(nowDate) {
+    //nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+    var t = nowDate.indexOf('T');
+    var year = nowDate.substring(0, 4);
+    var mon = nowDate.substring(5, 7);
+    var date = nowDate.substring(8, t);
+    var time = nowDate.substring(t + 1, t + 9);
 
-  async choosePayment() {
-    var cash = '現金';
-    var card = '信用卡';
-    var unpaid = '未付款';
-    const picker = await this.pickerCtrl.create({
-      columns: [
-        {
-          name: 'payment',
-          options: [
-            {
-              text: cash,
-              value: cash,
-            }, {
-              text: card,
-              value: card
-            }, {
-              text: unpaid,
-              value: unpaid
-            }
-          ]
-        },
-      ], buttons: [{
-        text: 'Done',
-        handler: data => {
-
-          this.updatePayment(data['payment'].value);
-        }
-      }]
-    });
-    await picker.present();
+    console.log(year, mon, date, time);
+    this.afDB.list(this.DBcart_store).set('date', year + '/' + mon + '/' + date);
+    this.afDB.list(this.DBcart_store).set('time', time);
   }
 
-  updatePayment(value) {
-    this.showPayment = value;
-    console.log(this.showPayment);
-    this.payment = value;
-    console.log('choosePayment', this.payment);
-    this.ngOnInit();
+  goToPay() {
+    if (!this.phone) {
+      console.log('客戶資訊沒東西');
+    } else {
+      this.setDateTime(this.nowDate);
+
+      if (this.mealStyle == '內用') {
+        this.mealStyle = '內用';
+        this.afDB.list(this.DBcart_store + '/other').set('table', this.table);
+      } else if (this.mealStyle == '排隊') {
+        this.mealStyle = '排隊';
+      } else if (this.mealStyle == '外帶') {
+        this.mealStyle = '外帶';
+      } else if (this.mealStyle == '外送') {
+        this.mealStyle = '外送';
+      }
+      this.afDB.list(this.DBcart_store + '/other').set('mealStyle', this.mealStyle);
+      this.router.navigateByUrl('/checkOut');
+    }
+  }
+
+  async chooseMember() {
+    const alert = await this.alertController.create({
+      header: '輸入訂位人數',
+      inputs: [
+        {
+          name: 'adults',
+          type: 'tel',
+          placeholder: '大人'
+        },
+        {
+          name: 'kids',
+          type: 'tel',
+          placeholder: '小孩'
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.afDB.list(this.DBcart_store + '/other/member').set('adults', data['adults']);
+            if (!data['kids']) {
+              data['kids'] = 0;
+            } this.afDB.list(this.DBcart_store + '/other/member').set('kids', data['kids']);
+            this.adults = data['adults'];
+            this.kids = data['kids'];
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
 

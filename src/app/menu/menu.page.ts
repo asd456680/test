@@ -29,7 +29,6 @@ export class MenuPage implements OnInit {
   price: number;
   userId: string;
   storeId;
-  list = [];
   bag = [];
 
   menuClass: Observable<any[]>;
@@ -42,17 +41,17 @@ export class MenuPage implements OnInit {
     private router: Router, private route: ActivatedRoute) { }
 
   doRefresh(event) {
-    this.list = [];
     console.log('Begin async operation');
     setTimeout(() => {
+      this.showList(this.className);
       this.ngOnInit();
       console.log('Async operation has ended');
       event.target.complete();
-    }, 2000);
+    }, 500);
   }
 
   ngOnInit() {
-    //this.router.navigateByUrl('/order/asd456680');
+    //this.router.navigateByUrl('/menu/asd456680');
     this.afAuth.authState.subscribe((data) => {
       if (!data) {
         this.router.navigateByUrl('/login');
@@ -64,7 +63,7 @@ export class MenuPage implements OnInit {
         this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
         this.menuClass.forEach(className => {
           this.className = className[0];
-          console.log(this.className);
+          console.log('預設', this.className);
           this.showList(this.className);
         });
         console.log(this.userId);
@@ -76,14 +75,9 @@ export class MenuPage implements OnInit {
     this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
     this.storeId = this.userId;
     */
-    this.list = [];
-
-
   }
 
   showList(className) {
-    console.log(className);
-    this.list = [];
     this.className = className;
     this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
     this.menuList.forEach(itemClass => {
@@ -147,10 +141,6 @@ export class MenuPage implements OnInit {
     toast.present();
   }
 
-
-  logout() {
-    this.afAuth.auth.signOut();
-  }
 
 
   addClass() {

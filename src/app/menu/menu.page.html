@@ -1,21 +1,19 @@
 <ion-header>
   <ion-toolbar>    
-    <ion-button fill="clear" size="small" disabled="true"></ion-button>
+    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
     <ion-buttons>
       <ion-toggle color="kiwi"></ion-toggle>
       <ion-label>線上接單</ion-label>
       <ion-title>銷售</ion-title>
-      <!--<ion-button slot="end" name="star" href="/orders">   orders   </ion-button>-->
+      <!--<ion-button slot="end" name="star" href="/menus">   menus   </ion-button>-->
       <ion-button (click)="setting()">設定</ion-button>
-      <ion-button (click)="logout()">登出</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中....">
-    </ion-refresher-content>
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中...."></ion-refresher-content>
   </ion-refresher>
 
   <main>
@@ -64,7 +62,7 @@
     </ion-buttons>
     <!--
     <ion-buttons>
-      <ion-button fill="clear" href="/order/asd456680">
+      <ion-button fill="clear" href="/menu/asd456680">
         <ion-icon name="ios-laptop"></ion-icon>
       </ion-button>
       <ion-button fill="clear" href="/login">

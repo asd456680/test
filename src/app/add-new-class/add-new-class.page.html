@@ -1,9 +1,9 @@
 <ion-header>
-  <ion-toolbar>    <ion-button fill="clear" size="small" disabled="true"></ion-button>
+  <ion-toolbar>    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
 
     <ion-title>新增分類</ion-title>
-      <!--<ion-back-button defaultHref="/order/{{this.userId}}"></ion-back-button>-->
-      <ion-back-button href='/tabs/(order:order)'></ion-back-button>
+      <!--<ion-back-button defaultHref="/menu/{{this.userId}}"></ion-back-button>-->
+      <ion-back-button href='/tabs/(menu:menu)'></ion-back-button>
   </ion-toolbar>
 </ion-header>
 
@@ -34,7 +34,7 @@
     <ion-buttons slot="secondary">
 
       <ion-button (click)="saveClass()" color="danger" fill="outline"> 保存 </ion-button>
-      <!--<ion-button (click)="deleteClass()" href="/tabs/(order:order)" color="danger"> 刪除 </ion-button>-->
+      <!--<ion-button (click)="deleteClass()" href="/tabs/(menu:menu)" color="danger"> 刪除 </ion-button>-->
     </ion-buttons>
 
   </ion-toolbar>

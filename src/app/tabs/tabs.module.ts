@@ -13,6 +13,7 @@ import { MenuPageModule } from '../menu/menu.module';
 import { ReportPageModule } from '../report/report.module';
 import { PersonPageModule } from '../person/person.module';
 import { AccountPageModule } from '../account/account.module';
+import { OrderListPageModule } from '../order-list/order-list.module';
 
 
 
@@ -27,6 +28,7 @@ import { AccountPageModule } from '../account/account.module';
     ReportPageModule,
     PersonPageModule,
     AccountPageModule,
+    OrderListPageModule
   ],
   declarations: [TabsPage]
 })

@@ -2,15 +2,17 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
+import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
 
-import { ToastController } from '@ionic/angular';
+
 
 
 @Component({
@@ -51,8 +53,8 @@ export class AddNewSpecPage implements OnInit {
   */
   //================================
 
-  constructor(public navCtrl: NavController, public toastController: ToastController,
-    public alertController: AlertController,
+  constructor(public navCtrl: NavController, 
+    public toastController: ToastController,public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router) {
 
@@ -118,7 +120,6 @@ export class AddNewSpecPage implements OnInit {
     //this.bagConfirm();
   }
 
-
   bagConfirm() {
     var cartDBAddress = this.userId + '/cart/' + this.storeId + '/itemId';
     var cartSpec = "";
@@ -152,9 +153,106 @@ export class AddNewSpecPage implements OnInit {
   }
 
 
+  async editSpeClass(itemSpeClass) {
+    var oldSpeClass = itemSpeClass;
+    console.log('pressSpec', itemSpeClass);
+    const alert = await this.alertController.create({
+      header: '修改規格名稱',
+      inputs: [
+        {
+          name: 'speClass',
+          type: 'text',
+          value:itemSpeClass
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('取消');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.afDB.list(this.itemDBAddress + '/speClass/' + oldSpeClass).remove();
+            this.afDB.list(this.itemDBAddress + '/speClass').set(data.speClass, data.speClass);
+            this.itemSpecNameList.forEach(specItem => {
+              for (var i = 0; i < specItem.length; i++) {
+                var spec = specItem[i];
+                if (spec['speClass'] == itemSpeClass) {
+                  this.afDB.list(this.itemDBAddress + '/specify/' + spec['specName']).set('speClass', data.speClass);
+                }
+              }
+              itemSpeClass = '';
+              this.ngOnInit();
+            });
+          }
+        }, {
+          text: '刪除',
+          cssClass: 'secondary',
+          handler: () => {
+            this.afDB.list(this.itemDBAddress + '/speClass/' + oldSpeClass).remove();
+            console.log('刪除');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async editSpec(specItem) {
+    var oldSpec = specItem;
+    const alert = await this.alertController.create({
+      header: '修改細項',
+      inputs: [
+        {
+          name: 'specName',
+          type: 'text',
+          placeholder: '大杯',
+          value: specItem['specName']
+        },
+        {
+          name: 'price',
+          type: 'tel',
+          placeholder: '價格',
+          value: specItem['price']
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.afDB.list(this.itemDBAddress + '/specify/' + oldSpec['specName']).remove();
+            this.afDB.list(this.itemDBAddress).set('name', this.itemName);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('price', parseInt(data.price));
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('speClass', specItem['speClass']);
+            this.afDB.list(this.itemDBAddress + '/specify/' + data.specName).set('specName', data.specName);
+          }
+        }, {
+          text: '刪除',
+          cssClass: 'secondary',
+          handler: () => {
+            this.afDB.list(this.itemDBAddress + '/specify/' + oldSpec['specName']).remove();
+            console.log('刪除');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   async addSpec(itemSpeClass) {
     const alert = await this.alertController.create({
-      header: '新增規格',
+      header: '新增細項',
       inputs: [
         {
           name: 'specName',
@@ -189,20 +287,9 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
-  checkSpecQuan() {
-    this.itemSpecNameList.forEach(specList => {
-      var specQuan = 0;
-      specList.forEach(spec => {
-        specQuan++;
-      });
-      console.log('checkSpecQuan', specQuan);
-      this.afDB.list(this.itemDBAddress).set('specQuan', specQuan);
-    });
-  }
-
   async addSpeClass() {
     const alert = await this.alertController.create({
-      header: '新增規格',
+      header: '新增其他規格',
       inputs: [
         {
           name: 'speClass',
@@ -229,6 +316,17 @@ export class AddNewSpecPage implements OnInit {
       ]
     });
     await alert.present();
+  }
+
+  checkSpecQuan() {
+    this.itemSpecNameList.forEach(specList => {
+      var specQuan = 0;
+      specList.forEach(spec => {
+        specQuan++;
+      });
+      console.log('checkSpecQuan', specQuan);
+      this.afDB.list(this.itemDBAddress).set('specQuan', specQuan);
+    });
   }
 
 
@@ -267,13 +365,13 @@ export class AddNewSpecPage implements OnInit {
       }
     });
   }
-  doRefresh(event) {
+
+ */  
+doRefresh(event) {
     console.log('Begin async operation');
-    this.showSpec();
     setTimeout(() => {
       console.log('Async operation has ended');
       event.target.complete();
     }, 2000);
   }
- */
 }

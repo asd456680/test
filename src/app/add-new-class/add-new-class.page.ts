@@ -60,8 +60,8 @@ export class AddNewClassPage implements OnInit {
             error => console.log("已存在此分類")
           );
           alert("已成功新增，正在前往「菜單頁」");
-          this.router.navigateByUrl('/tabs/(order:order)');
-          console.log('saveClass and goToOrder');
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+          console.log('saveClass and goToMenu');
         }
         count += 1;
         console.log("count: ", count);

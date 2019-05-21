@@ -1,19 +1,23 @@
 <ion-tabs>
 
-  <ion-tab label="Menu" icon="ios-laptop" href="/tabs/(menu:menu)">
+  <ion-tab label="Menu" icon="ios-book" href="/tabs/(menu:menu)">
     <ion-router-outlet name="menu"></ion-router-outlet>
   </ion-tab>
 
-  <ion-tab label="Login" icon="md-pie" href="/tabs/(person:person)">
+  <ion-tab label="orderList" icon="ios-laptop" href="/tabs/(orderList:orderList)">
+    <ion-router-outlet name="orderList"></ion-router-outlet>
+  </ion-tab>
+
+  <ion-tab label="report" icon="md-pie" href="/tabs/(report:report)">
     <ion-router-outlet name="report"></ion-router-outlet>
   </ion-tab>
 
-  <ion-tab label="report" icon="contacts" href="/tabs/(report:report)">
+  <ion-tab label="person" icon="contacts" href="/tabs/(person:person)">
     <ion-router-outlet name="person"></ion-router-outlet>
   </ion-tab>
 
   <ion-tab label="Account" icon="ios-information-circle-outline" href="/tabs/(account:account)">
     <ion-router-outlet name="account"></ion-router-outlet>
   </ion-tab>
-  
+
 </ion-tabs>

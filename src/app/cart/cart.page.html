@@ -1,30 +1,27 @@
 <ion-header>
   <ion-toolbar>
-    <ion-button fill="clear" size="small" disabled="true"></ion-button>
+    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
     <ion-buttons>
-      <ion-back-button defaultHref='/tabs/(order:order)'></ion-back-button>
+      <ion-back-button defaultHref='/tabs/(menu:menu)'></ion-back-button>
       <ion-title>購物車</ion-title>
     </ion-buttons>
-    <ion-button size="small" (click)="changeMeal('stayIn')">內用</ion-button>
-    <ion-button size="small" (click)="changeMeal('toGo')">自取</ion-button>
-    <ion-button size="small" (click)="changeMeal('delivery')">外送</ion-button>
-    <ion-button size="small" (click)="changeMeal('reserve')">訂位</ion-button>
-    {{mealStyle}}
+
   </ion-toolbar>
 </ion-header>
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中...."></ion-refresher-content>
   </ion-refresher>
+  <ion-button size="small" fill="outline" (click)="changeMeal('內用')">內用</ion-button>
+  <ion-button size="small" fill="outline" (click)="changeMeal('自取')">自取</ion-button>
+  <ion-button size="small" fill="outline" (click)="changeMeal('外送')">外送</ion-button>
+  <ion-button size="small" fill="outline" (click)="changeMeal('排隊')">排隊</ion-button>
+  {{mealStyle}}
   <!--=====================================內用===========================================-->
-  <div id="info" *ngIf="mealStyle=='stayIn'">
+  <div id="info" *ngIf="mealStyle=='內用'">
     <ion-item>
       <ion-label>內用桌號：</ion-label>
       <ion-input placeholder="5" [(ngModel)]="table"></ion-input>
-    </ion-item>
-    <ion-item (click)="choosePayment()">
-      <ion-label>付款方式：{{payment}}</ion-label>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
     </ion-item>
     <ion-item (click)="goToAddressList()">
       <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
@@ -32,14 +29,10 @@
     </ion-item>
   </div>
   <!--=====================================自取/外送===========================================-->
-  <div id="info" *ngIf="mealStyle=='toGo' || mealStyle=='delivery'">
+  <div id="info" *ngIf="mealStyle=='自取' || mealStyle=='外送'">
     <ion-item>
       <ion-label>出餐時間：</ion-label>
-      <ion-datetime display-format="MMM DD, HH:mm" [(ngModel)]="nowDate" minuteValues="0,15,30,45"></ion-datetime>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
-    </ion-item>
-    <ion-item (click)="choosePayment()">
-      <ion-label>付款方式： {{payment}}</ion-label>
+      <ion-datetime display-format="MM月DD日, HH:mm" [(ngModel)]="nowDate" minuteValues="0,15,30,45"></ion-datetime>
       <ion-icon name="ios-arrow-forward"></ion-icon>
     </ion-item>
     <ion-item (click)="goToAddressList()">
@@ -48,15 +41,10 @@
     </ion-item>
   </div>
   <!--=====================================訂位===========================================-->
-  <div id="info" *ngIf="mealStyle=='reserve'">
-    <ion-item>
-      <ion-label>訂位日期：</ion-label>
-      <ion-datetime display-format="MMM DD, HH:mm" [(ngModel)]="nowDate" minuteValues="0,15,30,45"></ion-datetime>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
-    </ion-item>
-    <ion-item>
+  <div id="info" *ngIf="mealStyle=='排隊'">
+    <ion-item (click)='chooseMember()'>
       <ion-label>訂位人數：</ion-label>
-      <ion-input placeholder="5" type="tel" [(ngModel)]="member"></ion-input>
+      {{adults}}位大人,{{kids}}位小孩
     </ion-item>
     <ion-item (click)="goToAddressList()">
       <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
@@ -69,7 +57,7 @@
   <ion-button fill="clear" id="trash" (click)="clear()">清空
     <ion-icon name="ios-trash" size="large"></ion-icon>
   </ion-button>
-  <div id="detail">
+  <div id="itemDetail">
     <ion-item id="spec" *ngFor="let itemId of cartId | async">
       <ion-label>{{itemId.itemName}} ({{itemId.spec}})</ion-label>
       <ion-note slot="end" color="dark" id="amount">
@@ -80,44 +68,16 @@
       </ion-note>
     </ion-item>
   </div>
-  <div id="redbg"></div>
-  <!--=====================================內用===========================================-->
-  <div *ngIf="mealStyle=='stayIn'">
-    <ion-item>
-      <ion-label>服務費：10％</ion-label>
-    </ion-item>
-  </div>
-  <!--=====================================自取===========================================-->
-  <div *ngIf="mealStyle=='toGo'">
-
-  </div>
-  <!--=====================================外送===========================================-->
-  <div *ngIf="mealStyle=='delivery'">
-    <ion-item>
-      <ion-label>外送：30 元</ion-label>
-    </ion-item>
-  </div>
-  <!--=====================================訂位===========================================-->
-  <div *ngIf="mealStyle=='reserve'">
-    <ion-item>
-      <ion-label>服務費：10％</ion-label>
-    </ion-item>
-  </div>
-  <!--===================================================================================-->
-  <ion-item>
-    <ion-label>總額：{{cartTotal}}</ion-label>
-  </ion-item>
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
     總額 ＄ {{cartTotal}}
     <ion-buttons slot="end">
-      <!-- <ion-button (click)='bagConfirm()' href='/order/{{this.userId}}'>-->
-        <ion-button (click)='goToPay()'>
-          {{ShowGoToPay}}
-        </ion-button>
-
+      <!-- <ion-button (click)='bagConfirm()' href='/menu/{{this.userId}}'>-->
+      <ion-button (click)='goToPay()'>
+        {{ShowGoToPay}}
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-footer>

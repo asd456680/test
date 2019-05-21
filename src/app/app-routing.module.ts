@@ -15,7 +15,8 @@ const routes: Routes = [
   { path: 'register', loadChildren: './register/register.module#RegisterPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
   { path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
-  { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' }
+  { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
+  { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

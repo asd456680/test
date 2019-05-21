@@ -25,7 +25,7 @@ export class LoginPage implements OnInit {
         console.log('goToLogin');
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
-        this.router.navigateByUrl('/tabs/(order:order)');
+        this.router.navigateByUrl('/tabs/(menu:menu)');
       }
       else {
         this.userId = '未登入';
@@ -36,7 +36,7 @@ export class LoginPage implements OnInit {
 
   login() {
     this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
-      .then(() => this.router.navigateByUrl('/tabs/(order:order)'))
+      .then(() => this.router.navigateByUrl('/tabs/(menu:menu)'))
       .catch(function (error) {
         var errorCode = error.code;
         var errorMessage = error.message;

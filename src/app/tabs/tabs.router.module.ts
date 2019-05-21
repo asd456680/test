@@ -8,6 +8,7 @@ import { MenuPage } from '../menu/menu.page';
 import { ReportPage } from '../report/report.page';
 import { PersonPage } from '../person/person.page';
 import { AccountPage } from '../account/account.page';
+import { OrderListPage } from '../order-list/order-list.page';
 
 
 const routes: Routes = [
@@ -24,6 +25,11 @@ const routes: Routes = [
         path: 'menu',
         outlet: 'menu',
         component: MenuPage
+      },
+      {
+        path: 'orderList',
+        outlet: 'orderList',
+        component: OrderListPage
       },
       {
         path: 'report',
@@ -53,4 +59,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class TabsPageRoutingModule {}
+export class TabsPageRoutingModule { }

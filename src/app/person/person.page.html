@@ -1,9 +1,41 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>person</ion-title>
+    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
+    <ion-title>按鈕測試</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content padding>
-12312312321321312
+        <ion-button (click)="logout()">登出</ion-button>
+
+  <ion-button (press)="press()">
+    長按
+  </ion-button>
+
+  <ion-button (tap)="tap()">
+    click
+  </ion-button>
+
+  <ion-label (pan)="pan()">
+    滑動多次
+  </ion-label>
+
+  <ion-label (swipe)="swipe()">
+    滑動一次
+  </ion-label>
+
+
+  <div (rotate)="rotate()">
+    旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉 旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉 旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉 旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉旋轉
+
+  </div>
+
+  <div (pinch)="pinch()">
+    縮小縮小縮小縮小縮小縮小縮小縮小縮小縮小 縮小縮小縮小縮小縮小縮小縮小縮小縮小縮小 縮小縮小縮小縮小縮小縮小縮小縮小縮小縮小 縮小縮小縮小縮小縮小縮小縮小縮小縮小縮小 縮小縮小縮小縮小縮小縮小縮小縮小縮小縮小
+  </div>
+
+    <ion-button (press)="press()" (click)="tap()">
+    長按
+  </ion-button>
+
 </ion-content>

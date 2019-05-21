@@ -25,7 +25,7 @@ export class AddressListPage implements OnInit {
 
   userId;
   storeId;
-  cartDBAddress;
+  DBcustDetail;
   custDetail: Observable<any[]>;
   custPhone: Observable<any[]>;
 
@@ -52,8 +52,8 @@ export class AddressListPage implements OnInit {
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
       this.storeId = this.userId;
-      this.cartDBAddress = this.userId + '/custDetail';
-      this.custDetail = this.afDB.list(this.cartDBAddress).valueChanges();
+      this.DBcustDetail = this.userId + '/custDetail';
+      this.custDetail = this.afDB.list(this.DBcustDetail).valueChanges();
     });
     this.showCustItem = this.custItems;
   }
@@ -83,7 +83,7 @@ export class AddressListPage implements OnInit {
   }
 
   chooseAddess(itemDetail) {
-    this.afDB.list(this.userId + '/cart/' + this.storeId).set('custAddress', itemDetail);
+    this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
     this.router.navigateByUrl('/cart/' + this.userId);
   }
 

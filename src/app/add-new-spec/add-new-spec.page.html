@@ -1,13 +1,11 @@
 <ion-header>
-  <ion-toolbar>    <ion-button fill="clear" size="small" disabled="true"></ion-button>
-
-    <ion-buttons slot="start">
+  <ion-toolbar>
+    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
+    <ion-buttons>
       <ion-back-button defaultHref="/addNewProduct/{{this.className}}"></ion-back-button>
-    </ion-buttons>
-    <ion-title>商品規格</ion-title>
-    <ion-buttons slot="end">
-      <!--<ion-button href='/order/{{this.userId}}'>-->
-      <ion-button href='/tabs/(order:order)'>
+      <ion-title>{{itemName}}</ion-title>
+      <!--<ion-button href='/menu/{{this.userId}}'>-->
+      <ion-button href='/tabs/(menu:menu)'>
         <ion-icon name="ios-close" slot="icon-only" size='large'></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -19,15 +17,13 @@
     <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中....">
     </ion-refresher-content>
   </ion-refresher>
-  <ion-label>{{itemName}}</ion-label>
   <!--===============================-->
   <div>
     <ion-label color="danger">規格</ion-label>
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList| async">
         <div *ngIf="itemSpec.speClass=='規格'">
-          <ion-button #first ion-button color="light" (click)="addToBag(itemSpec,first)">
-            <!-- [ngClass]="getClass(first)"-->
+          <ion-button #first ion-button color="light" (press)="editSpec(itemSpec)" (click)="addToBag(itemSpec,first)">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
@@ -39,11 +35,14 @@
   </div>
   <!--==================================-->
   <div *ngFor="let itemSpeClass of itemSpeClassList | async">
-    <ion-label color="danger">{{itemSpeClass}}</ion-label>
+    <ion-label color="danger" (press)="editSpeClass(itemSpeClass)">
+      {{itemSpeClass}}
+      <ion-icon name="create"></ion-icon>
+    </ion-label>
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass==itemSpeClass">
-          <ion-button #sencond ion-button color="light" (click)="addToBag(itemSpec,sencond)">
+          <ion-button #sencond ion-button color="light" (press)="editSpec(itemSpec)" (click)="addToBag(itemSpec,sencond)">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
@@ -54,7 +53,7 @@
     </ion-item>
   </div>
   <ion-button (click)="addSpeClass()" color="danger" class="listItem">
-    <ion-icon name="ios-add"></ion-icon>新增分類
+    <ion-icon name="ios-add"></ion-icon>其他規格
   </ion-button>
   <div>{{bag}}</div>
 </ion-content>
@@ -62,10 +61,10 @@
 <ion-footer>
   <ion-toolbar>
     <ion-buttons slot="end">
-      <!--<ion-button (click)='bagConfirm()' href='/order/{{this.userId}}'>
+      <!--<ion-button (click)='bagConfirm()' href='/menu/{{this.userId}}'>
         送出
       </ion-button>-->
-      <ion-button (click)='bagConfirm()' href='/tabs/(order:order)'>
+      <ion-button (click)='bagConfirm()' href='/tabs/(menu:menu)'>
         送出
       </ion-button>
     </ion-buttons>

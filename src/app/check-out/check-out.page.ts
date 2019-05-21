@@ -9,23 +9,26 @@ import { ActivatedRoute } from '@angular/router';
 import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { PickerController } from '@ionic/angular';
+
 @Component({
   selector: 'app-check-out',
   templateUrl: './check-out.page.html',
   styleUrls: ['./check-out.page.scss'],
 })
-export class CheckOutPage implements OnInit {
 
+export class CheckOutPage implements OnInit {
   userId: string;
   nowDate: String = new Date().toISOString();
   cartTotal: number = 0;
   storeId;
 
-
   cart: Observable<any[]>;
   cartId: Observable<any[]>;
   custDetail: Observable<any[]>;
-  cartDBAddress;
+  DBcart_store;
+  cart_store: Observable<any[]>;
+
+  payment = 'cash';
 
   change;
   income;
@@ -46,16 +49,16 @@ export class CheckOutPage implements OnInit {
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
       this.storeId = this.userId;
+      this.cart = this.afDB.list(this.userId + '/cart').valueChanges();
 
 
-
-      this.cartDBAddress = this.userId + '/cart/' + this.storeId;
-      this.cart = this.afDB.list(this.cartDBAddress).valueChanges();
-      this.cartId = this.afDB.list(this.cartDBAddress + '/itemId').valueChanges();
-
+      this.DBcart_store = this.userId + '/cart/' + this.storeId;
+      this.cart_store = this.afDB.list(this.DBcart_store).valueChanges();
+      this.cartId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
       this.sumUpTotal();
-    });
 
+
+    });
   }
 
   sumUpTotal() {
@@ -78,37 +81,85 @@ export class CheckOutPage implements OnInit {
     this.change = this.income - this.cartTotal;
   }
 
-
-  pay() {
-    var custAddress, itemId, detail;
-    this.cart.forEach(element => {
-      console.log(element);
-      for (var i = 0; i < element.length; i++) {
-        if (element[i].hasOwnProperty('phone')) {
-          custAddress = element[i];
-        } else if (element[i].hasOwnProperty('mealStyle')) {
-          detail = element[i];
-        } else {
-          itemId = element[i];
-        }
-        console.log(custAddress, itemId, detail);
-      }
-      var key = this.afDB.list(this.userId + '/saveOrder').push({
-        custAddress: custAddress,
-        itemId: itemId,
-        detail: detail
-      }).key;
-      console.log(key);
-      // this.afDB.list(this.userId + '/cart/' + this.storeId).set('payment', payment);
-      this.afDB.list(this.userId + '/saveOrder/' + key).set('key', key);
-      this.afDB.list(this.userId + '/saveOrder/' + key).set('storeId', this.storeId);
-      this.afDB.list(this.userId + '/cart/' + this.storeId).remove();
-
-      this.router.navigateByUrl('/tabs/(order:order)');
-    });
-
-
-
+  changePay(payment) {
+    this.payment = payment;
+    console.log(this.payment, payment);
+    this.ngOnInit();
   }
 
+  dateFormat(nowDate) {
+    //format('YYYY-MM-DDTHH:mm:ss');
+    var year = nowDate.substring(0, 4);
+    var mon = nowDate.substring(5, 7);
+    var date = nowDate.substring(8);
+    console.log(year, mon, date);
+
+    var format = {};
+    format['year'] = year;
+    format['mon'] = mon;
+    format['date'] = date;
+
+    console.log(format['year'], format['mon'], format['date']);
+    return format;
+  }
+
+  pay() {
+    var storeId = this.storeId;
+    this.afDB.list(this.DBcart_store + '/other').set('payment', this.payment);
+
+    this.cart.forEach(element => {
+      var detail = Object.values(element)[0];// 0: {address: {…}, itemId: {…}, other: {…}}
+      console.log('pay', detail);
+      var format = this.dateFormat(detail['date']);
+      var DBorderList = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + format['date'];
+      
+      var key = this.afDB.list(DBorderList).push({
+        address: detail['address'],
+        itemId: detail['itemId'],
+        other: detail['other']
+      }).key;
+
+      this.afDB.list(DBorderList + '/' + key).set('key', key);
+      this.afDB.list(DBorderList + '/' + key).set('year', format['year']);
+      this.afDB.list(DBorderList + '/' + key).set('monDate', format['mon'] + '/' + format['date']);
+      this.afDB.list(DBorderList + '/' + key).set('storeId', this.storeId);
+      this.afDB.list(DBorderList + '/' + key).set('status', 'newOrder');
+      
+      DBorderList = '';
+      this.afDB.list(this.DBcart_store).remove();
+    });
+  }
+
+
+  /*
+    
+    pay() {
+      console.log('pay()');
+      var address, itemId, other, key;
+      this.cart = this.afDB.list(this.DBcart_store).valueChanges();
+      this.cart.forEach(cartDetail => {
+        console.log(cartDetail);
+        for (var i = 0; i < cartDetail.length; i++) {
+          if (cartDetail[i].hasOwnProperty('phone')) {
+            address = cartDetail[i];
+          } else if (cartDetail[i].hasOwnProperty('mealStyle')) {
+            other = cartDetail[i];
+          } else {
+            itemId = cartDetail[i];
+          }
+        }
+        console.log(address, itemId, other);
+        key = this.afDB.list(this.userId + '/orderList/' + this.storeId).push({
+          address: address,
+          itemId: itemId,
+          other: other
+        }).key;
+        //console.log(key);    
+        this.afDB.list(this.DBcart_store).remove();
+        this.afDB.list(this.userId + '/orderList/' + this.storeId + '/' + key).set('storeId', this.storeId);
+        console.log('set');
+      });
+      console.log('移除');
+    }
+  */
 }

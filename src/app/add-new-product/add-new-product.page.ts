@@ -91,7 +91,7 @@ export class AddNewProductPage implements OnInit {
     else {
       this.afDB.list(itemDBAddress).set("descript", "");
     }
-    console.log('saveClass and goToOrder');
+    console.log('saveClass and goToMenu');
   }
 
 

@@ -28,7 +28,7 @@ export class AddCustAddressPage implements OnInit {
 
   userId;
   storeId;
-  cartDBAddress;
+  DBcustDetail;
   custDetail;
 
 
@@ -54,8 +54,8 @@ export class AddCustAddressPage implements OnInit {
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
       this.storeId = this.userId;
-      this.cartDBAddress = this.userId + '/custDetail';
-      this.custDetail = this.afDB.list(this.cartDBAddress).valueChanges();
+      this.DBcustDetail = this.userId + '/custDetail';
+      this.custDetail = this.afDB.list(this.DBcustDetail).valueChanges();
     });
     this.city = this.showCity;
     this.dist = this.showDist;
@@ -63,7 +63,7 @@ export class AddCustAddressPage implements OnInit {
   }
   saveAddress() {
     if (!this.taxID) { this.taxID = "" }
-    var key = this.afDB.list(this.cartDBAddress).push({
+    var key = this.afDB.list(this.DBcustDetail).push({
       phone: this.phone,
       name: this.name,
       address: { city: this.city, dist: this.dist, road: this.road },
