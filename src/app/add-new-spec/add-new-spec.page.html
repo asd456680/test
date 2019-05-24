@@ -23,7 +23,7 @@
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList| async">
         <div *ngIf="itemSpec.speClass=='規格'">
-          <ion-button #first ion-button color="light" (press)="editSpec(itemSpec)" (click)="addToBag(itemSpec,first)">
+          <ion-button #first ion-button color="light" (press)="chooseSpecAction(itemSpec)" (click)="addToBag(itemSpec,first)">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
@@ -35,14 +35,14 @@
   </div>
   <!--==================================-->
   <div *ngFor="let itemSpeClass of itemSpeClassList | async">
-    <ion-label color="danger" (press)="editSpeClass(itemSpeClass)">
+    <ion-label color="danger" (click)="chooseSpeClassAction(itemSpeClass)">
       {{itemSpeClass}}
-      <ion-icon name="create"></ion-icon>
+      <ion-icon name="md-create"></ion-icon>
     </ion-label>
     <ion-item>
       <div *ngFor="let itemSpec of itemSpecNameList | async">
         <div *ngIf="itemSpec.speClass==itemSpeClass">
-          <ion-button #sencond ion-button color="light" (press)="editSpec(itemSpec)" (click)="addToBag(itemSpec,sencond)">
+          <ion-button #sencond ion-button color="light" (press)="chooseSpecAction(itemSpec)" (click)="addToBag(itemSpec,sencond)">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>

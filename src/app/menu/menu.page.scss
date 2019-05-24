@@ -2,9 +2,8 @@
 main{
     //border: 1px solid blue;
     width: 100%;
-    height: 100%;
     position: Relative;
-
+    height: 99%;
 }
 
 
@@ -32,16 +31,7 @@ div{
     margin-left: 25%;
 }
 .listItem{
-    padding: 1%;
-    height:25%;
-   // border-bottom: 1px solid blue;
-}
-#addIcon{
-    width: 25%;
-    height:95%;
-    text-align: center;
-}
-#product{
-    height:95%;
-    width: 75%;
+    padding: 2%;
+    height:15vh;
+   //border-bottom: 1px solid blue;
 }

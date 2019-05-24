@@ -1,13 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-import { AlertController } from '@ionic/angular';
 
+import { AlertController } from '@ionic/angular';
 import { NavController } from '@ionic/angular';
+
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
 import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
+
+
 import { PickerController } from '@ionic/angular';
 
 @Component({
@@ -28,7 +31,7 @@ export class CheckOutPage implements OnInit {
   DBcart_store;
   cart_store: Observable<any[]>;
 
-  payment = 'cash';
+  payment;
 
   change;
   income;
@@ -51,13 +54,10 @@ export class CheckOutPage implements OnInit {
       this.storeId = this.userId;
       this.cart = this.afDB.list(this.userId + '/cart').valueChanges();
 
-
       this.DBcart_store = this.userId + '/cart/' + this.storeId;
       this.cart_store = this.afDB.list(this.DBcart_store).valueChanges();
       this.cartId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
       this.sumUpTotal();
-
-
     });
   }
 
@@ -88,7 +88,7 @@ export class CheckOutPage implements OnInit {
   }
 
   dateFormat(nowDate) {
-    //format('YYYY-MM-DDTHH:mm:ss');
+    //"2019/05/22";
     var year = nowDate.substring(0, 4);
     var mon = nowDate.substring(5, 7);
     var date = nowDate.substring(8);
@@ -104,30 +104,33 @@ export class CheckOutPage implements OnInit {
   }
 
   pay() {
-    var storeId = this.storeId;
-    this.afDB.list(this.DBcart_store + '/other').set('payment', this.payment);
+    if (this.payment) {
+      var storeId = this.storeId;
+      this.afDB.list(this.DBcart_store + '/other').set('payment', this.payment);
+      this.cart.forEach(element => {
+        var detail = Object.values(element)[0];// 0: {address: {…}, itemId: {…}, other: {…}}
+        console.log('pay', detail);
+        var format = this.dateFormat(detail['other']['date']);
+        var DBorderList = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + format['date'];
 
-    this.cart.forEach(element => {
-      var detail = Object.values(element)[0];// 0: {address: {…}, itemId: {…}, other: {…}}
-      console.log('pay', detail);
-      var format = this.dateFormat(detail['date']);
-      var DBorderList = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + format['date'];
-      
-      var key = this.afDB.list(DBorderList).push({
-        address: detail['address'],
-        itemId: detail['itemId'],
-        other: detail['other']
-      }).key;
+        var key = this.afDB.list(DBorderList).push({
+          address: detail['address'],
+          itemId: detail['itemId'],
+          other: detail['other']
+        }).key;
 
-      this.afDB.list(DBorderList + '/' + key).set('key', key);
-      this.afDB.list(DBorderList + '/' + key).set('year', format['year']);
-      this.afDB.list(DBorderList + '/' + key).set('monDate', format['mon'] + '/' + format['date']);
-      this.afDB.list(DBorderList + '/' + key).set('storeId', this.storeId);
-      this.afDB.list(DBorderList + '/' + key).set('status', 'newOrder');
-      
-      DBorderList = '';
-      this.afDB.list(this.DBcart_store).remove();
-    });
+        this.afDB.list(DBorderList + '/' + key).set('key', key);
+        //this.afDB.list(DBorderList + '/' + key).set('year', format['year']);
+        this.afDB.list(DBorderList + '/' + key).set('storeId', this.storeId);
+        this.afDB.list(DBorderList + '/' + key).set('status', 'newOrder');
+
+        DBorderList = '';
+        this.afDB.list(this.DBcart_store).remove();
+        this.router.navigateByUrl('/tabs/(menu:menu)');
+      });
+    } else {
+      alert('請選擇付款方式');
+    }
   }
 
 

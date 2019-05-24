@@ -62,16 +62,16 @@ export class AddNewProductPage implements OnInit {
     });
 
     /*
-        this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
-        this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
+    this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
+    this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
     this.showSpec();
     */
   }
 
 
   addMoreSpec() {
-    console.log('addMoreSpec');
-    if (this.itemName == undefined || this.itemName == "" || this.itemName == null) {
+    console.log('addMoreSpec', Boolean(this.itemName));
+    if (!this.itemName) {
       console.log(this.itemName);
       alert("商品名稱未輸入");
     } else {
@@ -82,16 +82,20 @@ export class AddNewProductPage implements OnInit {
   }
 
   saveProduct() {
-    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-    console.log(itemDBAddress);
-    this.afDB.list(itemDBAddress).set('name', this.itemName);
-    if (this.descript) {
-      this.afDB.list(itemDBAddress).set("descript", this.descript);
+    if (!this.itemName) {
+      console.log(this.itemName);
+      alert("商品名稱未輸入");
+    } else {
+      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+      console.log(itemDBAddress);
+      this.afDB.list(itemDBAddress).set('name', this.itemName);
+      if (this.descript) {
+        this.afDB.list(itemDBAddress).set("descript", this.descript);
+      } else {
+        this.afDB.list(itemDBAddress).set("descript", "");
+      }
+      console.log('saveClass and goToMenu');
     }
-    else {
-      this.afDB.list(itemDBAddress).set("descript", "");
-    }
-    console.log('saveClass and goToMenu');
   }
 
 

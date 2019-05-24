@@ -66,8 +66,9 @@ export class OrderListPage implements OnInit {
     });
   }
 
-  showStatus(status) {
-    this.status = status;
+  showStatus(e) {
+    console.log(e['detail']['value']);
+    this.status = e['detail']['value'];
     this.ngOnInit();
   }
 

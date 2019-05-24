@@ -38,7 +38,7 @@ export class CartPage implements OnInit {
 
   phone;
   name;
-  mealStyle = '內用';
+  mealStyle;
   ShowGoToPay = '下一步';
   table;
 
@@ -65,6 +65,8 @@ export class CartPage implements OnInit {
       this.DBcart_store = this.userId + '/cart/' + this.storeId;
       this.cart = this.afDB.list(this.DBcart_store).valueChanges();
       this.cartId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
+
+
       this.cart.forEach(cart => {
         cart.forEach(other => {
           if (other.hasOwnProperty('phone')) {
@@ -140,29 +142,48 @@ export class CartPage implements OnInit {
     var time = nowDate.substring(t + 1, t + 9);
 
     console.log(year, mon, date, time);
-    this.afDB.list(this.DBcart_store).set('date', year + '/' + mon + '/' + date);
-    this.afDB.list(this.DBcart_store).set('time', time);
+    this.afDB.list(this.DBcart_store + '/other').set('date', year + '/' + mon + '/' + date);
+    this.afDB.list(this.DBcart_store + '/other').set('time', time);
   }
 
   goToPay() {
-    if (!this.phone) {
-      console.log('客戶資訊沒東西');
-    } else {
-      this.setDateTime(this.nowDate);
-
-      if (this.mealStyle == '內用') {
-        this.mealStyle = '內用';
-        this.afDB.list(this.DBcart_store + '/other').set('table', this.table);
-      } else if (this.mealStyle == '排隊') {
-        this.mealStyle = '排隊';
-      } else if (this.mealStyle == '外帶') {
-        this.mealStyle = '外帶';
-      } else if (this.mealStyle == '外送') {
-        this.mealStyle = '外送';
+    if (this.mealStyle) {
+      if (this.phone) {
+        this.cartId.forEach(itemId => {
+          if (itemId.length > 0) {
+            this.setDateTime(this.nowDate);
+            if (this.mealStyle == '外帶' || this.mealStyle == '外送') {
+              this.goCheckOut(this.mealStyle);
+            } else if (this.mealStyle == '內用') {
+              if (this.table) {
+                this.afDB.list(this.DBcart_store + '/other').set('table', this.table);
+                this.goCheckOut(this.mealStyle);
+              } else {
+                alert('請輸入桌號');
+              }
+            }
+          } else {
+            if (this.mealStyle == '排隊') {
+              if (this.adults) {
+                this.goCheckOut(this.mealStyle);
+              } else {
+                alert('請輸入訂位人數');
+              }
+            } else {
+              alert('請至菜單頁選購商品');
+            }
+          }
+        });
+      } else {
+        alert('請選擇客戶資訊');
       }
-      this.afDB.list(this.DBcart_store + '/other').set('mealStyle', this.mealStyle);
-      this.router.navigateByUrl('/checkOut');
+    } else {
+      alert('選擇用餐方式');
     }
+  }
+  goCheckOut(mealStyle) {
+    this.afDB.list(this.DBcart_store + '/other').set('mealStyle', this.mealStyle);
+    this.router.navigateByUrl('/checkOut');
   }
 
   async chooseMember() {
@@ -194,7 +215,8 @@ export class CartPage implements OnInit {
             this.afDB.list(this.DBcart_store + '/other/member').set('adults', data['adults']);
             if (!data['kids']) {
               data['kids'] = 0;
-            } this.afDB.list(this.DBcart_store + '/other/member').set('kids', data['kids']);
+            }
+            this.afDB.list(this.DBcart_store + '/other/member').set('kids', data['kids']);
             this.adults = data['adults'];
             this.kids = data['kids'];
           }

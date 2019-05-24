@@ -5,7 +5,6 @@
       <ion-back-button defaultHref='/tabs/(menu:menu)'></ion-back-button>
       <ion-title>購物車</ion-title>
     </ion-buttons>
-
   </ion-toolbar>
 </ion-header>
 <ion-content>
@@ -13,44 +12,46 @@
     <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中...."></ion-refresher-content>
   </ion-refresher>
   <ion-button size="small" fill="outline" (click)="changeMeal('內用')">內用</ion-button>
-  <ion-button size="small" fill="outline" (click)="changeMeal('自取')">自取</ion-button>
+  <ion-button size="small" fill="outline" (click)="changeMeal('外帶')">外帶</ion-button>
   <ion-button size="small" fill="outline" (click)="changeMeal('外送')">外送</ion-button>
   <ion-button size="small" fill="outline" (click)="changeMeal('排隊')">排隊</ion-button>
   {{mealStyle}}
-  <!--=====================================內用===========================================-->
-  <div id="info" *ngIf="mealStyle=='內用'">
+  <!--=====================================未選擇用餐方式===========================================-->
+  <div *ngIf="!mealStyle; else stayIn">
     <ion-item>
-      <ion-label>內用桌號：</ion-label>
-      <ion-input placeholder="5" [(ngModel)]="table"></ion-input>
-    </ion-item>
-    <ion-item (click)="goToAddressList()">
-      <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
+      <ion-label>點擊上方，選擇用餐方式</ion-label>
     </ion-item>
   </div>
-  <!--=====================================自取/外送===========================================-->
-  <div id="info" *ngIf="mealStyle=='自取' || mealStyle=='外送'">
+  <!--=====================================內用===========================================-->
+  <ng-template #stayIn>
+    <div *ngIf="mealStyle=='內用';else lineUp">
+      <ion-item>
+        <ion-label>內用桌號：</ion-label>
+        <ion-input placeholder="5" [(ngModel)]="table"></ion-input>
+      </ion-item>
+    </div>
+  </ng-template>
+  <!--=====================================訂位===========================================-->
+  <ng-template #lineUp>
+    <div *ngIf="mealStyle=='排隊';else other">
+      <ion-item (click)='chooseMember()'>
+        <ion-label>訂位人數：</ion-label>
+        {{adults}}位大人,{{kids}}位小孩
+      </ion-item>
+    </div>
+  </ng-template>
+  <!--=====================================外帶/外送===========================================-->
+  <ng-template #other>
     <ion-item>
       <ion-label>出餐時間：</ion-label>
       <ion-datetime display-format="MM月DD日, HH:mm" [(ngModel)]="nowDate" minuteValues="0,15,30,45"></ion-datetime>
       <ion-icon name="ios-arrow-forward"></ion-icon>
     </ion-item>
-    <ion-item (click)="goToAddressList()">
-      <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
-    </ion-item>
-  </div>
-  <!--=====================================訂位===========================================-->
-  <div id="info" *ngIf="mealStyle=='排隊'">
-    <ion-item (click)='chooseMember()'>
-      <ion-label>訂位人數：</ion-label>
-      {{adults}}位大人,{{kids}}位小孩
-    </ion-item>
-    <ion-item (click)="goToAddressList()">
-      <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
-    </ion-item>
-  </div>
+  </ng-template>
+  <ion-item (click)="goToAddressList()">
+    <ion-label>客戶資訊：{{phone}} {{name}}</ion-label>
+    <ion-icon name="ios-arrow-forward"></ion-icon>
+  </ion-item>
   <!--===================================================================================-->
   <div id="redbg"></div>
   <ion-button fill="clear" disabled="true" color="dark">訂單明細</ion-button>
@@ -59,7 +60,7 @@
   </ion-button>
   <div id="itemDetail">
     <ion-item id="spec" *ngFor="let itemId of cartId | async">
-      <ion-label>{{itemId.itemName}} ({{itemId.spec}})</ion-label>
+      <ion-label>{{itemId.itemName}} ({{itemId.specName}})</ion-label>
       <ion-note slot="end" color="dark" id="amount">
         $ {{itemId.price}}
         <ion-icon name="ios-remove-circle" color="danger" size="default" (click)="rmAmount(itemId.key,itemId.amount,itemId.total)"></ion-icon>
@@ -68,11 +69,14 @@
       </ion-note>
     </ion-item>
   </div>
+  <div id="redbg"></div>
+  <ion-item>
+    <ion-label>總額 ＄ {{cartTotal}}</ion-label>
+  </ion-item>
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
-    總額 ＄ {{cartTotal}}
     <ion-buttons slot="end">
       <!-- <ion-button (click)='bagConfirm()' href='/menu/{{this.userId}}'>-->
       <ion-button (click)='goToPay()'>

@@ -6,16 +6,35 @@
 </ion-header>
 
 <ion-content padding>
+
+  <ion-segment (ionChange)="showStatus($event)" color="primary">
+    <ion-segment-button value="newOrder">
+      <ion-label>新訂單</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="prepare">
+      <ion-label>準備中</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="complete">
+      <ion-label>已完成</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="lineUp">
+      <ion-label>排隊中</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+<!--
   <ion-button size="large" fill="outline" (click)="showStatus('newOrder')">新訂單</ion-button>
   <ion-button size="large" fill="outline" (click)="showStatus('prepare')">準備中</ion-button>
   <ion-button size="large" fill="outline" (click)="showStatus('complete')">已完成</ion-button>
   <ion-button size="large" fill="outline" (click)="showStatus('lineUp')">排隊</ion-button>
+-->
 
- <div *ngFor="let list of lists"> 
-    <div *ngFor="let id of list;  let listItemIndex = index;" (click)="changeStatus(id,id.status)">
+  <div *ngFor="let list of lists">
+    <div *ngFor="let id of list;  let listItemIndex = index;">
       <ion-list>
-        <ion-item *ngIf="listItemIndex == 0"> {{id.other.date}} </ion-item>
-        <ion-item *ngIf="status == id.status">
+        <ion-item-divider *ngIf="listItemIndex == 0" color="secondary">
+          <ion-label> {{id.other.date}} </ion-label>
+        </ion-item-divider>
+        <ion-item *ngIf="status == id.status" (click)="changeStatus(id,id.status)">
           <ion-label>{{id.other.mealStyle}}</ion-label>
           <ion-label>
             <ion-label>出餐時間 {{id.other.time}}</ion-label>
@@ -28,25 +47,5 @@
         </ion-item>
       </ion-list>
     </div>
-</div>
-
-  <!--
-
-  <div *ngFor="let id of orderList | async" >
-    {{id.other.date.substring(5)}}
-    <ion-item>
-      <ion-label>{{id.other.mealStyle}} </ion-label>
-      <ion-label>
-        <ion-label>出餐時間 {{id.other.time}}</ion-label>
-        <div *ngIf="id.other.mealStyle=='內用'"> 內用 {{id.other.table}} 桌</div>
-        <div *ngIf="id.other.mealStyle=='自取'"> {{id.address.phone}}</div>
-        <div *ngIf="id.other.mealStyle=='外送'"> {{id.address.address.city}} {{id.address.address.dist}} {{id.address.address.road}}</div>
-        <div *ngIf="id.other.mealStyle=='排隊'"> {{id.address.phone}}</div>
-      </ion-label>
-      <ion-icon name="ios-arrow-forward"></ion-icon>
-    </ion-item>
   </div>
--->
-
-
 </ion-content>
