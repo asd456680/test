@@ -62,7 +62,7 @@ export class AddressListPage implements OnInit {
   initItem() {
     this.custDetail.forEach(item => {
       if (item.length == 0) {
-        this.router.navigateByUrl('/addCustAddress')
+        //this.router.navigateByUrl('/addCustAddress')
       }
       this.custItems = [];
       item.forEach(i => {
@@ -84,7 +84,7 @@ export class AddressListPage implements OnInit {
 
   chooseAddess(itemDetail) {
     this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
-    this.router.navigateByUrl('/cart/' + this.userId);
+    this.router.navigateByUrl('/checkOut/' + this.userId);
   }
 
   doRefresh(event) {

@@ -20,10 +20,10 @@ import { PickerController } from '@ionic/angular';
 })
 export class AddCustAddressPage implements OnInit {
 
-  city='縣/市';
+  city = '縣/市';
   dist;
-  showCity='縣/市';
-  showDist='區';
+  showCity = '縣/市';
+  showDist = '區';
 
 
   userId;
@@ -72,7 +72,6 @@ export class AddCustAddressPage implements OnInit {
     console.log(key);
     // this.afDB.list(this.custDetail + '/' + this.phone).set('key', key);
     this.router.navigateByUrl('/addressList');
-
   }
 
 

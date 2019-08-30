@@ -11,15 +11,17 @@ const routes: Routes = [
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
+  { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'register', loadChildren: './register/register.module#RegisterPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
   { path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
-  { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
-  { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' }
+  { path: 'checkOut/:userId', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
+  { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
+  { path: 'orderDetail/:date/:id', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

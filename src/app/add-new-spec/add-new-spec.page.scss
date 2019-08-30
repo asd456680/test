@@ -1,10 +1,49 @@
- 
-
-.normal{
-    --background: red;
-
+.normal {
+	--background: red;
 }
-.select{
---background: yellow;
 
+.select {
+	--background: yellow;
+}
+
+h4 {
+	color: #222428;
+}
+
+#grayBG {
+	border: 2px solid #f4f5f8;
+}
+
+.field {
+	display: inline-block;
+	margin: 1%;
+	margin-right: 3%;
+	color: #f04141;
+	//width: 10vw;
+}
+
+.specList {
+	border-bottom: 1px solid #f4f5f8;
+	padding-top: 0px;
+}
+
+#specClass {
+    padding-left: 3%;
+}
+
+
+#specButton {
+	display: inline-block;
+}
+
+.selectSpec {
+	--background: #3880ff;
+    --background-activated: #3880ff;
+	--color: white;
+}
+
+.cancelSpec {
+    --background: #f4f5f8;
+    --background-activated: #3880ff;
+	--color: black;
 }

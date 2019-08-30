@@ -53,7 +53,8 @@
     <ion-icon name="ios-arrow-forward"></ion-icon>
   </ion-item>
   <!--===================================================================================-->
-  <div id="redbg"></div>
+
+  <!--==============================訂單明細===================================================== 
   <ion-button fill="clear" disabled="true" color="dark">訂單明細</ion-button>
   <ion-button fill="clear" id="trash" (click)="clear()">清空
     <ion-icon name="ios-trash" size="large"></ion-icon>
@@ -69,7 +70,49 @@
       </ion-note>
     </ion-item>
   </div>
+-->
   <div id="redbg"></div>
+
+
+  <ion-button size="small" fill="outline" (click)="changePay('cash')">現金</ion-button>
+  <ion-button size="small" fill="outline" (click)="changePay('card')">信用卡</ion-button>
+  <ion-button size="small" fill="outline" (click)="changePay('unpaid')">餐後付款</ion-button>
+  <ion-item>
+    <ion-label *ngIf="payment=='unpaid'; else receive">應收 {{income}}</ion-label>
+    <ng-template #receive>
+      <ion-label>實收</ion-label>
+      <ion-label *ngIf="payment=='card';else cashIncome">{{income}}</ion-label>
+      <ng-template #cashIncome>
+        <ion-input type='tel' placeholder="輸入金額" [(ngModel)]="income" (ionChange)="incomeChange()"></ion-input>
+      </ng-template>
+    </ng-template>
+  </ion-item>
+  <ion-item>
+    <ion-label *ngIf="payment=='cash'">找零　{{change}}</ion-label>
+  </ion-item>
+
+
+  <ion-item>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>訂單訊息</ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-label>發票列印</ion-label>
+    <ion-toggle color='success' [(ngModel)]="printInvoice" checked></ion-toggle>
+  </ion-item>
+  <ion-item>
+    <ion-label>服務費</ion-label>
+    <ion-toggle color='success' [(ngModel)]="serviceFee" checked></ion-toggle>
+  </ion-item>
+  <ion-item>
+    <ion-label>外送費</ion-label>
+    <ion-toggle color='success' [(ngModel)]="deliveryFee" checked></ion-toggle>
+  </ion-item>
+  <div id="redbg"></div>
+
+
   <ion-item>
     <ion-label>總額 ＄ {{cartTotal}}</ion-label>
   </ion-item>

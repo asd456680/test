@@ -1,20 +1,58 @@
 <ion-header>
-  <ion-toolbar>    <ion-button fill="clear" size="small" disabled="true"></ion-button>
-
-    <ion-title>report</ion-title>
-    
+  <ion-toolbar>
+    <ion-item id="title">
+      <ion-note slot="start" color="dark" id="leftNote">
+        <div>
+          左邊
+        </div>
+      </ion-note>
+      <ion-title>排版範例</ion-title>
+      <ion-note slot="end" color="dark" id="rightNote">
+        <div>
+          右邊
+        </div>
+      </ion-note>
+    </ion-item>
   </ion-toolbar>
 </ion-header>
 
-<ion-content padding>
+<ion-content>
+  <!--====================三均等====================-->
+  <div class="equalParts">
+    <ion-item>
+      <div class="labelStart">三均等</div>
+      <div class="labelMiddle">三均等</div>
+      <div class="labelEnd">
+        <ion-button fill="clear" color="dark">
+          <ion-icon name="ios-trash"></ion-icon>
+          <ion-label>三均等</ion-label>
+        </ion-button>
+      </div>
+    </ion-item>
+  </div>
+  <!--=============================================-->
 
-  <ion-item (click)="chooseCity()">
-    <ion-label>{{city}}</ion-label>
-    <ion-icon name="ios-arrow-down"></ion-icon>
-  </ion-item>
+  <!--====================兩等份====================-->
 
-  <ion-item (click)="chooseDist()">
-    <ion-label>{{dist}}</ion-label>
-    <ion-icon name="ios-arrow-down"></ion-icon>
-  </ion-item>
+  
+  <!--=============================================-->
+
+
+
 </ion-content>
+
+<ion-footer>
+  <div id="toolbar">
+    <div id='footerLeft'>
+      <ion-label>
+        <ion-label>總額 $800 </ion-label>
+      </ion-label>
+    </div>
+    <div id="footerRight" (click)='presentCart()'>
+      <ion-label>
+        <ion-icon name="ios-cart"></ion-icon>
+        <ion-label>下一步</ion-label>
+      </ion-label>
+    </div>
+  </div>
+</ion-footer>

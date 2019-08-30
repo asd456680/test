@@ -1,13 +1,11 @@
 <ion-header>
-  <ion-toolbar>    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-
+  <ion-toolbar>
+    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
     <ion-buttons>
-      <ion-back-button defaultHref="/cart/{{userId}}"></ion-back-button>
+      <ion-back-button defaultHref="/checkOut/{{userId}}"></ion-back-button>
       <ion-title>訂餐資訊</ion-title>
     </ion-buttons>
-    <ion-buttons slot="end">
-      <ion-button href="/addCustAddress">新增</ion-button>
-    </ion-buttons>
+
   </ion-toolbar>
   <ion-searchbar (ionInput)="onInput($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"></ion-searchbar>
 </ion-header>
@@ -24,5 +22,10 @@
     <ion-label>
       地址：{{itemDetail.address.city}} {{itemDetail.address.dist}}　{{itemDetail.address.road}}
     </ion-label>
+  </div>
+  <div id="addCustAddrButton">
+    <ion-button href="/addCustAddress" color="danger">
+      <ion-icon name="ios-add"></ion-icon>新增客戶
+    </ion-button>
   </div>
 </ion-content>

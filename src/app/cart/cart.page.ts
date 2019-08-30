@@ -1,13 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-import { AlertController } from '@ionic/angular';
 
+import { AlertController } from '@ionic/angular';
 import { NavController } from '@ionic/angular';
+
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
 import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
+
 import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
@@ -19,8 +21,8 @@ import * as moment from 'moment';
   templateUrl: './cart.page.html',
   styleUrls: ['./cart.page.scss'],
 })
-export class CartPage implements OnInit {
 
+export class CartPage implements OnInit {
   userId: string;
   nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
   //nowDate=new Date().toISOString();
@@ -65,7 +67,6 @@ export class CartPage implements OnInit {
       this.DBcart_store = this.userId + '/cart/' + this.storeId;
       this.cart = this.afDB.list(this.DBcart_store).valueChanges();
       this.cartId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
-
 
       this.cart.forEach(cart => {
         cart.forEach(other => {

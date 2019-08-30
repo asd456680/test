@@ -1,7 +1,18 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { PickerController } from '@ionic/angular';
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+import { ActionSheetController } from '@ionic/angular';
+
 
 
 @Component({
@@ -11,101 +22,51 @@ import { PickerController } from '@ionic/angular';
 })
 export class ReportPage implements OnInit {
 
-  city;
-  dist;
 
-  showCity;
-  showDist;
-  constructor(private navCtrl: NavController, public pickerCtrl: PickerController
-  ) {
+  a: number;
+  b: number;
+  c: number;
 
-  }
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    private route: ActivatedRoute, private router: Router,
+    public actionSheetController: ActionSheetController
+  ) { }
 
   ngOnInit() {
-    console.log('ngOnInit');
-    this.city = "";
-    this.dist = '';
-    this.city = this.showCity;
-    this.dist = this.showDist;
 
   }
 
-  async chooseCity() {
-    var city = '台北市', city2 = '新北市';
-    const picker = await this.pickerCtrl.create({
-      columns: [
-        {
-          name: 'city',
-          options: [
-            {
-              text: city,
-              value: city,
-            },
-            {
-              text: city2,
-              value: city2
-            },
-          ]
-        }
-      ],
-      buttons: [{
-        text: 'Done',
-        handler: data => {
-          this.updateShow('city', data['city'].value);
-        }
-      }]
-    });
-    await picker.present();
+  async  sum() {
+    const A_B = await Promise.all([this.countA(), this.countB()]);
+    const A = A_B[0];
+    const B = A_B[1];
+    if (!B) {
+      return Promise.reject(new Error('something miss'));
+    } console.log(A_B,A, B);
+
+    const resolve3 = await this.total(A,B);
+    console.log(resolve3);
+
+    return this.con(A, B);
+  }
+  countA() {
+    var a = 30;
+    return a;
+  }
+  countB() {
+    var b = 50;
+    return b;
   }
 
-  async chooseDist() {
-    var dist = '文山區', dist2 = '八里區';
-    const picker = await this.pickerCtrl.create({
-      columns: [
-        {
-          name: 'dist',
-          options: [
-            {
-              text: dist,
-              value: dist,
-            },
-            {
-              text: dist2,
-              value: dist2
-            },
-          ]
-        }
-      ],
-      buttons: [{
-        text: 'Done',
-        handler: data => {
-          this.updateShow('dist', data['dist'].value);
-        }
-      }]
-    });
-    await picker.present();
+  total(A,B) {
+return A+B;
   }
 
-
-
-  updateShow(type, value) {
-    this.showCity = value;
-    this.city = value;
-    this.showDist = value;
-    this.dist = value;
-    console.log(type);
-    this.city = this.showCity;
-    this.dist = this.showDist;
-      this.ngOnInit();
-
+  con(A, B) {
+    console.log(A, B);
   }
 
-  doRefresh(event) {
-    console.log('Begin async operation');
-    setTimeout(() => {
-      console.log('Async operation has ended');
-      event.target.complete();
-    }, 2000);
-  }
 
 }

@@ -4,7 +4,7 @@
     <ion-buttons>
       <ion-back-button href='/tabs/(menu:menu)'></ion-back-button>
       <ion-title>新增商品</ion-title>
-      </ion-buttons>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -15,35 +15,21 @@
   </ion-item>
   <ion-item>
     <ion-label color="danger">商品名稱</ion-label>
-    <ion-input placeholder="商品名稱" [(ngModel)]="itemName"></ion-input>
+    <ion-input placeholder="輸入名稱" [(ngModel)]="itemName"></ion-input>
   </ion-item>
-
   <ion-item>
     <ion-label color="danger">商品描述</ion-label>
-    <ion-input placeholder="黑糖黑糖黑糖 黑黑黑黑" [(ngModel)]="descript"></ion-input>
+    <ion-input placeholder="口味建議" [(ngModel)]="descript"></ion-input>
   </ion-item>
-  <ion-item>
-    新增規格
-    <ion-button slot="end" fill="outline" color="danger" (click)='addMoreSpec()'>
-      <ion-icon name="ios-add" color="danger"></ion-icon>
-      <ion-label color="danger">添加更多規格</ion-label>
-    </ion-button>
-  </ion-item>
-  <ion-item>
-    <!-- 
-       <ion-item>
-    <ion-label color="danger">價格區間</ion-label>
-    <ion-input placeholder="50-60" [(ngModel)]="showPrice"></ion-input>
-  </ion-item>
-    <ion-button slot="end" fill="outline" color="danger" href="/addNewSpec/{{className}}/{{itemName}}">
-  -->
-
-  </ion-item>
+  <ion-button expand="full" color="danger" (click)='addMoreSpec()'>
+    <ion-icon name="ios-add"></ion-icon>
+    <ion-label>添加更多規格</ion-label>
+  </ion-button>
 
 </ion-content>
 <ion-footer>
   <ion-toolbar>
-    <ion-buttons slot="secondary">
+    <ion-buttons slot="end">
       <ion-button (click)="saveProduct()" color="danger" fill="outline"> 保存 </ion-button>
       <!--<ion-button (click)="deleteClass()" href="/tabs/(menu:menu)" color="danger"> 刪除 </ion-button>-->
     </ion-buttons>

@@ -1,0 +1,160 @@
+
+
+//----------------分隔線--------------------
+.graybg {
+	border: 5px solid #d7d8da;
+}
+.graybg1px {
+	border: 0.5px solid #d7d8da;
+}
+
+//----------------header-------------------
+#title{
+    padding-left:0px;
+    --padding-start:0px;
+    padding-right:0px;
+    padding-top:10px;
+    --border-style: none;
+}
+#title > ion-note{
+    border: none;
+    margin:0px;
+    padding:0px;
+}
+#title > ion-note > ion-button{
+    color:black;
+    font-size: 16px;
+    width:20vw;
+}
+ion-title{
+    padding:0px;
+    width:60vw;
+    font-size: 18px;
+    text-align: center;
+}
+
+//================================================
+
+ion-item-divider {
+	--background: #d7d8da;
+}
+ion-item {
+	--border-style: none;
+}
+#prepare > ion-item {
+	--border-style: solid;
+}
+
+//-----------------------------------------
+
+#cust > div {
+    display: inline-block;
+    height: 15vw;
+}
+#numberPlate {
+	position: absolute;
+    text-align: center;
+	width: 20vw;
+}
+#mealStyle {
+    color: #3880ff;
+    padding:5px;
+    padding-right:0px; 
+    height:15vw;
+    width:20vw;
+}
+#mealStyle > div{
+    font-size: 18px;
+    font-weight:bold;
+}
+#customer {
+	margin-left: 20vw;
+	width: 80vw;
+}
+#customer> ion-item {
+    --min-height: 1px;
+    --border-style: none;
+}
+#customer > ion-item > ion-label{
+    font-size: 12px;
+	margin: 0px;
+}
+#address > div{
+    height: 10vw;
+    font-size: 12px;
+    width:70vw;
+}
+
+//====================三均等====================
+.equalParts > ion-item > div{
+    display: inline-block;
+    margin: 0px;     
+}
+.labelStart{   
+    width:65vw;
+	margin-right:1vw; 
+	//background:yellow;
+}
+.labelMiddle{ 
+    width:15vw;
+	text-align:right;
+	//background:skyblue;
+}
+.labelEnd{ 
+    width:20vw;
+    text-align:right;
+	margin-right:1vw;
+	padding-right:1vw; 
+	//background:salmon;
+}
+.equalParts > ion-item > div > ion-label > ion-label{
+	display:inline-block;
+}
+//-----------------------------------------
+ion-checkbox{
+    text-align: center;
+    margin:3px;
+    display: inline-block;
+}
+#cancelButton {
+    margin-right:2vw;
+}
+//-----------------------------------------
+
+.lineStatus {
+	height: 10vh;
+}
+.lineStatus > div {
+	display: inline-block;
+	height: 10vh;
+}
+.number {
+	padding: 5px;
+	position: absolute;
+	text-align: center;
+	width: 10vh;
+    font-size: 25px;
+}
+
+.detail {
+	padding: 5px;
+	position: absolute;
+	margin-left: 10vh;
+	//border-left: 2px solid black;
+}
+.detail> ion-item {
+	--min-height: 3vh;
+}
+.detail> ion-item >ion-label {
+	margin: 0px;
+}
+
+
+
+#firstLine {
+	font-size: 15px;
+}
+
+#secondLine {
+	font-size: 20px;
+}

@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar>
+    <div *ngFor="let id of orderItem | async">
+      <ion-item *ngIf="id.hasOwnProperty('mealStyle')" id="title">
+        <ion-note slot="start" color="dark">
+          <ion-button fill="clear" (click)="goToOrderList()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </ion-note>
+        <ion-title> {{id.numberPlate}} {{id.mealStyle}} {{id.status}}</ion-title>
+        <ion-note slot="end" color="dark">
+          <ion-button fill="clear" >
+          </ion-button>
+        </ion-note>
+      </ion-item>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div id="cust">
+    <div *ngFor="let id of orderItem | async">
+      <ion-item *ngIf="id.hasOwnProperty('date')" class="field">
+        <ion-icon name="md-calendar"></ion-icon> {{id.date}} {{id.time}}
+      </ion-item>
+    </div>
+    <div *ngFor="let id of orderItem | async">
+      <ion-item *ngIf="id.hasOwnProperty('phone')" class="field">
+        <ion-icon name="ios-call"></ion-icon> {{id.name}} {{id.phone}}
+      </ion-item>
+      <ion-item *ngIf="id.hasOwnProperty('address')" class="field">
+        <ion-icon name="ios-pin"></ion-icon>
+        <div *ngFor="let address of objectValues(id.address)">
+          {{address}}
+        </div>
+      </ion-item>
+    </div>
+  </div>
+  <div class="graybg"></div>
+
+  <div *ngFor="let id of orderItem | async">
+    <div *ngFor="let item of objectValues(id)">
+      <div *ngIf="item.hasOwnProperty('itemName')">
+        <ion-item>
+          {{item.itemName}} ({{item.specName}})
+          <ion-note slot="end" color='dark'>
+            <ion-label>完成</ion-label>
+          </ion-note>
+        </ion-item>
+        <div class="graybg1px"></div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+
+<ion-footer>
+  <div id="toolbar">
+    <div id='footerLeft'>
+      <ion-label></ion-label>
+    </div>
+    <div id="footerRight" (click)='changeStatus()'>
+      <ion-label>全部完成</ion-label>
+    </div>
+  </div>
+</ion-footer>

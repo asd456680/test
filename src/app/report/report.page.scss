@@ -1,0 +1,69 @@
+
+
+//====================三均等====================
+.equalParts > ion-item{
+	--border-style: none;
+	--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+    margin: 0px;     
+}
+.labelStart{   
+    width:25vw;
+	margin-right:1vw; 
+	background:yellow;
+}
+.labelMiddle{ 
+    width:50vw;
+	text-align:center;
+	background:skyblue;
+}
+.labelEnd{ 
+    width:25vw;
+    text-align:right;
+	margin-right:1vw; 
+	padding-right:1vw; 
+	background:salmon;
+}
+.equalParts > ion-item > div > ion-label > ion-label{
+	display:inline-block;
+}
+//=============================================
+
+//-------------------footer---------------------
+
+#toolbar{
+	height:6vh;
+}
+#toolbar > div {
+	display: inline-block;
+	color: white;
+	height:6vh;
+}
+#footerLeft {
+	position: absolute;
+	background: #333333;
+	width: 75%;
+}
+#footerRight {
+	margin-left: 75%;
+	background: #32CD32;
+	width: 25%;
+	padding-left:10px;
+}
+#footerLeft>ion-label >ion-label{
+	text-align: right;
+	padding-right:10px;
+	margin: 0px;
+}
+#footerRight>ion-label >ion-icon {
+	font-size: 25px;	
+	position: absolute;
+}	
+#footerRight>ion-label >ion-label {
+	margin: 0px;
+	margin-left: 25px;
+	display: inline-block;
+}	
+//==============================================
