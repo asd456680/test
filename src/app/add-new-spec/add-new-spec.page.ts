@@ -34,7 +34,7 @@ export class AddNewSpecPage implements OnInit {
   amount = 1;
 
   bag = [];
-
+  //edit   4    addProd  7    addToCart   9
   page = 'addToCart';
   edit = '';
 
@@ -67,6 +67,15 @@ export class AddNewSpecPage implements OnInit {
       this.storeId = this.userId;
       this.className = this.route.snapshot.paramMap.get('className');
       this.itemName = this.route.snapshot.paramMap.get('itemName');
+      var page = this.route.snapshot.paramMap.get('page');
+      //edit   4    addProd  7    addToCart  X
+      if (page == '4') {
+        this.page = 'edit';
+      } else if (page == '7') {
+        this.page = 'addProd';
+      } else {
+        this.page = 'addToCart';
+      }
       this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
       this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
       if (this.itemName) {
@@ -85,7 +94,6 @@ export class AddNewSpecPage implements OnInit {
       } else {
         this.itemName = '';
         this.descript = '';
-        this.page = 'addProd';
       }
     });
   }
@@ -93,7 +101,7 @@ export class AddNewSpecPage implements OnInit {
 
   //=============================================================
   editDesc() {
-    this.page = 'addProd';
+    this.page = 'edit';
     this.edit = 'desc';
   }
   //==========
@@ -300,7 +308,7 @@ export class AddNewSpecPage implements OnInit {
         {
           name: 'specName',
           type: 'text',
-          placeholder: '大杯',
+          placeholder: '大杯、中杯、小杯',
           value: specItem['specName']
         },
         {

@@ -1,15 +1,37 @@
 <ion-header>
   <ion-toolbar>
-    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-    <ion-buttons>
-      <ion-back-button defaultHref="/tabs/(menu:menu)"></ion-back-button>
-      <ion-title>{{className}}</ion-title>
-    </ion-buttons>
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" href="/tabs/(menu:menu)">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>{{className}}</ion-label>
+        </div>
+        <div class="labelEnd" (click)="SyncSpec()">
+          <ion-button fill="clear">同步</ion-button>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div *ngIf="page=='addToCart'; else addProd">
+
+  <div *ngIf="page=='addProd';">
+    <ion-item>
+      <div class="field" color="danger">商品名稱</div>
+      <ion-input placeholder="輸入名稱" [(ngModel)]="itemName"></ion-input>
+    </ion-item>
+    <ion-item>
+      <div class="field" color="danger">商品描述</div>
+      <ion-input placeholder="口味建議" [(ngModel)]="descript"></ion-input>
+    </ion-item>
+  </div>
+
+  <div *ngIf="page=='addToCart';">
     <ion-item>
       <div class="field" color="danger">商品名稱</div>
       <ion-label>{{itemName}}</ion-label>
@@ -17,30 +39,32 @@
     <ion-item>
       <div class="field" color="danger">商品描述</div>
       <ion-label>{{descript}}</ion-label>
-      <ion-button fill="clear" (click)="editDesc()">
-        <ion-icon name="md-create"></ion-icon>
-      </ion-button>
     </ion-item>
   </div>
-  <ng-template #addProd>
-    <ion-item *ngIf="edit=='desc'; else showName">
+
+  <div *ngIf="page=='edit';">
+    <ion-item>
       <div class="field" color="danger">商品名稱</div>
       <ion-label>{{itemName}}</ion-label>
     </ion-item>
-    <ng-template #showName>
-      <ion-item>
-        <div class="field" color="danger">商品名稱</div>
-        <ion-input placeholder="輸入名稱" [(ngModel)]="itemName"></ion-input>
-      </ion-item>
-    </ng-template>
-    <ion-item>
+    <ion-item *ngIf="edit=='desc'; else showDesc">
       <div class="field" color="danger">商品描述</div>
       <ion-input placeholder="口味建議" [(ngModel)]="descript"></ion-input>
     </ion-item>
-  </ng-template>
+
+    <ng-template #showDesc>
+      <ion-item>
+        <div class="field" color="danger">商品描述</div>
+        <ion-label>{{descript}}</ion-label>
+        <ion-button fill="clear" (click)="editDesc()">
+          <ion-icon name="md-create"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </ng-template>
+  </div>
+
   <div id="grayBG"></div>
   <!--=================================================-->
-  <ion-button (click)="SyncSpec()" fill="outline" expand="full">同步下列所有規格</ion-button>
   <div padding class='specList'>
     <ion-label color="danger">規格</ion-label>
     <div id="specClass">
@@ -81,29 +105,37 @@
   </div>
 </ion-content>
 
+
 <ion-footer>
-  <ion-toolbar>
-    <ion-buttons slot='end' *ngIf="page=='addToCart';  else saveProd">
-      <!--<ion-button (click)='bagConfirm()' href='/menu/{{this.userId}}'>送出</ion-button>-->
-      <ion-button fill="clear" (click)="rmAmount()">
-        <ion-icon name="ios-remove-circle" color="danger" size="lager"></ion-icon>
-      </ion-button>
-      <ion-button fill="clear">
-        <h4>{{amount}}</h4>
-      </ion-button>
-      <ion-button fill="clear" (click)="addAmount()">
-        <ion-icon name="ios-add-circle" color="danger" size="lager"></ion-icon>
-      </ion-button>
-      <ion-button (click)='bagConfirm()' color="danger" fill="outline">
-        送出
-      </ion-button>
-    </ion-buttons>
-    <ng-template #saveProd>
-      <ion-buttons slot='end'>
-        <ion-button (click)='saveProduct()' color="danger" fill="outline" href='/tabs/(menu:menu)'>
-          保存
-        </ion-button>
-      </ion-buttons>
-    </ng-template>
-  </ion-toolbar>
+  <div id="toolbar" *ngIf="page=='addToCart';  else saveProd">
+    <div id='footerLeft'>
+      <ion-label>
+        <ion-label (click)="rmAmount()">
+          <ion-icon name="ios-remove-circle" class="greenColor"></ion-icon>
+        </ion-label>
+        <ion-label>
+          <ion-label id="amount">{{amount}}</ion-label>
+        </ion-label>
+        <ion-label (click)="addAmount()">
+          <ion-icon name="ios-add-circle" class="greenColor"></ion-icon>
+        </ion-label>
+      </ion-label>
+    </div>
+    <div id="footerRight" (click)='bagConfirm()' href='/tabs/(menu:menu)'>
+      <ion-label>
+        <ion-label>送出</ion-label>
+      </ion-label>
+    </div>
+  </div>
+
+  <ng-template #saveProd>
+    <div id="toolbar">
+      <div id='footerLeft'>
+        <ion-label></ion-label>
+      </div>
+      <div id="footerRight" (click)='saveProduct()' href='/tabs/(menu:menu)'>
+        <ion-label>保存</ion-label>
+      </div>
+    </div>
+  </ng-template>
 </ion-footer>
