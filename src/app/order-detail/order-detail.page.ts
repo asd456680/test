@@ -31,7 +31,7 @@ export class OrderDetailPage implements OnInit {
   userId;
   storeId;
   orderItem;
-  id = '';
+  key = '';
   DBorderList = '';
 
   ngOnInit() {
@@ -45,14 +45,14 @@ export class OrderDetailPage implements OnInit {
       console.log(this.userId);
       this.storeId = this.userId;
       var date = this.route.snapshot.paramMap.get('date');
-      this.id = this.route.snapshot.paramMap.get('id');
+      this.key = this.route.snapshot.paramMap.get('key');
       var days = this.dateFormat(date);
-      this.DBorderList = this.userId + '/orderList/' + days['year'] + '/' + days['mon'] + '/' + days['day'] + '/' + this.id;
-      console.log(this.DBorderList);
+      this.DBorderList = this.userId + '/orderList/' + days['year'] + '/' + days['mon'] + '/' + days['day'];
+      console.log(this.DBorderList,this.key);
       this.orderItem = this.afDB.list(this.DBorderList).valueChanges();
     });
   }
-
+/*
   async changeStatus() {
     const alert = await this.alertController.create({
       header: '全部完成',
@@ -74,7 +74,7 @@ export class OrderDetailPage implements OnInit {
     });
     await alert.present();
   }
-
+*/
   goToOrderList() {
     console.log('goToOrderList');
     this.router.navigateByUrl('/tabs/(orderList:orderList)');

@@ -1,9 +1,20 @@
 <ion-header>
   <ion-toolbar>
-    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-    <ion-title>新增分類</ion-title>
-    <!--<ion-back-button defaultHref="/menu/{{this.userId}}"></ion-back-button>-->
-    <ion-back-button href='/tabs/(menu:menu)'></ion-back-button>
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" href="/tabs/(menu:menu)">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>新增分類</ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-button fill="clear"></ion-button>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
 </ion-header>
 
@@ -30,12 +41,17 @@
   </ion-item>
 </ion-content>
 <ion-footer>
-  <ion-toolbar>
-    <ion-buttons slot="secondary">
 
-      <ion-button (click)="saveClass()" color="danger" fill="outline"> 保存 </ion-button>
-      <!--<ion-button (click)="deleteClass()" href="/tabs/(menu:menu)" color="danger"> 刪除 </ion-button>-->
-    </ion-buttons>
-
-  </ion-toolbar>
+  <div id="toolbar">
+    <div id='footerLeft'>
+      <ion-label>
+        <ion-label></ion-label>
+      </ion-label>
+    </div>
+    <div id="footerRight" (click)="saveClass()">
+      <ion-label>
+        <ion-label>保存</ion-label>
+      </ion-label>
+    </div>
+  </div>
 </ion-footer>

@@ -1,18 +1,20 @@
 <ion-header>
   <ion-toolbar>
-    <ion-item id="title">
-      <ion-note slot="start" color="dark" id="leftNote">
-        <div>
-          左邊
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" href="/tabs/(menu:menu)">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
         </div>
-      </ion-note>
-      <ion-title>排版範例</ion-title>
-      <ion-note slot="end" color="dark" id="rightNote">
-        <div>
-          右邊
+        <div class="labelMiddle">
+          <ion-label>訂單管理</ion-label>
         </div>
-      </ion-note>
-    </ion-item>
+        <div class="labelEnd">
+          <ion-button fill="clear"></ion-button>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
 </ion-header>
 
@@ -34,12 +36,16 @@
 
   <!--====================兩等份====================-->
 
-  
+
   <!--=============================================-->
 
 
 
 </ion-content>
+
+
+
+
 
 <ion-footer>
   <div id="toolbar">

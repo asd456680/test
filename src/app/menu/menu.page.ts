@@ -102,6 +102,7 @@ export class MenuPage implements OnInit {
       if (amount == undefined) { amount = 0; }
       this.bagConfirm(itemName, spec, price, amount);
     } else {
+      //edit   4    addProd  7    addToCart   
       this.navCtrl.navigateForward('/addNewSpec/' + this.className + '/' + itemName);
     }
   }
@@ -174,7 +175,8 @@ export class MenuPage implements OnInit {
         text: '編輯商品',
         icon: 'md-create',
         handler: () => {
-          this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name']);
+          //edit   4    addProd  7    addToCart   
+          this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name'] + '/4');
         }
       }, {
         text: '刪除商品',
@@ -242,7 +244,8 @@ export class MenuPage implements OnInit {
 
   addNewProd(className) {
     if (className) {
-      this.router.navigateByUrl('/addNewSpec/' + this.className);
+      //edit   4    addProd  7    addToCart   
+      this.router.navigateByUrl('/addNewSpec/' + this.className + '/7');
     } else {
       alert('請先選擇左方類別');
     }

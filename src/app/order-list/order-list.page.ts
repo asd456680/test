@@ -22,7 +22,7 @@ export class OrderListPage implements OnInit {
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status = 'newOrder';
+  status = 'prepare';
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
