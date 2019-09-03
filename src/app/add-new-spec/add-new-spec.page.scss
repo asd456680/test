@@ -16,10 +16,16 @@
 	color:#32CD32;
 }
 
+
 #grayBG {
 	border: 2px solid #f4f5f8;
 }
-
+.field {
+	display: inline-block;
+	margin: 1%;
+	margin-right: 3%;
+	color: #32CD32;
+}
 //====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
@@ -137,6 +143,21 @@
 }	
 //==============================================
 
+#addSpeClass{
+	--background:#32CD32;
+}
+#detail{
+width: 75vw;
+	display: inline-block;
+
+}
+#photo{ 
+	position: absolute;
+	width:25vw;
+		height:25vw;
+	display: inline-block;
+border: 1px solid black;
+}
 
 
 .normal {
@@ -151,13 +172,7 @@ h4 {
 	color: #222428;
 }
 
-.field {
-	display: inline-block;
-	margin: 1%;
-	margin-right: 3%;
-	color: #f04141;
-	//width: 10vw;
-}
+
 
 .specList {
 	border-bottom: 1px solid #f4f5f8;
