@@ -93,6 +93,9 @@ ion-title{
 	padding: 0px;
 	margin: 0px;
 }
+#prod{
+	border-bottom: 1px solid #d7d8da;
+}
 #desc {
 	font-size: 13px;
 	color: gray;
@@ -130,7 +133,7 @@ h5 {
 
 
 
-//==========================================
+//====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
 	--min-height: 1px;
@@ -171,7 +174,7 @@ h5 {
 }
 //------------------cartTitle-------------------
 #cartTitle > .labelMiddle{
-	font-size: 12px;
+	font-size: 14px;
 	color: #444444;
 }
 //------------------cartList--------------------
@@ -207,27 +210,30 @@ h5 {
 
 #toolbar{
 	height:6vh;
+	border-top:1px #d7d8da solid;
 }
 #toolbar > div {
 	display: inline-block;
-	color: white;
 	height:6vh;
 }
 #footerLeft {
 	position: absolute;
-	background: #333333;
+	background: #F5F5F5;
 	width: 75%;
+	text-align: center;
 }
 #footerRight {
 	margin-left: 75%;
 	background: #32CD32;
+	color: white;
 	width: 25%;
 	padding-left:10px;
 }
 #footerLeft>ion-label >ion-label{
-	text-align: right;
-	padding-right:10px;
+	padding-left:16px;
 	margin: 0px;
+	font-size:20px;	
+	color: red;
 }
 #footerRight>ion-label >ion-icon {
 	font-size: 25px;	

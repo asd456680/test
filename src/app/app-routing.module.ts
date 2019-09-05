@@ -12,7 +12,7 @@ const routes: Routes = [
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
   { path: 'addNewSpec/:className/:itemName/:page', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
-  { path: 'addNewSpec/:className/:page', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
+  { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'register', loadChildren: './register/register.module#RegisterPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },

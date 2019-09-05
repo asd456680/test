@@ -31,14 +31,14 @@
   </div>
 
   <div id='listProd'>
-    <div *ngFor="let item of menuList | async" class="listItem" (press)="chooseProductAction(item)">
+    <div id="prod" *ngFor="let item of menuList | async" class="listItem" (press)="chooseProductAction(item)">
       <div>
         <h5>{{item.name}}</h5>
       </div>
       <div id="desc">
         <ion-label *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
         <ng-template #noDesc>
-          <ion-label>老闆忘了打描述ㄌ</ion-label>
+          <ion-label></ion-label>
         </ng-template>
       </div>
       <ion-item lines="none"> ${{item.price}}起
@@ -49,7 +49,7 @@
     </div>
     <div id="addNewProdButton">
       <ion-button (click)="addNewProd(className)" class="greenButton">
-        <ion-icon name="ios-add" size='small'></ion-icon>
+        <ion-icon name="ios-add"></ion-icon>
         <ion-label>新增商品</ion-label>
       </ion-button>
     </div>
@@ -91,9 +91,10 @@
   <div id="toolbar">
     <div id='footerLeft'>
       <ion-label>
-        <ion-label>總額 ${{cartTotal}} </ion-label>
+        <ion-label *ngIf="cartTotal != 0"> 合計 ${{cartTotal}} </ion-label>
       </ion-label>
     </div>
+
     <div id="footerRight" (click)='presentCart()'>
       <ion-label>
         <ion-icon name="ios-cart"></ion-icon>

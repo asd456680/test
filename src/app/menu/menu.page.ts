@@ -43,7 +43,7 @@ export class MenuPage implements OnInit {
   cart_itemId_name_spec: Observable<any[]>;
 
   DBcart_store;
-  cartTotal;
+  cartTotal=0;
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
@@ -102,7 +102,7 @@ export class MenuPage implements OnInit {
       if (amount == undefined) { amount = 0; }
       this.bagConfirm(itemName, spec, price, amount);
     } else {
-      //edit   4    addProd  7    addToCart   
+      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
       this.navCtrl.navigateForward('/addNewSpec/' + this.className + '/' + itemName);
     }
   }
@@ -175,7 +175,7 @@ export class MenuPage implements OnInit {
         text: '編輯商品',
         icon: 'md-create',
         handler: () => {
-          //edit   4    addProd  7    addToCart   
+      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
           this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name'] + '/4');
         }
       }, {
@@ -244,8 +244,8 @@ export class MenuPage implements OnInit {
 
   addNewProd(className) {
     if (className) {
-      //edit   4    addProd  7    addToCart   
-      this.router.navigateByUrl('/addNewSpec/' + this.className + '/7');
+      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
+      this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
       alert('請先選擇左方類別');
     }

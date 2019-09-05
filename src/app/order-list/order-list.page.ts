@@ -48,7 +48,7 @@ export class OrderListPage implements OnInit {
       this.orderList = this.afDB.list(DBorderList).valueChanges();
     });
   }
-
+ 
   showStatus(e) {
     console.log(e['detail']['value']);
     this.status = e['detail']['value'];

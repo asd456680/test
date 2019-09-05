@@ -68,14 +68,7 @@ export class AddNewSpecPage implements OnInit {
       this.className = this.route.snapshot.paramMap.get('className');
       this.itemName = this.route.snapshot.paramMap.get('itemName');
       var page = this.route.snapshot.paramMap.get('page');
-      //edit   4    addProd  7    addToCart  X
-      if (page == '4') {
-        this.page = 'edit';
-      } else if (page == '7') {
-        this.page = 'addProd';
-      } else {
-        this.page = 'addToCart';
-      }
+      // addProd  /className  addToCart  /className/itemName    edit   /4  
       this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
       this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
       if (this.itemName) {
@@ -91,9 +84,15 @@ export class AddNewSpecPage implements OnInit {
             }
           });
         });
+        if (page) {
+          this.page = 'edit';
+        } else {
+          this.page = 'addToCart';
+        }
       } else {
         this.itemName = '';
         this.descript = '';
+        this.page = 'addProd';
       }
     });
   }
@@ -476,6 +475,11 @@ export class AddNewSpecPage implements OnInit {
       }
       this.afDB.list(this.userId + '/menuList/' + this.className + '/' + name).set('price', price);
     });
+  }
+
+  saveProduct(){
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+
   }
 
   //======================沒用到的方法========================

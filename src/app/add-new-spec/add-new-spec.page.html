@@ -22,11 +22,11 @@
   <div id="detail">
     <div *ngIf="page=='addProd'; else hasItemName;">
       <ion-item>
-        <div class="field">商品名稱</div>
+        <div class="field" color="dark">商品名稱</div>
         <ion-input placeholder="輸入名稱" [(ngModel)]="itemName"></ion-input>
       </ion-item>
       <ion-item>
-        <div class="field">商品描述</div>
+        <div class="field" color="dark">商品描述</div>
         <ion-input placeholder="口味建議" [(ngModel)]="descript"></ion-input>
       </ion-item>
     </div>
@@ -61,7 +61,7 @@
     <ion-label>尚未啟用</ion-label>
   </div>
 
-  <div id="grayBG"></div>
+  <div class="graybg"></div>
   <!--=================================================-->
   <div padding class='specList'>
     <ion-label class="greenColor">規格</ion-label>
@@ -119,7 +119,7 @@
         </ion-label>
       </ion-label>
     </div>
-    <div id="footerRight" (click)='bagConfirm()' href='/tabs/(menu:menu)'>
+    <div id="footerRight" (click)='bagConfirm()'>
       <ion-label>
         <ion-label>送出</ion-label>
       </ion-label>
@@ -131,7 +131,7 @@
       <div id='footerLeft'>
         <ion-label></ion-label>
       </div>
-      <div id="footerRight" (click)='saveProduct()' href='/tabs/(menu:menu)'>
+      <div id="footerRight" (click)='saveProduct()'>
         <ion-label>保存</ion-label>
       </div>
     </div>
