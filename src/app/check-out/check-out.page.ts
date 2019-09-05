@@ -34,7 +34,7 @@ export class CheckOutPage implements OnInit {
   cart_store: Observable<any[]>;
 
   payCard;
-  payment;
+  payment = 'cash';
   change;
   income;
   money = "定額";
@@ -119,7 +119,9 @@ export class CheckOutPage implements OnInit {
     // var nowPay: string = '';
     if (m == '清空') {
       this.money = '定額';
-      this.income = '';
+      this.income = 0;
+    } else if (m == 'back') {
+      this.income = Math.floor(parseInt(this.income) * 0.1);
     } else {
       if (m == '100' || m == '500' || m == '1000') {
         this.money = '定額';
@@ -132,16 +134,14 @@ export class CheckOutPage implements OnInit {
         this.income += m;
       }
     }
-    this.change = this.income - this.cartTotal;
+    this.change = parseInt(this.income) - this.cartTotal;
   }
 
-  changePay(e) {
-    var payment = e.detail.value;
+  changePay(payment) {
     this.payment = payment;
     if (payment == 'cash') {
       this.change = 0;
     }
-    this.ngOnInit();
   }
 
   changeInvote(invote) {
@@ -222,7 +222,6 @@ export class CheckOutPage implements OnInit {
   }
 
   setMealStyle(mealStyle) {
-    this.mealStyle = '';
     this.afDB.list(this.DBcart_store + '/other').set('mealStyle', mealStyle);
     this.presentPayment();
   }
@@ -263,7 +262,22 @@ export class CheckOutPage implements OnInit {
                 var numberPlate = id.length;
                 console.log(DBorderList, ready);
                 console.log(id, numberPlate);
-                this.afDB.list(DBorderList + '/' + key + '/other').set('numberPlate', numberPlate)
+                var plate: string;
+                if (numberPlate.toString().length == 1) {
+                  plate = '00' + numberPlate.toString();
+                } else if (numberPlate.toString().length == 2) {
+                  plate = '0' + numberPlate.toString();
+                } else if (numberPlate.toString().length == 3) {
+                  plate = numberPlate.toString();
+                } else if (numberPlate.toString().length == 4) {
+                  plate = (numberPlate - Math.floor(numberPlate * 0.001) * 1000).toString();
+                  console.log(numberPlate);
+                } else {
+                  console.log('other');
+                } 
+                console.log(plate, numberPlate);
+
+                this.afDB.list(DBorderList + '/' + key + '/other').set('numberPlate', plate)
                   .then(value => {
                     already = true;
                     DBorderList = '';
