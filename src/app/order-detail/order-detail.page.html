@@ -9,7 +9,14 @@
             </ion-button>
           </div>
           <div class="labelMiddle">
-            <ion-label>{{id.other.date}}</ion-label>
+            <ion-label *ngIf="id.other.mealStyle=='內用';else stayIn;">
+              #{{id.other.table}}桌 {{id.other.mealStyle}}
+            </ion-label>
+            <ng-template #stayIn>
+              <ion-label>
+                #{{id.other.numberPlate}} {{id.other.mealStyle}}
+              </ion-label>
+            </ng-template>
           </div>
           <div class="labelEnd">
             <ion-button fill="clear"></ion-button>
@@ -21,39 +28,31 @@
 </ion-header>
 
 <ion-content>
-
   <div *ngFor="let id of orderItem | async">
-    <div *ngIf="id.key == key">
-      <div id="cust">
-        <div id="numberPlate">
-          <div id='mealStyle' *ngIf="id.other.mealStyle=='內用';else stayIn;">
-            <div>#{{id.other.table}}桌</div>
-            <div>{{id.other.mealStyle}}</div>
+    <div *ngIf="id.key == key" id="mealDetail">
+      <div class="equalParts">
+        <ion-item class="field">
+          <div class="labelStart">出餐時間：</div>
+          <div class="labelMiddle">
+            <ion-label>{{id.other.date}} {{id.other.time}}</ion-label>
           </div>
-          <ng-template #stayIn>
-            <div id='mealStyle'>
-              <div>#{{id.other.numberPlate}}</div>
-              <div>{{id.other.mealStyle}}</div>
-            </div>
-          </ng-template>
-        </div>
-        <div id="customer">
-          <ion-item>
-            <ion-button fill="clear">
-              <ion-icon name="ios-call"></ion-icon>
-            </ion-button>
-            <ion-label>{{id.other.time}}</ion-label>
-            <ion-label>{{id.address.name}} {{id.address.phone}}</ion-label>
-          </ion-item>
-          <ion-item id="address">
-            <ion-button size="small" fill="clear">
-              <ion-icon name="ios-pin"></ion-icon>
-            </ion-button>
-            <div>{{id.address.address.city}}{{id.address.address.dist}}{{id.address.address.road}}</div>
-          </ion-item>
-        </div>
+        </ion-item>
       </div>
-      <div class="graybg1px"></div>
+      <div class="equalParts" (click)="goToAddressList()">
+        <ion-item class="field">
+          <div class="labelStart">客戶資訊：</div>
+          <div class="labelMiddle"> {{id.address.name}} {{id.address.phone}} </div>
+        </ion-item>
+      </div>
+      <div class="equalParts" (click)="goToAddressList()">
+        <ion-item class="field">
+          <div class="labelStart">收餐地址：</div>
+          <div class="labelMiddle">
+            <div>{{id.address.address.city}}{{id.address.address.dist}}{{id.address.address.road}}</div>
+          </div>
+        </ion-item>
+      </div>
+      <div class="graybg"></div>
       <!--============================================================-->
       <div class="equalParts">
         <ion-item *ngFor="let item of objectValues(id.itemId);  let i = index;">

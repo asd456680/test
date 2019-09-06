@@ -248,6 +248,7 @@ export class CheckOutPage implements OnInit {
             }).key;
             this.afDB.list(DBorderList + '/' + key).set('key', key);
             this.afDB.list(DBorderList + '/' + key).set('storeId', this.storeId);
+            this.afDB.list(DBorderList + '/' + key + '/other').set('subtotal', this.cartTotal);
             if (detail['other']['mealStyle'] == '排隊') {
               this.afDB.list(DBorderList + '/' + key + '/other').set('status', 'lineUp');
             } else {
@@ -270,13 +271,12 @@ export class CheckOutPage implements OnInit {
                 } else if (numberPlate.toString().length == 3) {
                   plate = numberPlate.toString();
                 } else if (numberPlate.toString().length == 4) {
-                  plate = (numberPlate - Math.floor(numberPlate * 0.001) * 1000).toString();
-                  console.log(numberPlate);
-                } else {
-                  console.log('other');
-                } 
-                console.log(plate, numberPlate);
-
+                  var n1 = (numberPlate - Math.floor(numberPlate * 0.001) * 1000).toString();
+                  if (n1.length == 1) { plate = '00' + n1; }
+                  else if (n1.length == 2) { plate = '0' + n1; }
+                  else if (n1.length == 3) { plate = n1; }
+                  else { }
+                } else { console.log('other'); }
                 this.afDB.list(DBorderList + '/' + key + '/other').set('numberPlate', plate)
                   .then(value => {
                     already = true;
@@ -287,8 +287,6 @@ export class CheckOutPage implements OnInit {
                   });
               }
             });
-
-
             cart.forEach(detail => {
               var item = Object.values(detail['itemId']);
               item.forEach(item => {

@@ -64,43 +64,16 @@
     font-size: 16px;
     width:20vw;
 }
-//-----------------------------------------
-#cust > div {
-    display: inline-block;
-    height: 15vw;
+//-------------------mealDetail>div>field----------------------
+.field>.labelStart{
+	width:25vw;
 }
-#numberPlate {
-	position: absolute;
-    text-align: center;
-	width: 20vw;
+.field>.labelMiddle{
+    width:75vw;
+    font-size: 14px;
 }
-#mealStyle {
-    color: #3880ff;
-    padding:5px;
-    padding-right:0px; 
-    height:15vw;
-    width:20vw;
-}
-#mealStyle > div{
-    font-size: 18px;
-    font-weight:bold;
-}
-#customer {
-	margin-left: 20vw;
-	width: 80vw;
-}
-#customer> ion-item {
-    --min-height: 1px;
-    --border-style: none;
-}
-#customer > ion-item > ion-label{
-    font-size: 12px;
-	margin: 0px;
-}
-#address > div{
-    height: 10vw;
-    font-size: 12px;
-    width:70vw;
+.field>.labelEnd{
+	width:10vw;
 }
 //-----------------------------------------
 ion-item{

@@ -67,45 +67,55 @@
     width:20vw;
 }
 //-----------------------------------------
-.cust > div {
+.customer > div {
     display: inline-block;
     height: 15vw;
 }
-#numberPlate {
-	position: absolute;
+#name{
+    margin-left:5vw;
+}
+#cust{
+    --padding-start:0px;
+}
+#cust>.labelStart{ //numberPlate > mealStyle
     text-align: center;
-	width: 20vw;
+    width: 15vw;
+    height:15vw;  
 }
-#mealStyle {
-    color: #3880ff;
-    padding:5px;
-    padding-right:0px; 
-    height:15vw;
-    width:20vw;
+#cust>.labelStart {
+    color: #3880ff; 
+    margin:5px;
+    margin-right: 0px;
 }
-#mealStyle > div{
+#cust>.labelStart>#mealStyle > div{
     font-size: 18px;
     font-weight:bold;
+    border-right: 1px #d7d8da solid;
 }
-#customer {
-	margin-left: 20vw;
-	width: 80vw;
+#cust>.labelMiddle{ // > customer > address
+    width: 60vw;
 }
-#customer> ion-item {
+#cust>.labelMiddle>ion-item {
     --min-height: 1px;
-    --border-style: none;
-}
-#customer > ion-item > ion-label{
+    --padding-start:0px;    
     font-size: 12px;
+}
+#cust>.labelMiddle>#customer > ion-label{
 	margin: 0px;
 }
-#address > div{
-    height: 10vw;
-    font-size: 12px;
-    width:70vw;
+#cust>.labelMiddle>#customer > ion-label >div{
+    display: inline-block;
 }
-#complete>#customer{
-    width: 60vw;
+#cust>.labelMiddle>#address > div{
+    height: 10vw;
+}
+#cust>.labelEnd{
+    width:25vw;    
+    padding: 0px;
+    margin:0px;
+}
+#cust>.labelEnd>ion-label >ion-icon{
+    font-size: 25px;
 }
 //-----------------------------------------
 ion-checkbox{
