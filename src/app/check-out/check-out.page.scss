@@ -7,7 +7,9 @@
 }
 //  <div class="graybg1px"></div>
 
-
+.fieldRed{
+	color:#f04141;
+}
 //----------------header-------------------
 #title{
     padding-left:0px;
@@ -68,8 +70,7 @@
 	display:inline-block;
 }
 //===============mealStyle====================
-#mealStyle {
-}
+#mealStyle {}
 #mealStyle > div {
 	border-bottom: 1px solid #d7d8da;
 	width: 25vw;
@@ -92,13 +93,13 @@
 	color: #d7d8da;
 }
 //==================mealDetail==================
-.field>.labelStart{
+#mealDetail>.labelStart{
 	width:30vw;
 }
-.field>.labelMiddle{
+#mealDetail>.labelMiddle{
 	width:60vw;
 }
-.field>.labelEnd{
+#mealDetail>.labelEnd{
 	width:10vw;
 }
 //==================itemDetail==================
@@ -108,13 +109,27 @@
 	--border-style: none;
 }
 ion-checkbox{
-    margin-right:3px;
+	margin-right:3px;
+	display: inline-block;
+}
+#itemDetail>.labelStart>ion-label{
+	display: inline-block;
+}
+//====================fee====================
+#fee>.labelStart{
+    width:55vw;
+}
+#fee>.labelMiddle{
+	width:15vw;
+}
+#fee>.labelEnd{
+    width:20vw;
 }
 //==================payCard==================
 #payCard {
 	margin: 0px;
 }
-#payCard > ion-toolbar{
+#payCard >div> ion-toolbar{
 --padding-bottom:0px;
 --padding-end:0px;
 --padding-start:0px;
@@ -154,10 +169,12 @@ ion-checkbox{
 	width:5vw;
 	text-align: center;
 }
-
+//------------------income-----------------------
+#income{
+	--border-style:none;
+	--min-height: 1px;
+}
 //------------------calc-------------------
-
-
 #calc>ion-item{
 	--border-style:none;
 }
@@ -166,7 +183,18 @@ ion-checkbox{
 	text-align: center;
 	margin: 0px;
 }
+#calc{
+	padding-top:0px;
+}
+.closeCalc {
+	visibility: hidden;
+}
+.openCalc {
+}
 
+#sendButton{
+	text-align: center;
+}
 //-------------------footer---------------------
 #toolbar{
 	height:6vh;
@@ -213,12 +241,6 @@ ion-checkbox{
 	display: inline-block;
 }
 
-.closeCalc {
-	visibility: hidden;
-}
-
-.openCalc {
-}
 
 
 .selectPayment{
