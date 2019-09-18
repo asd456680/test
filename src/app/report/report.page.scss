@@ -80,6 +80,36 @@
     font-size: 16px;
     width:20vw;
 }
+
+//-------------------calendar---------------------
+#calendar{
+	height:56vw;
+	transition:all 10s ceaser(ease-in-out); 
+	//background: sandybrown;
+}
+#calendar > div{
+	text-align: center;
+}
+#month{
+	width:100vw;
+}
+
+.weeks{
+	text-align: center;
+	display: inline-block;
+	width:14vw;	
+	height:8vw;
+	padding:1vw;
+	//background: sandybrown;
+	border-bottom: 1px solid #d7d8da;
+}
+
+.day{
+	border: 1px solid #d7d8da;
+}
+
+
+
 //-------------------footer---------------------
 
 #toolbar{

@@ -72,7 +72,7 @@
 //===============mealStyle====================
 #mealStyle {}
 #mealStyle > div {
-	border-bottom: 1px solid #d7d8da;
+	//border-bottom: 1px solid #d7d8da;
 	width: 25vw;
 }
 #mealStyle>div>ion-icon {
@@ -87,10 +87,13 @@
 .selectMealStyle {
 	display: inline-block;
 	color: #3880ff;
+	border-top-left-radius: 50px;
+	border-top-right-radius: 50px;
 }
 .cancelMealStyle {
 	display: inline-block;
-	color: #d7d8da;
+	color: gray;
+	background: #333333;
 }
 //==================mealDetail==================
 #mealDetail>.labelStart{
@@ -211,7 +214,7 @@ ion-checkbox{
 }
 #footerRight {
 	margin-left: 75%;
-	background: #32CD32;
+	background: #3880ff;
 	width: 25%;
 	padding-left:10px;
 }
