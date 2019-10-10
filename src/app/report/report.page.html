@@ -1,19 +1,26 @@
 <ion-header>
-  <ion-toolbar>
+  <div id="header">
     <div class="equalParts">
       <ion-item id="title">
-        <div class="labelStart">
-          <ion-button fill="clear"></ion-button>
+        <div class="labelStart" (tap)="mon(1)">
+          <ion-label>
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-label>
         </div>
         <div class="labelMiddle">
-          <ion-label>{{month}}</ion-label>
+          <ion-label>{{showYear}} {{showMon}}月</ion-label>
         </div>
-        <div class="labelEnd">
-          <ion-button fill="clear"></ion-button>
+        <div class="labelEnd" (tap)="mon(-1)">
+          <ion-label>
+            <ion-icon name="ios-arrow-forward"></ion-icon>
+          </ion-label>
         </div>
       </ion-item>
     </div>
-  </ion-toolbar>
+    <div *ngFor="let week of weekdays;" id="week">
+      <div>{{week}}</div>
+    </div>
+  </div>
 </ion-header>
 
 <ion-content>
@@ -33,54 +40,22 @@
   </div>
   </!-->
   <!--=============================================-->
+
   <div id="calendar" (swipe)="swipe($event)">
-    <!-->
-    <div id="month">{{month}}</div>
-    <div *ngFor="let week of weekdays;" class="weeks">
-      {{week}}
-    </div>
-    <div *ngFor="let day of days;" class="weeks" (tap)="tapDay(day)">
-      {{day}}
-    </div>
-    <ion-item> </ion-item>
-    </!-->
-    <div>
-      <div *ngFor="let week of weekdays;" class="weeks">
-        <div>{{week}}</div>
-      </div>
-    </div>
-    <div *ngFor="let days of canlen;">
-      <div *ngFor="let day of days;" (tap)="tapDay(day)" class="weeks">
-        <div >{{day}}</div>
+    <div *ngFor="let days of canlen;" (tap)="tapDay(days)" [ngClass]="days.day==showDay && days.thismon ?'today days' :'days'">
+      <div [ngClass]="days.thismon ?'' :'lastNextMon'">
+        {{days.day}}
       </div>
     </div>
   </div>
+
+<ion-item> {{showMon}}/{{showDay}}
+</ion-item>
+
 
   <!--====================兩等份====================-->
 
 
   <!--=============================================-->
 
-
-
 </ion-content>
-
-
-
-
-
-<ion-footer>
-  <div id="toolbar">
-    <div id='footerLeft'>
-      <ion-label>
-        <ion-label>總額 $800 </ion-label>
-      </ion-label>
-    </div>
-    <div id="footerRight" (click)='presentCart()'>
-      <ion-label>
-        <ion-icon name="ios-cart"></ion-icon>
-        <ion-label>下一步</ion-label>
-      </ion-label>
-    </div>
-  </div>
-</ion-footer>

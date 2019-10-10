@@ -29,66 +29,75 @@ export class ReportPage implements OnInit {
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController
-  ) {
-    moment.locale('zh-tw');
-  }
+  ) { moment.locale('zh-tw'); }
 
-  weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-  date = moment();
-  month = moment().format('M月');
   canlen = [];
-  monthRange = 0;
 
+  weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  showMoment = moment();
+  showDay = this.showMoment.format('DD');
+  showMon = this.showMoment.format('MM');
+  showYear = this.showMoment.format('YYYY');;
+
+
+  startSwipe = false;
 
   ngOnInit() {
-    this.monthDay(this.date);
+    this.showCanlen(this.showMoment);
   }
 
-  monthDay(date) {
-    const currentWeekday = moment(date).date(1).weekday(); // 获取当月1日为星期几 value(0-6)
-    const lastMonthDays = moment(date).subtract(1, 'month').daysInMonth(); // 获取上月天数
-    const currentMonthDays = moment(date).daysInMonth(); // 获取当月天数
-    /*    
-    console.log(currentWeekday, lastMonthDays, currentMonthDays);
-        if (currentWeekday == 0) { //週日開始
-          for (var thisMon = 1; thisMon <= currentMonthDays; thisMon++) {
-            this.days.push(thisMon);
-          }
-          var nextMonthDays = 42 - currentMonthDays;
-          console.log(nextMonthDays);
-          for (var nextMon = 1; nextMon <= nextMonthDays; nextMon++) {
-            this.days.push(nextMon);
-          }
-        }
-    */
-    this.canlen = [[], [], [], [], [], []]; // 6*7的日历数组
-    const getDay = day => (day <= lastMonthDays ? day : (day <= (lastMonthDays + currentMonthDays)) ? day - lastMonthDays : day - (lastMonthDays + currentMonthDays)); // 日期处理
-    for (let i = 0; i < 7; i++) {
-      let virtualDay = (lastMonthDays - currentWeekday) + i + 1;
-      for (let j = 0; j < 6; j++) { //週
-        this.canlen[j][i] = getDay(virtualDay + (j * 7));
+  showCanlen(date) {
+    this.canlen = [];
+    const currentWeekday = date.date(1).weekday(); // 获取当月1日为星期几 value(0-6)
+    const lastMonthDays = date.subtract(1, 'month').daysInMonth(); // 获取上月天数
+    const currentMonthDays = date.daysInMonth(); // 获取当月天数
+    if (currentWeekday == 0) {
+      for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
+        this.canlen.push({ 'day': thismon, 'thismon': true });
+      }
+      for (var nextmon = 1; nextmon <= (42 - currentMonthDays); nextmon++) {
+        this.canlen.push({ 'day': nextmon, 'thismon': false });
+      }
+    } else {
+      for (var lastmon = (lastMonthDays - currentWeekday + 1); lastmon <= lastMonthDays; lastmon++) {
+        this.canlen.push({ 'day': lastmon, 'thismon': false });
+      }
+      for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
+        this.canlen.push({ 'day': thismon, 'thismon': true });
+      }
+      for (var nextmon = 1; nextmon <= (42 - currentMonthDays - currentWeekday); nextmon++) {
+        this.canlen.push({ 'day': nextmon, 'thismon': false });
       }
     }
-    //console.log(this.canlen);
   }
 
-  tapDay(day) {
-    console.log(day);
+  tapDay(days) {
+    if (days.thismon) {
+      var dateRange = parseInt(this.showDay) - days.day;
+      this.showMoment = this.showMoment.subtract(dateRange, 'day');
+      this.showDay = this.showMoment.format('DD');
+    }
   }
 
-  swipe(e) {
-    var monthRange = this.monthRange;
-    console.log(e);     //2 右往左   4 左往右
-    if (e.direction == 2) { //mon+1
+  swipe(e) {//2 右往左   4 左往右
+    this.startSwipe = true;
+    var monthRange = 0;
+    if (e.direction == 2) {
       monthRange--;
-    } else if (e.direction == 4) { //mon-1
+    } else if (e.direction == 4) {
       monthRange++;
     } else {
-      console.log(e.direction);
+      console.log(e.direction, monthRange);
     }
-    this.monthRange = monthRange;
-    this.date = moment().subtract(monthRange, 'month');
-    this.month = moment().subtract(monthRange, 'month').format('M月');
-    this.monthDay(moment().subtract(monthRange, 'month').format());
+    this.mon(monthRange);
+  }
+
+  mon(monthRange) {
+    this.showMoment = this.showMoment.subtract(monthRange, 'month');
+    this.showMon = this.showMoment.format('MM');
+    if (this.showYear != this.showMoment.format('YYYY')) {
+      this.showYear = this.showMoment.format('YYYY');
+    }
+    this.showCanlen(this.showMoment);
   }
 }

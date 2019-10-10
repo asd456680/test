@@ -28,19 +28,19 @@
 .labelStart{   
     width:25vw;
 	margin-right:1vw; 
-	background:yellow;
+	//background:yellow;
 }
 .labelMiddle{ 
     width:50vw;
 	text-align:center;
-	background:skyblue;
+	//background:skyblue;
 }
 .labelEnd{ 
     width:25vw;
     text-align:right;
 	margin-right:1vw; 
 	padding-right:1vw; 
-	background:salmon;
+	//background:salmon;
 }
 .equalParts > ion-item > div > ion-label > ion-label{
 	display:inline-block;
@@ -49,65 +49,78 @@
 
 //----------------header-------------------
 #title{
-    padding-left:0px;
     --padding-start:0px;
-    padding-right:0px;
-    padding-top:10px;
+    padding-top:14px;
     --border-style: none;
 }
 #title > .labelStart{
-    width:20vw;
-    //background:yellow;
+	width:20vw;
+	//background:yellow;
 }
 #title > .labelMiddle{
     width:60vw;
-    text-align: center;
     //background:skyblue;
-}
-#title > .labelMiddle > ion-label{
-    padding:0px;
-    width:60vw;
-    font-size: 18px;
-    font-weight:bold;
-    text-align: center;
 }
 #title > .labelEnd{
     width:20vw;
 	//background:salmon;
 }
-#title > div > ion-button{
-    color:black;
-    font-size: 16px;
+#title > div > ion-label{
+	padding:0px;
+	margin-right: 0px;
+    font-weight:bold;
+}
+#title > .labelMiddle > ion-label{
+    width:60vw;
+    font-size: 20px;
+    text-align: center;
+}
+#title > div > ion-label > ion-icon{
+    font-size: 25px;
     width:20vw;
+}
+#header{
+	background: #ffd306;
+}
+#header>div{
+	text-align: center;
 }
 
 //-------------------calendar---------------------
 #calendar{
-	height:56vw;
-	transition:all 10s ceaser(ease-in-out); 
-	//background: sandybrown;
-}
-#calendar > div{
-	text-align: center;
-}
-#month{
-	width:100vw;
-}
-
-.weeks{
-	text-align: center;
-	display: inline-block;
-	width:14vw;	
-	height:8vw;
-	padding:1vw;
-	//background: sandybrown;
+	height:60vw;
 	border-bottom: 1px solid #d7d8da;
 }
-
-.day{
-	border: 1px solid #d7d8da;
+#week{
+	text-align: center;
+	display: inline-block;
+	background: #ffd306;	
+	width:14vw;	
 }
-
+.days{
+	display: inline-block;
+	//width:14vw;	
+	//height:10vw;
+	text-align: center;
+	width: 8vw;
+	height:8vw;
+	margin:3vw;
+	padding:1vw;
+	margin-top:1vw;
+	margin-bottom: 1vw;
+}
+.today{
+	text-align: center;
+	background: #ffd306;
+	width: 8vw;
+	height:8vw;	
+	border-radius: 100%;
+	padding:1vw;
+	//border-bottom: 1px solid #d7d8da;
+}
+.lastNextMon{
+	color:#d7d8da;
+}
 
 
 //-------------------footer---------------------
