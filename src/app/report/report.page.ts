@@ -22,6 +22,7 @@ import * as moment from 'moment';
   styleUrls: ['./report.page.scss'],
 })
 export class ReportPage implements OnInit {
+  objectValues = Object.values;
 
 
   constructor(public navCtrl: NavController,
@@ -35,22 +36,65 @@ export class ReportPage implements OnInit {
 
   weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
   showMoment = moment();
-  showDay = this.showMoment.format('DD');
-  showMon = this.showMoment.format('MM');
-  showYear = this.showMoment.format('YYYY');;
-
+  showDay = moment(this.showMoment).format('DD');
+  showMon = moment(this.showMoment).format('MM');
+  showYear = moment(this.showMoment).format('YYYY');;
 
   startSwipe = false;
 
+  userId;
+  storeId;
+  showOrder;
+
   ngOnInit() {
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) {
+        this.router.navigateByUrl('/login');
+        console.log('goToLogin');
+      }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber);
+      console.log(this.userId);
+      this.storeId = this.userId;
+      this.updateDetail();
+    });
+    this.showCanlen(this.showMoment);
+  }
+
+  swipe(e) {//2 右往左 mon+1   4 左往右 mon-1
+    this.startSwipe = true;
+    var monthRange = 0;
+    if (e.direction == 2) {
+      monthRange = 1;
+    } else if (e.direction == 4) {
+      monthRange = -1;
+    } else {
+      console.log(e.direction, monthRange);
+    }
+    this.mon(monthRange);
+  }
+
+  mon(monthRange) {
+    if (monthRange > 0) {
+      this.showMoment = moment(this.showMoment).add(1, 'months');
+    } else if (monthRange < 0) {
+      this.showMoment = moment(this.showMoment).subtract(1, 'months');
+    } else {
+      console.log(monthRange);
+    }
+    this.showMon = moment(this.showMoment).format('MM');
+    if (this.showYear != moment(this.showMoment).format('YYYY')) {
+      this.showYear = moment(this.showMoment).format('YYYY');
+    }
     this.showCanlen(this.showMoment);
   }
 
   showCanlen(date) {
+    this.updateDetail();
     this.canlen = [];
-    const currentWeekday = date.date(1).weekday(); // 获取当月1日为星期几 value(0-6)
-    const lastMonthDays = date.subtract(1, 'month').daysInMonth(); // 获取上月天数
-    const currentMonthDays = date.daysInMonth(); // 获取当月天数
+    const currentWeekday = moment(date).date(1).weekday(); // 获取当月1日为星期几 value(0-6)
+    const lastMonthDays = moment(date).subtract(1, 'months').daysInMonth(); // 获取上月天数
+    const currentMonthDays = moment(date).daysInMonth(); // 获取当月天数
     if (currentWeekday == 0) {
       for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
         this.canlen.push({ 'day': thismon, 'thismon': true });
@@ -69,35 +113,25 @@ export class ReportPage implements OnInit {
         this.canlen.push({ 'day': nextmon, 'thismon': false });
       }
     }
+
   }
 
   tapDay(days) {
     if (days.thismon) {
-      var dateRange = parseInt(this.showDay) - days.day;
-      this.showMoment = this.showMoment.subtract(dateRange, 'day');
-      this.showDay = this.showMoment.format('DD');
-    }
+      var dateRange = days.day - parseInt(this.showDay);
+      if (dateRange > 0) {
+        this.showMoment = moment(this.showMoment).add(dateRange, 'days');
+      } else if (dateRange < 0) {
+        dateRange = Math.abs(dateRange);
+        this.showMoment = moment(this.showMoment).subtract(dateRange, 'days');
+      } else { console.log(dateRange); }
+      this.showDay = moment(this.showMoment).format('DD');
+      this.updateDetail();
+    } else { }
   }
 
-  swipe(e) {//2 右往左   4 左往右
-    this.startSwipe = true;
-    var monthRange = 0;
-    if (e.direction == 2) {
-      monthRange--;
-    } else if (e.direction == 4) {
-      monthRange++;
-    } else {
-      console.log(e.direction, monthRange);
-    }
-    this.mon(monthRange);
-  }
-
-  mon(monthRange) {
-    this.showMoment = this.showMoment.subtract(monthRange, 'month');
-    this.showMon = this.showMoment.format('MM');
-    if (this.showYear != this.showMoment.format('YYYY')) {
-      this.showYear = this.showMoment.format('YYYY');
-    }
-    this.showCanlen(this.showMoment);
+  updateDetail() {
+    var DBshowOrder = this.userId + '/orderList/' + this.showYear + '/' + this.showMon + '/' + this.showDay;
+    this.showOrder = this.afDB.list(DBshowOrder).valueChanges();
   }
 }

@@ -1,19 +1,23 @@
 <ion-header>
   <ion-toolbar>
-    <ion-item id="title">
-      <ion-note slot="start" color="dark" id="leftNote">
-        <div>
-          <ion-toggle color="success"> </ion-toggle>
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-label>
+            <ion-toggle color="success"> </ion-toggle>
+          </ion-label>
           <ion-label>線上接單</ion-label>
         </div>
-      </ion-note>
-      <ion-title>菜單</ion-title>
-      <ion-note slot="end" color="dark" id="rightNote">
-        <div>
-          <ion-button fill="clear" (click)="setting()">設定</ion-button>
+        <div class="labelMiddle">
+          <ion-label>菜單</ion-label>
         </div>
-      </ion-note>
-    </ion-item>
+        <div class="labelEnd">
+          <ion-label>
+            <ion-icon name="ios-settings"></ion-icon>
+          </ion-label>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
 </ion-header>
 

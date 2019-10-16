@@ -275,7 +275,7 @@ export class AddNewSpecPage implements OnInit {
         {
           name: 'speClass',
           type: 'text',
-          placeholder: '辣度/甜度'
+          placeholder: '甜度/溫度/辣度/加料'
         },
       ],
       buttons: [

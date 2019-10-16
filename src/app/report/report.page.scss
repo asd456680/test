@@ -87,75 +87,65 @@
 }
 
 //-------------------calendar---------------------
-#calendar{
-	height:60vw;
-	border-bottom: 1px solid #d7d8da;
+#weeks{
+	text-align: center;	
+	background: #ffd306;
+	font-size:14px;
 }
-#week{
-	text-align: center;
+#week{	
 	display: inline-block;
-	background: #ffd306;	
-	width:14vw;	
+	width:14vw;
+}
+#calendar{
+	height:72vw;
+	text-align: center;
+	border-bottom: 1px solid #d7d8da;
 }
 .days{
 	display: inline-block;
-	//width:14vw;	
-	//height:10vw;
 	text-align: center;
-	width: 8vw;
-	height:8vw;
-	margin:3vw;
-	padding:1vw;
-	margin-top:1vw;
-	margin-bottom: 1vw;
+	padding:3vw;
+	width: 12vw;
+	height:12vw;
+	margin-left:1vw;
+	margin-right:1vw;
+	//border: 1px solid black;
 }
 .today{
 	text-align: center;
 	background: #ffd306;
-	width: 8vw;
-	height:8vw;	
+	padding:3vw;
+	width: 12vw;
+	height:12vw;	
 	border-radius: 100%;
-	padding:1vw;
 	//border-bottom: 1px solid #d7d8da;
 }
 .lastNextMon{
 	color:#d7d8da;
 }
 
+#statement{
+	font-size:10px;
+	margin:0px;
+	--min-height:1px;
+}
+#statement>ion-label{
+margin:0px;
+}
 
+#dateDeatil{
+	color:black;
+}
 //-------------------footer---------------------
 
-#toolbar{
-	height:6vh;
+ion-footer{
+	height:10vw;
 }
-#toolbar > div {
-	display: inline-block;
-	color: white;
-	height:6vh;
+#footer{
+	background: #ffd306;
 }
-#footerLeft {
-	position: absolute;
-	background: #333333;
-	width: 75%;
+#footer>.labelMiddle>ion-icon{
+	font-size: 10vw;
 }
-#footerRight {
-	margin-left: 75%;
-	background: #32CD32;
-	width: 25%;
-	padding-left:10px;
-}
-#footerLeft>ion-label >ion-label{
-	text-align: right;
-	padding-right:10px;
-	margin: 0px;
-}
-#footerRight>ion-label >ion-icon {
-	font-size: 25px;	
-	position: absolute;
-}	
-#footerRight>ion-label >ion-label {
-	margin: 0px;
-	margin-left: 25px;
-	display: inline-block;
-}	
+
 //==============================================

@@ -8,53 +8,36 @@ ion-backdrop {
 
 //----------------header-------------------
 #title{
-    padding-left:0px;
     --padding-start:0px;
-    padding-right:0px;
     padding-top:10px;
-	--border-style: none;
+    --border-style: none;
 }
-#title > ion-note{
-    border: none;
-    margin:0px;
-	padding:0px;
-}
-#title > ion-note > ion-button{
-    color:black;
-    font-size: 16px;
-	width:30vw;
-}
-
-#rightNote > div > ion-button{
-	color:black;
-    font-size: 16px;
-}
-#rightNote > div{
-	width:30vw;
+#title > .labelStart{
+	width:25vw;    
+	font-size: 14px;
 	text-align: right;
+	//background:yellow;
 }
-#leftNote > div{
-	padding-left: 6px;
-	padding-top:1vh;
-	padding-bottom:1vh;
-	width:30vw;
-}
-#leftNote > div > ion-toggle{
-  	zoom: 0.8;
-	display: inline-block;
-	padding: 0px;
-}
-#leftNote > div > ion-label{
-	font-size: 12px;
-	display: inline-block;
-	position: absolute;
-	margin-left:3vw;
-}
-ion-title{
-    padding:0px;
-    width:40vw;
-    font-size: 18px;
+#title > .labelMiddle{
+	width:50vw;
+	font-weight:bold;
     text-align: center;
+    //background:skyblue;
+}
+#title > .labelEnd{
+    width:25vw;
+	//background:salmon;
+}
+#title > div > ion-label{
+	padding:0px;
+	margin: 0px;
+	display: inline-block;
+}
+#title > div > ion-label > ion-icon{
+    font-size: 25px;
+}
+ion-toggle{
+	zoom: 0.7;
 }
 //================================================
 #menu{

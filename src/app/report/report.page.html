@@ -2,7 +2,7 @@
   <div id="header">
     <div class="equalParts">
       <ion-item id="title">
-        <div class="labelStart" (tap)="mon(1)">
+        <div class="labelStart" (tap)="mon(-1)">
           <ion-label>
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-label>
@@ -10,36 +10,22 @@
         <div class="labelMiddle">
           <ion-label>{{showYear}} {{showMon}}月</ion-label>
         </div>
-        <div class="labelEnd" (tap)="mon(-1)">
+        <div class="labelEnd" (tap)="mon(1)">
           <ion-label>
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-label>
         </div>
       </ion-item>
     </div>
-    <div *ngFor="let week of weekdays;" id="week">
-      <div>{{week}}</div>
+    <div id="weeks">
+      <div *ngFor="let week of weekdays;" id="week">
+        <div>{{week}}</div>
+      </div>
     </div>
   </div>
 </ion-header>
 
 <ion-content>
-  <!--====================三均等====================-->
-  <!-->
-  <div class="equalParts">
-    <ion-item>
-      <div class="labelStart">三均等</div>
-      <div class="labelMiddle">三均等</div>
-      <div class="labelEnd">
-        <ion-button fill="clear" color="dark">
-          <ion-icon name="ios-trash"></ion-icon>
-          <ion-label>三均等</ion-label>
-        </ion-button>
-      </div>
-    </ion-item>
-  </div>
-  </!-->
-  <!--=============================================-->
 
   <div id="calendar" (swipe)="swipe($event)">
     <div *ngFor="let days of canlen;" (tap)="tapDay(days)" [ngClass]="days.day==showDay && days.thismon ?'today days' :'days'">
@@ -49,13 +35,55 @@
     </div>
   </div>
 
-<ion-item> {{showMon}}/{{showDay}}
-</ion-item>
+
+  <ion-item lines="none" id="statement">
+    <ion-label>{{showMon}}/{{showDay}}</ion-label>
+    <ion-label>收入 30000</ion-label>    
+    <ion-label>支出 2000</ion-label>
+    <ion-label>盈餘 28000</ion-label>
+  </ion-item>
+  
+  
+  <div *ngFor="let id of showOrder|async">
+    <ion-item>#{{id.other.numberPlate}} {{id.other.mealStyle}}
+      <ion-note slot="end" color="dark">+{{id.other.subtotal}}</ion-note>
+    </ion-item>
+  </div>
 
 
-  <!--====================兩等份====================-->
-
-
-  <!--=============================================-->
+  <!-->
+  <ion-item *ngIf="id.hasOwnProperty('')"> </ion-item>
+  </!-->
 
 </ion-content>
+
+<!--====================三均等====================-->
+<!-->
+<div class="equalParts">
+  <ion-item>
+    <div class="labelStart">三均等</div>
+    <div class="labelMiddle">三均等</div>
+    <div class="labelEnd">
+      <ion-button fill="clear" color="dark">
+        <ion-icon name="ios-trash"></ion-icon>
+        <ion-label>三均等</ion-label>
+      </ion-button>
+    </div>
+  </ion-item>
+</div>
+</!-->
+<!--====================兩等份====================-->
+
+
+<!--=============================================-->
+<ion-footer>
+  <div class="equalParts">
+    <ion-item id="footer">
+      <div class="labelStart">開交班</div>
+      <div class="labelMiddle">
+        <ion-icon name="ios-add-circle-outline"></ion-icon>
+      </div>
+      <div class="labelEnd">庫存</div>
+    </ion-item>
+  </div>
+</ion-footer>
