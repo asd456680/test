@@ -1,0 +1,94 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+        </div>
+        <div class="labelMiddle" *ngIf="pageType=='addPage'; else editPage;">
+          <div (tap)="changeType('expense')">支出</div>
+          <div (tap)="changeType('income')">收入</div>
+        </div>
+        <ng-template #editPage>
+          <div class="labelMiddle">
+            <div *ngIf="categoryType=='expense'">支出</div>
+            <div *ngIf="categoryType=='income'">收入</div>
+          </div>
+        </ng-template>
+        <div class="labelEnd" (tap)="goToReport()">
+          <ion-icon name="ios-close"></ion-icon>
+        </div>
+      </ion-item>
+    </div>
+    <div class="equalParts">
+      <ion-item id="mealDetail">
+        <div class="labelStart">金額:</div>
+        <div class="labelMiddle">
+          <ion-input placeholder="輸入金額" [(ngModel)]="showAmount" type="tel"></ion-input>
+        </div>
+      </ion-item>
+    </div>
+    <div class="equalParts">
+      <ion-item id="mealDetail" *ngIf="pageType=='addPage'; else editDate;">
+        <div class="labelStart">日期:</div>
+        <div class="labelMiddle">
+          <ion-label>{{pickerDate}}</ion-label>
+        </div>
+      </ion-item>
+      <ng-template #editDate>
+        <ion-item id="mealDetail">
+          <div class="labelStart">日期:</div>
+          <div class="labelMiddle">
+            <ion-datetime displayFormat="YYYY/MM/DD" [(ngModel)]="pickerDate" yearValues="{{pickerYear}}"></ion-datetime>
+          </div>
+          <ion-icon name="ios-arrow-down"></ion-icon>
+        </ion-item>
+      </ng-template>
+    </div>
+    <div class="equalParts">
+      <ion-item id="mealDetail">
+        <div class="labelStart">帳戶:</div>
+        <div class="labelMiddle" id="account">
+          <ion-button fill="outline" (tap)="selectAccount('cash')" [ngClass]="showAccount=='cash' ?'selectAccount' :'cancelAccount'">現金</ion-button>
+          <ion-button fill="outline" (tap)="selectAccount('bank')" [ngClass]="showAccount=='bank' ?'selectAccount' :'cancelAccount'">銀行</ion-button>
+          <ion-button fill="outline" (tap)="selectAccount('card')" [ngClass]="showAccount=='card' ?'selectAccount' :'cancelAccount'">刷卡</ion-button>
+          <ion-button fill="outline" (tap)="addAccount()" class="cancelAccount">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <div *ngFor="let category of categoryList | async" id="category">
+    <div (tap)="selectCategory(category)" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
+      (press)="editCategory(category)">{{category}}
+    </div>
+  </div>
+  <div (tap)="addCategory()" class="cancelCategory categoryButton">
+    <ion-icon name="ios-add"></ion-icon>
+  </div>
+
+
+  <div class="equalParts">
+    <ion-item id="remark">
+      <div class="labelStart">備註:</div>
+      <div class="labelMiddle">
+        <ion-input placeholder="輸入備註" [(ngModel)]="showRemark"></ion-input>
+      </div>
+    </ion-item>
+  </div>
+
+
+
+</ion-content>
+
+<ion-footer>
+  <div id="toolbar" (tap)="checkField()">
+    <ion-label *ngIf="pageType=='addPage'; else editButton;">保存</ion-label>
+    <ng-template #editButton>
+      <ion-label>完成編輯</ion-label>
+    </ng-template>
+  </div>
+</ion-footer>

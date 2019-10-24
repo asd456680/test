@@ -19,7 +19,10 @@ const routes: Routes = [
   { path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'checkOut/:userId', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
-  { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' }
+  { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
+  { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'addNewExpense/:date/:key/:type', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'reportDetail/:date/:key/:type', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

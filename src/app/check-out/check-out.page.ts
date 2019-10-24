@@ -266,7 +266,7 @@ export class CheckOutPage implements OnInit {
             this.afDB.list(this.DBcart_store).remove();
             this.payCard = false;
             console.log('sendOutAnOrder');
-            this.router.navigateByUrl('/tabs/(menu:menu)');
+            this.router.navigateByUrl('/tabs/(orderList:orderList)');
           }
         }
       ]
