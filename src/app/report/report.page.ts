@@ -45,6 +45,11 @@ export class ReportPage implements OnInit {
   userId;
   storeId;
   showOrder;
+  showRecord;
+
+  showIncome = 0;
+  showExpense = 0;
+  showRevenue = 0;
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -131,7 +136,56 @@ export class ReportPage implements OnInit {
   }
 
   updateDetail() {
-    var DBshowOrder = this.userId + '/orderList/' + this.showYear + '/' + this.showMon + '/' + this.showDay;
-    this.showOrder = this.afDB.list(DBshowOrder).valueChanges();
+    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    this.showOrder = this.afDB.list(this.userId + '/orderList/' + date).valueChanges();
+    this.showRecord = this.afDB.list(this.userId + '/report/record/' + date).valueChanges();
+    this.calcRevenue();
   }
+
+  calcRevenue() {
+    var income = 0, expense = 0;
+    this.showRecord.forEach(type => {
+      type.forEach(id => {
+        Object.values(id).forEach(item => {
+          var amount = parseInt(item['amount']);
+          if (item['categoryType'] == 'income') {
+            income += amount;
+          } else {
+            expense += amount;
+          }
+        });
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+    });
+    this.showOrder.forEach(key => {
+      key.forEach(item => {
+        if (item['other']['status'] == 'complete') {
+          var amount = item['other']['subtotal'];
+          income += amount;
+        }
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+    });
+  }
+
+
+
+  goToAddNewExpense() {
+    var date = this.showYear + this.showMon + this.showDay;
+    this.router.navigateByUrl('/addNewExpense/' + date);
+  }
+  goToEditExpense(id) {
+    var date = this.showYear + this.showMon + this.showDay;
+    this.router.navigateByUrl('/addNewExpense/' + date + '/' + id.key + '/' + id.categoryType);
+  }
+  goToOrderDetail(id) {
+    var date = this.showYear + this.showMon + this.showDay;
+    this.router.navigateByUrl('/orderDetail/' + date + '/' + id.key);
+  }
+
+
 }

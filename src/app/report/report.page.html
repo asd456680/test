@@ -38,22 +38,33 @@
 
   <ion-item lines="none" id="statement">
     <ion-label>{{showMon}}/{{showDay}}</ion-label>
-    <ion-label>收入 30000</ion-label>    
-    <ion-label>支出 2000</ion-label>
-    <ion-label>盈餘 28000</ion-label>
+    <ion-label>收入 {{showIncome}}</ion-label>
+    <ion-label>支出 {{showExpense}}</ion-label>
+    <ion-label>盈餘 {{showRevenue}}</ion-label>
   </ion-item>
-  
-  
-  <div *ngFor="let id of showOrder|async">
-    <ion-item>#{{id.other.numberPlate}} {{id.other.mealStyle}}
-      <ion-note slot="end" color="dark">+{{id.other.subtotal}}</ion-note>
-    </ion-item>
+
+  <div *ngFor="let type of showRecord|async">
+    <div *ngFor="let id of objectValues(type)" (tap)="goToEditExpense(id)">
+      <ion-item>
+        <ion-label>#{{id.category}}
+          <div id="remark"> {{id.remark}}</div>
+        </ion-label>
+        <ion-note slot="end" color="dark">
+          <div *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>
+          <ng-template #categoryIncome>+ {{id.amount}}</ng-template>
+        </ion-note>
+      </ion-item>
+    </div>
   </div>
 
+  <div *ngFor="let id of showOrder|async" (tap)="goToOrderDetail(id)">
+    <div *ngIf="id.other.status=='complete'">
+      <ion-item>#{{id.other.numberPlate}} {{id.other.mealStyle}}
+        <ion-note slot="end" color="dark">+ {{id.other.subtotal}}</ion-note>
+      </ion-item>
+    </div>
+  </div>
 
-  <!-->
-  <ion-item *ngIf="id.hasOwnProperty('')"> </ion-item>
-  </!-->
 
 </ion-content>
 
@@ -80,10 +91,10 @@
   <div class="equalParts">
     <ion-item id="footer">
       <div class="labelStart">開交班</div>
-      <div class="labelMiddle">
+      <div class="labelMiddle" (tap)="goToAddNewExpense()">
         <ion-icon name="ios-add-circle-outline"></ion-icon>
       </div>
-      <div class="labelEnd">庫存</div>
+      <div class="labelEnd">分析</div>
     </ion-item>
   </div>
 </ion-footer>
