@@ -149,36 +149,24 @@ width: 75vw;
 #photo{ 
 	position: absolute;
 	width:25vw;
-		height:25vw;
+	height:25vw;
 	display: inline-block;
-border: 1px solid black;
+	border: 1px solid black;
 }
 
 
-.normal {
-	--background: red;
-}
-
-.select {
-	--background: yellow;
-}
 
 h4 {
 	color: #222428;
 }
 
-
-
-.specList {
+.speClassList {
 	border-bottom: 1px solid #f4f5f8;
 	padding-top: 0px;
 }
-
-#specClass {
+#speClass {
     padding-left: 3%;
 }
-
-
 #specButton {
 	display: inline-block;
 }

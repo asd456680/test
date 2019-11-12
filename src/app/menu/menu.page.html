@@ -25,9 +25,9 @@
   <ion-backdrop *ngIf='cart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <div id="menu">
     <ion-list id='listClass'>
-      <ion-item lines="none" *ngFor="let classItem of menuClass | async" [ngClass]="className===classItem ?'selectClass listItem' :'listItem'">
-        <ion-label (press)="deleteClass(classItem)" (click)="showList(classItem)">{{classItem}}</ion-label>
-      </ion-item>
+      <div *ngFor="let classItem of menuClass | async" [ngClass]="className===classItem.className ?'selectClass listItem' :'listItem'">
+        <ion-label (press)="deleteClass(classItem)" (click)="showList(classItem)">{{classItem.className}}</ion-label>
+      </div>
       <ion-button size='small' class="listItem greenButton" href='/addNewClass'>
         <ion-icon name="ios-add"></ion-icon>
         <ion-label>分類</ion-label>
@@ -39,15 +39,15 @@
           <img src="assets/images/breakfast.jpg">
         </ion-thumbnail>
         <ion-label>
-          <h5>{{item.name}}</h5>
+          <h5 (press)="chooseProductAction(item)">{{item.name}}</h5>
           <p id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</p>
           <ng-template #noDesc>
             <ion-label> </ion-label>
           </ng-template>
-          <p id="price"> ${{item.price}}起</p>
+          <p id="price"> ${{item.minPrice}}起</p>
         </ion-label>
         <ion-note slot="end">
-          <ion-icon id="addToCartIcon" name="ios-add-circle" (click)="addToCart(item.name,item.specify,item.price,item.amount)"></ion-icon>
+          <ion-icon id="addToCartIcon" name="ios-add-circle" (click)="addToCart(item.name,item.specify,item.minPrice,item.amount)"></ion-icon>
         </ion-note>
       </ion-item>
       <div id="addNewProdButton">
@@ -98,11 +98,10 @@
         <ion-label *ngIf="cartTotal != 0"> 合計 ${{cartTotal}} </ion-label>
       </ion-label>
     </div>
-
-    <div id="footerRight" (click)='presentCart()'>
+    <div id="footerRight" (click)='checkCartList()'>
       <ion-label>
         <ion-icon name="ios-cart"></ion-icon>
-        <ion-label>下一步</ion-label>
+        <ion-label>購物車</ion-label>
       </ion-label>
     </div>
   </div>

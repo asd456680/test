@@ -22,7 +22,10 @@ const routes: Routes = [
   { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
   { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addNewExpense/:date/:key/:type', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  { path: 'reportDetail/:date/:key/:type', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' }
+  { path: 'reportDetail/:className/:itemName/:page', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' },
+  { path: 'reportDetail/:className/:itemName', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' },
+  { path: 'reportDetail/:className', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' },
+
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

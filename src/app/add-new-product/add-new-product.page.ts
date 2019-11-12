@@ -1,15 +1,19 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-
-import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { NavController } from '@ionic/angular';
-import { AlertController } from '@ionic/angular';
-
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
+
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+import { ActionSheetController } from '@ionic/angular';
+import * as moment from 'moment';
+
 
 @Component({
   selector: 'app-add-new-product',
@@ -18,36 +22,37 @@ import { AngularFireDatabase } from '@angular/fire/database';
 })
 export class AddNewProductPage implements OnInit {
 
-  itemName: string;
+  currenTime = moment().format('YYYYMMDDHHmmss');
+
   className: string;
+  itemName: string;
   descript: string;
+  amount = 1;
+
+  specify = [];
+  itemNameList = [];
+  bag = [];
   userId;
-  showPrice: number;
+  storeId;
 
-
-  itemSpecNameList: Observable<any[]>;
-  menuClass: Observable<any[]>;
+  itemDBAddress;
+  cart: Observable<any[]>;
   menuList: Observable<any[]>;
-
-  //itemDBAddress;
-
-  //=======================================
-  /*
   itemSpeClassList: Observable<any[]>;
   itemSpecNameList: Observable<any[]>;
 
-  itemSpeClass: string;
-  itemSpecList: string;
-  SpecList = [];
-  */
-  //================================
+  //edit   4    addProd  7    addToCart   9
+  page = 'addToCart';
+  editField = '';
 
-  constructor(private navStorage: NativeStorage,
-    public navCtrl: NavController, public alertController: AlertController,
+
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth) {
+    public actionSheetController: ActionSheetController
+  ) { }
 
-  }
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
       if (!data) {
@@ -56,92 +61,439 @@ export class AddNewProductPage implements OnInit {
       }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
-      this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
-      this.menuList = this.afDB.list(this.userId + '/menuList').valueChanges();
+      this.storeId = this.userId;
       this.className = this.route.snapshot.paramMap.get('className');
-    });
+      this.itemName = this.route.snapshot.paramMap.get('itemName');
+      var page = this.route.snapshot.paramMap.get('page');
 
-    /*
-    this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
-    this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify').valueChanges();
-    this.showSpec();
-    */
-  }
-
-
-  addMoreSpec() {
-    console.log('addMoreSpec', Boolean(this.itemName));
-    if (!this.itemName) {
-      console.log(this.itemName);
-      alert("商品名稱未輸入");
-    } else {
-      console.log(this.itemName);
-      this.saveProduct();
-      this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.itemName);
-    }
-  }
-
-  saveProduct() {
-    if (!this.itemName) {
-      console.log(this.itemName);
-      alert("商品名稱未輸入");
-    } else {
-      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-      console.log(itemDBAddress);
-      this.afDB.list(itemDBAddress).set('name', this.itemName);
-      if (this.descript) {
-        this.afDB.list(itemDBAddress).set("descript", this.descript);
+      // addProd:  /className  addToCart:  /className/itemName    edit: /className/itemName/4
+      this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
+      if (this.itemName) {
+        if (page) {
+          this.page = 'edit';
+        } else {
+          this.page = 'addToCart';
+        }
+        this.menuList.forEach(id => {
+          id.forEach(item => {
+            if (item['name'] == this.itemName) {
+              console.log(item);
+              this.descript = item['descript'];
+            }
+          });
+        });
+        this.getItemDBAddress();
       } else {
-        this.afDB.list(itemDBAddress).set("descript", "");
+        this.itemName = '';
+        this.descript = '';
+        this.page = 'addProd';
+        this.getItemList();
       }
-      console.log('saveClass and goToMenu');
+    });
+  }
+
+  getItemDBAddress() {
+    this.itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+    this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
+    this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify', ref => ref.orderByChild('createTime')).valueChanges();
+  }
+
+  //=================================================================
+
+  addToBag(itemSpec) {
+    var bagClass = Object.keys(this.bag);
+    if (this.bag[itemSpec.speClass] == itemSpec) {
+      delete this.bag[itemSpec.speClass];
+      delete bagClass[itemSpec.speClass];
+    } else {
+      this.bag[itemSpec.speClass] = itemSpec;
+      bagClass[itemSpec.speClass] = itemSpec.speClass;
     }
   }
 
-
-  /*
-    async addNewSpec() {
-      const alert = await this.alertController.create({
-        header: 'Alert',
-        subHeader: 'Subtitle',
-        message: 'This is an alert message.',
-        buttons: ['Cancel', 'Open Modal', 'Delete']
+  bagConfirm() {
+    var bagClass = Object.keys(this.bag);
+    var required = Object.values(bagClass).some(function (speClass, index, bagClass) {
+      return speClass == '規格';
+    });
+    if (required) {
+      var name_spec = this.itemName;
+      var cartSpec = "", cartPrice: number = 0;
+      Object.values(bagClass).forEach(bagItem => {
+        if (cartSpec == "") {
+          cartSpec += this.bag[bagItem].specName;
+        } else {
+          cartSpec += '_' + this.bag[bagItem].specName;
+        }
+        name_spec += '_' + this.bag[bagItem].specName;
+        cartPrice += parseInt(this.bag[bagItem].price);
       });
-      await alert.present();
+      this.checkAmount(name_spec, cartSpec, cartPrice);
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    } else {
+      alert('請選擇規格');
     }
-  
-    showSpec() {
-      console.log(this.itemSpeClass, this.itemSpecList);
-      console.log('showSpec');
-      this.SpecList = [];
-      this.itemSpecNameList.forEach(itemSpecNameList => {
-        console.log(itemSpecNameList);
-        for (var i in itemSpecNameList) {
-          var count = 0;
-          //i=0 {中: {…}, 大: {…}, 小: {…}}
-          //i=1 {中辣: {…}, 小辣: {…}}
-          for (var j in itemSpecNameList[i]) {
-            count++;
-            //i=0
-            //中: {this.price: 50, speClass: "溫度", this.specName: "中杯"} 0
-            //大: {this.price: 60, speClass: "溫度", this.specName: "大杯"} 1
-            //小: {this.price: 40, speClass: "溫度", this.specName: "小杯"} 2
-            //i=1
-            //中辣: {this.price: 0, speClass: "辣度", this.specName: "中辣"} 0
-            //小辣: {this.price: 0, speClass: "辣度", this.specName: "小辣"} 1
-            if (itemSpecNameList[i].hasOwnProperty(j)) {
-              this.SpecList.push(itemSpecNameList[i][j]);
-              console.log(this.SpecList);
-  
+  }
+  checkAmount(name_spec, cartSpec, cartPrice) {
+    var cart = this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').valueChanges();
+    var cartAmount = 0, count = 0, alreadyExist: Boolean = false;//,meunAmount = 0;
+    cart.forEach(itemId => {
+      itemId.forEach(itemId => {
+        if (itemId['itemName'] == this.itemName && itemId['specName'] == cartSpec) {
+          count++;
+          cartAmount = parseInt(itemId['amount']);
+          alreadyExist = true;
+        }
+      });
+      if (count == 1 || !alreadyExist) {
+        this.setCartDB(name_spec, cartSpec, cartPrice, cartAmount, alreadyExist);
+        count = 3;
+      }
+    });
+  }
+  setCartDB(name_spec, cartSpec, cartPrice, cartAmount, alreadyExist) {
+    var cart_itemId = this.userId + '/cart/' + this.storeId + '/itemId';
+    var nowAmount: number = cartAmount + this.amount;
+    if (alreadyExist) { } else {
+      this.afDB.list(cart_itemId + '/' + name_spec).set('itemName', this.itemName);
+      this.afDB.list(cart_itemId + '/' + name_spec).set('className', this.className);
+      this.afDB.list(cart_itemId + '/' + name_spec).set('specName', cartSpec);
+      this.afDB.list(cart_itemId + '/' + name_spec).set('price', cartPrice);
+    }
+    this.afDB.list(cart_itemId + '/' + name_spec).set('amount', nowAmount);
+  }
+
+  rmAmount() {
+    if (this.amount > 1) {
+      this.amount--;
+    } else {
+      alert('只剩一個了!!!!');
+    }
+  }
+  addAmount() {
+    this.amount++;
+  }
+  //=================================================================
+
+  clickAddSpec(itemSpeClass) {
+    console.log(itemSpeClass);
+    if (this.itemName) {
+      this.addSpec(itemSpeClass);
+    } else {
+      this.checkItemName(this.itemName);
+    }
+  }
+  getItemList() {
+    this.menuList.forEach(id => {
+      id.forEach(item => {
+        this.itemNameList.push(item['name']);
+      });
+    });
+  }
+  checkItemName(itemName) {
+    if (itemName == '') {
+      alert('請輸入商品名稱');
+    } else {
+      var required = this.itemNameList.some(function (item, index, bagClass) {
+        return item == itemName;
+      });
+      if (required) {
+        alert('重複的商品名稱');
+      } else { }
+    }
+  }
+  async addSpec(itemSpeClass) {
+    const alert = await this.alertController.create({
+      header: '新增細項',
+      inputs: [
+        {
+          name: 'specName',
+          type: 'text',
+          placeholder: '大杯'
+        },
+        {
+          name: 'price',
+          type: 'tel',
+          placeholder: '價格'
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.currenTime = moment().format('YYYYMMDDHHmmss');
+            if (itemSpeClass == '規格') { } else {
+              itemSpeClass = itemSpeClass['speClass'];
+            }
+            var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+            //this.setDBspecName(itemDBAddress, data, itemSpeClass);
+            this.afDB.list(itemDBAddress).set('name', this.itemName);
+            this.afDB.list(itemDBAddress).set('descript', this.descript);
+            this.afDB.list(itemDBAddress).set("createTime", parseInt(this.currenTime));
+
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('specName', data.specName);
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('speClass', itemSpeClass);
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('price', parseInt(data.price));
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('createTime', parseInt(this.currenTime));
+            this.getItemDBAddress();
+
+            if (itemSpeClass == '規格') {
+              this.specify.push({
+                'specName': data.specName,
+                'speClass': itemSpeClass,
+                'price': parseInt(data.price)
+              });
+
+              this.itemSpecNameList.forEach(specList => {
+                this.checkMinPrice(specList);
+              });
+
+              /*
+              this.menuList.forEach(itemClass => {
+                itemClass.forEach(item => {
+                  this.checkMinPrice(item);
+                });
+              });
+              this.menuList.forEach(itemClass => {
+                itemClass.forEach(item => {
+                  if (item['name'] == this.itemName) {
+                    this.checkMinPrice();
+                  }
+                });
+              });
+              */
             }
           }
         }
-      });
-    }
-  */
-  ionViewWillEnter() {
-
+      ]
+    });
+    await alert.present();
   }
+
+  async editSpec(oldSpec) {
+    console.log(oldSpec);
+    const alert = await this.alertController.create({
+      header: '編輯細項',
+      inputs: [
+        {
+          name: 'specName',
+          type: 'text',
+          placeholder: '大杯、中杯、小杯',
+          value: oldSpec['specName']
+        },
+        {
+          name: 'price',
+          type: 'tel',
+          placeholder: '價格',
+          value: oldSpec['price']
+        },
+      ],
+      buttons: [
+        {
+          text: '確定',
+          handler: data => {
+            var itemDBAddress = this.itemDBAddress;
+            this.afDB.list(itemDBAddress + '/specify/' + oldSpec['specName']).remove();
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('specName', data.specName);
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('speClass', oldSpec['speClass']);
+            this.afDB.list(itemDBAddress + '/specify/' + data.specName).set('price', parseInt(data.price));
+            oldSpec = '';
+          }
+        }, {
+          text: '刪除',
+          handler: data => {
+            this.afDB.list(this.itemDBAddress + '/specify/' + oldSpec['specName']).remove();
+            if (oldSpec['speClass'] == '規格') {
+              this.itemSpecNameList.forEach(specList => {
+                this.checkMinPrice(specList);
+              });
+            }
+            console.log('刪除');
+          }
+        }, {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  checkMinPrice(specList) {
+    var spec = specList.filter(spec => spec['speClass'] == '規格');
+    var minPrice;
+    for (var i = 0; i < spec.length; i++) {
+      var now = spec[i]['price'];
+      if (i == 0) {
+        minPrice = spec[0]['price'];
+      } else {
+        if (now < minPrice) {
+          minPrice = now;
+        }
+      }
+    }
+    console.log(minPrice);
+    if (minPrice) {
+      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+      this.afDB.list(itemDBAddress).set('minPrice', minPrice);
+    }
+    /*=========
+    var minPrice;
+    var spec = Object.values(item['specify']).filter(spec => spec['speClass'] == '規格');
+    for (var i = 0; i < spec.length; i++) {
+      var now = spec[i]['price'];
+      if (i == 0) {
+        minPrice = spec[0]['price'];
+      } else {
+        if (now < minPrice) {
+          minPrice = now;
+        }
+      }
+    }
+    if (item['price'] != minPrice) {
+      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + item['name'];
+      this.afDB.list(itemDBAddress).set('price', minPrice);
+    }
+    */
+  }
+
+  async addSpeClass() {
+    this.getItemDBAddress();
+    const alert = await this.alertController.create({
+      header: '新增其他規格',
+      inputs: [
+        {
+          name: 'speClass',
+          type: 'text',
+          placeholder: '甜度/溫度/辣度/加料'
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            // this.afDB.list(this.itemDBAddress + '/speClass').set(data.speClass, data.speClass);
+            //this.afDB.list(this.itemDBAddress + '/speClass').push(data.speClass);
+
+            var key = this.afDB.list(this.itemDBAddress + '/speClass').push({
+              'speClass': data.speClass
+            }).key;
+            this.afDB.list(this.itemDBAddress + '/speClass/' + key).set('key', key);
+
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async editSpeClass(old) {
+    console.log('pressSpec', old);
+    //this.getItemDBAddress();
+    const alert = await this.alertController.create({
+      header: '編輯類別名稱',
+      inputs: [
+        {
+          name: 'speClass',
+          type: 'text',
+          value: old['speClass']
+        },
+      ],
+      buttons: [
+        {
+          text: '確定',
+          handler: data => {
+            this.afDB.list(this.itemDBAddress + '/speClass/' + old['key']).set('speClass', data.speClass);
+            this.itemSpecNameList.forEach(specItem => {
+              for (var i = 0; i < specItem.length; i++) {
+                var spec = specItem[i];
+                if (spec['speClass'] == old['speClass']) {
+                  this.afDB.list(this.itemDBAddress + '/specify/' + spec['specName']).set('speClass', data.speClass);
+                }
+              }
+              this.ngOnInit();
+            });
+          }
+        }, {
+          text: '刪除',
+          cssClass: 'secondary',
+          handler: () => {
+            var itemDBAddress = this.itemDBAddress;
+            this.afDB.list(itemDBAddress + '/speClass/' + old['key']).remove();
+            this.itemSpecNameList.forEach(specItem => {
+              for (var i = 0; i < specItem.length; i++) {
+                var spec = specItem[i];
+                if (spec['speClass'] == old['speClass']) {
+                  this.afDB.list(itemDBAddress + '/specify/' + spec['specName']).remove();
+                }
+              }
+              itemDBAddress = '';
+              old = '';
+              this.ngOnInit();
+            });
+            console.log('Delete clicked', old);
+          }
+        }, {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('取消');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  //=================================================================
+
+  saveProduct() {
+
+    if (this.page == 'edit') {
+      this.afDB.list(this.itemDBAddress).set('descript', this.descript);
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    } else {//page=addProd
+      //console.log(this.specify.length);
+      if (this.specify.length == 0) {
+        alert('至少輸入一組規格');
+      } else {
+
+
+        
+        this.afDB.list(this.itemDBAddress).set("createTime", parseInt(this.currenTime));
+        this.router.navigateByUrl('/tabs/(menu:menu)');
+      }
+    }
+  }
+
+  editDesc() {
+    this.page = 'edit';
+    this.editField = 'desc';
+  }
+
+  ionViewWillLeave() {
+    this.editField = '';
+  }
+
 
 
   /*=================================navStorage.setItem========================================================

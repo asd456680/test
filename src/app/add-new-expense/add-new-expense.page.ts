@@ -129,6 +129,7 @@ export class AddNewExpensePage implements OnInit {
     await alert.present();
   }
 
+  
   async editCategory(category) {
     const alert = await this.alertController.create({
       header: '編輯類別',
@@ -195,9 +196,7 @@ export class AddNewExpensePage implements OnInit {
     this.afDB.list(DBReport_type + '/' + key).set('key', key);
     this.goToReport();
   }
-
   editRecoed() {
-
     var currDate = this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'];
     var pickerDate = moment(this.pickerDate).format('YYYY/MM/DD');
     var DBReport_type = this.userId + '/report/record/' + pickerDate + '/' + this.categoryType;

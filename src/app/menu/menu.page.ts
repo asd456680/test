@@ -34,6 +34,7 @@ export class MenuPage implements OnInit {
   bag = [];
 
   cart;
+  cart_length = 0;
 
   menuClass: Observable<any[]>;
   menuList: Observable<any[]>;
@@ -43,7 +44,9 @@ export class MenuPage implements OnInit {
   cart_itemId_name_spec: Observable<any[]>;
 
   DBcart_store;
-  cartTotal=0;
+  cartTotal = 0;
+
+
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
@@ -62,17 +65,28 @@ export class MenuPage implements OnInit {
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
-        this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
+        this.menuClass = this.afDB.list(this.userId + '/menuClass',ref => ref.orderByChild('createTime')).valueChanges();
         this.menuClass.forEach(className => {
           this.showList(className[0]);
         });
         this.DBcart_store = this.userId + '/cart/' + this.storeId;
         this.cart_itemId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
-        console.log(this.userId);
+        this.cart_itemId.forEach(item => {
+          this.cart_length = item.length;
+        });
         this.sumUpTotal();
       }
     });
   }
+
+  checkCartList() {
+    if (this.cart_length == 0) {
+      alert('購物車沒有商品');
+    } else {
+      this.presentCart();
+    }
+  }
+
   presentCart() {
     if (this.cart) {
       this.cart = false;
@@ -89,14 +103,15 @@ export class MenuPage implements OnInit {
   }
 
   showList(className) {
-    this.className = className;
-    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
+    this.className = className['className'];
+    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className, ref => ref.orderByChild('createTime')).valueChanges();
   }
 
   addToCart(itemName, specify, price, amount) {
     console.log('addToCart', itemName, amount);
     var spec = Object.values(specify);
     var specQuan = spec.length;
+    console.log(spec,specQuan);
     // this.checkAmount(itemName);
     if (specQuan == 1) {
       if (amount == undefined) { amount = 0; }
@@ -118,8 +133,6 @@ export class MenuPage implements OnInit {
     amount = amount + 1;
     this.afDB.list(cart_itemId + '/' + name_spec).set('amount', amount);
     this.afDB.list(this.userId + '/menuList/' + this.className + '/' + itemName).set('amount', amount);
-    console.log('bagConfirm', itemName, amount);
-    //this.presentToast();
   }
 
   addAmount(item, amount) {
@@ -127,6 +140,7 @@ export class MenuPage implements OnInit {
     amount++;
     var itemId = '/itemId/' + item['itemName'] + '_' + spec;
     this.afDB.list(this.DBcart_store + itemId).set('amount', amount);
+    this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['itemName']).set('amount', amount);
     var total = item['price'] * item['amount'];
     this.cartTotal = this.cartTotal + total;
   }
@@ -137,8 +151,10 @@ export class MenuPage implements OnInit {
     if (amount > 1) {
       amount--;
       this.afDB.list(this.DBcart_store + itemId).set('amount', amount);
+      this.afDB.list(this.userId + '/menuList/' + item['className'] + '/' + item['itemName']).set('amount', amount);
     } else {
       this.afDB.list(this.DBcart_store + itemId).remove();
+      this.afDB.list(this.userId + '/menuList/' + item['className'] + '/' + item['itemName'] + '/amount').remove();
     }
     var total = item['price'] * item['amount'];
     this.cartTotal = this.cartTotal - total;
@@ -175,7 +191,7 @@ export class MenuPage implements OnInit {
         text: '編輯商品',
         icon: 'md-create',
         handler: () => {
-      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
+          //page   addProd  /className  addToCart  /className/itemName    edit   /4  
           this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name'] + '/4');
         }
       }, {
@@ -197,22 +213,23 @@ export class MenuPage implements OnInit {
     await actionSheet.present();
   }
 
-  async deleteClass(className) {
+  async deleteClass(item) {
+    console.log(item['className']);
     const alert = await this.alertController.create({
-      header: '刪除「 ' + className + ' 」分類',
+      header: '刪除「 ' + item['className'] + ' 」分類',
       buttons: [
         {
           text: '取消',
           role: 'cancel',
           cssClass: 'secondary',
           handler: () => {
-            console.log('取消刪除', className);
+            console.log('取消刪除', item);
           }
         }, {
           text: '確定',
           handler: data => {
-            this.afDB.list(this.userId + '/menuList/' + className).remove();
-            this.afDB.list(this.userId + '/menuClass/' + className).remove();
+            this.afDB.list(this.userId + '/menuList/' + item['className']).remove();
+            this.afDB.list(this.userId + '/menuClass/' + item['className']).remove();
           }
         }
       ]
@@ -277,7 +294,6 @@ export class MenuPage implements OnInit {
             });
             this.afDB.list(this.DBcart_store + '/itemId').remove();
             this.presentCart();
-            this.ngOnInit();
             console.log('刪除,關掉cart');
           }
         }
