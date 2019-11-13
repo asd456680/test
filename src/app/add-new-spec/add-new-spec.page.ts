@@ -99,7 +99,27 @@ export class AddNewSpecPage implements OnInit {
     this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
     this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify', ref => ref.orderByChild('createTime')).valueChanges();
   }
+  SyncSpec() {
+    var specify = {};
+    var specList = this.afDB.list(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+    specList.forEach(spec => {
+      for (var i = 0; i < spec.length; i++) {
+        specify[spec[i]['specName']] = spec[i];
+      }
+      console.log(specify);
+    });
+    var itemList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
+    var name = [];
+    itemList.forEach(itemList => {
+      itemList.forEach(item => {
+      this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).set('specify', specify);
+       // name.push(item['name']);
+      });
+    });
+    name.forEach(name => {
+    });
 
+  }
   //=================================================================
 
   addToBag(itemSpec) {
@@ -462,23 +482,36 @@ export class AddNewSpecPage implements OnInit {
 
   saveProduct() {
     console.log('saveProduct', 'itemSpecNameList', Boolean(this.itemSpecNameList));
-    if (this.specify) {
-      if (this.specify.length == 0) {
-        alert('至少輸入一組規格');
-      } else {
-        if (this.page == 'edit') {
-          this.afDB.list(this.itemDBAddress).set('descript', this.descript);
-          this.router.navigateByUrl('/tabs/(menu:menu)');
-        } else if (this.page == 'addProd') { //page=addProd
+    if (this.page == 'edit') {
+      this.itemSpecNameList.forEach(specList => {
+        this.specify = specList.filter(spec => spec['speClass'] == '規格');
+        if (this.specify) {
+          if (this.specify.length == 0) {
+            alert('至少新增一組規格');
+          } else {
+            if (this.editField == 'desc') {
+              this.afDB.list(this.itemDBAddress).set('descript', this.descript);
+            }
+          }
+        }
+        this.router.navigateByUrl('/tabs/(menu:menu)');
+        console.log('this.specify', this.specify);
+      });
+    } else if (this.page == 'addProd') { //page=addProd
+      if (this.specify) {
+        if (this.specify.length == 0) {
+          alert('至少新增一組規格');
+        } else {
           console.log('this.specify.length', this.specify.length);
           this.router.navigateByUrl('/tabs/(menu:menu)');
         }
+      } else {
+        alert('沒點add&delete');
       }
     } else {
-      alert('至少輸入一組規格');
+      console.log(this.page);
     }
   }
-
   editDesc() {
     this.page = 'edit';
     this.editField = 'desc';
@@ -486,5 +519,6 @@ export class AddNewSpecPage implements OnInit {
 
   ionViewWillLeave() {
     this.editField = '';
+    this.page = '';
   }
 }
