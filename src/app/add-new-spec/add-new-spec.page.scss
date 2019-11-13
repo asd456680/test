@@ -140,6 +140,8 @@
 
 #addSpeClass{
 	--background:#32CD32;
+	--background-activated: #32CD32;
+
 }
 #detail{
 	width: 75vw;
@@ -169,6 +171,13 @@ h4 {
 }
 #specButton {
 	display: inline-block;
+}
+
+#editSpecButton{
+	--background: #f4f5f8;
+	--background-activated: #f4f5f8;
+	--color: black;
+	--color-activated: black;
 }
 
 .selectSpec {

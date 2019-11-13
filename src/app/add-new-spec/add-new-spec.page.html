@@ -73,8 +73,7 @@
     <ng-template #specifyHasEditButton>
       <div id="speClass">
         <div id="specButton" *ngFor="let itemSpec of itemSpecNameList| async">
-          <ion-button [ngClass]="bag['規格']==itemSpec ?'selectSpec' :'cancelSpec'" (press)="editSpec(itemSpec)" (click)="addToBag(itemSpec,first)"
-            id="specButton" *ngIf="itemSpec.speClass=='規格'">
+          <ion-button id="editSpecButton" (press)="editSpec(itemSpec)" *ngIf="itemSpec.speClass=='規格'">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
@@ -86,14 +85,14 @@
   </div>
   <!--==================================-->
   <div *ngIf="page=='addToCart'; else otherHasEditButton;">
-    <div *ngFor="let itemSpeClass of itemSpeClassList | async" padding class='speClassList'>
+    <div padding class='speClassList' *ngFor="let itemSpeClass of itemSpeClassList | async">
       <ion-label class="greenColor">
         {{itemSpeClass.speClass}}
       </ion-label>
       <div id="speClass">
         <div id="specButton" *ngFor="let itemSpec of itemSpecNameList | async">
           <ion-button id="specButton" [ngClass]="bag[itemSpeClass.speClass]==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,sencond)"
-            *ngIf="itemSpec.speClass==itemSpeClass.speClass">
+            *ngIf="itemSpec.speClassKey==itemSpeClass.key">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
@@ -108,8 +107,7 @@
       </ion-label>
       <div id="speClass">
         <div id="specButton" *ngFor="let itemSpec of itemSpecNameList | async">
-          <ion-button id="specButton" [ngClass]="bag[itemSpeClass.speClass]==itemSpec ?'selectSpec' :'cancelSpec'" (press)="editSpec(itemSpec)"
-            (click)="addToBag(itemSpec,sencond)" *ngIf="itemSpec.speClassKey==itemSpeClass.key">
+          <ion-button id="editSpecButton" (press)="editSpec(itemSpec)" *ngIf="itemSpec.speClassKey==itemSpeClass.key">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>

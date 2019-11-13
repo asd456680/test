@@ -99,27 +99,51 @@ export class AddNewSpecPage implements OnInit {
     this.itemSpeClassList = this.afDB.list(this.itemDBAddress + '/speClass').valueChanges();
     this.itemSpecNameList = this.afDB.list(this.itemDBAddress + '/specify', ref => ref.orderByChild('createTime')).valueChanges();
   }
-  SyncSpec() {
-    var specify = {};
-    var specList = this.afDB.list(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
-    specList.forEach(spec => {
-      for (var i = 0; i < spec.length; i++) {
-        specify[spec[i]['specName']] = spec[i];
-      }
-      console.log(specify);
-    });
-    var itemList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
-    var name = [];
-    itemList.forEach(itemList => {
-      itemList.forEach(item => {
-      this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).set('specify', specify);
-       // name.push(item['name']);
-      });
-    });
-    name.forEach(name => {
-    });
 
+  async SyncSpec() {
+    var currenTime = moment().format('YYYYMMDDHHmmss');
+    const alert = await this.alertController.create({
+      header: '確定同步 ' + this.itemName + ' 規格至' + this.className + '下所有商品嗎？',
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            var specify = {}, speClass = {};
+            var specifyList = this.afDB.list(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify').valueChanges();
+            specifyList.forEach(item => {
+              for (var i = 0; i < item.length; i++) {
+                specify[item[i]['specName']] = item[i];
+              }
+              console.log(specify);
+            });
+            var speClassList = this.afDB.list(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass').valueChanges();
+            speClassList.forEach(item => {
+              for (var i = 0; i < item.length; i++) {
+                speClass[item[i]['key']] = item[i];
+              }
+              console.log(speClass);
+            });
+            var itemList = this.afDB.list(this.userId + '/menuList/' + this.className).valueChanges();
+            itemList.forEach(itemList => {
+              itemList.forEach(item => {
+                this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).set('specify', specify);
+                this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).set('speClass', speClass);
+              });
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
+
   //=================================================================
 
   addToBag(itemSpec) {
@@ -131,6 +155,7 @@ export class AddNewSpecPage implements OnInit {
       this.bag[itemSpec.speClass] = itemSpec;
       bagClass[itemSpec.speClass] = itemSpec.speClass;
     }
+    console.log(this.bag);
   }
 
   bagConfirm() {
