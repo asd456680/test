@@ -187,5 +187,10 @@ export class ReportPage implements OnInit {
     this.router.navigateByUrl('/orderDetail/' + date + '/' + id.key);
   }
 
+  goToReportDetail() {
+    this.router.navigateByUrl('/reportDetail');
+
+  }
+
 
 }

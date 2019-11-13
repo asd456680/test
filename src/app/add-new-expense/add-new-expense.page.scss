@@ -93,7 +93,6 @@
 #mealDetail>.labelStart{
     text-align: center;
 }
-
 #mealDetail>.labelEnd>ion-label {
     margin:0px;   
 }
@@ -101,15 +100,9 @@
 	font-size: 25px;
 }
 ion-datetime{
-	padding:0px;	
+	padding:0px;
 }
 
-
-
-#account{
-	width:75vw;
-	text-align: left;
-}
 
 
 #remark{
@@ -159,17 +152,19 @@ ion-datetime{
 }
 
 .selectAccount{
-	--border-color:#222428;
-	--background: #222428;
-    --background-activated: #222428;
-	--color: white;
-	--color-activated:white;
-} 
-.cancelAccount{
-	--border-color:#222428;
-	--background-activated: #ecc200;
+	--border-color:#b99800;
+	--background-activated:#ffd306;
 	--color: #222428;
 	--color-activated:#222428;
+
+} 
+.cancelAccount{
+	--border-color:white;
+	--background: white;
+    --background-activated: white;
+	--color:#222428;
+	--color-activated:#222428;
+	
 }
 
 

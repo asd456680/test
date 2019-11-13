@@ -28,29 +28,25 @@
       </ion-item>
     </div>
     <div class="equalParts">
-      <ion-item id="mealDetail" *ngIf="pageType=='addPage'; else editDate;">
+      <ion-item id="mealDetail">
         <div class="labelStart">日期:</div>
         <div class="labelMiddle">
-          <ion-label>{{pickerDate}}</ion-label>
+          <ion-datetime displayFormat="YYYY/MM/DD" [(ngModel)]="pickerDate" yearValues="{{pickerYear}}"></ion-datetime>
         </div>
       </ion-item>
-      <ng-template #editDate>
-        <ion-item id="mealDetail">
-          <div class="labelStart">日期:</div>
-          <div class="labelMiddle">
-            <ion-datetime displayFormat="YYYY/MM/DD" [(ngModel)]="pickerDate" yearValues="{{pickerYear}}"></ion-datetime>
-          </div>
-          <ion-icon name="ios-arrow-down"></ion-icon>
-        </ion-item>
-      </ng-template>
     </div>
     <div class="equalParts">
       <ion-item id="mealDetail">
         <div class="labelStart">帳戶:</div>
-        <div class="labelMiddle" id="account">
+        <div>
+          <ion-button *ngFor="let account of accountList | async" size="small" fill="outline" [ngClass]="showAccount==account.account ?'selectAccount' :'cancelAccount'"
+            (tap)="selectAccount(account.account)" (press)="deleteAccount(account.account)">{{account.account}}</ion-button>
+          <!-->
           <ion-button fill="outline" (tap)="selectAccount('cash')" [ngClass]="showAccount=='cash' ?'selectAccount' :'cancelAccount'">現金</ion-button>
           <ion-button fill="outline" (tap)="selectAccount('bank')" [ngClass]="showAccount=='bank' ?'selectAccount' :'cancelAccount'">銀行</ion-button>
           <ion-button fill="outline" (tap)="selectAccount('card')" [ngClass]="showAccount=='card' ?'selectAccount' :'cancelAccount'">刷卡</ion-button>
+          <ion-button fill="outline" (tap)="selectAccount('other')" [ngClass]="showAccount=='other' ?'selectAccount' :'cancelAccount'">其他</ion-button>
+          </!-->
           <ion-button fill="outline" (tap)="addAccount()" class="cancelAccount">
             <ion-icon name="ios-add"></ion-icon>
           </ion-button>
@@ -69,8 +65,6 @@
   <div (tap)="addCategory()" class="cancelCategory categoryButton">
     <ion-icon name="ios-add"></ion-icon>
   </div>
-
-
   <div class="equalParts">
     <ion-item id="remark">
       <div class="labelStart">備註:</div>
@@ -79,8 +73,6 @@
       </div>
     </ion-item>
   </div>
-
-
 
 </ion-content>
 

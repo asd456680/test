@@ -34,7 +34,7 @@ export class AddNewExpensePage implements OnInit {
   DBcategory;
   categoryType = 'expense';
   categoryList;
-
+  accountList;
   key;
 
   //input
@@ -64,6 +64,8 @@ export class AddNewExpensePage implements OnInit {
       this.storeId = this.userId;
       this.DBcategory = this.userId + '/report/category/' + this.categoryType;
       this.categoryList = this.afDB.list(this.DBcategory).valueChanges();
+      var DBReport_AccountList = this.userId + '/report/accountList';
+      this.accountList = this.afDB.list(DBReport_AccountList, ref => ref.orderByChild('createTime')).valueChanges();
 
       this.key = this.route.snapshot.paramMap.get('key');
       if (this.key && this.route.snapshot.paramMap.get('type')) {
@@ -93,6 +95,61 @@ export class AddNewExpensePage implements OnInit {
         }
       });
     });
+  }
+  async addAccount() {
+    const alert = await this.alertController.create({
+      header: '新增帳戶',
+      inputs: [
+        {
+          name: 'account',
+          type: 'text',
+          placeholder: '銀行、刷卡、錢包...'
+        },
+      ],
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            var DBReport_AccountList = this.userId + '/report/accountList/' + data.account;
+            var createTime = moment().format('YYYYMMDDHHmmss');
+            this.afDB.list(DBReport_AccountList).set("createTime", parseInt(createTime));
+            this.afDB.list(DBReport_AccountList).set("account", data.account);
+            console.log(data.account);
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async deleteAccount(account) {
+    const alert = await this.alertController.create({
+      header: '確定刪除 ' + account + ' 嗎？',
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定',
+          handler: data => {
+            var DBReport_AccountList = this.userId + '/report/accountList/' + account;
+            this.afDB.list(DBReport_AccountList).remove();
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   async addCategory() {
@@ -129,7 +186,7 @@ export class AddNewExpensePage implements OnInit {
     await alert.present();
   }
 
-  
+
   async editCategory(category) {
     const alert = await this.alertController.create({
       header: '編輯類別',

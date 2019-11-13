@@ -99,7 +99,7 @@
 #calendar{
 	height:72vw;
 	text-align: center;
-	border-bottom: 1px solid #d7d8da;
+	//border-bottom: 3px solid #d7d8da;
 }
 .days{
 	display: inline-block;
@@ -128,6 +128,7 @@
 	font-size:10px;
 	margin:0px;
 	--min-height:1px;
+	background: #d7d8da;
 }
 #statement>ion-label{
 margin:0px;
