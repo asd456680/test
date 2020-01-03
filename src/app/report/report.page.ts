@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
@@ -14,6 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ActionSheetController } from '@ionic/angular';
 
 import * as moment from 'moment';
+import { Chart } from 'chart.js';
 
 
 @Component({
@@ -23,7 +24,9 @@ import * as moment from 'moment';
 })
 export class ReportPage implements OnInit {
   objectValues = Object.values;
-
+  
+  @ViewChild('myCanvas') myCanvas;
+  myChart: any;
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -50,6 +53,39 @@ export class ReportPage implements OnInit {
   showIncome = 0;
   showExpense = 0;
   showRevenue = 0;
+
+  ionViewDidLoad() {
+    this.myChart = new Chart(this.myCanvas.nativeElement, {
+      type: 'bar',
+      data: {
+        labels: ["幼年", "青壯年", "老年"],
+        datasets: [{
+          label: '分佈百分比(%)',
+          data: [13.8, 75.98, 10.21],
+          backgroundColor: [
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(54, 162, 235, 0.2)'
+          ],
+          borderColor: [
+            'rgba(54, 162, 235, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(54, 162, 235, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          yAxes: [{
+            ticks: {
+              beginAtZero: true
+            }
+          }]
+        }
+      }
+    });
+  }
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {

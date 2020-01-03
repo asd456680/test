@@ -96,6 +96,12 @@
 	color: white;
 	height:6vh;
 }
+#saveProduct{
+	text-align: center;
+	width:100vw;
+	background: #32CD32;
+	color: white;
+}
 #footerLeft {
 	position: absolute;
 	background: white;
@@ -166,8 +172,9 @@ h4 {
 	border-bottom: 1px solid #f4f5f8;
 	padding-top: 0px;
 }
-#speClass {
-    padding-left: 3%;
+#divSpeClass {
+	padding-left: 3%;
+	width:90vw;
 }
 #specButton {
 	display: inline-block;
@@ -181,13 +188,33 @@ h4 {
 }
 
 .selectSpec {
-	--background: #3880ff;
-    --background-activated: #3880ff;
+	--background: #32CD32;
+    --background-activated: #32CD32;
 	--color: white;
 }
 
 .cancelSpec {
     --background: #f4f5f8;
-    --background-activated: #3880ff;
+    --background-activated: #32CD32;
 	--color: black;
+}
+#buttonAddSpec{
+	--background:white;
+	--background-activated: white;
+}
+#iconAddSpec{
+	font-size: 10vw;
+}
+#iconAddOtherSpec{
+	font-size: 7vw;
+}
+#otherSpecButton>.labelStart{
+	width:20vw;
+}
+#otherSpecButton>.labelMiddle{
+	width:20vw;
+}
+#otherSpecButton>.labelEnd{
+	width:60vw;
+	color: #32CD32;
 }

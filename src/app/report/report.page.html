@@ -26,7 +26,6 @@
 </ion-header>
 
 <ion-content>
-
   <div id="calendar" (swipe)="swipe($event)">
     <div *ngFor="let days of canlen;" (tap)="tapDay(days)" [ngClass]="days.day==showDay && days.thismon ?'today days' :'days'">
       <div [ngClass]="days.thismon ?'' :'lastNextMon'">
@@ -34,7 +33,6 @@
       </div>
     </div>
   </div>
-
 
   <ion-item lines="none" id="statement">
     <ion-label>{{showMon}}/{{showDay}}</ion-label>

@@ -2,11 +2,17 @@
   <ion-toolbar>
     <div class="equalParts">
       <ion-item id="title">
-        <div class="labelStart"> </div>
-        <div class="labelMiddle">
-          <ion-label>{{className}}</ion-label>
+        <div class="labelStart">
+          <ion-button fill="clear" href="/tabs/(menu:menu)">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
         </div>
-        <div *ngIf="page=='addProd'||page=='edit'" class="labelEnd" (click)="SyncSpec()">
+        <div class="labelMiddle">
+          <ion-label *ngIf="page=='addProd'">新增{{className}}商品</ion-label>
+          <ion-label *ngIf="page=='edit'">編輯商品</ion-label>
+          <ion-label *ngIf="page=='addToCart'">{{className}}</ion-label>
+        </div>
+        <div class="labelEnd" (click)='syncSpec()'>
           <ion-button fill="clear">同步</ion-button>
         </div>
       </ion-item>
@@ -57,71 +63,87 @@
     <ion-label>尚未啟用</ion-label>
   </div>
 
-  <div class="graybg"></div>
   <!--=================================================-->
-
   <div padding class='speClassList'>
     <ion-label class="greenColor">規格</ion-label>
-    <div id="speClass" *ngIf="page=='addToCart'; else specifyHasEditButton;">
-      <div id="specButton" *ngFor="let itemSpec of itemSpecNameList| async">
-        <ion-button [ngClass]="bag['規格']==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,first)" id="specButton"
-          *ngIf="itemSpec.speClass=='規格'">
-          {{itemSpec.specName+' $'+itemSpec.price}}
-        </ion-button>
-      </div>
-    </div>
-    <ng-template #specifyHasEditButton>
-      <div id="speClass">
-        <div id="specButton" *ngFor="let itemSpec of itemSpecNameList| async">
-          <ion-button id="editSpecButton" (press)="editSpec(itemSpec)" *ngIf="itemSpec.speClass=='規格'">
+    <div id="divSpeClass" *ngIf="page=='addToCart'; else specifyHasEditButton;">
+      <div id="specButton" *ngFor="let spec of itemSpecNameList | async">
+        <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
+          <ion-button *ngIf="itemSpec.speClass=='規格'" id="editSpecButton" [ngClass]="bag[stringSpec]==itemSpec ?'selectSpec' :'cancelSpec'"
+            (click)="addToBag(itemSpec,first)">
             {{itemSpec.specName+' $'+itemSpec.price}}
           </ion-button>
         </div>
-        <ion-button (click)="clickAddSpec('規格')" color="light" class="listItem">
-          <ion-icon name="ios-add" class="greenColor"></ion-icon>
+      </div>
+    </div>
+    <ng-template #specifyHasEditButton>
+      <div id="divSpeClass">
+        <div id="specButton" *ngFor="let spec of itemSpecNameList | async">
+          <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
+            <ion-button *ngIf="itemSpec.speClass=='規格'" id="editSpecButton" (press)="editSpec(itemSpec)">
+              {{itemSpec.specName+' $'+itemSpec.price}}
+            </ion-button>
+          </div>
+        </div>
+        <ion-button (click)="clickAddSpec('規格')" color="success" id="specButton">
+          <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
         </ion-button>
       </div>
     </ng-template>
   </div>
   <!--==================================-->
-  <div *ngIf="page=='addToCart'; else otherHasEditButton;">
-    <div padding class='speClassList' *ngFor="let itemSpeClass of itemSpeClassList | async">
-      <ion-label class="greenColor">
-        {{itemSpeClass.speClass}}
-      </ion-label>
-      <div id="speClass">
-        <div id="specButton" *ngFor="let itemSpec of itemSpecNameList | async">
-          <ion-button id="specButton" [ngClass]="bag[itemSpeClass.speClass]==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,sencond)"
-            *ngIf="itemSpec.speClassKey==itemSpeClass.key">
-            {{itemSpec.specName+' $'+itemSpec.price}}
+  <div id="specButton" *ngIf="newSpeClass">
+    <div *ngIf="page=='addToCart'; else otherHasEditButton;">
+      <div *ngFor="let speClass of itemSpeClassList | async" padding class='speClassList'>
+        <ion-label class="greenColor"> {{speClass.className}} </ion-label>
+        <div id="divSpeClass">
+          <div id="specButton" *ngFor="let spec of itemSpecNameList | async">
+            <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
+              <ion-button id="editSpecButton" [ngClass]="bag[speClass.className]==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,sencond)"
+                *ngIf="itemSpec.speClass==speClass.className">
+                {{itemSpec.specName+' $'+itemSpec.price}}
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-template #otherHasEditButton>
+      <div *ngFor="let speClass of itemSpeClassList | async" padding class='speClassList'>
+        <ion-label class="greenColor" (click)="editSpeClass(speClass.className)">
+          {{speClass.className}}
+          <ion-icon name="md-create"></ion-icon>
+        </ion-label>
+        <div id="divSpeClass">
+          <div id="specButton" *ngFor="let spec of itemSpecNameList | async">
+            <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
+              <ion-button id="editSpecButton" (press)="editSpec(itemSpec)" *ngIf="itemSpec.speClass==speClass.className">
+                {{itemSpec.specName+' $'+itemSpec.price}}
+              </ion-button>
+            </div>
+          </div>
+          <ion-button (click)="addSpec(speClass.className)" color="success" id="specButton">
+            <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
           </ion-button>
         </div>
+      </div>
+    </ng-template>
+  </div>
+  <div class="graybg"></div>
+  <div *ngIf="page!='addToCart'" padding>
+    <div class="greenColor">
+      <div class="equalParts">
+        <ion-item id="otherSpecButton">
+          <div class="labelStart"> </div>
+          <div class="labelMiddle"> </div>
+          <div class="labelEnd" (click)="checkSpec()">
+            <ion-icon name="ios-add-circle" id="iconAddOtherSpec"> </ion-icon> 新增其他規格
+          </div>
+        </ion-item>
       </div>
     </div>
   </div>
-  <ng-template #otherHasEditButton>
-    <div *ngFor="let itemSpeClass of itemSpeClassList | async" padding class='speClassList'>
-      <ion-label class="greenColor" (click)="editSpeClass(itemSpeClass)">
-        {{itemSpeClass.speClass}}
-        <ion-icon name="md-create"></ion-icon>
-      </ion-label>
-      <div id="speClass">
-        <div id="specButton" *ngFor="let itemSpec of itemSpecNameList | async">
-          <ion-button id="editSpecButton" (press)="editSpec(itemSpec)" *ngIf="itemSpec.speClassKey==itemSpeClass.key">
-            {{itemSpec.specName+' $'+itemSpec.price}}
-          </ion-button>
-        </div>
-        <ion-button (click)="clickAddSpec(itemSpeClass)" color="light" class="listItem">
-          <ion-icon name="ios-add" class="greenColor"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
-    <div padding>
-      <ion-button (click)="clickAddSpeClass()" id="addSpeClass">
-        <ion-icon name="ios-add"></ion-icon>其他規格
-      </ion-button>
-    </div>
-  </ng-template>
+
 </ion-content>
 
 
@@ -149,11 +171,10 @@
 
   <ng-template #saveProd>
     <div id="toolbar">
-      <div id='footerLeft'>
-        <ion-label></ion-label>
-      </div>
-      <div id="footerRight" (click)='saveProduct()'>
-        <ion-label>確認</ion-label>
+      <div id="toolbar">
+        <div id="saveProduct" (click)='saveProduct()'>
+          <ion-label>保存</ion-label>
+        </div>
       </div>
     </div>
   </ng-template>
