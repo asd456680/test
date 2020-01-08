@@ -104,6 +104,7 @@ export class AddNewSpecPage implements OnInit {
       this.getItemDBAddress();
       console.log('ngOnInit');
     });
+
   }
 
   getItemList() {
@@ -318,7 +319,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   checkSpec() {
-    console.log(Boolean(this.newSpecify));
+    console.log(Boolean(this.newSpecify), 'checkSpec');
     if (this.newSpecify && this.newSpecify.hasOwnProperty('規格')) {
       this.addSpeClass();
     } else {
@@ -342,17 +343,7 @@ export class AddNewSpecPage implements OnInit {
           text: '確定',
           handler: data => {
             var v = this.validaSpeClass(data, false);
-
-            var newSpeClass = {};
-            if (data.speClass) {
-              var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-              var currenTime = moment().format('YYYYMMDDHHmmss');
-              newSpeClass = {
-                'className': data.speClass,
-                'createTime': parseInt(currenTime)
-              }; console.log(newSpeClass);
-            } else { var itemDBAddress = ''; }
-            this.afDB.list(itemDBAddress + '/speClass').update(data.speClass, newSpeClass);
+            this.afDB.list(v['itemDBAddress']).update(data.speClass, v['newSpeClass']);
             this.getItemDBAddress();
           }
         }
@@ -361,10 +352,6 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
-  validaSpeClass(data, oldSpeClass) {
-
-  }
-  
   async editSpeClass(oldSpeClass) {
     console.log('pressSpec', oldSpeClass);
     const alert = await this.alertController.create({
@@ -374,29 +361,18 @@ export class AddNewSpecPage implements OnInit {
       ],
       buttons: [
         {
-          text: '確定',
-          handler: data => {
-            var newSpeClass = {};
-            if (data.speClass) {
-              var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-              var currenTime = moment().format('YYYYMMDDHHmmss');
-              newSpeClass = {
-                'className': data.speClass,
-                'createTime': parseInt(currenTime)
-              };
-            } else { var itemDBAddress = ''; }
-            this.afDB.list(itemDBAddress + '/speClass/' + oldSpeClass).remove()
+          text: '確定', handler: data => {
+            var v = this.validaSpeClass(data, oldSpeClass);
+            this.afDB.list(v['itemDBAddress'] + '/speClass/' + oldSpeClass).remove()
               .then(v => {
-                this.afDB.list(itemDBAddress + '/speClass').set(data.speClass, newSpeClass);
+                this.afDB.list(v['itemDBAddress'] + '/speClass').set(data.speClass, v['newSpeClass']);
               });
             Object.values(this.newSpecify[oldSpeClass]).forEach(element => {
               this.newSpecify[oldSpeClass][element['specName']]['speClass'] = data.speClass;
             });
-            this.afDB.list(itemDBAddress + '/specify').set(data.speClass, this.newSpecify[oldSpeClass])
+            this.afDB.list(v['itemDBAddress'] + '/specify').set(data.speClass, this.newSpecify[oldSpeClass])
               .then(v => {
-                this.afDB.list(itemDBAddress + '/specify/' + oldSpeClass).remove().then(v => {
-                  oldSpeClass = '';
-                });
+                this.afDB.list(v['itemDBAddress'] + '/specify/' + oldSpeClass).remove().then(v => { oldSpeClass = ''; });
               });
             this.getItemDBAddress();
           }
@@ -412,14 +388,47 @@ export class AddNewSpecPage implements OnInit {
           }
         }, {
           text: '取消', role: 'cancel', cssClass: 'secondary',
-          handler: () => {
-            console.log('取消');
-          }
+          handler: () => { console.log('取消'); }
         }
       ]
     });
     await alert.present();
   }
+
+  validaSpeClass(data, oldSpeClass) {
+    var item = this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass');
+    var classList = [];
+    item.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log(item);
+      Object.values(item).forEach(item => { classList.push(item['className']); });
+    });
+    var validaSpeClass = classList.some(item => { return item == data.speClass; });
+    //console.log(validaSpeClass, classList);
+    var newSpeClass = {};
+    if (validaSpeClass) {
+      this.presentToast('重複的分類名稱');
+      var itemDBAddress = '';
+    } else {
+      if (data.speClass) {
+        var currenTime = moment().format('YYYYMMDDHHmmss');
+        if (oldSpeClass) {
+          var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+        } else {
+          var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass';
+        }
+        newSpeClass = {
+          'className': data.speClass,
+          'createTime': parseInt(currenTime)
+        };
+      } else { var itemDBAddress = ''; }
+    }
+    var v = {};
+    v['currenTime'] = currenTime;
+    v['itemDBAddress'] = itemDBAddress;
+    v['newSpeClass'] = newSpeClass;
+    return v;
+  }
+
   async syncSpec() {
     const alert = await this.alertController.create({
       //header: '同步「' + this.itemName + ' 」規格至「' + this.className + '」下所有商品？',
