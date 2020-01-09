@@ -212,8 +212,7 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary',
           handler: () => { /*console.log('Confirm Cancel'); */ }
         }, {
-          text: '確定',
-          handler: data => {
+          text: '確定', handler: data => {
             var v = this.validaSpecName(data, false);
             if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
             var newSpec = {
@@ -266,8 +265,7 @@ export class AddNewSpecPage implements OnInit {
               .then(e => { oldSpecAddress = ''; console.log(e, 'remove', oldSpecAddress); });
           }
         }, {
-          text: '取消', role: 'cancel', cssClass: 'secondary',
-          handler: () => { console.log('Cancel', oldSpec); }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Cancel', oldSpec); }
         }
       ]
     });
@@ -340,8 +338,7 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary',
           handler: () => { console.log('Confirm Cancel'); }
         }, {
-          text: '確定',
-          handler: data => {
+          text: '確定', handler: data => {
             var v = this.validaSpeClass(data, false);
             this.afDB.list(v['itemDBAddress']).update(data.speClass, v['newSpeClass']);
             this.getItemDBAddress();
@@ -377,8 +374,7 @@ export class AddNewSpecPage implements OnInit {
             this.getItemDBAddress();
           }
         }, {
-          text: '刪除', cssClass: 'secondary',
-          handler: () => {
+          text: '刪除', cssClass: 'secondary', handler: () => {
             var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
             this.afDB.list(itemDBAddress + '/speClass/' + oldSpeClass).remove();
             this.afDB.list(itemDBAddress + '/specify/' + oldSpeClass).remove().then(v => {
@@ -387,8 +383,7 @@ export class AddNewSpecPage implements OnInit {
             });
           }
         }, {
-          text: '取消', role: 'cancel', cssClass: 'secondary',
-          handler: () => { console.log('取消'); }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
         }
       ]
     });
