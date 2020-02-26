@@ -129,6 +129,22 @@ ion-datetime{
 #category{
 	display: inline-block;
 }
+#addCategory{
+	display: inline-block;
+	color:black;
+	text-align: center;
+	padding:3vw;
+	padding-top:4vw;
+	padding-bottom:4vw;
+	height:15vw;
+	width:15vw;
+	margin-left:8vw;
+	//margin-top:5vw;
+	border-radius: 100%;
+}
+#addCategory>ion-icon{
+	font-size: 30px;
+}
 .selectCategory{
 	background: #ffd306;
 }
@@ -147,16 +163,13 @@ ion-datetime{
 	margin-top:5vw;
 	border-radius: 100%;
 }
-.categoryButton>ion-icon{
-	font-size: 30px;
-}
+
 
 .selectAccount{
 	--border-color:#b99800;
 	--background-activated:#ffd306;
 	--color: #222428;
 	--color-activated:#222428;
-
 } 
 .cancelAccount{
 	--border-color:white;
@@ -164,9 +177,14 @@ ion-datetime{
     --background-activated: white;
 	--color:#222428;
 	--color-activated:#222428;
-	
 }
 
+.select{
+color:black;
+}
+.cancel{
+color:white;
+}
 
 
 //======================footer========================

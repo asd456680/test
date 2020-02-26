@@ -25,28 +25,45 @@ import { ActionSheetController } from '@ionic/angular';
 
 
 export class MenuPage implements OnInit {
+  objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderByTime(prop: string) {
+    var spec = Object.values(prop).sort(function (one, two) {
+      return one['createTime'] - two['createTime'];
+    });
+    return spec;
+  }
+
+
+
+  //==========================
+  userId: string;
+  storeId: string;
+
+  menuClass: Observable<any[]>;
+  menuList;
 
   className: string;
   itemName: string;
-  price: number;
-  userId: string;
-  storeId;
-  bag = [];
 
+
+
+  //===========card===========
   cart;
-  cart_length = 0;
-
-  menuClass: Observable<any[]>;
-  menuList: Observable<any[]>;
-  dbItemSpecNameList: Observable<any[]>;
-  itemSpecNameList: Observable<any[]>;
   cart_itemId: Observable<any[]>;
-  cart_itemId_name_spec: Observable<any[]>;
-
-  DBcart_store;
+  cart_length = 0;
   cartTotal = 0;
 
 
+  //addToCart=true;
+  addToCart;
+  itemSpecNameList;
+  itemSpeClassList;
+  amount = 1;
+  bag = [];
+
+  //==========================
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
@@ -59,105 +76,194 @@ export class MenuPage implements OnInit {
     //this.router.navigateByUrl('/menu/asd456680');
     this.afAuth.authState.subscribe((data) => {
       if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
       } else {
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
-        this.menuClass = this.afDB.list(this.userId + '/menuClass',ref => ref.orderByChild('createTime')).valueChanges();
+        this.menuClass = this.afDB.list(this.userId + '/menuClass', ref => ref.orderByChild('createTime')).valueChanges();
         this.menuClass.forEach(className => {
-          this.showList(className[0]);
+          this.showList(className[0]['className']);
         });
-        this.DBcart_store = this.userId + '/cart/' + this.storeId;
-        this.cart_itemId = this.afDB.list(this.DBcart_store + '/itemId').valueChanges();
-        this.cart_itemId.forEach(item => {
-          this.cart_length = item.length;
-        });
+        var DBcart_store = this.userId + '/cart/' + this.storeId;
+        this.cart_itemId = this.afDB.list(DBcart_store + '/itemId').valueChanges();
+        this.cart_itemId.forEach(item => { this.cart_length = item.length; });
         this.sumUpTotal();
+        //this.getOnce();
       }
     });
+    console.log('ngOnInit');
+  }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+
+
+  showList(className) {
+    this.className = className; console.log(this.className);
+    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className, ref => ref.orderByChild('createTime')).valueChanges();
+    /*  var that = this;
+    var menuList = this.afDB.database.ref(this.userId + '/menuList/' + this.className);
+    menuList.once('value', function (snapshot) {
+      var item = snapshot.val(); that.menuList = item; //console.log('showList', item);
+    }).then(v => { });*/
   }
 
-  checkCartList() {
-    if (this.cart_length == 0) {
-      alert('購物車沒有商品');
-    } else {
-      this.presentCart();
-    }
-  }
-
-  presentCart() {
-    if (this.cart) {
-      this.cart = false;
-      console.log('關掉cart');
-    } else {
-      this.cart = true;
-      console.log('打開cart');
-    }
-  }
   ionBackdropTap(e) {
     this.cart = false;
+
     //e.target.style.background='#222428';
     //console.log(e, e.target.style.background);
   }
-
-  showList(className) {
-    this.className = className['className'];
-    this.menuList = this.afDB.list(this.userId + '/menuList/' + this.className, ref => ref.orderByChild('createTime')).valueChanges();
-  }
-
-  addToCart(itemName, specify, price, amount) {
-    console.log('addToCart', itemName, amount);
-    var spec = Object.values(specify);
-    var specQuan = spec.length;
-    console.log(spec,specQuan);
-    // this.checkAmount(itemName);
-    if (specQuan == 1) {
-      if (amount == undefined) { amount = 0; }
-      this.bagConfirm(itemName, spec, price, amount);
+  presentCart() {
+    if (this.addToCart) {//這個開著就先關掉
+      this.addToCart = false;
     } else {
-      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
-      this.navCtrl.navigateForward('/addNewSpec/' + this.className + '/' + itemName);
+      if (this.cart) {
+        this.cart = false;
+        this.amount = 1;
+        console.log('關掉cart');
+      } else {
+        if (this.cart_length == 0) {
+          alert('購物車沒有商品');
+        } else {
+          this.cart = true;
+          console.log('打開cart');
+        }
+      }
     }
   }
 
-  bagConfirm(itemName, spec, price, amount) {
-    var specName = Object.values(spec)[0]['specName'];
-    var cart_itemId = this.DBcart_store + '/itemId';
-    var name_spec = itemName + '_' + specName;
-    this.afDB.list(cart_itemId + '/' + name_spec).set('itemName', itemName);
-    this.afDB.list(cart_itemId + '/' + name_spec).set('specName', specName);
-    this.afDB.list(cart_itemId + '/' + name_spec).set('className', this.className);
-    this.afDB.list(cart_itemId + '/' + name_spec).set('price', parseInt(price));
-    amount = amount + 1;
-    this.afDB.list(cart_itemId + '/' + name_spec).set('amount', amount);
-    this.afDB.list(this.userId + '/menuList/' + this.className + '/' + itemName).set('amount', amount);
+  presentAddToCart(itemName) {
+    if (itemName) {
+      if (this.addToCart) {
+        this.itemName = '';
+        this.amount = 1;
+        this.addToCart = false;
+        console.log('關掉addTo');
+      } else {
+        this.addToCart = true;
+        this.itemName = itemName;
+        this.getOnce();
+        //console.log('打開addTo');
+      }
+    } else {
+      this.addToCart = false;
+      this.amount = 1;
+    }
   }
 
-  addAmount(item, amount) {
+  getOnce() {
+    //this.className='newwww';this.itemName='fdfdfsd';
+    var that = this;
+    var cartId, cartDetail;
+    var itemSpeClassList = this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass');
+    itemSpeClassList.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log('itemSpeClassList', item);
+      that.itemSpeClassList = item;
+    }).then(v => { });
+    var itemSpecNameList = this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify');
+    itemSpecNameList.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log('itemSpecNameList', item);
+      that.itemSpecNameList = item;
+    }).then(v => { });
+  }
+
+  addToBag(itemSpec) {
+    var bagClass = Object.keys(this.bag);
+    if (this.bag[itemSpec.speClass] == itemSpec) {
+      delete this.bag[itemSpec.speClass];
+      delete bagClass[itemSpec.speClass];
+    } else {
+      this.bag[itemSpec.speClass] = itemSpec;
+      bagClass[itemSpec.speClass] = itemSpec.speClass;
+    }
+    //console.log('bag', this.bag, bagClass);
+  }
+
+  bagConfirm() {
+    var bagClass = Object.keys(this.bag);
+    var required = Object.values(bagClass).some(function (speClass, index, bagClass) { return speClass == '規格'; });
+    if (required) {
+      var cartSpec = "", cartPrice: number = 0;
+      Object.values(bagClass).forEach(bagItem => {
+        if (cartSpec == "") {
+          cartSpec += this.bag[bagItem].specName;
+        } else {
+          cartSpec += '_' + this.bag[bagItem].specName;
+        }
+        cartPrice += parseInt(this.bag[bagItem].price);
+      });//console.log(cartSpec);
+      var name_spec = this.itemName + '_' + cartSpec;
+      var cartAmount = 0;
+      var getCartAmount = this.afDB.database.ref(this.userId + '/cart/' + this.storeId + '/itemId/' + name_spec);
+      getCartAmount.once('value', function (snapshot) {
+        var item = snapshot.val(); console.log(item, Boolean(item));
+        if (item) { cartAmount = item['amount']; } else { cartAmount = 0; }//console.log('cartAmount', item);
+      }).then(v => { });
+      this.sentToCart(name_spec, cartSpec, cartPrice, cartAmount);
+    } else {
+      this.presentToast('請選擇規格', 'middle');
+    }
+    //console.log(name_spec, cartSpec, cartPrice, cartAmount);
+  }
+
+  sentToCart(name_spec, cartSpec, cartPrice, cartAmount) {
+    var amount: number = parseInt(cartAmount) + this.amount;
+    var cartDetail = {
+      'itemName': this.itemName,
+      'className': this.className,
+      'specName': cartSpec,
+      'price': parseInt(cartPrice),
+      'amount': amount,
+    };
+    this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').set(name_spec, cartDetail)
+      .then(v => {
+        this.bag = [];
+        this.addToCart = false;
+        this.amount = 1;
+      });
+  }
+
+  addAmount() {
+    var amount = this.amount;
+    amount++;
+    this.amount = amount;
+  }
+  rmAmount() {
+    var amount = this.amount;
+    if (amount > 1) {
+      amount--;
+    } else {
+      this.presentToast('只剩一個了！！！', 'middle');
+    }
+    this.amount = amount;
+  }
+  cartAddAmount(item, amount) {
+    var DBcart_store = this.userId + '/cart/' + this.storeId;
     var spec = item['specName'];
     amount++;
     var itemId = '/itemId/' + item['itemName'] + '_' + spec;
-    this.afDB.list(this.DBcart_store + itemId).set('amount', amount);
-    this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['itemName']).set('amount', amount);
+    this.afDB.list(DBcart_store + itemId).set('amount', amount);
     var total = item['price'] * item['amount'];
     this.cartTotal = this.cartTotal + total;
+    console.log(item, amount);
   }
-
-  rmAmount(item, amount) {
+  cartRmAmount(item, amount) {
+    var DBcart_store = this.userId + '/cart/' + this.storeId;
     var spec = item['specName'];
     var itemId = '/itemId/' + item['itemName'] + '_' + spec;
     if (amount > 1) {
       amount--;
-      this.afDB.list(this.DBcart_store + itemId).set('amount', amount);
-      this.afDB.list(this.userId + '/menuList/' + item['className'] + '/' + item['itemName']).set('amount', amount);
+      this.afDB.list(DBcart_store + itemId).set('amount', amount);
     } else {
-      this.afDB.list(this.DBcart_store + itemId).remove();
-      this.afDB.list(this.userId + '/menuList/' + item['className'] + '/' + item['itemName'] + '/amount').remove();
+      this.afDB.list(DBcart_store + itemId).remove();
     }
     var total = item['price'] * item['amount'];
     this.cartTotal = this.cartTotal - total;
+    console.log(item, amount);
   }
 
   sumUpTotal() {
@@ -174,15 +280,15 @@ export class MenuPage implements OnInit {
     });
   }
 
-  async presentToast() {
+  async presentToast(message, position) {
+    if (position) { } else { position = 'bottom'; }
     const toast = await this.toastController.create({
-      //position: 'middle',      
-      message: '可至購物車「編輯、刪除」',
+      position: position,  //default:"bottom" | "middle" | "top"
+      message: message,
       duration: 1500
     });
     toast.present();
   }
-
 
   async chooseProductAction(item) {
     const actionSheet = await this.actionSheetController.create({
@@ -191,8 +297,8 @@ export class MenuPage implements OnInit {
         text: '編輯商品',
         icon: 'md-create',
         handler: () => {
-          //page   addProd  /className  addToCart  /className/itemName    edit   /4  
-          this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name'] + '/4');
+          //page   addProd  /className  edit  /className/itemName
+          this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name']);
         }
       }, {
         text: '刪除商品',
@@ -205,9 +311,7 @@ export class MenuPage implements OnInit {
         text: '取消',
         icon: 'close',
         role: 'cancel',
-        handler: () => {
-          console.log('Cancel clicked', item);
-        }
+        handler: () => { console.log('Cancel clicked', item); }
       }]
     });
     await actionSheet.present();
@@ -222,9 +326,7 @@ export class MenuPage implements OnInit {
           text: '取消',
           role: 'cancel',
           cssClass: 'secondary',
-          handler: () => {
-            console.log('取消刪除', item);
-          }
+          handler: () => { console.log('取消刪除', item); }
         }, {
           text: '確定',
           handler: data => {
@@ -245,13 +347,12 @@ export class MenuPage implements OnInit {
           text: '取消',
           role: 'cancel',
           cssClass: 'secondary',
-          handler: () => {
-            console.log('取消刪除', item['name']);
-          }
+          handler: () => { console.log('取消刪除', item['name']); }
         }, {
           text: '確定',
           handler: data => {
             this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).remove();
+            this.showList(this.className);
           }
         }
       ]
@@ -261,7 +362,7 @@ export class MenuPage implements OnInit {
 
   addNewProd(className) {
     if (className) {
-      //page   addProd  /className  addToCart  /className/itemName    edit   /4  
+      //page   addProd  /className  edit  /className/itemName
       this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
       alert('請先選擇左方類別');
@@ -276,23 +377,13 @@ export class MenuPage implements OnInit {
           text: '取消',
           role: 'cancel',
           cssClass: 'secondary',
-          handler: () => {
-            console.log('取消');
-          }
+          handler: () => { console.log('取消'); }
         }, {
           text: '清空',
           cssClass: 'secondary',
           handler: () => {
-            var ready = 0;
-            this.cart_itemId.forEach(itemId => {
-              ready++;
-              if (ready == 1) {
-                itemId.forEach(itemId => {
-                  this.afDB.list(this.userId + '/menuList/' + itemId['className'] + '/' + itemId['itemName'] + '/amount').remove();
-                });
-              }
-            });
-            this.afDB.list(this.DBcart_store + '/itemId').remove();
+            var DBcart_store = this.userId + '/cart/' + this.storeId;
+            this.afDB.list(DBcart_store + '/itemId').remove();
             this.presentCart();
             console.log('刪除,關掉cart');
           }

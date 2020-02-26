@@ -5,13 +5,15 @@
         <div class="labelStart">
         </div>
         <div class="labelMiddle" *ngIf="pageType=='addPage'; else editPage;">
-          <div (tap)="changeType('expense')">支出</div>
-          <div (tap)="changeType('income')">收入</div>
+          <div [ngClass]="categoryType=='expense' ?'select' :'cancel'" (tap)="changeType('expense')">支出</div>
+          <div [ngClass]="categoryType=='income' ?'select' :'cancel'" (tap)="changeType('income')">收入</div>
+          <div [ngClass]="categoryType=='transfer' ?'select' :'cancel'" (tap)="changeType('transfer')">零用金</div>
         </div>
         <ng-template #editPage>
           <div class="labelMiddle">
             <div *ngIf="categoryType=='expense'">支出</div>
             <div *ngIf="categoryType=='income'">收入</div>
+            <div *ngIf="categoryType=='transfer'">零用金</div>
           </div>
         </ng-template>
         <div class="labelEnd" (tap)="goToReport()">
@@ -35,6 +37,7 @@
         </div>
       </ion-item>
     </div>
+    <div *ngIf=""></div>
     <div class="equalParts">
       <ion-item id="mealDetail">
         <div class="labelStart">帳戶:</div>
@@ -57,14 +60,15 @@
 </ion-header>
 
 <ion-content>
-  <div *ngFor="let category of categoryList | async" id="category">
-    <div (tap)="selectCategory(category)" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
-      (press)="editCategory(category)">{{category}}
+  <div id="category">
+    <div *ngFor="let category of categoryList | async" id="category" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
+      (tap)="selectCategory(category)" (press)="editCategory(category)">{{category}}
+    </div>
+    <div (tap)="addCategory()" id="addCategory" class="cancelCategory">
+      <ion-icon name="ios-add"></ion-icon>
     </div>
   </div>
-  <div (tap)="addCategory()" class="cancelCategory categoryButton">
-    <ion-icon name="ios-add"></ion-icon>
-  </div>
+
   <div class="equalParts">
     <ion-item id="remark">
       <div class="labelStart">備註:</div>
