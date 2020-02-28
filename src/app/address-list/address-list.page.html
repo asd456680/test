@@ -1,31 +1,63 @@
 <ion-header>
   <ion-toolbar>
-    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-    <ion-buttons>
-      <ion-back-button defaultHref="/checkOut/{{userId}}"></ion-back-button>
-      <ion-title>訂餐資訊</ion-title>
-    </ion-buttons>
-
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" href="/checkOut/{{storeId}}">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>客戶列表</ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-button fill="clear" href="/addCustAddress">新增 </ion-button>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
-  <ion-searchbar (ionInput)="onInput($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"></ion-searchbar>
 </ion-header>
 
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles" refreshingText="更新中...."></ion-refresher-content>
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles"></ion-refresher-content>
   </ion-refresher>
-
-  <div *ngFor="let itemDetail of showCustItem" class="listItem" (click)="chooseAddess(itemDetail)">
-    <ion-label>
-      電話：{{itemDetail.phone}}　|　姓名：{{itemDetail.name}}
-    </ion-label>
-    <ion-label>
-      地址：{{itemDetail.address.city}} {{itemDetail.address.dist}}　{{itemDetail.address.road}}
-    </ion-label>
+  <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"
+    type="tel"></ion-searchbar>
+  <div *ngIf="custDetail">
+    <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
+      <div (click)="chooseAddess(itemDetail)">
+        <div> {{itemDetail.name}} {{itemDetail.phone}}</div>
+        <div id="address"> {{itemDetail.address.city}}{{itemDetail.address.dist}}{{itemDetail.address.road}} </div>
+      </div>
+      <ion-note slot="end">
+        <ion-button fill="clear" color="dark" (click)="editCust(itemDetail.key)">
+          <ion-icon name="ios-more"></ion-icon>
+        </ion-button>
+      </ion-note>
+    </ion-item>
   </div>
+  <!-->
+  <ion-item id="custDetail">
+    <div class="labelStart">
+      <div> {{itemDetail.name}} </div>
+      <div id="address"> {{itemDetail.address.city}}{{itemDetail.address.dist}} </div>
+    </div>
+    <div class="labelMiddle">
+      <div>{{itemDetail.phone}}</div>
+      <div id="address"> {{itemDetail.address.road}}</div>
+    </div>
+    <div class="labelEnd">
+      <ion-button fill="clear" color="dark">
+        <ion-icon name="ios-more"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-item>
+
   <div id="addCustAddrButton">
     <ion-button href="/addCustAddress" color="danger">
       <ion-icon name="ios-add"></ion-icon>新增客戶
     </ion-button>
   </div>
+  </!-->
 </ion-content>

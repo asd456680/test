@@ -1,17 +1,29 @@
 <ion-header>
-  <ion-toolbar>    
-    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-    <ion-buttons>
-      <ion-back-button defaultHref='/addressList'></ion-back-button>
-      <ion-title>新增/修改資訊</ion-title>
-    </ion-buttons>
+  <ion-toolbar>
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" href="/addressList">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label *ngIf="page=='add'; else editPage;">新增資訊</ion-label>
+          <ng-template #editPage>
+            <ion-label>修改資訊</ion-label>
+          </ng-template>
+        </div>
+        <div class="labelEnd">
+          <ion-button fill="clear"> </ion-button>
+        </div>
+      </ion-item>
+    </div>
   </ion-toolbar>
 </ion-header>
-
 <ion-content padding>
   <ion-item>
     <ion-label>電話</ion-label>
-    <ion-input type="tel" placeholder="0909321321"  [(ngModel)]="phone"></ion-input>
+    <ion-input type="tel" placeholder="0909321321" [(ngModel)]="phone"></ion-input>
   </ion-item>
   <ion-item>
     <ion-label>姓名</ion-label>
@@ -32,10 +44,8 @@
     <ion-label>統一編號</ion-label>
     <ion-input type="tel" placeholder="1234567" [(ngModel)]="taxID"></ion-input>
   </ion-item>
-  <ion-item>
-    <ion-button fill="outline" color="danger" (click)='saveAddress()'>
-      <ion-label>保存</ion-label>
-    </ion-button>
-  </ion-item>
+  <ion-button expand="full" color="danger" (click)='saveAddress()'>
+    <ion-label>保存</ion-label>
+  </ion-button>
 
 </ion-content>

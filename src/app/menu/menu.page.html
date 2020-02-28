@@ -22,14 +22,6 @@
 </ion-header>
 
 <ion-content scrollY="false">
-   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content
-      pullingIcon="arrow-dropdown"
-      pullingText="Pull to refresh"
-      refreshingSpinner="circles"
-      refreshingText="Refreshing...">
-    </ion-refresher-content>
-  </ion-refresher>
   <ion-backdrop *ngIf='cart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <!-->//addToCart position:absolute會在backdrop後面 所以會無法click card
   <ion-backdrop *ngIf='addToCart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>

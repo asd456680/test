@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { AlertController } from '@ionic/angular';
 import { Observable } from 'rxjs/Observable';
-
 import { NavController } from '@ionic/angular';
-import { Router } from '@angular/router';
-import { ActivatedRoute } from '@angular/router';
 
 import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { PickerController } from '@ionic/angular';
+
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+import { AlertController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular';
 
 
 
@@ -23,75 +25,102 @@ import { PickerController } from '@ionic/angular';
 
 export class AddressListPage implements OnInit {
 
+  objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderBy(key: string, prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      return one[key] > two[key] ? 1 : -1;
+    });
+    return item;
+  }
+
   userId;
   storeId;
-  DBcustDetail;
-  custDetail: Observable<any[]>;
-  custPhone: Observable<any[]>;
-
+  custDetail;
   searchPhone;
 
+  /*
   custItems = [];
   showCustItem = [];
+*/
 
-
-  constructor(public navCtrl: NavController, public alertController: AlertController,
+  constructor(public navCtrl: NavController,
+    public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private route: ActivatedRoute, private router: Router,
-    public pickerCtrl: PickerController) {
+    private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController
+  ) { }
 
-  }
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
-      }
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
       this.storeId = this.userId;
-      this.DBcustDetail = this.userId + '/custDetail';
-      this.custDetail = this.afDB.list(this.DBcustDetail).valueChanges();
+      this.getCustList();
     });
-    this.showCustItem = this.custItems;
+    //this.showCustItem = this.custItems;
   }
 
-
-  initItem() {
-    this.custDetail.forEach(item => {
-      if (item.length == 0) {
-        //this.router.navigateByUrl('/addCustAddress')
+  getCustList() {
+    var that = this;
+    var cust = this.afDB.database.ref(this.userId + '/custDetail');
+    cust.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log(item);
+      if (item) {
+        that.custDetail = item;
+      } else {
+        that.presentToast('商未新增客戶', 'middle');
       }
-      this.custItems = [];
-      item.forEach(i => {
-        this.custItems.push(i);
-      });
+    }).then(v => { });
+  }
+
+  searchInput(e) {
+    var custDetail;
+    var cust = this.afDB.database.ref(this.userId + '/custDetail');
+    cust.once('value', function (snapshot) {
+      custDetail = snapshot.val();
+    }).then(v => {
+      const value = e.target.value;
+      if (value && value.trim() != '') {
+        this.custDetail = Object.values(custDetail).filter((item) => {
+          return (item['phone'].indexOf(value) > -1);
+        });
+      }
     });
   }
-
-  onInput(ev: any) {
-    this.initItem();
-    const val = ev.target.value;
-    if (val && val.trim() != '') {
-      this.custItems = this.custItems.filter((item) => {
-        return (item['phone'].indexOf(val) > -1);
-      })
-    }
-    this.ngOnInit();
+  searchBlur(e) {
+    this.searchPhone = '';
+    this.getCustList();
   }
-
   chooseAddess(itemDetail) {
     this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
     this.router.navigateByUrl('/checkOut/' + this.userId);
   }
+  editCust(itemDetail) {
+    console.log(itemDetail);
+    this.router.navigateByUrl('/addCustAddress/' + itemDetail);
+  }
 
   doRefresh(event) {
-    console.log('Begin async operation');
+    this.getCustList();
+    this.searchPhone = '';
     setTimeout(() => {
-      console.log('Async operation has ended');
+      this.presentToast('更新完成', 'middle');
       event.target.complete();
     }, 2000);
+  }
+
+  async presentToast(message, position) {
+    if (position) { } else { position = 'bottom'; }
+    const toast = await this.toastController.create({
+      position: position,  //default:"bottom" | "middle" | "top"
+      message: message,
+      duration: 1500
+    });
+    toast.present();
   }
 }
