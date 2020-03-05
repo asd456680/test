@@ -3,7 +3,7 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" (click)='saveProduct()'>
+          <ion-button fill="clear" (click)="checkSpec('backButton')">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
@@ -97,7 +97,7 @@
       <ion-item id="otherSpecButton">
         <div class="labelStart"> </div>
         <div class="labelMiddle"> </div>
-        <div class="labelEnd" (click)="clickOtherSpecButton()">
+        <div class="labelEnd" (click)="checkSpec('addOtherSpec')">
           <ion-icon name="ios-add-circle" id="iconAddOtherSpec"> </ion-icon> 新增其他規格
         </div>
       </ion-item>
@@ -109,7 +109,7 @@
 <ion-footer>
   <div id="toolbar">
     <div id="toolbar">
-      <div id="saveProduct" (click)='saveProduct()'>
+      <div id="saveProduct" (click)="checkSpec('saveProduct')">
         <ion-label>保存</ion-label>
       </div>
     </div>

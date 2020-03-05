@@ -71,7 +71,7 @@
     display: inline-block;
     height: 15vw;
 }
-#name{
+#time{
     margin-left:5vw;
 }
 #cust{
@@ -93,11 +93,12 @@
     border-right: 1px #d7d8da solid;
 }
 #cust>.labelMiddle{ // > customer > address
-    width: 60vw;
+    width: 65vw;
 }
 #cust>.labelMiddle>ion-item {
     --min-height: 1px;
-    --padding-start:0px;    
+    --padding-start:0px;   
+    --padding-bottom:0px;   
     font-size: 12px;
 }
 #cust>.labelMiddle>#customer > ion-label{
@@ -107,10 +108,10 @@
     display: inline-block;
 }
 #cust>.labelMiddle>#address > div{
-    height: 10vw;
 }
 #cust>.labelEnd{
-    width:25vw;    
+    text-align: center;
+    width:20vw;    
     padding: 0px;
     margin:0px;
 }

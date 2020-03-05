@@ -28,7 +28,10 @@
     <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
       <div (click)="chooseAddess(itemDetail)">
         <div> {{itemDetail.name}} {{itemDetail.phone}}</div>
-        <div id="address"> {{itemDetail.address.city}}{{itemDetail.address.dist}}{{itemDetail.address.road}} </div>
+        <div id="address" *ngIf="itemDetail.address; else noAddress;"> {{itemDetail.address.city}}{{itemDetail.address.dist}}{{itemDetail.address.road}} </div>
+        <ng-template #noAddress>
+          <div id="address"> 新增地址 </div>
+        </ng-template>
       </div>
       <ion-note slot="end">
         <ion-button fill="clear" color="dark" (click)="editCust(itemDetail.key)">

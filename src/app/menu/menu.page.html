@@ -80,7 +80,12 @@
     </ion-item>
     <div padding class='speClassList'>
       <ion-label class="greenColor">規格</ion-label>
-      <div id="divSpeClass" *ngIf="itemSpecNameList">
+      <div *ngIf="itemSpecNameList">
+        <ion-button *ngFor="let itemSpec of objectValues(itemSpecNameList['規格'])" [ngClass]="bag['規格']==itemSpec ?'selectSpec' :'cancelSpec'"
+          (click)="addToBag(itemSpec)">
+          {{itemSpec.specName+' $'+itemSpec.price}}
+        </ion-button>
+        <!-->
         <div id="specButton" *ngFor="let spec of objectValues(itemSpecNameList)">
           <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
             <ion-button *ngIf="itemSpec.speClass=='規格'" [ngClass]="bag['規格']==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,first)">
@@ -88,12 +93,18 @@
             </ion-button>
           </div>
         </div>
+        </!-->
       </div>
     </div>
     <div *ngIf="itemSpeClassList">
       <div padding class='speClassList' *ngFor="let speClass of objectValues(itemSpeClassList)">
         <ion-label class="greenColor"> {{speClass.className}} </ion-label>
-        <div id="divSpeClass">
+        <div *ngIf="itemSpecNameList[speClass.className]">
+          <ion-button *ngFor="let itemSpec of objectValues(itemSpecNameList[speClass.className])" [ngClass]="bag[speClass.className]==itemSpec ?'selectSpec' :'cancelSpec'"
+            (click)="addToBag(itemSpec)">
+            {{itemSpec.specName+' $'+itemSpec.price}}
+          </ion-button>
+          <!-->
           <div id="specButton" *ngFor="let spec of objectValues(itemSpecNameList)">
             <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
               <ion-button [ngClass]="bag[speClass.className]==itemSpec ?'selectSpec' :'cancelSpec'" (click)="addToBag(itemSpec,sencond)"
@@ -102,6 +113,7 @@
               </ion-button>
             </div>
           </div>
+          </!-->
         </div>
       </div>
     </div>

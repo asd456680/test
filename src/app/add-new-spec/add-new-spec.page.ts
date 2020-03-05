@@ -120,10 +120,11 @@ export class AddNewSpecPage implements OnInit {
     var item;
     var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
     var prod = this.afDB.database.ref(itemDBAddress);
-    prod.once('value', function (snapshot) { item = snapshot.val(); }).then(v => {
+    prod.once('value', function (snapshot) {
+      item = snapshot.val(); console.log(item);
+    }).then(v => {
       if (item) {
-        this.newProd = item; //console.log(this.newProd);
-        if (item['minPrice']) { this.price = item['minPrice']; }
+        //this.newProd = item; console.log(this.newProd);if (item['minPrice']) { this.price = item['minPrice']; }
         if (item['specify']) { this.newSpecify = item['specify']; } else { this.newSpecify = false; }
         if (item['speClass']) { this.newSpeClass = item['speClass']; } else { this.newSpeClass = false; }
         this.descript = item['descript'];
@@ -141,42 +142,6 @@ export class AddNewSpecPage implements OnInit {
   }
 
   //=================================================================
-
-  checkItemName(itemName) {
-    if (itemName == '') {
-      this.presentToast('請輸入商品名稱', 'middle');
-    } else {
-      var required = this.itemList.some(function (name, index, bagClass) { return name == itemName; });
-      console.log('checkItemName', required);
-      if (required) {
-        this.presentToast('已存在此名稱', 'middle');
-        this.itemName = '';
-      } else { //正常流程的「新增商品」
-        this.getItemDetail();
-      }
-    }
-  }
-
-  clickAddSpecButton(itemSpeClass) {
-    console.log('has itemName?', Boolean(this.itemName));
-    if (this.itemName) {
-      this.addSpec(itemSpeClass);
-    } else {
-      this.checkItemName(this.itemName);
-      console.log('clickAddSpec');
-    }
-  }
-
-  clickOtherSpecButton() {
-    console.log(Boolean(this.newSpecify), 'checkSpecQuan');
-    if (this.newSpecify && this.newSpecify.hasOwnProperty('規格')) {
-      this.addSpeClass();
-    } else {
-      this.presentToast('至少一組規格', 'middle');
-      //this.addSpec('規格');
-    }
-  }
-
   async addSpec(itemSpeClass) {
     this.getItemDetail();
     console.log(this.page);
@@ -188,8 +153,7 @@ export class AddNewSpecPage implements OnInit {
       ],
       buttons: [
         {
-          text: '取消', role: 'cancel', cssClass: 'secondary',
-          handler: () => { /*console.log('Confirm Cancel'); */ }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
         }, {
           text: '確定', handler: data => {
             this.getItemDetail();
@@ -405,24 +369,50 @@ export class AddNewSpecPage implements OnInit {
     });
     await alert.present();
   }
-  //=================================================================
-  saveProduct() {
-    this.getItemDetail();
-    console.log(this.newSpecify && this.newSpecify['規格']);
-    if (this.newSpecify && this.newSpecify['規格']) {
-      //this.afDB.list(this.userId + '/menuList/' + this.className).update(this.itemName, this.newProd);
-      this.router.navigateByUrl('/tabs/(menu:menu)');
+  //===============================check==================================
+
+  clickAddSpecButton(itemSpeClass) {
+    console.log('has itemName?', Boolean(this.itemName));
+    if (this.itemName) {
+      this.addSpec(itemSpeClass);
     } else {
-      this.presentToast('至少輸入一組規格', 'middle');
+      this.checkItemName(this.itemName);
+      console.log('clickAddSpecButton');
     }
   }
 
-  ionViewDidLeave() { console.log('ionViewDidLeave'); }
-  ionViewWillLeave() {
-    console.log('ionViewWillLeave');
-    this.checkMinPrice(this.itemName, false);
+  checkItemName(itemName) {
+    if (itemName == '') {
+      this.presentToast('請輸入商品名稱', 'middle');
+    } else {
+      var required = this.itemList.some(function (name, index, bagClass) { return name == itemName; });
+      console.log('checkItemName', required);
+      if (required) {
+        this.presentToast('已存在此名稱', 'middle');
+        this.itemName = '';
+      } else { //正常流程的「新增商品」
+        this.getItemDetail();
+      }
+    }
   }
-  ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  checkSpec(type) {
+    this.getItemDetail();
+    console.log(this.newSpecify && this.newSpecify['規格']);
+    if (type == 'saveProduct' || type == 'addOtherSpec') {
+      if (this.newSpecify && this.newSpecify['規格']) {
+        this.router.navigateByUrl('/tabs/(menu:menu)');
+      } else {
+        this.presentToast('至少輸入一組規格', 'middle');
+      }
+    } else if (type == 'backButton') {
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    } else {
+      console.log(type);
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    }
+  }
+
 
   checkMinPrice(itemName, syncSpec) {
     this.getItemDetail();
@@ -442,7 +432,7 @@ export class AddNewSpecPage implements OnInit {
         this.afDB.list(this.userId + '/menuList/' + this.className + '/' + itemName).set('minPrice', parseInt(minPrice));
       } else { }
     } else {
-      this.saveProduct();
+      this.checkSpec('saveProduct');
     }
   }
 
@@ -473,5 +463,11 @@ export class AddNewSpecPage implements OnInit {
     }
     this.amount = amount;
   }
+  ionViewWillLeave() {
+    console.log('ionViewWillLeave');
+    this.checkMinPrice(this.itemName, false);
+  }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
 
 }

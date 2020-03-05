@@ -36,10 +36,7 @@ export class OrderListPage implements OnInit {
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
-      }
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
@@ -48,35 +45,27 @@ export class OrderListPage implements OnInit {
       this.orderList = this.afDB.list(DBorderList).valueChanges();
     });
   }
- 
+
   showStatus(e) {
     console.log(e['detail']['value']);
     this.status = e['detail']['value'];
     this.ngOnInit();
   }
 
-  async statusToPrepare(id, nowStatus) {
+  async changeStatus(id, newStatus) {
     const alert = await this.alertController.create({
       header: '開始製作',
       buttons: [
         {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('取消');
-          }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
         }, {
-          text: '確定',
-          handler: data => {
-            console.log(id, nowStatus);
+          text: '確定', handler: data => {
+            var nowStatus = id['other']['status'];
+            console.log(id, nowStatus, newStatus);
             var format = this.dateFormat(id['other']['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            if (nowStatus == 'newOrder') {
-              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'prepare');
-            } else {
-              console.log(nowStatus);
-            }
+            this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', newStatus);
+
           }
         }
       ]

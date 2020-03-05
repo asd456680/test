@@ -23,29 +23,38 @@
 <ion-content padding>
   <ion-item>
     <ion-label>電話</ion-label>
-    <ion-input type="tel" placeholder="0909321321" [(ngModel)]="phone"></ion-input>
+    <ion-input type="tel" placeholder="如電話無效 商家將保留製作權利" [(ngModel)]="phone"></ion-input>
   </ion-item>
   <ion-item>
     <ion-label>姓名</ion-label>
     <ion-input placeholder="徐大名" [(ngModel)]="name"></ion-input>
   </ion-item>
   <ion-item (click)="chooseCity()">
-    <ion-label>{{city}}</ion-label>
+    <ion-label *ngIf="city; else noCity;">{{city}}</ion-label>
+    <ng-template #noCity>
+      <ion-label> 縣/市 (選填)</ion-label>
+    </ng-template>
     <ion-icon name="ios-arrow-down"></ion-icon>
   </ion-item>
   <ion-item (click)="chooseDist()">
-    <ion-label>{{dist}}</ion-label>
+    <ion-label *ngIf="dist; else noDist;">{{dist}}</ion-label>
+    <ng-template #noDist>
+      <ion-label>鄉/鎮/區 (選填)</ion-label>
+    </ng-template>
     <ion-icon name="ios-arrow-down"></ion-icon>
   </ion-item>
   <ion-item>
-    <ion-input placeholder="輸入詳細地址" [(ngModel)]="road"></ion-input>
+    <ion-input placeholder="輸入詳細地址 (選填)" [(ngModel)]="road"></ion-input>
   </ion-item>
   <ion-item>
     <ion-label>統一編號</ion-label>
-    <ion-input type="tel" placeholder="1234567" [(ngModel)]="taxID"></ion-input>
+    <ion-input type="tel" placeholder="(選填)" [(ngModel)]="taxID"></ion-input>
   </ion-item>
-  <ion-button expand="full" color="danger" (click)='saveAddress()'>
-    <ion-label>保存</ion-label>
-  </ion-button>
 
+  <div id="button" (click)='deleteAddress()'>
+    <ion-label>刪除</ion-label>
+  </div>
+  <div id="button" (click)='saveAddress()'>
+    <ion-label>保存</ion-label>
+  </div>
 </ion-content>

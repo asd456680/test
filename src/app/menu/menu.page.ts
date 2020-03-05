@@ -166,7 +166,7 @@ export class MenuPage implements OnInit {
     }).then(v => { });
     var itemSpecNameList = this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify');
     itemSpecNameList.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log('itemSpecNameList', item);
+      var item = snapshot.val(); console.log('itemSpecNameList', item);
       that.itemSpecNameList = item;
     }).then(v => { });
   }

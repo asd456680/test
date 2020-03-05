@@ -52,7 +52,13 @@ export class AddressListPage implements OnInit {
     public actionSheetController: ActionSheetController
   ) { }
 
-
+  ionViewWillEnter() {
+    this.getCustList();
+    console.log('ionViewWillEnter');
+  }
+  
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
@@ -69,7 +75,7 @@ export class AddressListPage implements OnInit {
     var that = this;
     var cust = this.afDB.database.ref(this.userId + '/custDetail');
     cust.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log(item);
+      var item = snapshot.val(); console.log(item);
       if (item) {
         that.custDetail = item;
       } else {

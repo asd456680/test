@@ -20,10 +20,8 @@ import { PickerController } from '@ionic/angular';
 })
 export class AddCustAddressPage implements OnInit {
 
-  city = '縣/市';
+  city;
   dist;
-  showCity = '縣/市';
-  showDist = '區';
 
 
   userId;
@@ -38,9 +36,7 @@ export class AddCustAddressPage implements OnInit {
   constructor(public navCtrl: NavController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public pickerCtrl: PickerController) {
-
-  }
+    public pickerCtrl: PickerController) { }
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -53,10 +49,15 @@ export class AddCustAddressPage implements OnInit {
       if (this.key) {
         this.page = 'edit';
         this.getCustList();
-      } else { }
+      } else {
+        this.phone = '';
+        this.name = '';
+        this.city = '';
+        this.dist = '';
+        this.road = '';
+        this.taxID = '';
+      }
     });
-    this.city = this.showCity;
-    this.dist = this.showDist;
   }
 
   getCustList() {
@@ -65,24 +66,36 @@ export class AddCustAddressPage implements OnInit {
     cust.once('value', function (snapshot) {
       item = snapshot.val(); //console.log(item);
     }).then(v => {
-      this.phone = item['phone'];
-      this.name = item['name'];
-      this.city = item['address']['city'];
-      this.dist = item['address']['dist'];
-      this.road = item['address']['road'];
-      this.taxID = item['taxID'];
+      if (item) {
+        this.phone = item['phone'];
+        this.name = item['name'];
+        if (item['address']) {
+          this.city = item['address']['city'];
+          this.dist = item['address']['dist'];
+          this.road = item['address']['road'];
+        }
+        this.taxID = item['taxID'];
+      }
     });
   }
 
   saveAddress() {
     if (this.page == 'add') {
-      if (!this.taxID) { this.taxID = "" }
-      var key = this.afDB.list(this.userId + '/custDetail').push({
-        phone: this.phone,
-        name: this.name,
-        address: { city: this.city, dist: this.dist, road: this.road },
-        taxID: this.taxID
-      }).key;
+      if (!this.taxID) { this.taxID = ""; }
+      if (!this.city || !this.dist || !this.road) {
+        var key = this.afDB.list(this.userId + '/custDetail').push({
+          phone: this.phone,
+          name: this.name,
+          taxID: this.taxID
+        }).key;
+      } else {
+        var key = this.afDB.list(this.userId + '/custDetail').push({
+          phone: this.phone,
+          name: this.name,
+          address: { city: this.city, dist: this.dist, road: this.road },
+          taxID: this.taxID
+        }).key;
+      }
       this.afDB.list(this.userId + '/custDetail/' + key).set('key', key);
     } else {
       this.afDB.list(this.userId + '/custDetail').update(this.key, {
@@ -95,13 +108,31 @@ export class AddCustAddressPage implements OnInit {
     this.router.navigateByUrl('/addressList');
   }
 
+  async deleteAddress() {
+    const alert = await this.alertController.create({
+      header: '確定刪除？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.afDB.list(this.userId + '/custDetail/' + this.key).remove();
+            this.router.navigateByUrl('/addressList');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   async chooseCity() {
     var citys = [{ text: '台北市', value: '台北市' }, { text: '新北市', value: '新北市' }, { text: '基隆市', value: '基隆市' }, { text: '桃園市', value: '桃園市' }, { text: '新竹縣', value: '新竹縣' }, { text: '新竹市', value: '新竹市' }, { text: '苗栗縣', value: '苗栗縣' }, { text: '彰化縣', value: '彰化縣' }, { text: '臺中市', value: '臺中市' }, { text: '南投縣', value: '南投縣' }, { text: '雲林縣', value: '雲林縣' }, { text: '嘉義縣', value: '嘉義縣' }, { text: '嘉義市', value: '嘉義市' }, { text: '台南市', value: '台南市' }, { text: '高雄市', value: '高雄市' }, { text: '屏東縣', value: '屏東縣' }, { text: '宜蘭縣', value: '宜蘭縣' }, { text: '花蓮縣', value: '花蓮縣' }, { text: '臺東縣', value: '臺東縣' }, { text: '澎湖縣', value: '澎湖縣' }, { text: '金門縣', value: '金門縣' }, { text: '連江縣', value: '連江縣' }]
     const picker = await this.pickerCtrl.create({
       columns: [{ name: 'city', options: citys }],
       buttons: [{
         text: 'Done', handler: data => {
-          this.updateShow('city', data['city'].value);
+          this.city = data['city'].value;
+          this.ngOnInit();
         }
       }]
     });
@@ -162,21 +193,16 @@ export class AddCustAddressPage implements OnInit {
       columns: [{ name: 'dist', options: dists }],
       buttons: [{
         text: 'Done', handler: data => {
-          this.updateShow('dist', data['dist'].value);
+          this.dist = data['dist'].value;
+          this.ngOnInit();
         }
       }]
     });
     await picker.present();
   }
-
-  updateShow(type, value) {
-    if (type == 'city') {
-      this.showCity = value;
-      this.city = value;
-    } else {
-      this.showDist = value;
-      this.dist = value;
-    }
+  ionViewWillLeave() {
+    this.key = ''; console.log(Boolean(this.key));
+    this.page = 'add';
     this.ngOnInit();
   }
 }
