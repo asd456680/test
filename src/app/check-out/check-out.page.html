@@ -92,8 +92,16 @@
     <div class="equalParts">
       <ion-item id="mealDetail">
         <div class="labelStart">出餐時間：</div>
-        <div class="labelMiddle">
-          <ion-datetime display-format="MM月DD日, HH:mm" [(ngModel)]="nowDate" minuteValues="0,15,30,45"></ion-datetime>
+        <div class="labelMiddle" (click)="datetimePicker()">
+{{showDate}}
+          <!-->
+          <ion-datetime display-format="MM月DD日, HH:mm" [pickerOptions]="datetimePicker" [(ngModel)]="nowDate" [monthShortNames]="monthValues"
+            [dayValues]="dayValues" [hourValues]="hourValues" minuteValues="0,15,30,45"></ion-datetime>
+          {month: {…}, day: {…}, hour: {…}, minute: {…}}
+          <ion-datetime display-format="MM月DD日, HH:mm" [pickerOptions]="datetimePicker" [(ngModel)]="nowDate" [monthShortNames]="monthValues"
+            [dayValues]="dayValues" [hourValues]="hourValues" minuteValues="0,15,30,45"></ion-datetime>
+          <div (click)="datetimePicker()">{{nowDate}}</div>
+          </!-->
         </div>
         <ion-icon name="ios-arrow-down"></ion-icon>
       </ion-item>
@@ -110,8 +118,8 @@
         <ng-template #noName>
           <ion-item id="mealDetail">
             <div class="labelStart">客戶資訊：</div>
-            <div class="labelMiddle fieldRed" *ngIf="mealStyle!='內用';else stayInNoName;">請輸入訂餐資訊</div>
-            <ng-template #stayInNoName>
+            <div class="labelMiddle fieldRed" *ngIf="mealStyle=='外送';else unessential;">請輸入訂餐資訊</div>
+            <ng-template #unessential>
               <div class="labelMiddle">選填</div>
             </ng-template>
             <ion-icon name="ios-arrow-forward"></ion-icon>
@@ -195,7 +203,7 @@
       </div>
     </div>
     <div id="addNewButton">
-      <ion-button (click)="addTable('group')">
+      <ion-button class="greenButton" (click)="addTable('group')">
         <ion-icon name="ios-add"></ion-icon>
         <ion-label>新增區域</ion-label>
       </ion-button>
@@ -206,7 +214,7 @@
       <div class="labelStart"> </div>
       <div class="labelMiddle"></div>
       <div class="labelEnd">
-        <ion-button (click)='selectTable()'>確認桌號</ion-button>
+        <ion-button class="greenButton" (click)='selectTable()'>確認桌號</ion-button>
       </div>
     </ion-item>
   </div>
@@ -251,12 +259,14 @@
         <ion-label>發票：</ion-label>
       </div>
       <div class="labelMiddle">
-        <ion-label>
+        <div id="electronicNumber">
           <ion-button [ngClass]="invote=='paper' ?'selectInvote' :'cancelInvote'" fill="outline" (click)="changeInvote('paper')">紙本 </ion-button>
           <ion-button [ngClass]="invote=='electronic' ?'selectInvote' :'cancelInvote'" fill="outline" (click)="changeInvote('electronic')">載具</ion-button>
-        </ion-label>
+        </div>
+        <div id="electronicNumber" *ngIf="invote=='electronic'">
+          <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>
+        </div>
       </div>
-      <div class="labelEnd"> </div>
     </ion-item>
   </div>
   <div class="graybg"></div>

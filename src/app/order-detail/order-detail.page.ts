@@ -1,15 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+import { NavController } from '@ionic/angular';
+
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
+import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 
-import { NavController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
-import { PickerController } from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular';
+
 import * as moment from 'moment';
+
 
 
 @Component({
@@ -19,78 +24,162 @@ import * as moment from 'moment';
 })
 export class OrderDetailPage implements OnInit {
 
-  constructor(public navCtrl: NavController, public alertController: AlertController,
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public pickerCtrl: PickerController
+    public actionSheetController: ActionSheetController
   ) { }
 
-
   objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderBy(key: string, prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      return one[key] > two[key] ? 1 : -1;
+    });
+    return item;
+  }
 
   userId;
   storeId;
   orderItem;
   key;
+  days;
 
-  showTable;
-  showMealStyle;
-  showNumberPlate;
+
+  payCard = true;
+  payment;
+  total;
+  invote;
+
+  electronicNumber;
+
+  money = "定額";
+  income;
+  change;
+  //openInvote: Boolean = true;
+
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
-      }
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      console.log(this.userId);
+      this.userId = data['email'].substring(0, addressNumber);//console.log(this.userId);
       this.storeId = this.userId;
       this.key = this.route.snapshot.paramMap.get('key');
       var date = this.route.snapshot.paramMap.get('date');
-      var days = this.dateFormat(date);
-      var DBOrderList = this.userId + '/orderList/' + days['year'] + '/' + days['mon'] + '/' + days['day'];
-      this.orderItem = this.afDB.list(DBOrderList).valueChanges();
-      this.orderItem.forEach(key => {
-        key.forEach(item => {
-          if (item['key'] == this.key) {
-            this.showTable = item['other']['table'];
-            this.showMealStyle = item['other']['mealStyle'];
-            this.showNumberPlate = item['other']['numberPlate'];
-          }
-        });
+      this.days = this.dateFormat(date);
+      var item;
+      var table = this.afDB.database.ref(this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key);
+      table.once('value', function (snapshot) {
+        item = snapshot.val();// console.log('/setting/table', item);
+      }).then(e => {
+        if (item) {
+          this.orderItem = item; //console.log(this.orderItem);
+          this.total = item['other']['subtotal'];
+          this.income = item['other']['subtotal'];
+          this.invote = item['other']['invote'];
+          if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
+        } else {
+        }
       });
     });
   }
-  /*
-    async changeStatus() {
-      const alert = await this.alertController.create({
-        header: '全部完成',
-        buttons: [
-          {
-            text: '取消',
-            role: 'cancel',
-            cssClass: 'secondary',
-            handler: () => {
-              console.log('取消');
-            }
-          }, {
-            text: '確定',
-            handler: data => {
-              this.afDB.list(this.DBorderList + '/other').set('status', 'complete');//complete
-            }
-          }
-        ]
-      });
-      await alert.present();
+
+
+  presentPayment() {
+    if (this.payCard) {
+      this.payCard = false;
+      console.log('關掉card');
+    } else {
+      this.payCard = true;
+      console.log('打開card');
     }
+  }
+
+  Rmoney(m) {
+    if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
+      this.money = '定額';
+      this.income = 0;
+    } else if (m == 'back') {
+      this.income = Math.floor(parseInt(this.income) * 0.1);
+      if (this.income == 0) { this.money = '定額'; }
+    } else {
+      if (m == '100' || m == '500' || m == '1000') {
+        this.money = '定額';
+        this.income = m;
+      } else {
+        if (this.money == '定額') {
+          this.income = '';
+          this.money = '';
+        }
+        this.income += m;
+      }
+    }
+    //console.log(m,this.income,this.money);
+    this.change = parseInt(this.income) - this.total;
+  }
+
+  changePay(payment) {
+    this.payment = payment;
+    if (payment == 'cash') {
+      this.change = 0;
+    }
+  }
+
+  changeInvote(invote) {
+    this.invote = invote;
+  }
+
+  checkOut() {
+    var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key;
+    console.log(Boolean(this.electronicNumber));
+    if (this.invote == 'papar' || this.electronicNumber) {
+      //  if (this.invote == 'electronic' && this.electronicNumber) { } else { this.electronicNumber = ''; }
+      this.afDB.list(DBorderList).update('other', {
+        payment: this.payment,
+        invote: this.invote,
+        electronicNumber: this.electronicNumber
+      }).then(e => {
+        this.presentPayment();
+        this.goBack();
+      });
+    } else if (this.invote == 'electronic' && !this.electronicNumber) {
+      this.presentToast('請輸入載具號碼', 'middle');
+    }else{
+
+    }
+  }
+
+  /*
+  checkElectronicNumber() {
+    if (this.invote == 'electronic' && this.electronicNumber) { } else {
+      this.presentToast('請輸入載具號碼', 'middle');
+    }
+  }
   */
+  checkPayment() {
+    if (this.payment) { } else {
+      this.presentToast('請選擇付款方式','middle');
+    }
+    console.log('checkPayment');
+  }
+
+  async presentToast(message, position) {
+    if (position) { } else { position = 'bottom'; }
+    const toast = await this.toastController.create({
+      position: position,  //default:"bottom" | "middle" | "top"
+      message: message,
+      duration: 1500
+    });
+    toast.present();
+  }
+
   goBack() {
     this.navCtrl.goBack();
     //this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
-
 
   dateFormat(orderDate) {
     //20190812

@@ -112,7 +112,7 @@ export class AddNewSpecPage implements OnInit {
           that.existedProd[item['name']] = item;
         });
       } else {/*新類別 沒舊產品的時候*/ }
-    }).then(v => { this.itemList = itemList; console.log('itemList', this.itemList); });
+    }).then(e => { this.itemList = itemList; console.log('itemList', this.itemList); });
   }
 
   getItemDetail() {
@@ -121,8 +121,8 @@ export class AddNewSpecPage implements OnInit {
     var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
     var prod = this.afDB.database.ref(itemDBAddress);
     prod.once('value', function (snapshot) {
-      item = snapshot.val(); console.log(item);
-    }).then(v => {
+      item = snapshot.val(); //console.log(item);
+    }).then(e => {
       if (item) {
         //this.newProd = item; console.log(this.newProd);if (item['minPrice']) { this.price = item['minPrice']; }
         if (item['specify']) { this.newSpecify = item['specify']; } else { this.newSpecify = false; }
@@ -144,7 +144,7 @@ export class AddNewSpecPage implements OnInit {
   //=================================================================
   async addSpec(itemSpeClass) {
     this.getItemDetail();
-    console.log(this.page);
+    console.log('page', this.page);
     const alert = await this.alertController.create({
       header: '新增細項',
       inputs: [
@@ -156,7 +156,6 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
         }, {
           text: '確定', handler: data => {
-            this.getItemDetail();
             var itemDBAddress = this.validaSpecName(data, false); //console.log(v);
             if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
             var createTime = moment().format('YYYYMMDDHHmmss');
@@ -397,20 +396,34 @@ export class AddNewSpecPage implements OnInit {
   }
 
   checkSpec(type) {
-    this.getItemDetail();
-    console.log(this.newSpecify && this.newSpecify['規格']);
-    if (type == 'saveProduct' || type == 'addOtherSpec') {
-      if (this.newSpecify && this.newSpecify['規格']) {
+    var spec;
+    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+    var prod = this.afDB.database.ref(itemDBAddress);
+    prod.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log(item);
+      spec = item['specify'];
+    }).then(e => {
+      console.log(spec && spec['規格']);
+      if (type == 'saveProduct') {
+        if (spec && spec['規格']) {
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+        } else {
+          this.presentToast('至少輸入一組規格', 'middle');
+        }
+      } else if (type == 'addOtherSpec') {
+        if (spec && spec['規格']) {
+          this.addSpeClass();
+        } else {
+          this.presentToast('請先輸入一組規格', 'middle');
+        }
+      } else if (type == 'backButton') {
         this.router.navigateByUrl('/tabs/(menu:menu)');
       } else {
-        this.presentToast('至少輸入一組規格', 'middle');
+        console.log(type);
+        this.router.navigateByUrl('/tabs/(menu:menu)');
       }
-    } else if (type == 'backButton') {
-      this.router.navigateByUrl('/tabs/(menu:menu)');
-    } else {
-      console.log(type);
-      this.router.navigateByUrl('/tabs/(menu:menu)');
-    }
+    });
+
   }
 
 

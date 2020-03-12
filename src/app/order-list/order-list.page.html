@@ -39,26 +39,17 @@
             <ion-label color="dark">{{id.other.date}}</ion-label>
           </ion-item-divider>
           <div *ngIf="id.other.status==status;">
-            <!--================================cust===============================-->
+            <!--============================number & mealStyle===========================-->
             <div class="customer">
               <div class="equalParts">
                 <ion-item id="cust">
                   <div class="labelStart" id="numberPlate">
-                    <!-->
-                    <div id='mealStyle' *ngIf="id.other.mealStyle=='內用';else stayIn;">
-                      <div>#{{id.other.table}}桌</div>
+                    <div id='mealStyle'>
+                      <div>#{{id.other.numberPlate}}</div>
                       <div>{{id.other.mealStyle}}</div>
                     </div>
-                    <ng-template #stayIn>
-                      </!-->
-                      <div id='mealStyle'>
-                        <div>#{{id.other.numberPlate}}</div>
-                        <div>{{id.other.mealStyle}}</div>
-                      </div>
-                      <!-->
-                    </ng-template>
-                    </!-->
                   </div>
+                  <!--=========================table/address & name=========================-->
                   <div class="labelMiddle">
                     <ion-item id="address">
                       <ion-button fill="clear">
@@ -66,9 +57,14 @@
                       </ion-button>
                       <div *ngIf="id.other.mealStyle=='內用';else showAddress;">{{id.other.table}}桌</div>
                       <ng-template #showAddress>
-                        <div>
+                        <div *ngIf="id.address.address; else noAddress;">
                           {{id.address.address.city}}{{id.address.address.dist}}{{id.address.address.road}}
                         </div>
+                        <ng-template #noAddress>
+                          <div *ngIf="id.other.mealStyle=='外送'">
+                            請事先確認外送地址！！！！
+                          </div>
+                        </ng-template>
                       </ng-template>
                     </ion-item>
                     <ion-item id="customer">
@@ -83,13 +79,14 @@
                       </ion-label>
                     </ion-item>
                   </div>
-                  <div class="labelEnd" *ngIf="id.other.status!='complete'; else complete;">
+                  <!--=============================icon unpaid & more==============================-->
+                  <div class="labelEnd" *ngIf="id.other.status=='newOrder'||id.other.status=='prepare'; else statusBar;">
                     <ion-label>
                       <ion-button *ngIf="id.other.payment=='unpaid'" fill="outline">未付</ion-button>
                     </ion-label>
                   </div>
-                  <ng-template #complete>
-                    <div class="labelEnd" (click)="gotToDetail(id)">
+                  <ng-template #statusBar>
+                    <div class="labelEnd" (click)="goToDetail(id)">
                       <ion-label>
                         <ion-button *ngIf="id.other.payment=='unpaid'" fill="outline">未付</ion-button>
                         <ion-icon *ngIf="id.other.payment!='unpaid'" name="ios-more"></ion-icon>
@@ -134,7 +131,7 @@
               <ion-item>
                 <ion-label>出餐時間：{{id.other.time}}</ion-label>
                 <ion-note slot="end">
-                  <ion-button size="default" (click)="change(id,'cancel')" fill="outline" id="cancelButton" >退單</ion-button>
+                  <ion-button size="default" (click)="changeStatus(id,'cancel')" fill="outline" id="cancelButton">退單</ion-button>
                   <ion-button size="default" (click)="changeStatus(id, 'prepare')">接單</ion-button>
                 </ion-note>
               </ion-item>

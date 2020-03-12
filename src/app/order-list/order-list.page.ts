@@ -19,10 +19,19 @@ import * as moment from 'moment';
 })
 export class OrderListPage implements OnInit {
   objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderBy(key: string, prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      return one[key] > two[key] ? 1 : -1;
+    });
+    return item;
+  }
+
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status = 'prepare';
+  status;
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
@@ -38,8 +47,7 @@ export class OrderListPage implements OnInit {
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      console.log(this.userId);
+      this.userId = data['email'].substring(0, addressNumber);//console.log(this.userId);
       this.storeId = this.userId;
       var DBorderList = this.userId + '/orderList';
       this.orderList = this.afDB.list(DBorderList).valueChanges();
@@ -114,7 +122,7 @@ export class OrderListPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
-  gotToDetail(id) {
+  goToDetail(id) {
     console.log(id);
     var key = id.key;
     var format = this.dateFormat(id.other.date);
