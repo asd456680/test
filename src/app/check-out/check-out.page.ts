@@ -38,7 +38,7 @@ export class CheckOutPage implements OnInit {
 
 
   userId: string;
-  nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+  //nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
   //showDate = moment().format('MM月DD日 , HH:mm');
   showDate = '立即出餐';
 
@@ -143,17 +143,17 @@ export class CheckOutPage implements OnInit {
       ], buttons: [{
         text: '取消', handler: () => {
           this.showDate = '立即出餐';
-          this.updateDatetime();
-          this.ngOnInit();
+          var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+          var dateTime = this.dateFormat(nowDate);
+          this.setDateTime(dateTime);
+          //this.ngOnInit();
         }
       }, {
         text: '確定', handler: data => {
-          // console.log(parseInt(this.nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
-          var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+          var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
           var dateTime = this.dateFormat(nowDate);
           if (parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(dateTime['nowTime'])) {
             this.presentToast('時間已過，更改為「立即出餐」', 'middle');
-            this.nowDate = nowDate;
             this.showDate = '立即出餐';
             this.setDateTime(dateTime);
           } else {
@@ -164,6 +164,8 @@ export class CheckOutPage implements OnInit {
             dateTime['date'] = data.days.value;
             dateTime['time'] = data.hours.value + ':' + data.mins.value;
             this.setDateTime(dateTime);
+            console.log('預訂取餐');
+            this.presentToast('預訂取餐', 'middle');
           }
           this.ngOnInit();
         }
@@ -173,56 +175,43 @@ export class CheckOutPage implements OnInit {
   }
 
   updateDatetime() {
-    if (this.showDate == '立即出餐') {
+    var day, time;
+    var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
+    cart.once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log('getCart', item);
+      day = item['other']['date'];
+      time = item['other']['time']; //console.log('getCart', cartId);
+    }).then(v => {
+      var year = day.substring(0, 4);
+      var mon = day.substring(5, 7);
+      var date = day.substring(8);
+      var hour = time.substring(0, 2);
+      var mins = time.substring(3);//console.log(year, mon, date, hour, mins);
       var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
       var dateTime = this.dateFormat(nowDate);
-      this.nowDate = nowDate;
-      this.setDateTime(dateTime);
-    } else {
-      var day, time;
-      var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
-      cart.once('value', function (snapshot) {
-        var item = snapshot.val(); //console.log('getCart', item);
-        day = item['other']['date'];
-        time = item['other']['time']; //console.log('getCart', cartId);
-      }).then(v => {
-        var year = day.substring(0, 4);
-        var mon = day.substring(5, 7);
-        var date = day.substring(8);
-        var hour = time.substring(0, 2);
-        var mins = time.substring(3);//console.log(year, mon, date, hour, mins);
-        var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
-        var dateTime = this.dateFormat(nowDate);
-        console.log(parseInt(year + mon + date + hour + mins), parseInt(dateTime['nowTime']));
-        if (parseInt(year + mon + date + hour + mins) < parseInt(dateTime['nowTime'])) {
-          this.nowDate = nowDate;
-          this.showDate = '立即出餐';
-          this.setDateTime(dateTime);
-          this.presentToast('時間已過，更改為「立即出餐」', 'middle');
-        } else {
-          var dateTime = this.dateFormat(this.nowDate);
-          this.setDateTime(dateTime);
-        }
-      });
-    }
+      console.log(parseInt(year + mon + date + hour + mins), parseInt(dateTime['nowTime']));
+      if (parseInt(year + mon + date + hour + mins) < parseInt(dateTime['nowTime'])) {
+        this.showDate = '立即出餐';
+        this.setDateTime(dateTime);
+        this.presentToast('時間已過，更改為「立即出餐」', 'middle');
+      } else {
+        console.log('updateDatetime,預訂取餐');
+      }
+    });
   }
 
   dateFormat(nowDate) {
     console.log(nowDate);
     var t = nowDate.indexOf('T');
-    var year = nowDate.substring(0, 4);
-    var mon = nowDate.substring(5, 7);
-    var date = nowDate.substring(8, t);
-    var time = nowDate.substring(t + 1, t + 6);
-    //console.log(year, mon, date, nowDate.substring(t + 1, t + 3), nowDate.substring(t + 4, t + 6));
     var dateTime = {};
-    dateTime['year'] = year;
-    dateTime['mon'] = mon;
-    dateTime['date'] = date;
-    dateTime['time'] = time;
+    dateTime['year'] = nowDate.substring(0, 4);
+    dateTime['mon'] = nowDate.substring(5, 7);
+    dateTime['date'] = nowDate.substring(8, t);
+    dateTime['time'] = nowDate.substring(t + 1, t + 6);
     dateTime['hour'] = nowDate.substring(t + 1, t + 3);
     dateTime['mins'] = nowDate.substring(t + 4, t + 6);
-    dateTime['nowTime'] = parseInt(year + mon + date + nowDate.substring(t + 1, t + 3) + nowDate.substring(t + 4, t + 6));
+    dateTime['nowTime'] = parseInt(dateTime['year'] + dateTime['mon'] + dateTime['date'] + dateTime['hour'] + dateTime['mins']);
+    console.log(dateTime);
     return dateTime;
   }
 

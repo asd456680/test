@@ -349,17 +349,38 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            this.getItemDetail();
             this.getItemList();
-            var specify = this.newSpecify; var speClass = this.newSpeClass;
-            this.itemList.forEach(name => {
-              var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + name;
-              if (name == this.itemName) {
-              } else {
-                this.afDB.list(itemDBAddress).set('speClass', speClass);
-                this.afDB.list(itemDBAddress).set('specify', specify);
-              }
-              this.checkMinPrice(name, true);
+            var spec; var specify; var speClass;
+            var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+            var prod = this.afDB.database.ref(itemDBAddress);
+            prod.once('value', function (snapshot) {
+              var item = snapshot.val();
+              if (item) {
+                speClass = item['speClass'];
+                specify = item['specify'];
+                spec = item['specify']['規格'];
+              } else { } //console.log(item);
+              //console.log('speClass', speClass, 'specify', specify, 'spec', spec);
+            }).then(e => {
+              var minPrice;
+              Object.values(spec).forEach(spec => {
+                var now = spec['price'];
+                if (!minPrice) { minPrice = now; }
+                if (now < minPrice) { minPrice = now; } console.log(now, minPrice);
+              }); console.log('minPrice', minPrice);
+              this.itemList.forEach(name => {
+                var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + name;
+                if (name == this.itemName) {
+                } else {
+                  if (speClass) {
+                    this.afDB.list(itemDBAddress).set('speClass', speClass);
+                  } else {
+                    this.afDB.list(itemDBAddress + '/speClass').remove();
+                  }
+                  this.afDB.list(itemDBAddress).set('specify', specify);
+                }
+                this.afDB.list(this.userId + '/menuList/' + this.className + '/' + name).set('minPrice', parseInt(minPrice));
+              });
             });
             this.presentToast('已同步完成，請至菜單頁查看', 'middle');
           }
@@ -400,10 +421,10 @@ export class AddNewSpecPage implements OnInit {
     var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
     var prod = this.afDB.database.ref(itemDBAddress);
     prod.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log(item);
-      spec = item['specify'];
+      var item = snapshot.val(); console.log(item);
+      if (item) { spec = item['specify']; } else { spec = false; }//console.log('spec', spec);
     }).then(e => {
-      console.log(spec && spec['規格']);
+      console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       if (type == 'saveProduct') {
         if (spec && spec['規格']) {
           this.router.navigateByUrl('/tabs/(menu:menu)');
@@ -423,30 +444,27 @@ export class AddNewSpecPage implements OnInit {
         this.router.navigateByUrl('/tabs/(menu:menu)');
       }
     });
-
   }
 
-
-  checkMinPrice(itemName, syncSpec) {
-    this.getItemDetail();
-    console.log('checkMinPrice', this.existedProd);
-    if (this.existedProd[itemName]) {
+  checkMinPrice(itemName) {
+    var spec; var item;
+    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+    var prod = this.afDB.database.ref(itemDBAddress);
+    prod.once('value', function (snapshot) {
+      item = snapshot.val();// console.log(item);
+      if (item) { spec = item['specify']['規格']; } else { spec = false; }
+    }).then(e => {
       var minPrice;
-      var prod = this.existedProd[itemName]; console.log(prod);
-      var specify = Object.values(prod['specify']['規格']).filter(specItem => { return specItem['speClass'] == '規格'; });
-      if (syncSpec) { minPrice = false; } else { }
-      specify.forEach(spec => {
+      Object.values(spec).forEach(spec => { //console.log('checkMinPrice', spec); 
         var now = spec['price'];
         if (!minPrice) { minPrice = now; }
         if (now < minPrice) { minPrice = now; }
         console.log(now, minPrice);
       });
-      if (prod['minPrice'] != minPrice) { //console.log(prod['minPrice'], minPrice);
+      if (item['minPrice'] != minPrice) { //console.log(item['minPrice'], minPrice);
         this.afDB.list(this.userId + '/menuList/' + this.className + '/' + itemName).set('minPrice', parseInt(minPrice));
       } else { }
-    } else {
-      this.checkSpec('saveProduct');
-    }
+    });
   }
 
   async presentToast(message, position) {
