@@ -75,6 +75,7 @@ export class AddNewSpecPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController
   ) { }
+
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
@@ -424,19 +425,20 @@ export class AddNewSpecPage implements OnInit {
       var item = snapshot.val(); console.log(item);
       if (item) { spec = item['specify']; } else { spec = false; }//console.log('spec', spec);
     }).then(e => {
-      console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       if (type == 'saveProduct') {
         if (spec && spec['規格']) {
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
           this.presentToast('至少輸入一組規格', 'middle');
-        }
+        } 
+        console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'addOtherSpec') {
         if (spec && spec['規格']) {
           this.addSpeClass();
         } else {
           this.presentToast('請先輸入一組規格', 'middle');
-        }
+        } 
+        console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'backButton') {
         this.router.navigateByUrl('/tabs/(menu:menu)');
       } else {
@@ -448,8 +450,7 @@ export class AddNewSpecPage implements OnInit {
 
   checkMinPrice(itemName) {
     var spec; var item;
-    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-    var prod = this.afDB.database.ref(itemDBAddress);
+    var prod = this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + itemName);
     prod.once('value', function (snapshot) {
       item = snapshot.val();// console.log(item);
       if (item) { spec = item['specify']['規格']; } else { spec = false; }
@@ -496,7 +497,7 @@ export class AddNewSpecPage implements OnInit {
   }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
-    this.checkMinPrice(this.itemName, false);
+    this.checkMinPrice(this.itemName);
   }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }

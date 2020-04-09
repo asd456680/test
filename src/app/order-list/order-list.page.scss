@@ -66,7 +66,34 @@
     font-size: 16px;
     width:20vw;
 }
+#header{
+   // background: #5290ff;
+    background: #1876ff;
+}
+#statusList{
+ //  background: #5290ff;
+  background: #1876ff;
+}
+#statusList>div{
+	display: inline-block;
+    text-align: center;
+	width: 25vw;
+    height: 8vw;
+    padding-top: 2vw;
+    padding-bottom: 2vw;
+}
+.selectStatus{
+    background: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+.cancelStatus{
+}
+
 //-----------------------------------------
+ion-item-divider{
+    font-size: 14px;
+}
 .customer > div {
     display: inline-block;
     height: 15vw;
@@ -112,6 +139,10 @@
 #cust>.labelEnd>ion-label >ion-icon{
     font-size: 25px;
 }
+.dangerData{
+   color: #f04141; 
+}
+
 //-----------------------------------------
 ion-checkbox{
     text-align: center;

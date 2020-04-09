@@ -7,7 +7,6 @@ const routes: Routes = [
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
   { path: 'menu/:userId', loadChildren: './menu/menu.module#MenuPageModule' },
-  { path: 'cart', loadChildren: './cart/cart.module#CartPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
@@ -20,9 +19,12 @@ const routes: Routes = [
   { path: 'checkOut/:userId', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
   { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
+  { path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  { path: 'addNewExpense/:date/:key/:type', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  { path: 'reportDetail', loadChildren: './report-detail/report-detail.module#ReportDetailPageModule' }
+  { path: 'addNewExpense/:date/:key', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'addBank', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
+//  { path: 'addBank/:key', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
+  { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' }
 
 ];
 @NgModule({

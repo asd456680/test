@@ -24,17 +24,20 @@
   </ion-refresher>
   <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"
     type="tel"></ion-searchbar>
+  <ion-item (click)="chooseAddess('')">
+    <div>無</div>
+  </ion-item>
   <div *ngIf="custDetail">
     <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
-      <div (click)="chooseAddess(itemDetail)">
+      <div id='cust' (click)="chooseAddess(itemDetail)">
         <div> {{itemDetail.name}} {{itemDetail.phone}}</div>
         <div id="address" *ngIf="itemDetail.address; else noAddress;"> {{itemDetail.address.city}}{{itemDetail.address.dist}}{{itemDetail.address.road}} </div>
         <ng-template #noAddress>
           <div id="address"> 新增地址 </div>
         </ng-template>
       </div>
-      <ion-note slot="end">
-        <ion-button fill="clear" color="dark" (click)="editCust(itemDetail.key)">
+      <ion-note slot="end" (click)="editCust(itemDetail.key)">
+        <ion-button fill="clear" color="dark">
           <ion-icon name="ios-more"></ion-icon>
         </ion-button>
       </ion-note>

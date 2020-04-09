@@ -3,13 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
-import { CartPage } from './cart.page';
-
+import { AddBankPage } from './add-bank.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: CartPage
+    component: AddBankPage
   }
 ];
 
@@ -20,6 +19,6 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [CartPage]
+  declarations: [AddBankPage]
 })
-export class CartPageModule {}
+export class AddBankPageModule {}

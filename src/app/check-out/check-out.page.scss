@@ -100,7 +100,7 @@
 }
 
 #mealStyle>div>ion-icon {
-	font-size: 40px;
+	font-size: 30px;
 	width: inherit;
 }
 
@@ -112,7 +112,7 @@
 
 .selectMealStyle {
 	display: inline-block;
-	color: #32CD32;
+	color: #333333;
 	background: white;
 	border-top-left-radius: 50px;
 	border-top-right-radius: 50px;
@@ -277,21 +277,19 @@ ion-card > ion-toolbar {
 	--border-style: none;
 	--min-height: 1px;
 }
-
-.selectPayment {
-	--background: #3880ff;
+.select{
+	--background: #32CD32;
+	--border-color:#32CD32;
+	--background-activated:#32CD32;
 	--color: #FFFFFF;
+	--color-activated: #FFFFFF;
 }
 
-.cancelPayment {
-}
-
-.selectInvote {
-	--background: #3880ff;
-	--color: #FFFFFF;
-}
-
-.cancelInvote {
+.cancel{
+	--background: #FFFFFF;
+	--background-activated: #FFFFFF;
+	--border-color:#32CD32;
+	--color: #32CD32;
 }
 
 .openInvote {
@@ -371,6 +369,10 @@ ion-card > ion-toolbar {
 	text-align: center;
 	display: inline-block;
 }	
+ion-footer >ion-button{
+		--background: #32CD32;
+}
+
 //==============================================
 
 

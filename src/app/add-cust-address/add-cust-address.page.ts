@@ -1,15 +1,20 @@
 import { Component, OnInit } from '@angular/core';
-import { AlertController } from '@ionic/angular';
 import { Observable } from 'rxjs/Observable';
-
 import { NavController } from '@ionic/angular';
+
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
+import { ActionSheetController } from '@ionic/angular';
 import { PickerController } from '@ionic/angular';
 
+import * as moment from 'moment';
 
 
 
@@ -33,10 +38,12 @@ export class AddCustAddressPage implements OnInit {
   page = 'add';
   key: string;
 
-  constructor(public navCtrl: NavController, public alertController: AlertController,
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public pickerCtrl: PickerController) { }
+    public actionSheetController: ActionSheetController, private picker: PickerController
+  ) { }
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -73,33 +80,42 @@ export class AddCustAddressPage implements OnInit {
   }
 
   saveAddress() {
-    if (this.page == 'add') {
-      if (!this.taxID) { this.taxID = ""; }
-      if (!this.city || !this.dist || !this.road) {
-        var key = this.afDB.list(this.userId + '/custDetail').push({
-          phone: this.phone,
-          name: this.name,
-          taxID: this.taxID
-        }).key;
+    if (this.phone) {
+      if (this.name) {
+        if (this.page == 'add') {
+          if (!this.taxID) { this.taxID = ""; }
+          if (!this.city || !this.dist || !this.road) {
+            var key = this.afDB.list(this.userId + '/custDetail').push({
+              phone: this.phone,
+              name: this.name,
+              taxID: this.taxID
+            }).key;
+          } else {
+            var key = this.afDB.list(this.userId + '/custDetail').push({
+              phone: this.phone,
+              name: this.name,
+              address: { city: this.city, dist: this.dist, road: this.road },
+              taxID: this.taxID
+            }).key;
+          }
+          this.afDB.list(this.userId + '/custDetail/' + key).set('key', key);
+        } else {
+          this.afDB.list(this.userId + '/custDetail').update(this.key, {
+            phone: this.phone,
+            name: this.name,
+            address: { city: this.city, dist: this.dist, road: this.road },
+            taxID: this.taxID
+          });
+        }
+        this.router.navigateByUrl('/addressList');
       } else {
-        var key = this.afDB.list(this.userId + '/custDetail').push({
-          phone: this.phone,
-          name: this.name,
-          address: { city: this.city, dist: this.dist, road: this.road },
-          taxID: this.taxID
-        }).key;
+        this.presentToast('未輸入姓名', 'middle');
       }
-      this.afDB.list(this.userId + '/custDetail/' + key).set('key', key);
     } else {
-      this.afDB.list(this.userId + '/custDetail').update(this.key, {
-        phone: this.phone,
-        name: this.name,
-        address: { city: this.city, dist: this.dist, road: this.road },
-        taxID: this.taxID
-      });
+      this.presentToast('未輸入電話', 'middle');
     }
-    this.router.navigateByUrl('/addressList');
   }
+
 
   async deleteAddress() {
     const alert = await this.alertController.create({
@@ -120,7 +136,7 @@ export class AddCustAddressPage implements OnInit {
 
   async chooseCity() {
     var citys = [{ text: '台北市', value: '台北市' }, { text: '新北市', value: '新北市' }, { text: '基隆市', value: '基隆市' }, { text: '桃園市', value: '桃園市' }, { text: '新竹縣', value: '新竹縣' }, { text: '新竹市', value: '新竹市' }, { text: '苗栗縣', value: '苗栗縣' }, { text: '彰化縣', value: '彰化縣' }, { text: '臺中市', value: '臺中市' }, { text: '南投縣', value: '南投縣' }, { text: '雲林縣', value: '雲林縣' }, { text: '嘉義縣', value: '嘉義縣' }, { text: '嘉義市', value: '嘉義市' }, { text: '台南市', value: '台南市' }, { text: '高雄市', value: '高雄市' }, { text: '屏東縣', value: '屏東縣' }, { text: '宜蘭縣', value: '宜蘭縣' }, { text: '花蓮縣', value: '花蓮縣' }, { text: '臺東縣', value: '臺東縣' }, { text: '澎湖縣', value: '澎湖縣' }, { text: '金門縣', value: '金門縣' }, { text: '連江縣', value: '連江縣' }]
-    const picker = await this.pickerCtrl.create({
+    const picker = await this.picker.create({
       columns: [{ name: 'city', options: citys }],
       buttons: [
         {
@@ -185,7 +201,7 @@ export class AddCustAddressPage implements OnInit {
       }
       default: { console.log('其他縣市'); break; }
     }
-    const picker = await this.pickerCtrl.create({
+    const picker = await this.picker.create({
       columns: [{ name: 'dist', options: dists }],
       buttons: [
         {
@@ -199,6 +215,7 @@ export class AddCustAddressPage implements OnInit {
     });
     await picker.present();
   }
+
   ionViewWillLeave() {
     this.key = '';
     console.log(Boolean(this.key));
@@ -210,4 +227,17 @@ export class AddCustAddressPage implements OnInit {
     this.road = '';
     this.taxID = '';
   }
+
+
+  async presentToast(message, position) {
+    if (position) { } else { position = 'bottom'; }
+    const toast = await this.toastController.create({
+      position: position,  //default:"bottom" | "middle" | "top"
+      message: message,
+      duration: 2000,
+      //  color:'danger'
+    });
+    toast.present();
+  }
+
 }

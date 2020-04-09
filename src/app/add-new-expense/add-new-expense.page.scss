@@ -20,10 +20,10 @@
 
 //====================三均等====================
 .equalParts > ion-item{
-	--border-style: none;
+	//--border-style: none;
     --min-height: 1px;
     padding: 0px;
-	--padding-start:0px;
+	//--padding-start:0px;
 	font-size: 18px;
 }
 .equalParts > ion-item > div{
@@ -57,7 +57,7 @@
     padding-left:0px;
     --padding-start:0px;
     padding-right:0px;
-    padding-top:14px;
+    padding-top:20px;
 	--border-style: none;
 }
 #title > .labelStart{
@@ -83,20 +83,22 @@
     margin-right: 3vw;
 }
 #title > div >ion-icon{
-    font-size: 30px;
+    font-size: 35px;
 }
 #header{
 	background: #ffd306;
 }
 
+
 //================mealDetail===================
+
 #mealDetail>.labelStart{
-    text-align: center;
+   // text-align: center;
 }
-#mealDetail>.labelEnd>ion-label {
-    margin:0px;   
+#mealDetail>.labelStart>ion-label {
+	margin-right:0px;  
 }
-#mealDetail>div>ion-label >ion-icon {
+#mealDetail>.labelEnd>ion-icon {
 	font-size: 25px;
 }
 ion-datetime{
@@ -106,14 +108,15 @@ ion-datetime{
 
 
 #remark{
-	margin-top:10vw;
+	margin-top:2vw;
+		--border-style: none;
+
 	//border-bottom: 0.5px solid gray;
 }
 #remark>.labelStart{
-    text-align: center;
 }
 #remark>.labelMiddle{
-	width:75vw;
+	//width:75vw;
 	text-align: left;
 	//border-bottom: 0.5px solid #d7d8da;
 }
@@ -128,22 +131,29 @@ ion-datetime{
 //================category===================
 #category{
 	display: inline-block;
+	padding-top:5vw;
+	padding-bottom:5vw;
+//	padding-right:8vw;
+	padding-left:8vw;
 }
-#addCategory{
+
+.categoryButton{
 	display: inline-block;
-	color:black;
 	text-align: center;
+	color:black;	
+	border-radius: 100%;
+	
+	height:15vw;
+	width:15vw;
 	padding:3vw;
 	padding-top:4vw;
 	padding-bottom:4vw;
-	height:15vw;
-	width:15vw;
-	margin-left:8vw;
-	//margin-top:5vw;
-	border-radius: 100%;
+	margin-right:8vw;
+	margin-bottom:5vw;	
 }
-#addCategory>ion-icon{
-	font-size: 30px;
+
+.categoryButton>div{
+	font-weight: bold;
 }
 .selectCategory{
 	background: #ffd306;
@@ -151,41 +161,114 @@ ion-datetime{
 .cancelCategory{
 	background: #F5F5F5;
 }
-.categoryButton{
-	color:black;
-	text-align: center;
-	padding:3vw;
-	padding-top:4vw;
-	padding-bottom:4vw;
-	height:15vw;
-	width:15vw;
-	margin-left:8vw;
-	margin-top:5vw;
-	border-radius: 100%;
-}
+
 
 
 .selectAccount{
-	--border-color:#b99800;
-	--background-activated:#ffd306;
-	--color: #222428;
-	--color-activated:#222428;
-} 
-.cancelAccount{
 	--border-color:white;
 	--background: white;
     --background-activated: white;
 	--color:#222428;
 	--color-activated:#222428;
+} 
+.cancelAccount{
+	--border-color:#b99800;
+	--background-activated:#ffd306;
+	--color: #222428;
+	--color-activated:#222428;
 }
 
+#categoryType{
+	font-size: 5vw;
+}
 .select{
-color:black;
+	--background: white;
+	--background-activated:white;
+	--color:#222428;
+	--color-activated:#222428;
 }
 .cancel{
-color:white;
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
 }
 
+//====================card======================
+ion-card > ion-toolbar {
+	--padding-bottom: 0px;
+	--padding-end: 0px;
+	--padding-start: 0px;
+	--padding-top: 0px;
+	--min-height: 1px;
+}
+
+#cardTitle {
+	height: 6vh;
+	--min-height: 6vh;
+	--border-style: none;
+	--padding-start: 0px;
+	background: #f4f5f8;
+}
+
+#cardTitle>.labelStart {
+	width: 25vw;
+}
+
+#cardTitle>.labelMiddle {
+	width: 50vw;
+	text-align: center;
+}
+
+#cardTitle >.labelEnd {
+	width: 25vw;
+}
+
+#cardTitle >.labelEnd>ion-button {
+	font-size: 16px;
+}
+
+#titleIcon {
+	font-size: 30px;
+}
+//====================addAccountCard======================
+#addAccountCard {
+	margin: 0px;
+	background: white;
+	position: absolute;
+	width: 90vw;
+	height: 50vh;
+	top: 35vh;
+	//bottom: -15vh;
+	left: 5vw;
+	right: 5vw;
+}
+
+#addToContent {
+	height: 38vh;
+	overflow: scroll;
+}
+
+.tableClassList {
+	border-bottom: 1px solid #f4f5f8;
+	padding-top: 0px;
+}
+
+.selectTable {
+	--background: #32CD32;
+	--background-activated: #32CD32;
+	--color: white;
+}
+
+.cancelTable {
+	--background: #f4f5f8;
+	--background-activated: #32CD32;
+	--color: black;
+}
+
+#addNewButton {
+	text-align: center;
+}
 
 //======================footer========================
 

@@ -51,7 +51,7 @@
     <ion-input type="tel" placeholder="(選填)" [(ngModel)]="taxID"></ion-input>
   </ion-item>
 
-  <div id="button" (click)='deleteAddress()'>
+  <div id="button" (click)='deleteAddress()' *ngIf="page=='edit'">
     <ion-label>刪除</ion-label>
   </div>
   <div id="button" (click)='saveAddress()'>

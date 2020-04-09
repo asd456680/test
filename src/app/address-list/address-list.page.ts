@@ -56,9 +56,9 @@ export class AddressListPage implements OnInit {
     this.getCustList();
     console.log('ionViewWillEnter');
   }
-  
+
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
-  
+
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
@@ -72,16 +72,17 @@ export class AddressListPage implements OnInit {
   }
 
   getCustList() {
-    var that = this;
+    var item;
     var cust = this.afDB.database.ref(this.userId + '/custDetail');
     cust.once('value', function (snapshot) {
-      var item = snapshot.val(); console.log(item);
+      item = snapshot.val(); console.log(item);
+    }).then(v => {
       if (item) {
-        that.custDetail = item;
+        this.custDetail = item;
       } else {
-        that.presentToast('商未新增客戶', 'middle');
+       // this.presentToast('尚未新增客戶', 'middle');
       }
-    }).then(v => { });
+    });
   }
 
   searchInput(e) {
@@ -103,8 +104,13 @@ export class AddressListPage implements OnInit {
     this.getCustList();
   }
   chooseAddess(itemDetail) {
-    this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
-    this.router.navigateByUrl('/checkOut/' + this.userId);
+    if (itemDetail) {
+      this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
+      this.router.navigateByUrl('/checkOut/' + this.userId);
+    } else {
+      this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove();
+      this.router.navigateByUrl('/checkOut/' + this.userId);
+    }
   }
   editCust(itemDetail) {
     console.log(itemDetail);

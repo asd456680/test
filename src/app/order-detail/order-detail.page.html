@@ -31,22 +31,38 @@
     <div class="equalParts">
       <ion-item class="field">
         <div class="labelStart">出餐時間：</div>
-        <div class="labelMiddle">
-          <ion-label>{{orderItem.other.date}} {{orderItem.other.time}}</ion-label>
-        </div>
+        <div class="labelMiddle">{{orderItem.other.date}} {{orderItem.other.time}}</div>
       </ion-item>
     </div>
     <div class="equalParts">
       <ion-item class="field">
         <div class="labelStart">客戶資訊：</div>
-        <div class="labelMiddle"> {{orderItem.address.name}} {{orderItem.address.phone}} </div>
+        <div class="labelMiddle">
+          <div *ngIf="orderItem.address; else noCust;">{{orderItem.address.name}} {{orderItem.address.phone}}</div>
+          <ng-template #noCust>
+            <div>無客戶資訊</div>
+          </ng-template>
+        </div>
       </ion-item>
     </div>
     <div class="equalParts">
       <ion-item class="field">
         <div class="labelStart">收餐地址：</div>
         <div class="labelMiddle">
-          <div>{{orderItem.address.address.city}}{{orderItem.address.address.dist}}{{orderItem.address.address.road}}</div>
+          <div *ngIf="orderItem.other.mealStyle=='內用';else showAddress;">{{orderItem.other.table}}桌</div>
+          <ng-template #showAddress>
+            <div *ngIf="orderItem.address; else noAddress;">
+              {{orderItem.address.address.city}}{{orderItem.address.address.dist}}{{orderItem.address.address.road}}
+            </div>
+            <ng-template #noAddress>
+              <div *ngIf="orderItem.other.mealStyle=='外送'; else noAddressOtherMealStyle">
+                請事先確認外送地址！！！！
+              </div>
+              <ng-template #noAddressOtherMealStyle>
+                無地址
+              </ng-template>
+            </ng-template>
+          </ng-template>
         </div>
       </ion-item>
     </div>
@@ -140,7 +156,7 @@
   <!--==================calc======================-->
   <div id="calc" padding>
     <ion-item id="income">
-      <ion-label *ngIf="payment=='unpaid'; else receive">應收：{{income}}</ion-label>
+      <ion-label *ngIf="payment=='未收'; else receive">應收：{{income}}</ion-label>
       <ng-template #receive>
         <ion-label *ngIf="payment=='card'; else cashIncome">實收：{{income}}</ion-label>
         <ng-template #cashIncome>
@@ -215,15 +231,11 @@
 
 
 <ion-footer>
-  <div id="toolbar" *ngIf='!payCard; else sendButton;'>
-    <div id='footerLeft'>
-      <ion-label>
-        <ion-label>未取餐</ion-label>
-      </ion-label>
-    </div>
+  <div class="toolbar" *ngIf='!payCard; else sendButton;'>
+    <div id='footerLeft'> </div>
     <div id="footerRight" *ngIf="orderItem">
-      <ion-label *ngIf="orderItem.other.payment!='unpaid'; else unpaid;">已結帳</ion-label>
-      <ng-template #unpaid>
+      <ion-label *ngIf="orderItem.other.payment!='未收'; else receivable;">已結帳</ion-label>
+      <ng-template #receivable>
         <ion-label (click)="presentPayment()">去結帳</ion-label>
       </ng-template>
     </div>
@@ -233,4 +245,31 @@
       <ion-label id="sendButton">確認付款</ion-label>
     </ion-button>
   </ng-template>
+  <!-->
+  <div *ngIf="orderItem && orderItem.other.page=='orderList'; else report;">
+    <div class="toolbar" *ngIf='!payCard; else sendButton;'>
+      <div id='footerLeft'>
+        <ion-label>
+
+        </ion-label>
+      </div>
+      <div id="footerRight">
+        <ion-label *ngIf="orderItem.other.payment!='未收'; else receivable;">已結帳</ion-label>
+        <ng-template #receivable>
+          <ion-label (click)="presentPayment()">去結帳</ion-label>
+        </ng-template>
+      </div>
+    </div>
+    <ng-template #sendButton>
+      <ion-button expand="full" (click)='checkOut()'>
+        <ion-label id="sendButton">確認付款</ion-label>
+      </ion-button>
+    </ng-template>
+  </div>
+  <ng-template #report>
+    <ion-button id="goToOrderList" expand="full" (click)="goBack()">
+      <ion-label>至訂單管理結帳</ion-label>
+    </ion-button>
+  </ng-template>
+  </!-->
 </ion-footer>

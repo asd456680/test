@@ -1,0 +1,100 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" color="dark" (click)="goToReport()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>營業分析</ion-label>
+        </div>
+        <div class="labelEnd">
+          <div>{{start}}</div>
+          <div *ngIf="period!='today'">{{end}}</div>
+        </div>
+      </ion-item>
+    </div>
+    <div id="duringTime">
+      <div (click)="changeDuringTime('today')" [ngClass]="period=='today' ?'selectPeriod' :'cancelPeriod'">本日</div>
+      <div (click)="changeDuringTime('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
+      <div (click)="changeDuringTime('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
+      <div (click)="changeDuringTime('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div>
+      <div (click)="changeDuringTime('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">自訂</div>
+    </div>
+  </div>
+
+
+
+</ion-header>
+
+
+
+<ion-content>
+  <!-->
+  <div *ngIf="start; else noData">
+    </!-->
+
+    <ion-item-divider>
+      <ion-label color="dark">收入 {{income}}</ion-label>
+    </ion-item-divider>
+    <div *ngIf="accountIncome">
+      <ion-item *ngFor="let account of objectValues(accountIncome)">
+        <ion-label>{{account.account}}</ion-label>
+        <ion-label>{{account.total}}</ion-label>
+        <ion-label>{{percent(account.total,income)}}%</ion-label>
+      </ion-item>
+    </div>
+
+    <ion-item-divider>
+      <ion-label color="dark">支出 {{expense}}</ion-label>
+    </ion-item-divider>
+
+    <div *ngIf="accountExpense">
+      <ion-item *ngFor="let account of objectValues(accountExpense)">
+        <ion-label>{{account.account}}</ion-label>
+        <ion-label>{{account.total}}</ion-label>
+        <ion-label>{{percent(account.total,expense)}}%</ion-label>
+      </ion-item>
+    </div>
+
+    <ion-item-divider>
+      <ion-label color="dark">結餘</ion-label>
+    </ion-item-divider>
+    <div *ngIf="accounType">
+      <ion-item *ngFor="let type of objectValues(accounType)">
+        <div *ngFor="let account of objectValues(type)">{{type}}
+          <ion-label>{{account.account}}</ion-label>
+          <ion-label>{{account.total}}</ion-label>
+          <ion-label>{{percent(account.total,expecse)}}%</ion-label>
+        </div>
+      </ion-item>
+    </div>
+
+    <!-->
+  </div>
+  <ng-template #noData>
+    <div>請選擇期間</div>
+  </ng-template>
+  <div *ngIf="accounType">
+    <ion-item *ngFor="let account of accounType">
+      {{account}}
+    </ion-item>
+  </div>
+  <div *ngFor="let account of objectValues(accounType)" class="equalParts">
+    <ion-item id="itemDetail">
+      <div class="labelStart">{{ i+1 }}. {{item.itemName}}
+        <div>({{item.specName}})</div>
+      </div>Ｆ
+      <div class="labelMiddle">x {{item.amount}}</div>
+      <div class="labelEnd"> ${{item.price}} </div>
+    </ion-item>
+  </div>
+
+  </!-->
+</ion-content>
+
+<ion-footer>
+
+</ion-footer>

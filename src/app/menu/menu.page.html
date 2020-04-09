@@ -45,8 +45,8 @@
             <img src="assets/images/breakfast.jpg">
           </ion-thumbnail>
           <!-- <div class="labelMiddle">-->
-          <ion-label class="labelMiddle">
-            <div id="itemName" (press)="chooseProductAction(item)">{{item.name}}</div>
+          <ion-label class="labelMiddle" (press)="chooseProductAction(item)" (click)="presentAddToCart(item.name)">
+            <div id="itemName">{{item.name}}</div>
             <p id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</p>
             <ng-template #noDesc>
               <ion-label> </ion-label>
@@ -112,7 +112,6 @@
           <ion-icon name="ios-add-circle" class="greenIcon"></ion-icon>
         </ion-button>
       </div>
-      <div class="labelMiddle"></div>
       <div class="labelEnd">
         <ion-button class="greenButton" (click)='bagConfirm()'> 送出 </ion-button>
       </div>
@@ -151,14 +150,14 @@
   </ion-button>
 </ion-card>
 
-<ion-footer *ngIf="!cart">
+<ion-footer *ngIf="(!cart) && (!addToCart)" (click)='presentCart()'>
   <div id="toolbar">
     <div id='footerLeft'>
       <ion-label>
         <ion-label *ngIf="cartTotal != 0"> 合計 ${{cartTotal}} </ion-label>
       </ion-label>
     </div>
-    <div id="footerRight" (click)='presentCart()'>
+    <div id="footerRight">
       <ion-label>
         <ion-icon name="ios-cart"></ion-icon>
         <ion-label>購物車</ion-label>

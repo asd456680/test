@@ -23,8 +23,7 @@ import { Chart } from 'chart.js';
   styleUrls: ['./report.page.scss'],
 })
 export class ReportPage implements OnInit {
-  objectValues = Object.values;
-  
+
   @ViewChild('myCanvas') myCanvas;
   myChart: any;
 
@@ -45,8 +44,32 @@ export class ReportPage implements OnInit {
 
   startSwipe = false;
 
+
+  objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderBy(key: string, prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      return one[key] > two[key] ? 1 : -1;
+    });
+    return item;
+  }
+  chiTOEng(original) {
+    var account;
+    switch (original) {
+      case 'cash': account = '現金'; break;
+      case 'unpaid': account = '未收'; break;
+      case 'card': account = '刷卡'; break;
+      case 'trans': account = '轉帳'; break;
+      case 'online': account = '線上'; break;
+      default: account = '未知'; break;
+    }
+    return account;
+  }
   userId;
   storeId;
+
+
   showOrder;
   showRecord;
 
@@ -54,53 +77,139 @@ export class ReportPage implements OnInit {
   showExpense = 0;
   showRevenue = 0;
 
-  ionViewDidLoad() {
-    this.myChart = new Chart(this.myCanvas.nativeElement, {
-      type: 'bar',
-      data: {
-        labels: ["幼年", "青壯年", "老年"],
-        datasets: [{
-          label: '分佈百分比(%)',
-          data: [13.8, 75.98, 10.21],
-          backgroundColor: [
-            'rgba(54, 162, 235, 0.2)',
-            'rgba(54, 162, 235, 0.2)',
-            'rgba(54, 162, 235, 0.2)'
-          ],
-          borderColor: [
-            'rgba(54, 162, 235, 1)',
-            'rgba(54, 162, 235, 1)',
-            'rgba(54, 162, 235, 1)'
-          ],
-          borderWidth: 1
-        }]
-      },
-      options: {
-        scales: {
-          yAxes: [{
-            ticks: {
-              beginAtZero: true
-            }
-          }]
-        }
-      }
-    });
-  }
+
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
-      }
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      console.log(this.userId);
-      this.storeId = this.userId;
-      this.updateDetail();
+      this.userId = data['email'].substring(0, addressNumber); this.storeId = this.userId;
+
+      this.showCanlen(this.showMoment);
+      console.log('ngOnInit');
     });
-    this.showCanlen(this.showMoment);
   }
+
+  updateDetail() {
+    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    this.showOrder = this.afDB.list(this.userId + '/orderList/' + date).valueChanges();
+    this.showRecord = this.afDB.list(this.userId + '/report/record/' + date).valueChanges();
+    this.showRecord.forEach(id => { this.calcRevenue(); });
+    // this.calcRevenue();
+  }
+  calcRevenue() {
+    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    var record;
+    var income = 0, expense = 0;
+    var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + date);
+    showRecord.once('value', function (snapshot) {
+      record = snapshot.val(); //console.log('showRecord', record);
+      if (record) {
+        Object.values(record).forEach(item => {
+          var amount = parseInt(item['amount']);
+          if (item['categoryType'] == 'income') {
+            income += amount;
+          } else {
+            expense += amount;
+          }
+        });
+      } else { }
+    }).then(e => {
+      // this.showRecord = record;
+      this.showExpense = expense;
+      var order;
+      var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + date);
+      showOrder.once('value', function (snapshot) {
+        order = snapshot.val(); //console.log('showOrder', order);
+        if (order) {
+          Object.values(order).forEach(item => {
+            if (item['other']['status'] == 'complete') {
+              var amount = item['other']['subtotal'];
+              income += amount;
+            }
+          });
+        } else { }
+      }).then(e => {
+        //this.showOrder = order;
+        this.showIncome = income;
+        this.showRevenue = income - expense;
+      });
+    });
+
+  }
+  /*  
+==============================async====================================
+  calcRevenue() {
+    var income = 0, expense = 0;
+    this.showRecord.forEach(id => {
+      console.log(id, 'expense', expense, 'income', income);
+      Object.values(id).forEach(item => {
+        var amount = parseInt(item['amount']);
+        if (item['categoryType'] == 'income') {
+          income += amount;
+        } else {
+          expense += amount;
+        }
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+    });
+    this.showOrder.forEach(key => {
+      key.forEach(item => {
+        if (item['other']['status'] == 'complete') {
+          var amount = item['other']['subtotal'];
+          income += amount;
+        }
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+      console.log(this.showRevenue, this.showExpense, this.showIncome);
+    });
+  }
+==============================需要重整report====================================
+ updateDetail() {
+   var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+   var record;
+   var income = 0, expense = 0;
+   var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + date);
+   showRecord.once('value', function (snapshot) {
+     record = snapshot.val(); //console.log('showRecord', record);
+     if (record) {
+       Object.values(record).forEach(item => {
+         var amount = parseInt(item['amount']);
+         if (item['categoryType'] == 'income') {
+           income += amount;
+         } else {
+           expense += amount;
+         }
+       });
+     } else { }
+   }).then(e => {
+     this.showRecord = record;
+     this.showExpense = expense;
+     var order;
+     var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + date);
+     showOrder.once('value', function (snapshot) {
+       order = snapshot.val(); //console.log('showOrder', order);
+       if (order) {
+         Object.values(order).forEach(item => {
+           if (item['other']['status'] == 'complete') {
+             var amount = item['other']['subtotal'];
+             income += amount;
+           }
+         });
+       } else { }
+     }).then(e => {
+       this.showOrder = order;
+       this.showIncome = income;
+       this.showRevenue = income - expense;
+     });
+   });
+
+ }
+ */
 
   swipe(e) {//2 右往左 mon+1   4 左往右 mon-1
     this.startSwipe = true;
@@ -171,44 +280,6 @@ export class ReportPage implements OnInit {
     } else { }
   }
 
-  updateDetail() {
-    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
-    this.showOrder = this.afDB.list(this.userId + '/orderList/' + date).valueChanges();
-    this.showRecord = this.afDB.list(this.userId + '/report/record/' + date).valueChanges();
-    this.calcRevenue();
-  }
-
-  calcRevenue() {
-    var income = 0, expense = 0;
-    this.showRecord.forEach(type => {
-      type.forEach(id => {
-        Object.values(id).forEach(item => {
-          var amount = parseInt(item['amount']);
-          if (item['categoryType'] == 'income') {
-            income += amount;
-          } else {
-            expense += amount;
-          }
-        });
-      });
-      this.showRevenue = income - expense;
-      this.showExpense = expense;
-      this.showIncome = income;
-    });
-    this.showOrder.forEach(key => {
-      key.forEach(item => {
-        if (item['other']['status'] == 'complete') {
-          var amount = item['other']['subtotal'];
-          income += amount;
-        }
-      });
-      this.showRevenue = income - expense;
-      this.showExpense = expense;
-      this.showIncome = income;
-    });
-  }
-
-
 
   goToAddNewExpense() {
     var date = this.showYear + this.showMon + this.showDay;
@@ -216,17 +287,50 @@ export class ReportPage implements OnInit {
   }
   goToEditExpense(id) {
     var date = this.showYear + this.showMon + this.showDay;
-    this.router.navigateByUrl('/addNewExpense/' + date + '/' + id.key + '/' + id.categoryType);
+    this.router.navigateByUrl('/addNewExpense/' + date + '/' + id.key);
   }
   goToOrderDetail(id) {
+    //var DB = this.userId + '/orderList/' + id.other.date + '/' + id.key + '/other';
+    //this.afDB.list(DB).set('page', 'report');
     var date = this.showYear + this.showMon + this.showDay;
     this.router.navigateByUrl('/orderDetail/' + date + '/' + id.key);
   }
 
-  goToReportDetail() {
-    this.router.navigateByUrl('/reportDetail');
+  goToAnalysis() {
+    this.router.navigateByUrl('/analysis');
 
   }
-
+  ionViewDidLoad() {
+    this.myChart = new Chart(this.myCanvas.nativeElement, {
+      type: 'bar',
+      data: {
+        labels: ["幼年", "青壯年", "老年"],
+        datasets: [{
+          label: '分佈百分比(%)',
+          data: [13.8, 75.98, 10.21],
+          backgroundColor: [
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(54, 162, 235, 0.2)'
+          ],
+          borderColor: [
+            'rgba(54, 162, 235, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(54, 162, 235, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          yAxes: [{
+            ticks: {
+              beginAtZero: true
+            }
+          }]
+        }
+      }
+    });
+  }
 
 }

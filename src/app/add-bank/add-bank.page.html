@@ -1,0 +1,52 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" color="dark" (click)="goToAddExpense()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>選擇帳戶</ion-label>
+        </div>
+        <div class="labelEnd"> </div>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <div *ngFor="let type of accounType | async" padding class='accounTypeList'>
+    <ion-label class="greenColor" (press)="editAccounType(type.accounType)">
+      {{type.accounType}}
+      <ion-icon name="md-create" (click)="editAccounType(type.accounType)"></ion-icon>
+    </ion-label>
+    <div id="divAccounType">
+      <div id="accountButton" *ngFor="let accType of accountList | async">
+        <div id="accountButton" *ngFor="let account of orderByTime(accType)">
+          <ion-button [ngClass]="showAccount==account.account ?'selectAccount' :'cancelAccount'" *ngIf="account.accounType==type.accounType"
+            (click)="selectAccount(account.account)" (press)="editAccount(account)">
+            {{account.account}}
+          </ion-button>
+        </div>
+      </div>
+      <ion-button class="cancelAccount" (click)="addAccount(type.accounType)">
+        <ion-icon name="ios-add"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="graybg"></div>
+  <div id="iconAddOtherAccount">
+    <ion-button id="accountButton" (click)="checkAccount('addOtherAccount')">
+      <ion-icon name="ios-add-circle"> </ion-icon> 新增交易方式
+    </ion-button>
+  </div>
+</ion-content>
+
+<ion-footer (tap)="selectBank()">
+  <div id="toolbar">
+    <ion-label>確認</ion-label>
+  </div>
+</ion-footer>

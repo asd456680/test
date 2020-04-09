@@ -8,13 +8,13 @@
 	border: 0.5px solid #d7d8da;
 }
 //  <div class="graybg1px"></div>
-.greenButton{
-	--background:#32CD32;
-	background:#32CD32;
+.yellowButton{
+	--background:#ffd306;
+	background:#ffd306;
 }
-.greenColor{
-	--color:#32CD32;
-	color:#32CD32;
+.yellowColor{
+	--color:#ffd306;
+	color:#ffd306;
 }
 //====================三均等====================
 .equalParts > ion-item{
@@ -38,8 +38,8 @@
 .labelEnd{ 
     width:25vw;
     text-align:right;
-	margin-right:1vw; 
-	padding-right:1vw; 
+	//margin-right:1vw; 
+	//padding-right:1vw; 
 	//background:salmon;
 }
 .equalParts > ion-item > div > ion-label > ion-label{
@@ -49,36 +49,41 @@
 
 //----------------header-------------------
 #title{
-    --padding-start:0px;
-    padding-top:14px;
+	--padding-start:0px;
+	--inner-padding-end:0px;
     --border-style: none;
+    padding-top:14px;
 }
 #title > .labelStart{
-	width:20vw;
-	//background:yellow;
+	width:25vw;
+	  	font-size: 25px;	
+
 }
 #title > .labelMiddle{
-    width:60vw;
-    //background:skyblue;
+	width:50vw;
 }
 #title > .labelEnd{
-    width:20vw;
-	//background:salmon;
+    width:25vw;
 }
 #title > div > ion-label{
-	padding:0px;
 	margin-right: 0px;
-    font-weight:bold;
+	margin-bottom: 0px;	
 }
-#title > .labelMiddle > ion-label{
-    width:60vw;
-    font-size: 20px;
-    text-align: center;
+#title >div> ion-label > ion-icon{
+	font-size: 30px;
+	width:12vw;
 }
-#title > div > ion-label > ion-icon{
-    font-size: 25px;
-    width:20vw;
+#title > .labelMiddle > ion-label >ion-icon{
+  	font-size: 25px;	
+	width:10vw; 
 }
+#titleDate{
+	display: inline-block;
+	font-weight:bold; 
+	font-size: 20px;
+	vertical-align:top;
+}
+
 #header{
 	background: #ffd306;
 }
@@ -89,15 +94,17 @@
 //-------------------calendar---------------------
 #weeks{
 	text-align: center;	
-	background: #ffd306;
-	font-size:14px;
+	//background: #ffd306;
+	font-size:8px;
 }
 #week{	
 	display: inline-block;
 	width:14vw;
 }
 #calendar{
+	//overflow: hidden;
 	height:72vw;
+	//height:40vh;
 	text-align: center;
 	//border-bottom: 3px solid #d7d8da;
 }
@@ -131,7 +138,7 @@
 	background: #d7d8da;
 }
 #statement>ion-label{
-margin:0px;
+	margin:0px;
 }
 
 #dateDeatil{
@@ -141,16 +148,18 @@ margin:0px;
 	display: inline-block;
 	color: gray;
 }
-//-------------------footer---------------------
 
-ion-footer{
-	height:10vw;
-}
-#footer{
-	background: #ffd306;
-}
-#footer>.labelMiddle>ion-icon{
-	font-size: 10vw;
-}
+/*
+#list{
+	overflow: scroll;
+	height:72vw;
+}*/
 
-//==============================================
+#amount{
+
+}
+#account{
+	text-align: right;
+	color: gray;
+	font-size: 10px;
+}

@@ -27,9 +27,9 @@
       <ion-icon name="ios-restaurant"></ion-icon>
       <div>內用</div>
     </div>
-    <div [ngClass]="mealStyle=='外帶' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('外帶')">
+    <div [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('自取')">
       <ion-icon name="ios-basket"></ion-icon>
-      <div>外帶</div>
+      <div>自取</div>
     </div>
     <div [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('外送')">
       <ion-icon name="ios-car"></ion-icon>
@@ -87,13 +87,13 @@
     </ng-template>
   </ng-template>
   </!-->
-  <!--=====================================外帶/外送===========================================-->
+  <!--=====================================自取/外送===========================================-->
   <ng-template #other>
     <div class="equalParts">
       <ion-item id="mealDetail">
         <div class="labelStart">出餐時間：</div>
         <div class="labelMiddle" (click)="datetimePicker()">
-{{showDate}}
+          {{showDate}}
           <!-->
           <ion-datetime display-format="MM月DD日, HH:mm" [pickerOptions]="datetimePicker" [(ngModel)]="nowDate" [monthShortNames]="monthValues"
             [dayValues]="dayValues" [hourValues]="hourValues" minuteValues="0,15,30,45"></ion-datetime>
@@ -145,7 +145,7 @@
 
   <div class="equalParts">
     <ion-item id="fee">
-      <ion-checkbox color="success" [(ngModel)]="serviceFee" checked></ion-checkbox>
+      <ion-checkbox color="success" [(ngModel)]="serviceFeeChecked" (ionChange)="getCart()"></ion-checkbox>
       <div class="labelStart">服務費</div>
       <div class="labelMiddle">x 1%</div>
       <div class="labelEnd"> $30</div>
@@ -153,7 +153,7 @@
   </div>
   <div class="equalParts">
     <ion-item id="fee">
-      <ion-checkbox color="success" [(ngModel)]="deliveryFee" checked></ion-checkbox>
+      <ion-checkbox color="success" [(ngModel)]="deliveryFeeChecked" (ionChange)="getCart()"></ion-checkbox>
       <div class="labelStart">外送費</div>
       <div class="labelMiddle">x 1%</div>
       <div class="labelEnd">$30</div>
@@ -238,19 +238,26 @@
   <div class="equalParts">
     <ion-item id="payStyle">
       <div class="labelStart">
-        <ion-label>付款：</ion-label>
+        <ion-label>收款：</ion-label>
       </div>
       <div class="labelMiddle">
         <ion-label>
-          <ion-button [ngClass]="payment=='cash' ?'selectPayment' :'cancelPayment'" fill="outline" (click)="changePay('cash')">現金 </ion-button>
-          <ion-button [ngClass]="payment=='unpaid' ?'selectPayment' :'cancelPayment'" fill="outline" (click)="changePay('unpaid')">未付 </ion-button>
-          <ion-button [ngClass]="payment=='card' ?'selectPayment' :'cancelPayment'" fill="outline" (click)="changePay('card')">刷卡 </ion-button>
-          <ion-button [ngClass]="payment=='transfer' ?'selectPayment' :'cancelPayment'" fill="outline" (click)="changePay('transfer')">轉帳 </ion-button>
+          <!-->
+          <ion-button *ngFor="let account of orderByTime(accountList)" size="small" fill="outline" [ngClass]="payment==account.account ?'select' :'cancel'"
+            (tap)="changePay(account.account)" (press)="deleteAccount(account.account)">{{account.account}}</ion-button>
+          <ion-button size="small" fill="outline" [ngClass]="payment=='未收' ?'select' :'cancel'" (tap)="changePay('未收')" (press)="deleteAccount('未收')">未收</ion-button>
+          </!-->
+          <ion-button [ngClass]="payment=='現金' ?'select' :'cancel'" fill="outline" (click)="changePay('現金')">現金 </ion-button>
+          <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" fill="outline" (click)="changePay('未收')">未收 </ion-button>
+          <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡 </ion-button>
+          <ion-button [ngClass]="payment=='轉帳' ?'select' :'cancel'" fill="outline" (click)="changePay('轉帳')">轉帳 </ion-button>
         </ion-label>
       </div>
+      <!-->
       <div class="labelEnd" (click)="addBank()">
         <ion-icon name="ios-add"></ion-icon>
       </div>
+      </!-->
     </ion-item>
   </div>
   <div class="equalParts">
@@ -260,8 +267,8 @@
       </div>
       <div class="labelMiddle">
         <div id="electronicNumber">
-          <ion-button [ngClass]="invote=='paper' ?'selectInvote' :'cancelInvote'" fill="outline" (click)="changeInvote('paper')">紙本 </ion-button>
-          <ion-button [ngClass]="invote=='electronic' ?'selectInvote' :'cancelInvote'" fill="outline" (click)="changeInvote('electronic')">載具</ion-button>
+          <ion-button [ngClass]="invote=='paper' ?'select' :'cancel'" fill="outline" (click)="changeInvote('paper')">紙本 </ion-button>
+          <ion-button [ngClass]="invote=='electronic' ?'select' :'cancel'" fill="outline" (click)="changeInvote('electronic')">載具</ion-button>
         </div>
         <div id="electronicNumber" *ngIf="invote=='electronic'">
           <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>
@@ -274,17 +281,17 @@
   <!--========================================-->
   <div id="calc" padding>
     <ion-item id="income">
-      <ion-label *ngIf="payment=='unpaid'; else receive">應收：{{income}}</ion-label>
+      <ion-label *ngIf="payment=='未收'; else receive">應收：{{income}}</ion-label>
       <ng-template #receive>
-        <ion-label *ngIf="payment=='card'; else cashIncome">實收：{{income}}</ion-label>
+        <ion-label *ngIf="payment=='刷卡'; else cashIncome">實收：{{income}}</ion-label>
         <ng-template #cashIncome>
           <ion-label>實收：{{income}}</ion-label>
-          <ion-label *ngIf="payment=='cash'">找零：{{change}}</ion-label>
+          <ion-label *ngIf="payment=='現金'">找零：{{change}}</ion-label>
         </ng-template>
       </ng-template>
     </ion-item>
   </div>
-  <div id="calc" [ngClass]="payment=='cash' ?'openCalc' :'closeCalc'" padding>
+  <div id="calc" [ngClass]="payment=='現金' ?'openCalc' :'closeCalc'" padding>
     <ion-item>
       <ion-label class="num" (click)="Rmoney('1')">
         <ion-label>1</ion-label>

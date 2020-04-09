@@ -198,7 +198,7 @@ ion-card > ion-toolbar{
 	background: white;
 	position:absolute;
 	width:90vw;
-	height:70vh;
+	height:76vh;
 	top:15vh;
 	//bottom:-15vh;
 	left:5vw;
@@ -209,26 +209,28 @@ ion-card > ion-toolbar{
 	--min-height:8vh;
 }
 #addToContent{
-	height:54vh;
+	height:60vh;
 	overflow: scroll;
 }
 #addToFooter{
-	background: #F5F5F5;
+	background:#DCDCDC;//#F5F5F5; 
 	height:8vh;
 	--min-height:8vh;
 }
 #addToFooter>.labelStart{
-	width:70vw;
+	width:60vw;
 }
 #addToFooter>.labelMiddle{
 	width:10vw;
 }
 #addToFooter>.labelEnd{
-	width:20vw;
+	width:30vw;
+	text-align: left;
 }
 #addToFooter>div>ion-button{
 	font-size: 16px;
 }
+
 .speClassList {
 	border-bottom: 1px solid #f4f5f8;
 	padding-top: 0px;

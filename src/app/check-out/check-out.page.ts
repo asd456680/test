@@ -5,19 +5,16 @@ import { NavController } from '@ionic/angular';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
 
-import { ToastController } from '@ionic/angular';
-import { AlertController } from '@ionic/angular';
-
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
 import { ActionSheetController } from '@ionic/angular';
-
-import * as moment from 'moment';
-
-
 import { PickerController } from '@ionic/angular';
 
+import * as moment from 'moment';
 
 
 @Component({
@@ -52,28 +49,29 @@ export class CheckOutPage implements OnInit {
 
 
   payCard = false;
-  payment = 'cash';
+  payment = '現金';
   income;
   money = "定額";
   change;
+
+
+  serviceFeeChecked = false;
+  deliveryFeeChecked = true;
+  serviceFee;
+  deliveryFee;
 
 
   invote = "paper";
   openInvote: Boolean = true;
   orderRemarks = '';
 
-  mealStyle = '外帶';
+  mealStyle = '自取';
   tableCard = false;
   table;
   chooseItem;
   tableClassList;
   nameList;
   tableUpdate = false;
-
-  /*   datetimePicker;
-   monthValues;
-    dayValues;
-    hourValues;*/
 
   //adults;
   //kids;
@@ -82,22 +80,8 @@ export class CheckOutPage implements OnInit {
     public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController
-    , private picker: PickerController
-  ) {
-    /*  this.datetimePicker = {
-        buttons: [{
-          text: '取消', handler: () => { console.log('Clicked Log. Do not Dismiss.'); return false; }
-        }, {
-          text: '確定', handler: data => { console.log(data); }
-        }]
-      }    
-      //"1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
-    this.monthValues = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
-    this.dayValues = [1, 2, 3, 4];
-    this.hourValues = [1, 2, 3, 4, 5];
-    console.log(this.monthValues[2]);*/
-  }
+    public actionSheetController: ActionSheetController, private picker: PickerController
+  ) { }
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -110,10 +94,25 @@ export class CheckOutPage implements OnInit {
       this.getTable();//console.log(this.tableUpdate); 
       if (this.tableUpdate) { this.getTable(); }
       console.log('ngOnInit');
+      //this.showAccountList();
+      this.updateDatetime();
     });
   }
-
-
+  /*
+    showAccountList() {
+      var item;
+      var accountList = this.afDB.database.ref(this.userId + '/report/accountList');
+      accountList.once('value', function (snapshot) {
+        item = snapshot.val(); console.log('showAccountList', item);
+      }).then(e => {
+        if (item) {
+          this.accountList = item; console.log('accountList', item);
+        } else {
+          this.accountList = false;
+        }
+      });
+    }
+  */
 
   async datetimePicker() {
     var now = moment();//.add(9, 'months');
@@ -179,8 +178,14 @@ export class CheckOutPage implements OnInit {
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
       var item = snapshot.val(); //console.log('getCart', item);
-      day = item['other']['date'];
-      time = item['other']['time']; //console.log('getCart', cartId);
+
+      if (item['other']) {
+        day = item['other']['date']
+        time = item['other']['time'];
+      } else {
+        day = moment().format('YYYY/MM/DD');
+        time = moment().format('HH:mm');
+      }
     }).then(v => {
       var year = day.substring(0, 4);
       var mon = day.substring(5, 7);
@@ -190,11 +195,15 @@ export class CheckOutPage implements OnInit {
       var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
       var dateTime = this.dateFormat(nowDate);
       console.log(parseInt(year + mon + date + hour + mins), parseInt(dateTime['nowTime']));
-      if (parseInt(year + mon + date + hour + mins) < parseInt(dateTime['nowTime'])) {
+      console.log(this.showDate);
+      if (parseInt(year + mon + date + hour + mins) <= parseInt(dateTime['nowTime'])) {
+        if (this.showDate != '立即出餐') {
+          this.presentToast('updateDatetime,時間已過，更改為「立即出餐」', 'middle');
+        }
         this.showDate = '立即出餐';
         this.setDateTime(dateTime);
-        this.presentToast('時間已過，更改為「立即出餐」', 'middle');
       } else {
+        this.showDate = mon + '月' + date + '日 ,' + hour + ':' + mins;
         console.log('updateDatetime,預訂取餐');
       }
     });
@@ -239,26 +248,55 @@ export class CheckOutPage implements OnInit {
 
   getCart() {
     var that = this;
-    var cartId, cartDetail;
+    var cartId;
+    var cartTotal = 0;
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
       var item = snapshot.val(); //console.log('getCart', item);
       that.cart = item;
       cartId = item['itemId']; //console.log('getCart', cartId);
-    }).then(v => {
-      this.sumUpTotal(cartId);
+      Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
+        if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['amount']; }
+      });
+    }).then(e => {
+      this.sumUpTotal(cartTotal);
     });
   }
 
-  sumUpTotal(cartId) {
-    var cartTotal = 0;
-    this.cartTotal = 0;
-    Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
-      if (itemId['price'] > 0) { cartTotal = itemId['price'] * itemId['amount']; }
-      this.cartTotal += cartTotal;
+  sumUpTotal(cartTotal) {
+    var fee = {};
+    if (this.deliveryFeeChecked) { fee['deliveryFeeChecked'] = true; } else { fee['deliveryFeeChecked'] = false; }
+    if (this.serviceFeeChecked) { fee['serviceFeeChecked'] = true; } else { fee['serviceFeeChecked'] = false; }
+    var feeTotal = 0;
+    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
+      var item = snapshot.val(); //console.log('fee', item);
+      if (item) {
+        Object.keys(item).forEach(feeName => {//console.log(feeName,fee);
+          if (item[feeName] && fee[feeName + 'Checked']) { feeTotal += item[feeName]; }
+        });
+      } else { }
+    }).then(e => {
+      this.cartTotal = cartTotal + feeTotal;
+      this.income = this.cartTotal; console.log(this.cartTotal, feeTotal);
     });
-    this.cartTotal = this.cartTotal + 60;
-    this.income = this.cartTotal; console.log(this.cartTotal);
+
+  }
+
+  getFee() {
+    var item; var fee = 0;
+    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
+      item = snapshot.val(); //console.log('fee', item);
+      if (item) {
+        Object.keys(item).forEach(feeName => {
+          console.log(feeName, item[feeName]);
+          if (item[feeName]) { fee += item[feeName]; }
+        });
+      } else { }
+    }).then(e => {
+      console.log(fee);
+    });
+    return fee;
+
   }
 
   Rmoney(m) {
@@ -284,7 +322,7 @@ export class CheckOutPage implements OnInit {
 
   changePay(payment) {
     this.payment = payment;
-    if (payment == 'cash') {
+    if (payment == '現金') {
       this.change = 0;
     }
   }
@@ -303,9 +341,11 @@ export class CheckOutPage implements OnInit {
   }
 
   checkAddress() {
+    console.log('serviceFeeChecked', this.serviceFeeChecked);
+    console.log('deliveryFeeChecked', this.deliveryFeeChecked);
     this.getCart();
     console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
-    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '外帶') {
+    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
       this.checkField();
     } else {
       this.presentToast('請輸入客戶資訊', 'middle');
@@ -542,7 +582,8 @@ export class CheckOutPage implements OnInit {
   }
 
   addBank() {
-    this.router.navigateByUrl('/reportDetail');
+    this.payCard = false;
+    this.router.navigateByUrl('/addBank');
   }
 
   goToAddressList() {

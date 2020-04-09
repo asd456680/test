@@ -48,7 +48,7 @@ export class OrderDetailPage implements OnInit {
   days;
 
 
-  payCard = true;
+  payCard = false;
   payment;
   total;
   invote;
@@ -123,7 +123,7 @@ export class OrderDetailPage implements OnInit {
 
   changePay(payment) {
     this.payment = payment;
-    if (payment == 'cash') {
+    if (payment == '現金') {
       this.change = 0;
     }
   }
@@ -134,7 +134,7 @@ export class OrderDetailPage implements OnInit {
 
   checkOut() {
     var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key;
-    console.log(Boolean(this.electronicNumber));
+    //console.log(Boolean(this.electronicNumber));
     if (this.invote == 'papar' || this.electronicNumber) {
       //  if (this.invote == 'electronic' && this.electronicNumber) { } else { this.electronicNumber = ''; }
       this.afDB.list(DBorderList).update('other', {
@@ -178,8 +178,12 @@ export class OrderDetailPage implements OnInit {
 
   goBack() {
     this.navCtrl.goBack();
-    //this.router.navigateByUrl('/tabs/(orderList:orderList)');
+  //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
+  goToOrderList() {
+      this.router.navigateByUrl('/tabs/(orderList:orderList)');
+  }
+
 
   dateFormat(orderDate) {
     //20190812

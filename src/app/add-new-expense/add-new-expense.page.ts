@@ -1,14 +1,19 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-import { AlertController } from '@ionic/angular';
-
 import { NavController } from '@ionic/angular';
+
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
+import { ActionSheetController } from '@ionic/angular';
 import { PickerController } from '@ionic/angular';
+
 import * as moment from 'moment';
 
 
@@ -21,20 +26,30 @@ import * as moment from 'moment';
 
 export class AddNewExpensePage implements OnInit {
 
-  constructor(public navCtrl: NavController, public alertController: AlertController,
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public pickerCtrl: PickerController
+    public actionSheetController: ActionSheetController
   ) { }
 
-  storeId;
+  objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderByTime(prop: string) {
+    var spec = Object.values(prop).sort(function (one, two) {
+      return one['createTime'] - two['createTime'];
+    });
+    return spec;
+  }
   userId;
+  storeId;
 
 
-  DBcategory;
+
+
   categoryType = 'expense';
   categoryList;
-  accountList;
   key;
 
   //input
@@ -42,9 +57,10 @@ export class AddNewExpensePage implements OnInit {
   showRemark = '';
 
 
+
   //editPage
   currDate;
-  showAccount = 'cash';
+  showAccount;
   showCategory;
   pickerDate;
   pickerYear;
@@ -53,80 +69,58 @@ export class AddNewExpensePage implements OnInit {
 
   pageType = 'addPage'; //editPage
 
+
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login');
-        console.log('goToLogin');
-      }
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
-      this.DBcategory = this.userId + '/report/category/' + this.categoryType;
-      this.categoryList = this.afDB.list(this.DBcategory).valueChanges();
-      var DBReport_AccountList = this.userId + '/report/accountList';
-      this.accountList = this.afDB.list(DBReport_AccountList, ref => ref.orderByChild('createTime')).valueChanges();
 
+      if (this.route.snapshot.paramMap.get('date')) { //有日期就是編輯 沒有就給今天
+        var date = this.route.snapshot.paramMap.get('date');
+      } else {
+        var date = moment().format('YYYYMMDD');
+      }
+      this.currDate = this.dateFormat(date);//console.log(this.currDate);
+      this.pickerDate = moment(date).format('YYYY-MM-DD');
+      this.pickerYear = parseInt(this.currDate['year']);
       this.key = this.route.snapshot.paramMap.get('key');
-      if (this.key && this.route.snapshot.paramMap.get('type')) {
+      if (this.key) {
         this.updateEditPage();
-      } else { }
+        this.pageType = 'editPage';
+      } else {
+        this.showBank();
+        this.changeType(this.categoryType);
+      }
     });
-    var date = this.route.snapshot.paramMap.get('date');
-    this.currDate = this.dateFormat(date);
-    this.pickerDate = moment(date).format('YYYY-MM-DD');
-    this.pickerYear = parseInt(this.currDate['year']);
   }
 
   updateEditPage() {
-    this.categoryType = this.route.snapshot.paramMap.get('type');
-    this.pageType = 'editPage';
+    var item;
     var date = this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'];
+    var DBRecordList = this.afDB.database.ref(this.userId + '/report/record/' + date + '/' + this.key);
+    DBRecordList.once('value', function (snapshot) {
+      item = snapshot.val(); console.log(item);
+      if (item) { } else { }
+    }).then(e => {
+      this.showAmount = item['amount'];
+      this.showAccount = item['account'];
+      this.showRemark = item['remark'];
+      this.showCategory = item['category'];
+      this.categoryType = item['categoryType'];
+      this.changeType(this.categoryType);
 
-    var DBRecordList = this.userId + '/report/record/' + date + '/' + this.categoryType;
-    this.recordList = this.afDB.list(DBRecordList).valueChanges();
-    this.recordList.forEach(data => {
-      Object.values(data).forEach(id => {
-        if (id['key'] == this.key) {
-          this.showAmount = id['amount'];
-          this.showAccount = id['account'];
-          this.showRemark = id['remark'];
-          this.showCategory = id['category'];
-        }
-      });
     });
   }
-  async addAccount() {
-    const alert = await this.alertController.create({
-      header: '新增帳戶',
-      inputs: [
-        {
-          name: 'account',
-          type: 'text',
-          placeholder: '銀行、刷卡、錢包...'
-        },
-      ],
-      buttons: [
-        {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
-        }, {
-          text: '確定',
-          handler: data => {
-            var DBReport_AccountList = this.userId + '/report/accountList/' + data.account;
-            var createTime = moment().format('YYYYMMDDHHmmss');
-            this.afDB.list(DBReport_AccountList).set("createTime", parseInt(createTime));
-            this.afDB.list(DBReport_AccountList).set("account", data.account);
-            console.log(data.account);
-          }
-        }
-      ]
+
+  showBank() {
+    var DBReportBank = this.afDB.list(this.userId + '/report/selectBank').valueChanges();
+    DBReportBank.forEach(bank => {
+      if (bank.length == 0) {
+        this.showAccount = false;
+      } else { this.showAccount = bank[0]; } //console.log(item, Boolean(item));
     });
-    await alert.present();
   }
 
   async deleteAccount(account) {
@@ -134,16 +128,10 @@ export class AddNewExpensePage implements OnInit {
       header: '確定刪除 ' + account + ' 嗎？',
       buttons: [
         {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
-          text: '確定',
-          handler: data => {
-            var DBReport_AccountList = this.userId + '/report/accountList/' + account;
+          text: '確定', handler: data => {
+            var DBReport_AccountList = this.userId + '/setting/account/' + account;
             this.afDB.list(DBReport_AccountList).remove();
           }
         }
@@ -154,30 +142,21 @@ export class AddNewExpensePage implements OnInit {
 
   async addCategory() {
     const alert = await this.alertController.create({
-      header: '新增類別',
-      subHeader: '兩個字以內',
-      inputs: [
-        {
-          name: 'category',
-          type: 'text',
-          placeholder: '薪資、其他'
-        },
-      ],
+      header: '新增類別', subHeader: '兩個字以內',
+      inputs: [{ name: 'category', type: 'text', placeholder: '薪資、其他' },],
       buttons: [
         {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
-          text: '確定',
-          handler: data => {
+          text: '確定', handler: data => {
             var cateLength = (data.category).length;
             if (cateLength <= 2 && cateLength != 0) {
-              this.afDB.list(this.DBcategory).set(data.category, data.category);
-            } else { }
+              var DBcategory = this.userId + '/report/category/' + this.categoryType;
+              this.afDB.list(DBcategory).set(data.category, data.category);
+            } else {
+              this.presentToast('兩個字以內', 'middle');
+              this.afDB.list(DBcategory).set('', false);
+            }
             console.log(cateLength, data.category);
           }
         }
@@ -188,92 +167,112 @@ export class AddNewExpensePage implements OnInit {
 
 
   async editCategory(category) {
+    var DBcategory = this.userId + '/report/category/' + this.categoryType;
     const alert = await this.alertController.create({
-      header: '編輯類別',
-      subHeader: '兩個字以內',
+      header: '編輯類別', subHeader: '兩個字以內',
       inputs: [
-        {
-          name: 'category',
-          type: 'text',
-          value: category
-        },
+        { name: 'category', type: 'text', value: category },
       ],
       buttons: [
         {
-          text: '確定',
-          handler: data => {
+          text: '確定', handler: data => {
             var cateLength = (data.category).length;
             if (cateLength <= 2 && cateLength != 0) {
-              this.afDB.list(this.DBcategory + '/' + category).remove();
-              this.afDB.list(this.DBcategory).set(data.category, data.category);
-            } else { }
+              this.afDB.list(DBcategory + '/' + category).remove();
+              this.afDB.list(DBcategory).set(data.category, data.category);
+            } else {
+              this.presentToast('兩個字以內', 'middle');
+              this.afDB.list(DBcategory).set('', false);
+            }
             console.log(cateLength, category, data.category);
           }
         }, {
-          text: '刪除',
-          handler: () => {
-            this.afDB.list(this.DBcategory + '/' + category).remove();
+          text: '刪除', handler: () => {
+            this.afDB.list(DBcategory + '/' + category).remove();
           }
         }, {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('Confirm Cancel');
-          }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }
       ]
     });
     await alert.present();
   }
 
+  async presentToast(message, position) {
+    const toast = await this.toastController.create({
+      position: position,
+      message: message,
+      duration: 1500
+    });
+    toast.present();
+  }
+
   checkField() {
     if (!this.showAmount) {
-      alert('請輸入金額');
+      this.presentToast('請輸入金額', 'middle');
     } else {
-      if (this.pageType == 'addPage') {
-        this.saveRecord();
+      if (!this.showAccount) {
+        this.presentToast('請選擇帳戶', 'middle');
       } else {
-        this.editRecoed();
+        if (this.pageType == 'addPage') {
+          this.saveRecord();
+        } else {
+          this.editRecoed();
+        }
       }
     }
   }
 
+
   saveRecord() {
     var pickerDate = moment(this.pickerDate).format('YYYY/MM/DD');
-    var DBReport_type = this.userId + '/report/record/' + pickerDate + '/' + this.categoryType;
+    var DBReport_type = this.userId + '/report/record/' + pickerDate;
     var key = this.afDB.list(DBReport_type).push({
       categoryType: this.categoryType,
-      amount: this.showAmount,
+      amount: parseInt(this.showAmount),
       remark: this.showRemark,
       account: this.showAccount,
       category: this.showCategory,
       date: pickerDate
     }).key;
-    this.afDB.list(DBReport_type + '/' + key).set('key', key);
-    this.goToReport();
+    this.afDB.list(DBReport_type + '/' + key).set('key', key).then(e => {
+      this.goToReport();
+    });
   }
+
   editRecoed() {
     var currDate = this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'];
     var pickerDate = moment(this.pickerDate).format('YYYY/MM/DD');
-    var DBReport_type = this.userId + '/report/record/' + pickerDate + '/' + this.categoryType;
-
+    var DBReport_type = this.userId + '/report/record/' + pickerDate;
     if (pickerDate == currDate) {
-      this.afDB.list(DBReport_type + '/' + this.key).set('categoryType', this.categoryType);
-      this.afDB.list(DBReport_type + '/' + this.key).set('amount', this.showAmount);
-      this.afDB.list(DBReport_type + '/' + this.key).set('remark', this.showRemark);
-      this.afDB.list(DBReport_type + '/' + this.key).set('account', this.showAccount);
-      this.afDB.list(DBReport_type + '/' + this.key).set('category', this.showCategory);
+      this.afDB.list(DBReport_type).update(this.key, {
+        'categoryType': this.categoryType,
+        'amount': parseInt(this.showAmount),
+        'remark': this.showRemark,
+        'account': this.showAccount,
+        'category': this.showCategory
+      }).then(e => {
+        this.goToReport();
+      });
     } else { //remove & add
-      this.afDB.list(this.userId + '/report/record/' + currDate + '/' + this.categoryType + '/' + this.key).remove();
+      this.afDB.list(this.userId + '/report/record/' + currDate + '/' + this.key).remove();
       this.saveRecord();
     }
   }
 
 
   changeType(type) {
-    this.categoryList = this.afDB.list(this.userId + '/report/category/' + type).valueChanges();
     this.categoryType = type;
+    var DBcategory = this.userId + '/report/category/' + this.categoryType;
+    this.categoryList = this.afDB.list(DBcategory).valueChanges();
+    var item;
+    this.afDB.database.ref(DBcategory).once('value', function (snapshot) {
+      item = snapshot.val(); //console.log(item);if (item) { } else { }
+    }).then(e => {
+      //this.categoryList = item;
+      this.showCategory = Object.values(item)[0];
+      console.log(this.showCategory);
+    });
   }
 
   selectAccount(account) {
@@ -282,8 +281,17 @@ export class AddNewExpensePage implements OnInit {
   selectCategory(category) {
     this.showCategory = category;
   }
+  goToAddBank() {
+    //  if (this.pageType == 'addPage') {
+    this.router.navigateByUrl('/addBank');
+    //  } else {
+    //  this.router.navigateByUrl('/addBank/' + this.key);
+    // }
+  }
 
   goToReport() {
+    this.afDB.list(this.userId + '/report/selectBank').remove();
+    this.showAmount = '';
     this.router.navigateByUrl('/tabs/(report:report)');
   }
 

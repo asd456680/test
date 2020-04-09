@@ -31,7 +31,7 @@ export class OrderListPage implements OnInit {
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status;
+  status = 'newOrder';
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
@@ -54,10 +54,10 @@ export class OrderListPage implements OnInit {
     });
   }
 
-  showStatus(e) {
-    console.log(e['detail']['value']);
-    this.status = e['detail']['value'];
-    this.ngOnInit();
+  showStatus(status) {
+    console.log(status);
+    this.status = status;
+    // this.ngOnInit();
   }
 
   async changeStatus(id, newStatus) {
@@ -125,6 +125,8 @@ export class OrderListPage implements OnInit {
   goToDetail(id) {
     console.log(id);
     var key = id.key;
+    //var DB = this.userId + '/orderList/' + id.other.date + '/' + key + '/other';
+    //this.afDB.list(DB).set('page', 'orderList');
     var format = this.dateFormat(id.other.date);
     this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
   }

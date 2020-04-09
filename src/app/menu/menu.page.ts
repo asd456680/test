@@ -147,7 +147,7 @@ export class MenuPage implements OnInit {
         this.addToCart = true;
         this.itemName = itemName;
         this.getOnce();
-        //console.log('打開addTo');
+        console.log('打開addTo');
       }
     } else {
       this.addToCart = false;
