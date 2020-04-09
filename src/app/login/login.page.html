@@ -1,11 +1,12 @@
 <ion-header>
-  <ion-toolbar>
-    <ion-button expand='full' fill="clear" size="small" disabled="true"></ion-button>
-    <ion-title>商家登入</ion-title>
-  </ion-toolbar>
+  <div id="header">
+    <img src="assets/images/logo.jpg">
+    <div>自由點</div>
+  </div>
 </ion-header>
 
 <ion-content padding>
+  <!-->
   <div *ngIf="afAuth.authState | async; let user; else showLogin">
     <h1>Hello {{ user.displayName }} {{user.email}}</h1>
     <h1>{{user.uid}}</h1>
@@ -15,26 +16,23 @@
   </div>
 
   <ng-template #showLogin>
-    <ion-item>
-      <ion-label color="danger">信箱</ion-label>
-      <ion-input type="email" placeholder="email@Qpos.com" [(ngModel)]="userEmail"></ion-input>
-      <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
-    </ion-item>
-    <ion-item>
-      <ion-label color="danger">密碼</ion-label>
-      <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
-      <ion-button fill='outline' (click)='forgetPwd'>忘記密碼</ion-button>
-    </ion-item>
+    </!-->
+    <div id="loginData">
+      <ion-item>
+        <ion-label>信箱</ion-label>
+        <ion-input type="email" placeholder="email@Qpos.com" [(ngModel)]="userEmail"></ion-input>
+        <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
+      </ion-item>
+      <ion-item>
+        <ion-label>密碼</ion-label>
+        <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
+        <ion-button fill='outline' (click)='forgetPwd'>忘記密碼</ion-button>
+      </ion-item>
+    </div>
 
-
-    <ion-item></ion-item>
-    <ion-item></ion-item>
-    <ion-item></ion-item>
-
-
-    <ion-button (click)="login()">Email登入</ion-button>
-    <ion-button href="/register">Email註冊</ion-button>
-<!--
+    <ion-button class="loginButton" color="success" expand="full" (click)="login()">Email登入</ion-button>
+    <ion-button class="loginButton" expand="full" href="/register">Email註冊</ion-button>
+    <!--
 
     <ion-item>其他方式登入/註冊</ion-item>
 
@@ -43,5 +41,7 @@
       facebook登入/註冊
     </ion-button>
 -->
+    <!-->
   </ng-template>
+  </!-->
 </ion-content>

@@ -1,10 +1,20 @@
 import { Component, OnInit } from '@angular/core';
-import { AngularFireDatabase } from '@angular/fire/database';
+import { Observable } from 'rxjs/Observable';
+import { NavController } from '@ionic/angular';
+
 import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
+
+import { ToastController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
+
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+import { ActionSheetController } from '@ionic/angular';
+import * as moment from 'moment';
 
 import * as firebase from 'firebase/app';
-import { Router } from '@angular/router';
-
 
 
 @Component({
@@ -21,9 +31,12 @@ export class RegisterPage implements OnInit {
 
   storeId;
 
-  constructor(private router: Router,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth) { }
-
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    private route: ActivatedRoute, private router: Router,
+    public actionSheetController: ActionSheetController
+  ) { }
   ngOnInit() {
   }
 
@@ -62,7 +75,7 @@ export class RegisterPage implements OnInit {
 
   qqqq() {
     this.router.navigateByUrl('/login');
-   // this.afDB.list(this.userId).set('identity', this.storeId);
+    // this.afDB.list(this.userId).set('identity', this.storeId);
   }
 
 
@@ -84,4 +97,10 @@ export class RegisterPage implements OnInit {
       .catch(error => console.log(error));
     console.log('sendValidation');
   }
+
+  goBack() {
+    this.navCtrl.goBack();
+    //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
+  }
+
 }

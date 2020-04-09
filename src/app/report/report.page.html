@@ -54,7 +54,7 @@
           </!-->
           <ion-item *ngFor="let id of showRecord | async" button (click)="goToEditExpense(id)">
             <ion-label>#{{id.category}}
-              <div id="remark"> {{id.remark}}</div>
+              <div id="remark">{{id.remark}}</div>
             </ion-label>
             <ion-note slot="end" color="dark">
               <div id="amount" *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>

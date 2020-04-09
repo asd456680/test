@@ -1,7 +1,4 @@
-ion-backdrop {
-//    visibility: visible;
-	background: black;
-}
+
 
 .greenButton{
 --background:#32CD32;
@@ -138,13 +135,15 @@ ion-toggle{
 	color: gray;
 }
 #addToCartIcon{
-	font-size: 30px;
+	font-size: 35px;
 	color:#32CD32;
 }
 #addNewButton{
 	text-align: center;
 }
 #prodImg{
+	width:20vw;
+	height:20vw;
 	margin-right:2vw;
 }
 #price{
@@ -153,7 +152,8 @@ ion-toggle{
 .selectClass {
 	background: white;
 }
-.closeClass {
+.cancelClass {
+	color: gray;
 }
 //====================三均等====================
 .equalParts > ion-item{
@@ -310,14 +310,15 @@ ion-card > ion-toolbar{
 #footerLeft {
 	position: absolute;
 	background: #F5F5F5;
-	width: 75%;
+	width: 65vw;
 	text-align: center;
 }
 #footerRight {
-	margin-left: 75%;
+	text-align: center;
+	margin-left: 65vw;
 	background: #32CD32;
 	color: white;
-	width: 25%;
+	width: 35vw;
 	padding-left:10px;
 }
 #footerLeft>ion-label >ion-label{

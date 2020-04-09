@@ -20,6 +20,7 @@
 
 <ion-content>
   <!--====================三均等====================-->
+  <!-->
   <div class="equalParts">
     <ion-item>
       <div class="labelStart">三均等</div>
@@ -32,6 +33,41 @@
       </div>
     </ion-item>
   </div>
+  </!-->
+  <!--=============================================-->
+
+
+  <ion-item button (click)="goToMenu()">
+    button click
+  </ion-item>
+
+  <ion-item button (press)="goToMenu()">
+    button press
+  </ion-item>
+
+  <ion-item detail (press)="goToMenu()">
+    detail press
+  </ion-item>
+
+  <ion-item detail (click)="goToMenu()">
+    detail click
+  </ion-item>
+
+  <ion-item detail="false" (click)="goToMenu()">
+    detail=false click
+  </ion-item>
+
+  <ion-item detail (click)="goToMenu()">
+    detail click
+  </ion-item>
+
+  <ion-item detail="false" (press)="goToOrder()" (click)="goToMenu()">
+    detail=false click press
+  </ion-item>
+
+
+
+
   <!--=============================================-->
 
   <!--====================兩等份====================-->

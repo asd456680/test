@@ -12,7 +12,7 @@
           <ion-label>菜單</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button fill="clear">
+          <ion-button fill="clear" href="/login">
             <ion-icon name="ios-settings"></ion-icon>
           </ion-button>
         </div>
@@ -28,7 +28,7 @@
   </!-->
   <div id="menu">
     <ion-list id='listClass'>
-      <div *ngFor="let classItem of menuClass | async" [ngClass]="className===classItem.className ?'selectClass listItem' :'listItem'">
+      <div *ngFor="let classItem of menuClass | async" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'">
         <ion-label (press)="deleteClass(classItem)" (click)="showList(classItem.className)">{{classItem.className}}</ion-label>
       </div>
       <div id="addNewButton" class="listItem">
@@ -40,12 +40,13 @@
     </ion-list>
     <ion-list id='listProd'>
       <div class="equalParts">
-        <ion-item lines="none" *ngFor="let item of menuList | async" id="prod" class="listItem">
-          <ion-thumbnail (press)="chooseProductAction(item)" id="prodImg">
+        <ion-item *ngFor="let item of menuList | async" (click)="chooseProductAction(item)" id="prod" class="listItem" lines="none"
+          button detail="false">
+          <ion-thumbnail id="prodImg">
             <img src="assets/images/breakfast.jpg">
           </ion-thumbnail>
           <!-- <div class="labelMiddle">-->
-          <ion-label class="labelMiddle" (press)="chooseProductAction(item)" (click)="presentAddToCart(item.name)">
+          <ion-label class="labelMiddle">
             <div id="itemName">{{item.name}}</div>
             <p id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</p>
             <ng-template #noDesc>
@@ -53,10 +54,10 @@
             </ng-template>
             <p id="price"> ${{item.minPrice}}起</p>
           </ion-label>
-          <!-- </div>-->
-          <div class="labelEnd" (click)="presentAddToCart(item.name)">
-            <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
-          </div>
+          <!-- </div>
+          <div class="labelEnd" >
+          </div>      -->
+          <ion-icon id="addToCartIcon" name="ios-add-circle" (click)="presentAddToCart(item.name)"></ion-icon>
         </ion-item>
       </div>
       <div id="addNewButton" class="listItem">

@@ -25,7 +25,7 @@ export class LoginPage implements OnInit {
         console.log('goToLogin');
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
-        this.router.navigateByUrl('/tabs/(menu:menu)');
+        //this.router.navigateByUrl('/tabs/(menu:menu)');
       }
       else {
         this.userId = '未登入';
