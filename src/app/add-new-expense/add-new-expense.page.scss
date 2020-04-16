@@ -36,12 +36,12 @@
 	//background:yellow;
 }
 .labelMiddle{ 
-    width:60vw;
+    width:70vw;
 	text-align:center;
 	//background:skyblue;
 }
 .labelEnd{ 
-    width:20vw;
+    width:10vw;
     text-align:right;
 	margin-right:1vw; 
 	padding-right:1vw; 
@@ -57,26 +57,26 @@
     padding-left:0px;
     --padding-start:0px;
     padding-right:0px;
-    padding-top:20px;
+    padding-top:14px;
 	--border-style: none;
 }
 #title > .labelStart{
-    width:20vw;
+    width:10vw;
     //background:yellow;
 }
 #title > .labelMiddle{
-    width:60vw;
+    width:80vw;
     text-align: center;
     //background:skyblue;
 }
 #title > .labelEnd{
-    width:20vw;
+    width:10vw;
     text-align: right;
 	//background:salmon;
 }
 #title > .labelMiddle > div{
     display: inline-block;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     text-align: center;
     margin-left: 3vw;
@@ -92,8 +92,8 @@
 
 //================mealDetail===================
 
-#mealDetail>.labelStart{
-   // text-align: center;
+#mealDetail>.labelMiddle{
+   text-align: right;
 }
 #mealDetail>.labelStart>ion-label {
 	margin-right:0px;  
@@ -109,8 +109,7 @@ ion-datetime{
 
 #remark{
 	margin-top:2vw;
-		--border-style: none;
-
+	--border-style: none;
 	//border-bottom: 0.5px solid gray;
 }
 #remark>.labelStart{

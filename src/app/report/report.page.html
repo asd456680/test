@@ -4,7 +4,6 @@
       <ion-item id="title">
         <div class="labelStart" (tap)="goToAddNewExpense()">
           <ion-label>
-            <ion-icon name=""></ion-icon>
             <ion-icon name="ios-add"></ion-icon>
           </ion-label>
         </div>
@@ -29,10 +28,10 @@
       </div>
     </div>
   </div>
-  <div id="calendar" (swipe)="swipe($event)">
-    <div *ngFor="let days of canlen;" (tap)="tapDay(days)" [ngClass]="days.day==showDay && days.thismon ?'today days' :'days'">
-      <div [ngClass]="days.thismon ?'' :'lastNextMon'">
-        {{days.day}}
+  <div id="calendar" *ngIf="canlen" (swipe)="swipe($event)">
+    <div class="days" [ngClass]="days.day==showDay && days.thismon ?'today' :''" *ngFor="let days of objectValues(canlen)" (tap)="tapDay(days)">
+      <div [ngClass]="days.hasData && days.thismon  ?'thisDayHasData' :'thisDayNoData'">
+        <div [ngClass]="days.thismon ?'' :'lastNextMon '">{{days.day}}</div>
       </div>
     </div>
   </div>
@@ -52,33 +51,30 @@
       <div *ngIf="showRecord">
         <ion-item *ngFor="let id of objectValues(showRecord)" (tap)="goToEditExpense(id)">
           </!-->
-          <ion-item *ngFor="let id of showRecord | async" button (click)="goToEditExpense(id)">
-            <ion-label>#{{id.category}}
-              <div id="remark">{{id.remark}}</div>
-            </ion-label>
-            <ion-note slot="end" color="dark">
-              <div id="amount" *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>
-              <ng-template #categoryIncome>
-                <div id="amount">+ {{id.amount}}</div>
-              </ng-template>
-              <div id="account">{{id.account}}</div>
-            </ion-note>
-          </ion-item>
+          <div *ngFor="let id of showRecord | async">
+            <ion-item button (click)="goToEditExpense(id)">
+              <ion-label>#{{id.category}}
+                <div id="remark">{{id.remark}}</div>
+              </ion-label>
+              <ion-note slot="end" color="dark">
+                <div *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>
+                <ng-template #categoryIncome>+ {{id.amount}}</ng-template>
+                <div id="account">{{id.account}}</div>
+              </ion-note>
+            </ion-item>
+          </div>
           <!-->
       </div>
       <div *ngIf="showOrder">
         <div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)">
           </!-->
           <div *ngFor="let id of showOrder | async">
-            <div *ngIf="id.other.status=='complete'">
-              <ion-item button (click)="goToOrderDetail(id)">
-                #{{id.other.numberPlate}} {{id.other.mealStyle}}
-                <ion-note slot="end" color="dark">
-                  <div id="amount">+ {{id.other.subtotal}}</div>
-                  <div id="account">{{id.other.payment}}</div>
-                </ion-note>
-              </ion-item>
-            </div>
+            <ion-item button (click)="goToOrderDetail(id)" *ngIf="id.other.status=='complete'">
+              <ion-label>#{{id.other.numberPlate}} {{id.other.mealStyle}}</ion-label>
+              <ion-note slot="end" color="dark">+ {{id.other.subtotal}}
+                <div id="account">{{id.other.payment}}</div>
+              </ion-note>
+            </ion-item>
           </div>
           <!-->
         </div>

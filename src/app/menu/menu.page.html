@@ -1,5 +1,5 @@
 <ion-header>
-  <ion-toolbar>
+  <div id="header">
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
@@ -12,13 +12,13 @@
           <ion-label>菜單</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button fill="clear" href="/login">
+          <ion-button fill="clear" color="dark" href="/login">
             <ion-icon name="ios-settings"></ion-icon>
           </ion-button>
         </div>
       </ion-item>
     </div>
-  </ion-toolbar>
+  </div>
 </ion-header>
 
 <ion-content scrollY="false">
@@ -28,9 +28,10 @@
   </!-->
   <div id="menu">
     <ion-list id='listClass'>
-      <div *ngFor="let classItem of menuClass | async" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'">
-        <ion-label (press)="deleteClass(classItem)" (click)="showList(classItem.className)">{{classItem.className}}</ion-label>
-      </div>
+      <ion-item *ngFor="let classItem of menuClass | async" (click)="showList(classItem.className)" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
+        button detail="false">
+        <div (press)="deleteClass(classItem)">{{classItem.className}}</div>
+      </ion-item>
       <div id="addNewButton" class="listItem">
         <ion-button size='small' class="greenButton" href='/addNewClass'>
           <ion-icon name="ios-add"></ion-icon>
@@ -39,27 +40,22 @@
       </div>
     </ion-list>
     <ion-list id='listProd'>
-      <div class="equalParts">
-        <ion-item *ngFor="let item of menuList | async" (click)="chooseProductAction(item)" id="prod" class="listItem" lines="none"
-          button detail="false">
-          <ion-thumbnail id="prodImg">
-            <img src="assets/images/breakfast.jpg">
-          </ion-thumbnail>
-          <!-- <div class="labelMiddle">-->
-          <ion-label class="labelMiddle">
-            <div id="itemName">{{item.name}}</div>
-            <p id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</p>
-            <ng-template #noDesc>
-              <ion-label> </ion-label>
-            </ng-template>
-            <p id="price"> ${{item.minPrice}}起</p>
-          </ion-label>
-          <!-- </div>
-          <div class="labelEnd" >
-          </div>      -->
-          <ion-icon id="addToCartIcon" name="ios-add-circle" (click)="presentAddToCart(item.name)"></ion-icon>
-        </ion-item>
-      </div>
+      <ion-item class="listItem" *ngFor="let item of menuList | async" button detail="false">
+        <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
+          <img src="assets/images/breakfast.jpg">
+        </ion-thumbnail>
+        <ion-label (click)="chooseProductAction(item)">
+          <div id="itemName">{{item.name}}</div>
+          <p id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</p>
+          <ng-template #noDesc>
+            <ion-label> </ion-label>
+          </ng-template>
+          <p id="price"> ${{item.minPrice}}起</p>
+        </ion-label>
+        <div (click)="presentAddToCart(item.name)">
+          <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+        </div>
+      </ion-item>
       <div id="addNewButton" class="listItem">
         <ion-button (click)="addNewProd(className)" class="greenButton">
           <ion-icon name="ios-add"></ion-icon>
@@ -138,11 +134,9 @@
       <div class="labelStart">{{itemId.itemName}} ({{itemId.specName}})</div>
       <div class="labelMiddle">${{itemId.price}}</div>
       <div class="labelEnd">
-        <ion-label>
-          <ion-icon name="ios-remove-circle" (click)="cartRmAmount(itemId,itemId.amount)"></ion-icon>
-          <ion-label> {{itemId.amount}}</ion-label>
-          <ion-icon id="addAmount" name="ios-add-circle" (click)="cartAddAmount(itemId,itemId.amount)"></ion-icon>
-        </ion-label>
+        <ion-icon id="cartListIcon" name="ios-remove-circle" class="greenIcon" (click)="cartRmAmount(itemId,itemId.amount)"></ion-icon>
+        <ion-label id="cartListAmount">{{itemId.amount}}</ion-label>
+        <ion-icon id="cartListIcon" name="ios-add-circle" class="greenIcon" (click)="cartAddAmount(itemId,itemId.amount)"></ion-icon>
       </div>
     </ion-item>
   </div>
@@ -155,7 +149,7 @@
   <div id="toolbar">
     <div id='footerLeft'>
       <ion-label>
-        <ion-label *ngIf="cartTotal != 0"> 合計 ${{cartTotal}} </ion-label>
+        <ion-label *ngIf="cartTotal != 0">$ {{cartTotal}} </ion-label>
       </ion-label>
     </div>
     <div id="footerRight">

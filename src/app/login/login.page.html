@@ -3,18 +3,14 @@
     <img src="assets/images/logo.jpg">
     <div>自由點</div>
   </div>
-</ion-header>
-
-<ion-content padding>
   <!-->
   <div *ngIf="afAuth.authState | async; let user; else showLogin">
     <h1>Hello {{ user.displayName }} {{user.email}}</h1>
     <h1>{{user.uid}}</h1>
     <h1>註冊日期{{user.metadata.creationTime}}</h1>
     <h1>上次登入{{user.metadata.lastSignInTime}}</h1>
-    <ion-button (click)="logout()">登出</ion-button>
+    <ion-button expand="full" (click)="logout()">登出</ion-button>
   </div>
-
   <ng-template #showLogin>
     </!-->
     <div id="loginData">
@@ -26,22 +22,31 @@
       <ion-item>
         <ion-label>密碼</ion-label>
         <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
-        <ion-button fill='outline' (click)='forgetPwd'>忘記密碼</ion-button>
+        <ion-button fill='outline' (click)='forgetPwd()'>忘記密碼</ion-button>
       </ion-item>
+      <div *ngIf="page=='register'">
+        <ion-item>
+          <ion-label>確認密碼</ion-label>
+          <ion-input type="password" placeholder="確認密碼" [(ngModel)]="surePwd"></ion-input>
+        </ion-item>
+      </div>
     </div>
+</ion-header>
 
-    <ion-button class="loginButton" color="success" expand="full" (click)="login()">Email登入</ion-button>
-    <ion-button class="loginButton" expand="full" href="/register">Email註冊</ion-button>
-    <!--
+<ion-content>
 
-    <ion-item>其他方式登入/註冊</ion-item>
-
-    <ion-button (click)="FBLogin()">
-      <ion-icon name="logo-facebook"></ion-icon>
-      facebook登入/註冊
-    </ion-button>
--->
-    <!-->
+  <!-->
   </ng-template>
   </!-->
 </ion-content>
+
+
+<ion-footer>
+  <!-->
+  <ion-button class="loginButton" expand="full" (click)="FBLogin()">
+    <ion-icon name="logo-facebook"></ion-icon>facebook登入/註冊
+  </ion-button>
+  </!-->
+  <ion-button class="loginButton" color="success" expand="full" (click)="login()">Email登入</ion-button>
+  <ion-button class="loginButton" expand="full" (click)="register()">Email註冊</ion-button>
+</ion-footer>

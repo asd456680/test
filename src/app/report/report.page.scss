@@ -56,8 +56,7 @@
 }
 #title > .labelStart{
 	width:25vw;
-	  	font-size: 25px;	
-
+	text-align: center;
 }
 #title > .labelMiddle{
 	width:50vw;
@@ -69,13 +68,16 @@
 	margin-right: 0px;
 	margin-bottom: 0px;	
 }
-#title >div> ion-label > ion-icon{
-	font-size: 30px;
-	width:12vw;
+#title > .labelStart >ion-label >ion-icon{	
+	font-size: 40px;	
 }
 #title > .labelMiddle > ion-label >ion-icon{
   	font-size: 25px;	
 	width:10vw; 
+}
+#title > .labelEnd > ion-label > ion-icon{
+	font-size: 30px;
+	width:12vw;
 }
 #titleDate{
 	display: inline-block;
@@ -87,11 +89,6 @@
 #header{
 	background: #ffd306;
 }
-#header>div{
-	text-align: center;
-}
-
-//-------------------calendar---------------------
 #weeks{
 	text-align: center;	
 	//background: #ffd306;
@@ -101,6 +98,8 @@
 	display: inline-block;
 	width:14vw;
 }
+//-------------------calendar---------------------
+
 #calendar{
 	//overflow: hidden;
 	height:72vw;
@@ -116,47 +115,39 @@
 	height:12vw;
 	margin-left:1vw;
 	margin-right:1vw;
-	//border: 1px solid black;
 }
 .today{
-	text-align: center;
 	background: #ffd306;
-	padding:3vw;
-	width: 12vw;
-	height:12vw;	
 	border-radius: 100%;
-	//border-bottom: 1px solid #d7d8da;
 }
 .lastNextMon{
 	color:#d7d8da;
 }
+.thisDayNoData{
+	color: gray;
+}
+.thisDayHasData{
+	color: black;
+	font-weight: bold;	
+}
 
+
+//-------------------detail---------------------
 #statement{
 	font-size:10px;
-	margin:0px;
+	padding-top:1vw;
+	padding-bottom:1vw;
 	--min-height:1px;
+	color: gray;
 	background: #d7d8da;
 }
 #statement>ion-label{
 	margin:0px;
 }
 
-#dateDeatil{
-	color:black;
-}
 #remark{
 	display: inline-block;
 	color: gray;
-}
-
-/*
-#list{
-	overflow: scroll;
-	height:72vw;
-}*/
-
-#amount{
-
 }
 #account{
 	text-align: right;
