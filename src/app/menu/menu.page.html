@@ -12,9 +12,11 @@
           <ion-label>菜單</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button fill="clear" color="dark">
+          <!-->
+          <ion-button fill="clear">
             <ion-icon name="ios-settings"></ion-icon>
           </ion-button>
+          </!-->
         </div>
       </ion-item>
     </div>
@@ -22,7 +24,7 @@
 </ion-header>
 
 <ion-content scrollY="false">
-  <ion-backdrop *ngIf='cart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
+  <ion-backdrop *ngIf='cart||addToCart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <!-->//addToCart position:absolute會在backdrop後面 所以會無法click card
   <ion-backdrop *ngIf='addToCart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   </!-->
@@ -71,7 +73,9 @@
       <div class="labelStart"></div>
       <div class="labelMiddle">{{itemName}}</div>
       <div class="labelEnd" (click)="presentAddToCart(false)">
-        <ion-icon class="greenButton" name="ios-close"></ion-icon>
+        <ion-button fill="clear">
+          <ion-icon name="ios-close"></ion-icon>
+        </ion-button>
       </div>
     </ion-item>
   </div>

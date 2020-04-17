@@ -31,13 +31,16 @@
     text-align:right;
 	//background:salmon;
 }
+.labelMiddle>ion-label{
+	margin-right:0px;
+}
 //----------------header-------------------
 #title {
+	--border-style: none;
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
 	padding-top: 10px;
-	--border-style: none;
 	color: white;
 }
 #title > .labelStart{
@@ -48,11 +51,13 @@
 #title > .labelStart>ion-item {
 	--padding-start: 0px;
 	--inner-padding-end:0px;
+	--min-height: 1px;	
 }
 #title > .labelStart>ion-item >ion-label{
 	font-size: 12px;
 	padding:0px;
 	margin: 0px;	
+	color:white;
 }
 ion-toggle{
 	zoom: 0.6;
@@ -62,10 +67,6 @@ ion-toggle{
 	font-size: 18px;
     //background:skyblue;
 }
-#title > .labelEnd{
-	//background:salmon;
-}
-
 #header{
 	background: #32CD32;
 }
@@ -162,23 +163,29 @@ ion-card > ion-toolbar{
 //====================addToCart======================
 #addToCart{
 	margin:0px;
+	height:75vh;
 	//background: white;
 	//position:absolute;
 	//width:90vw;
-	height:75vh;
 	//bottom:10vh;
 	//left:5vw;
 	//right:5vw;
 }
 #addToTitle{	
 	--min-height:8vh;
-	background:#32CD32//F5F5F5; //DCDCDC;	
-}
-#addToTitle>.labelEnd{
+	background:#32CD32;//F5F5F5; //DCDCDC;	
+	color:white;
+	font-size: 20px;	
+	font-weight: bold;
 	text-align: center;
 }
-#addToTitle>div>ion-icon{
-	font-size: 30px;
+#addToTitle>.labelMiddle{
+}
+#addToTitle>.labelend{
+}
+#addToTitle>div>ion-button > ion-icon {
+	font-size: 35px;
+	color:white;
 }
 
 #addToContent{

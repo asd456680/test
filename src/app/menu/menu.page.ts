@@ -67,7 +67,7 @@ export class MenuPage implements OnInit {
 
 
 
-online;
+  online;
 
 
   constructor(public navCtrl: NavController,
@@ -118,7 +118,7 @@ online;
 
   ionBackdropTap(e) {
     this.cart = false;
-
+    this.addToCart = false;
     //e.target.style.background='#222428';
     //console.log(e, e.target.style.background);
   }
