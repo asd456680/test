@@ -249,42 +249,33 @@ export class ReportPage implements OnInit {
     const lastMonthDays = moment(date).subtract(1, 'months').daysInMonth(); // 获取上月天数
     const currentMonthDays = moment(date).daysInMonth(); // 获取当月天数
     var that = this; var hasRecordData;
+    console.log(this.userId + '/report/record/' + date.format('YYYY/MM'));
     this.afDB.database.ref(this.userId + '/report/record/' + date.format('YYYY/MM'))
       .once('value', function (snapshot) {
-        hasRecordData = snapshot.val(); //console.log('hasRecordData', hasRecordData);
-        if (hasRecordData) {
-          for (var lastmon = (lastMonthDays - currentWeekday + 1); lastmon <= lastMonthDays; lastmon++) {
-            // that.canlen.push({ 'day': lastmon, 'thismon': false });//console.log('lastmon', lastmon);
-            if (lastmon < 10) { var nowDay = '0' + lastmon; } else { var nowDay = lastmon.toString(); }
-            that.canlen[(mon - 1) + '/' + nowDay] = { 'day': lastmon, 'thismon': false };
-          }
-          for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
-            if (thismon < 10) { var nowDay = '0' + thismon; } else { var nowDay = thismon.toString(); }
-            //that.canlen.push({ 'day': thismon, 'thismon': true });//console.log('thismon', thismon);
-            that.canlen[mon + '/' + nowDay] = { 'day': thismon, 'thismon': true };
-          }
-          for (var nextmon = 1; nextmon <= (42 - currentMonthDays - currentWeekday); nextmon++) {
-            if (nextmon < 10) { var nowDay = '0' + nextmon; } else { var nowDay = nextmon.toString(); }
-            //that.canlen.push({ 'day': nextmon, 'thismon': false });//console.log('nextmon', nextmon);
-            that.canlen[(mon + 1) + '/' + nowDay] = { 'day': nextmon, 'thismon': false };
-          }
-        } else { }
+        hasRecordData = snapshot.val(); console.log('hasRecordData', hasRecordData);
+        for (var lastmon = (lastMonthDays - currentWeekday + 1); lastmon <= lastMonthDays; lastmon++) {
+          // that.canlen.push({ 'day': lastmon, 'thismon': false });//console.log('lastmon', lastmon);
+          if (lastmon < 10) { var nowDay = '0' + lastmon; } else { var nowDay = lastmon.toString(); }
+          that.canlen[(mon - 1) + '/' + nowDay] = { 'day': lastmon, 'thismon': false };
+        }
+        for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
+          if (thismon < 10) { var nowDay = '0' + thismon; } else { var nowDay = thismon.toString(); }
+          //that.canlen.push({ 'day': thismon, 'thismon': true });//console.log('thismon', thismon);
+          that.canlen[mon + '/' + nowDay] = { 'day': thismon, 'thismon': true };
+        }
+        for (var nextmon = 1; nextmon <= (42 - currentMonthDays - currentWeekday); nextmon++) {
+          if (nextmon < 10) { var nowDay = '0' + nextmon; } else { var nowDay = nextmon.toString(); }
+          //that.canlen.push({ 'day': nextmon, 'thismon': false });//console.log('nextmon', nextmon);
+          that.canlen[(mon + 1) + '/' + nowDay] = { 'day': nextmon, 'thismon': false };
+        }
       }).then(e => {
-        Object.keys(hasRecordData).forEach(item => {
-          this.canlen[mon + '/' + item]['hasData'] = true;
-        });
+        if (hasRecordData) {
+          Object.keys(hasRecordData).forEach(item => {
+            this.canlen[mon + '/' + item]['hasData'] = true;
+          });
+        } else { }
       });
   }
-  /*      if (currentWeekday == 0) {
-          for (var thismon = 1; thismon <= currentMonthDays; thismon++) {
-            this.canlen.push({ 'day': thismon, 'thismon': true });
-          }
-          for (var nextmon = 1; nextmon <= (42 - currentMonthDays); nextmon++) {
-            this.canlen.push({ 'day': nextmon, 'thismon': false });
-          }
-        } else {
-    */
-  //  }
 
   tapDay(days) {
     if (days.thismon) {

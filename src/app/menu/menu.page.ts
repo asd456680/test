@@ -65,6 +65,11 @@ export class MenuPage implements OnInit {
 
   //==========================
 
+
+
+online;
+
+
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,

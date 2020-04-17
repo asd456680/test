@@ -3,16 +3,16 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-label>
-            <ion-toggle color="success"> </ion-toggle>
-          </ion-label>
-          <ion-label>線上接單</ion-label>
+          <ion-item lines="none">
+            <ion-toggle [(ngModel)]="online" color="success"> </ion-toggle>
+            <ion-label>線上接單</ion-label>
+          </ion-item>
         </div>
         <div class="labelMiddle">
           <ion-label>菜單</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button fill="clear" color="dark" href="/login">
+          <ion-button fill="clear" color="dark">
             <ion-icon name="ios-settings"></ion-icon>
           </ion-button>
         </div>
@@ -66,15 +66,16 @@
   </div>
 </ion-content>
 <ion-card *ngIf='addToCart' id="addToCart">
-  <div id="addToTitle">
-    <ion-button expand="full" class="greenButton" (click)="presentAddToCart(false)">
-      <ion-icon name="ios-close"></ion-icon>
-    </ion-button>
+  <div class="equalParts">
+    <ion-item id="addToTitle">
+      <div class="labelStart"></div>
+      <div class="labelMiddle">{{itemName}}</div>
+      <div class="labelEnd" (click)="presentAddToCart(false)">
+        <ion-icon class="greenButton" name="ios-close"></ion-icon>
+      </div>
+    </ion-item>
   </div>
   <div id="addToContent">
-    <ion-item lines="none">
-      <ion-label>{{itemName}}</ion-label>
-    </ion-item>
     <div padding class='speClassList'>
       <ion-label class="greenColor">規格</ion-label>
       <div *ngIf="itemSpecNameList">
@@ -110,7 +111,7 @@
         </ion-button>
       </div>
       <div class="labelEnd">
-        <ion-button class="greenButton" (click)='bagConfirm()'> 送出 </ion-button>
+        <ion-button class="greenButton" (click)='bagConfirm()'> 加入購物車 </ion-button>
       </div>
     </ion-item>
   </div>
@@ -134,9 +135,11 @@
       <div class="labelStart">{{itemId.itemName}} ({{itemId.specName}})</div>
       <div class="labelMiddle">${{itemId.price}}</div>
       <div class="labelEnd">
-        <ion-icon id="cartListIcon" name="ios-remove-circle" class="greenIcon" (click)="cartRmAmount(itemId,itemId.amount)"></ion-icon>
-        <ion-label id="cartListAmount">{{itemId.amount}}</ion-label>
-        <ion-icon id="cartListIcon" name="ios-add-circle" class="greenIcon" (click)="cartAddAmount(itemId,itemId.amount)"></ion-icon>
+        <div id="cartListIcon">
+          <ion-icon name="ios-remove-circle" class="greenIcon" (click)="cartRmAmount(itemId,itemId.amount)"></ion-icon>
+          <div>{{itemId.amount}}</div>
+          <ion-icon name="ios-add-circle" class="greenIcon" (click)="cartAddAmount(itemId,itemId.amount)"></ion-icon>
+        </div>
       </div>
     </ion-item>
   </div>

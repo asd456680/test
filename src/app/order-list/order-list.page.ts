@@ -31,7 +31,7 @@ export class OrderListPage implements OnInit {
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status = 'newOrder';
+  status = 'transit';
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
@@ -98,10 +98,10 @@ export class OrderListPage implements OnInit {
             console.log(id, nowStatus);
             var format = this.dateFormat(id['other']['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            if (nowStatus == 'prepare') {
-              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'complete');
+            if (id['other']['mealStyle'] == '外送' && nowStatus == 'prepare') {
+              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'transit');
             } else {
-              console.log(nowStatus);
+              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'complete');
             }
           }
         }

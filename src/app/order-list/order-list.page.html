@@ -24,6 +24,9 @@
     <div (click)="showStatus('prepare')" [ngClass]="status=='prepare' ?'selectStatus' :'cancelStatus'">
       製作中
     </div>
+    <div (click)="showStatus('transit')" [ngClass]="status=='transit' ?'selectStatus' :'cancelStatus'">
+      配送中
+    </div>
     <div (click)="showStatus('complete')" [ngClass]="status=='complete' ?'selectStatus' :'cancelStatus'">
       已完成
     </div>
@@ -86,12 +89,17 @@
                     </ion-label>
                   </div>
                   <ng-template #statusBar>
-                    <div class="labelEnd" (click)="goToDetail(orderItem)">
+                    <div class="labelEnd" *ngIf="orderItem.other.status=='complete'; else transitBar;" (click)="goToDetail(orderItem)">
                       <ion-label>
                         <ion-button *ngIf="orderItem.other.payment=='未收'" fill="outline">未收</ion-button>
                         <ion-icon *ngIf="orderItem.other.payment!='未收'" name="ios-more"></ion-icon>
                       </ion-label>
                     </div>
+                    <ng-template #transitBar>
+                      <div class="labelEnd" (click)="statusToComplete(orderItem, orderItem.other.status)">
+                        <ion-button id="transitBarButton" fill="outline">已送達</ion-button>
+                      </div>
+                    </ng-template>
                   </ng-template>
                 </ion-item>
               </div>

@@ -9,6 +9,28 @@
 	color:#32CD32;
 }
 
+//====================三均等====================
+.equalParts > ion-item{
+	--border-style: none;
+	//--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+}
+.labelStart{ 
+    width:25vw;
+	//background:yellow;
+}
+.labelMiddle{
+    width:50vw;
+	text-align:center;
+	//background:skyblue;
+}
+.labelEnd{
+    width:25vw;
+    text-align:right;
+	//background:salmon;
+}
 //----------------header-------------------
 #title {
 	--padding-start: 0px;
@@ -19,32 +41,29 @@
 	color: white;
 }
 #title > .labelStart{
-	width:25vw;    
-	font-size: 14px;
+	padding:1vw;
 	text-align: right;
 	//background:yellow;
 }
+#title > .labelStart>ion-item {
+	--padding-start: 0px;
+	--inner-padding-end:0px;
+}
+#title > .labelStart>ion-item >ion-label{
+	font-size: 12px;
+	padding:0px;
+	margin: 0px;	
+}
+ion-toggle{
+	zoom: 0.6;
+}	
 #title > .labelMiddle{
-	width:50vw;
 	font-weight:bold;
-	text-align: center;
 	font-size: 18px;
     //background:skyblue;
 }
 #title > .labelEnd{
-    width:25vw;
 	//background:salmon;
-}
-#title > div > ion-label{
-	padding:0px;
-	margin: 0px;
-	display: inline-block;
-}
-#title > div > ion-label > ion-icon{
-    font-size: 25px;
-}
-ion-toggle{
-	zoom: 0.5;
 }
 
 #header{
@@ -132,28 +151,6 @@ ion-toggle{
 }
 //========================================================
 
-//====================三均等====================
-.equalParts > ion-item{
-	--border-style: none;
-	//--min-height: 1px;
-}
-.equalParts > ion-item > div{
-    display: inline-block;
-}
-.labelStart{ 
-    width:25vw;
-	//background:yellow;
-}
-.labelMiddle{
-    width:50vw;
-	text-align:center;
-	//background:skyblue;
-}
-.labelEnd{
-    width:25vw;
-    text-align:right;
-	//background:salmon;
-}
 //====================card======================
 ion-card > ion-toolbar{
 --padding-bottom:0px;
@@ -165,26 +162,48 @@ ion-card > ion-toolbar{
 //====================addToCart======================
 #addToCart{
 	margin:0px;
-	background: white;
-	position:absolute;
-	width:90vw;
-	height:76vh;
-	top:15vh;
-	//bottom:-15vh;
-	left:5vw;
-	right:5vw;
+	//background: white;
+	//position:absolute;
+	//width:90vw;
+	height:75vh;
+	//bottom:10vh;
+	//left:5vw;
+	//right:5vw;
 }
-#addToTitle{
-	height:8vh;
+#addToTitle{	
 	--min-height:8vh;
+	background:#32CD32//F5F5F5; //DCDCDC;	
 }
+#addToTitle>.labelEnd{
+	text-align: center;
+}
+#addToTitle>div>ion-icon{
+	font-size: 30px;
+}
+
 #addToContent{
-	height:60vh;
+	height:59vh;
 	overflow: scroll;
 }
+.speClassList {
+	border-bottom: 1px solid #f4f5f8;
+	padding-top: 0px;
+}
+.selectSpec {
+	--background: #32CD32;
+    --background-activated: #32CD32;
+	--color: white;
+}
+.cancelSpec {
+    --background: #f4f5f8;
+    --background-activated: #32CD32;
+	--color: black;
+}
+
+
 #addToFooter{
-	background:#DCDCDC;//#F5F5F5; 
-	height:8vh;
+	background:#DCDCDC;//#32CD32;//#F5F5F5; 
+	border-top:1px solid  #f4f5f8;
 	--min-height:8vh;
 }
 #addToFooter>.labelStart{
@@ -199,34 +218,6 @@ ion-card > ion-toolbar{
 }
 #addToFooter>div>ion-button{
 	font-size: 16px;
-}
-
-.speClassList {
-	border-bottom: 1px solid #f4f5f8;
-	padding-top: 0px;
-}
-#specButton {
-	display: inline-block;
-}
-#specButton>ion-button{
-	font-size: 14px;
-	/*三均等
-	width:19vw;
-	margin-right: 3vw;
-	margin-left: 3vw;
-	*/
-}
-
-.selectSpec {
-	--background: #32CD32;
-    --background-activated: #32CD32;
-	--color: white;
-}
-
-.cancelSpec {
-    --background: #f4f5f8;
-    --background-activated: #32CD32;
-	--color: black;
 }
 
 //====================cart======================
@@ -251,34 +242,18 @@ ion-card > ion-toolbar{
 #cartList  > .labelEnd{
 	width:30vw;
 }
-#cartListIcon{
-	width:10vw;	
-	font-size: 25px;	
-	display: inline-block;
-}
-#cartListAmount{
-	margin: 0px;	
-	width:10vw;	
-	display: inline-block;
-}
 
-/*
-.labelEnd>ion-label{
-	margin: 0px;
-}
-.labelEnd>ion-label >ion-label{
-	text-align: center;
-	width:10vw;
-	margin-right:0px; 
-}
-.labelEnd >ion-label >ion-icon{
+#cartListIcon>ion-icon{
+	width:9vw;	
+	vertical-align: middle;		
 	font-size: 25px;
-	color:#32CD32;
-	margin-top:2vw; 
 }
-#addAmount{
-	margin-right:2vw;
-}*/
+#cartListIcon>div{
+	width:9vw;		
+	vertical-align: middle;
+	text-align: center;	
+	display: inline-block;
+}
 //-------------------footer----------------------
 
 #toolbar{
