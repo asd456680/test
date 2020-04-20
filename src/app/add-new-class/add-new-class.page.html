@@ -1,9 +1,9 @@
 <ion-header>
-  <ion-toolbar>
+  <div id="header">
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" href="/tabs/(menu:menu)">
+          <ion-button fill="clear" (click)="goBack()">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
@@ -15,28 +15,28 @@
         </div>
       </ion-item>
     </div>
-  </ion-toolbar>
+  </div>
 </ion-header>
 
-<ion-content padding>
+<ion-content>
   <ion-item>
-    <ion-label color="danger">分類名稱</ion-label>
+    <ion-label>分類名稱</ion-label>
     <ion-input placeholder="分類名稱" [(ngModel)]="className"></ion-input>
   </ion-item>
   <ion-item>
-    <ion-label color="danger">發票機</ion-label>
+    <ion-label>發票機</ion-label>
     <ion-toggle color="success"></ion-toggle>
   </ion-item>
   <ion-item>
-    <ion-label color="danger">貼紙機</ion-label>
+    <ion-label>貼紙機</ion-label>
     <ion-toggle color="success"></ion-toggle>
   </ion-item>
   <ion-item>
-    <ion-label color="danger">前場標籤</ion-label>
+    <ion-label>前場標籤</ion-label>
     <ion-toggle color="success"></ion-toggle>
   </ion-item>
   <ion-item>
-    <ion-label color="danger">後場標籤</ion-label>
+    <ion-label>後場標籤</ion-label>
     <ion-toggle color="success"></ion-toggle>
   </ion-item>
 </ion-content>

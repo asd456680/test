@@ -3,7 +3,7 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" color="dark" href="/tabs/(menu:menu)">
+          <ion-button fill="clear" color="dark" (click)="goToMenu()">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
@@ -17,8 +17,6 @@
     </div>
     </div>
 </ion-header>
-
-
 
 <ion-content>
   <ion-backdrop *ngIf='payCard' (ionBackdropTap)='presentPayment()'></ion-backdrop>
@@ -60,7 +58,6 @@
 
         </div>
         <ion-icon name="ios-arrow-down"></ion-icon>
-
       </ion-item>
     </div>
   </ng-template>

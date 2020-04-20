@@ -25,8 +25,8 @@
 
 <ion-content scrollY="false">
   <ion-backdrop *ngIf='cart||addToCart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <!-->//addToCart position:absolute會在backdrop後面 所以會無法click card
-  <ion-backdrop *ngIf='addToCart' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
+  <!-->//position:absolute會在backdrop後面 所以會無法click card
+  <ion-backdrop (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   </!-->
   <div id="menu">
     <ion-list id='listClass'>
@@ -81,7 +81,7 @@
   </div>
   <div id="addToContent">
     <div padding class='speClassList'>
-      <ion-label class="greenColor">規格</ion-label>
+      <ion-label>規格</ion-label>
       <div *ngIf="itemSpecNameList">
         <ion-button *ngFor="let itemSpec of objectValues(itemSpecNameList['規格'])" [ngClass]="bag['規格']==itemSpec ?'selectSpec' :'cancelSpec'"
           (click)="addToBag(itemSpec)">
@@ -91,7 +91,7 @@
     </div>
     <div *ngIf="itemSpeClassList">
       <div padding class='speClassList' *ngFor="let speClass of objectValues(itemSpeClassList)">
-        <ion-label class="greenColor"> {{speClass.className}} </ion-label>
+        <ion-label> {{speClass.className}} </ion-label>
         <div *ngIf="itemSpecNameList[speClass.className]">
           <ion-button *ngFor="let itemSpec of objectValues(itemSpecNameList[speClass.className])" [ngClass]="bag[speClass.className]==itemSpec ?'selectSpec' :'cancelSpec'"
             (click)="addToBag(itemSpec)">
@@ -136,7 +136,10 @@
   </ion-toolbar>
   <div class="equalParts">
     <ion-item id="cartList" *ngFor="let itemId of cart_itemId | async">
-      <div class="labelStart">{{itemId.itemName}} ({{itemId.specName}})</div>
+      <div class="labelStart">
+        <div>{{itemId.itemName}}</div>
+        <div id="cartSpec">({{itemId.specName}})</div>
+      </div>
       <div class="labelMiddle">${{itemId.price}}</div>
       <div class="labelEnd">
         <div id="cartListIcon">

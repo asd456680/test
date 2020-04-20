@@ -370,7 +370,7 @@ export class MenuPage implements OnInit {
       //page   addProd  /className  edit  /className/itemName
       this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
-      alert('請先選擇左方類別');
+      this.presentToast('請先選擇左方類別','middle');
     }
   }
 

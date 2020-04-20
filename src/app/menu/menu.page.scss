@@ -164,12 +164,6 @@ ion-card > ion-toolbar{
 #addToCart{
 	margin:0px;
 	height:75vh;
-	//background: white;
-	//position:absolute;
-	//width:90vw;
-	//bottom:10vh;
-	//left:5vw;
-	//right:5vw;
 }
 #addToTitle{	
 	--min-height:8vh;
@@ -242,6 +236,12 @@ ion-card > ion-toolbar{
 }	
 #cartList  > .labelStart{
     width:50vw;
+}
+#cartList  > .labelStart>div{
+	display: inline-block;
+}
+#cartSpec{
+	font-size: 12px;
 }
 #cartList  > .labelMiddle{
 	width:20vw;

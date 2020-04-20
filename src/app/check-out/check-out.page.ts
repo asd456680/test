@@ -594,6 +594,10 @@ export class CheckOutPage implements OnInit {
     console.log('goTo Menu');
     this.router.navigateByUrl('/tabs/(menu:menu)');
   }
+  goBack() {
+    this.navCtrl.goBack();
+  }
+
   /*
     dateFormat(nowDate) {
       //"2019/05/22";
