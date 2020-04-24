@@ -76,36 +76,7 @@ export class AddNewClassPage implements OnInit {
       }
     });
   }
-  /* 
-    saveClass() {
-      var currenTime = moment().format('YYYYMMDDHHmmss');
-      var className: string = this.className;
-      var DBHasThisName: boolean = false;
-      var count = 0;//新增分類後forEach會再跑一次  因此需要count限制只跑一次
-      this.menuClass.forEach(classItem => {
-        if (count == 0) {
-          DBHasThisName = classItem.some(function (item, index, array) {
-            return item['className'] == className;
-          });
-          if (DBHasThisName) {
-            this.presentToast("已存在此分類", 'middle');
-          } else {
-            this.afDB.list(this.userId + '/menuClass').set(
-              className, {
-                'className': className,
-                'createTime': parseInt(currenTime)
-              });
-            this.presentToast("已成功新增，正在前往「菜單頁」", 'middle');
-            this.router.navigateByUrl('/tabs/(menu:menu)');
-            console.log('saveClass and goToMenu');
-          }
-          count += 1;
-          console.log("count: ", count);
-        }
-      });
-    }
-   */
-
+  
   async presentToast(message, position) {
     if (position) { } else { position = 'bottom'; }
     const toast = await this.toastController.create({

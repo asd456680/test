@@ -49,7 +49,7 @@ export class AddNewSpecPage implements OnInit {
   specName = [];
   price: number;
   itemSpec;
-  amount = 1;
+  quan = 1;
 
 
   itemList = [];
@@ -481,19 +481,19 @@ export class AddNewSpecPage implements OnInit {
     this.page = 'edit';
     this.editField = 'desc';
   }
-  addAmount() {
-    var amount = this.amount;
-    amount += 1;
-    this.amount = amount;
+  addQuan() {
+    var quan = this.quan;
+    quan += 1;
+    this.quan = quan;
   }
-  rmAmount() {
-    var amount = this.amount;
-    if (amount == 1) {
+  rmQuan() {
+    var quan = this.quan;
+    if (quan == 1) {
       this.presentToast('只剩一個了', 'middle');
     } else {
-      amount -= 1;
+      quan -= 1;
     }
-    this.amount = amount;
+    this.quan = quan;
   }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');

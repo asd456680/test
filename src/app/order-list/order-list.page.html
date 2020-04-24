@@ -96,8 +96,8 @@
                       </ion-label>
                     </div>
                     <ng-template #transitBar>
-                      <div class="labelEnd" (click)="statusToComplete(orderItem, orderItem.other.status)">
-                        <ion-button id="transitBarButton" fill="outline">已送達</ion-button>
+                      <div class="labelEnd" (click)="TransitToComplete(orderItem, orderItem.other.status)">
+                        <ion-button id="transitBarButton" fill="outline">未送達</ion-button>
                       </div>
                     </ng-template>
                   </ng-template>
@@ -110,7 +110,7 @@
               <div class="equalParts">
                 <ion-item *ngFor="let item of objectValues(orderItem.itemId);  let i = index;">
                   <div class="labelStart">{{i+1}} . {{item.itemName}} ({{item.specName}})</div>
-                  <div class="labelMiddle"> x {{item.amount}}</div>
+                  <div class="labelMiddle"> x {{item.quan}}</div>
                   <div class="labelEnd">${{item.price}}</div>
                 </ion-item>
               </div>
@@ -151,7 +151,7 @@
                 <ion-item id="prepare" *ngFor="let item of objectValues(orderItem.itemId);  let i = index;">
                   <ion-checkbox></ion-checkbox>
                   <div class="labelStart">{{item.itemName}} ({{item.specName}}) </div>
-                  <div class="labelMiddle"> x {{item.amount}}</div>
+                  <div class="labelMiddle"> x {{item.quan}}</div>
                   <div class="labelEnd">${{item.price}}</div>
                 </ion-item>
               </div>

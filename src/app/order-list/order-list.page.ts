@@ -31,7 +31,7 @@ export class OrderListPage implements OnInit {
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status = 'transit';
+  status = 'newOrder';
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
@@ -81,20 +81,32 @@ export class OrderListPage implements OnInit {
     await alert.present();
   }
 
+  async TransitToComplete(id, nowStatus) {
+    const alert = await this.alertController.create({
+      header: '已送達？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
+        }, {
+          text: '確定', handler: data => {
+            console.log(id, nowStatus);
+            var format = this.dateFormat(id['other']['date']);
+            var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
+            this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'complete');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   async statusToComplete(id, nowStatus) {
     const alert = await this.alertController.create({
       header: '全部完成？',
       buttons: [
         {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => {
-            console.log('取消');
-          }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
         }, {
-          text: '確定',
-          handler: data => {
+          text: '確定', handler: data => {
             console.log(id, nowStatus);
             var format = this.dateFormat(id['other']['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];

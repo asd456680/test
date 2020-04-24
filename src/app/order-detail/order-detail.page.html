@@ -71,7 +71,7 @@
     <div class="equalParts">
       <ion-item *ngFor="let item of objectValues(orderItem.itemId);  let i = index;">
         <div class="labelStart">{{i+1}} . {{item.itemName}} ({{item.specName}})</div>
-        <div class="labelMiddle"> x {{item.amount}}</div>
+        <div class="labelMiddle"> x {{item.quan}}</div>
         <div class="labelEnd">${{item.price}}</div>
       </ion-item>
     </div>

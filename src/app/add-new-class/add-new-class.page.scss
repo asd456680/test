@@ -1,44 +1,41 @@
+
 //====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
-	--min-height: 1px;
+	//--min-height: 1px;
 }
 .equalParts > ion-item > div{
     display: inline-block;
-    margin: 0px;     
 }
-.labelStart{   
+.labelStart{ 
     width:25vw;
-	margin-right:1vw; 
 	//background:yellow;
 }
-.labelMiddle{ 
+.labelMiddle{
     width:50vw;
 	text-align:center;
 	//background:skyblue;
 }
-.labelEnd{ 
+.labelEnd{
     width:25vw;
     text-align:right;
-	margin-right:1vw; 
-	padding-right:1vw; 
 	//background:salmon;
 }
-.equalParts > ion-item > div > ion-label > ion-label{
-	display:inline-block;
+.labelMiddle>ion-label{
+	margin-right:0px;
 }
+
 //=============================================
 
 
 //----------------header-------------------
 #title {
+	--border-style: none;
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
 	padding-top: 10px;
-	--border-style: none;
 }
-
 #title > .labelStart {
 	width: 20vw;
 	//background: yellow;

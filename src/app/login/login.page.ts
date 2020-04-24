@@ -45,7 +45,7 @@ export class LoginPage implements OnInit {
       if (data) {//console.log(data);console.log('goToLogin');
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
-        //this.router.navigateByUrl('/tabs/(menu:menu)');
+        this.router.navigateByUrl('/tabs/(menu:menu)');
       }
       else {
         this.userId = '未登入';
@@ -54,21 +54,25 @@ export class LoginPage implements OnInit {
   }
 
   login() {
-    this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
-      .then(() => this.router.navigateByUrl('/tabs/(menu:menu)'))
-      .catch(function (error) {
-        var errorCode = error.code;
-        var errorMessage = error.message;
-        if (errorCode === 'auth/wrong-password') {
-          this.presentToast('密碼錯誤', 'middle');
-        } else if (errorCode == 'auth/invalid-email') {
-          this.presentToast('信箱格式錯誤', 'middle');
-        } else if (errorCode == 'auth/user-disabled') {
-          this.presentToast('用戶狀態被禁用', 'middle');
-        } else if (errorCode == 'auth/user-not-found') {
-          this.presentToast('用戶未註冊', 'middle');
-        }
-      });
+    if (this.userEmail) {
+      this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
+        .then(() => this.router.navigateByUrl('/tabs/(menu:menu)'))
+        .catch(function (error) {
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          if (errorCode === 'auth/wrong-password') {
+            this.presentToast('密碼錯誤', 'middle');
+          } else if (errorCode == 'auth/invalid-email') {
+            this.presentToast('信箱格式錯誤', 'middle');
+          } else if (errorCode == 'auth/user-disabled') {
+            this.presentToast('用戶狀態被禁用', 'middle');
+          } else if (errorCode == 'auth/user-not-found') {
+            this.presentToast('用戶未註冊', 'middle');
+          }
+        });
+    } else {
+      this.presentToast('請輸入信箱', 'middle');
+    }
   }
 
   forgetPwd() {
@@ -89,7 +93,7 @@ export class LoginPage implements OnInit {
       if ((this.userPwd != null) && (this.surePwd != null) && (this.userPwd == this.surePwd)) {
         this.afAuth.auth
           .createUserWithEmailAndPassword(this.userEmail, this.surePwd)
-          .then(() =>{ this.router.navigateByUrl('/tabs/(menu:menu)')})
+          .then(() => { this.router.navigateByUrl('/tabs/(menu:menu)') })
           .catch(function (error) {
             var errorCode = error.code;//var errorMessage = error.message;
             if (errorCode === 'auth/email-already-in-use') {

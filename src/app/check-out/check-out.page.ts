@@ -256,7 +256,7 @@ export class CheckOutPage implements OnInit {
       that.cart = item;
       cartId = item['itemId']; //console.log('getCart', cartId);
       Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
-        if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['amount']; }
+        if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['quan']; }
       });
     }).then(e => {
       this.sumUpTotal(cartTotal);

@@ -33,27 +33,34 @@ export class AnalysisPage implements OnInit {
     });
     return spec;
   }
-  userId;
-  storeId;
-
-
-  // accounType;
-  income = 0;
-  expense = 0;
-
-  accountExpense;
-  accountIncome;
-
-
-  start = moment().format('YYYY/MM/DD');
-  end;
-  period = 'today';
-
-
   percent(one, two) {
     var percent = Math.round((one / two) * 1000) / 10;
     return percent;
   }
+
+  userId;
+  storeId;
+  analysisType = 'sale';
+
+  start = moment().format('YYYY/MM/DD');
+  end;
+  period = 'today';
+  //==========================
+  income = 0;
+  expense = 0;
+  accountExpense;
+  accountIncome;
+  //==========================
+  menuList;
+  menuClass;
+  className: string;
+
+  quan: number = 0;
+  quanPercent = 100;
+  amount: number = 0;
+  amountPercent = 100;
+  //==========================
+
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -68,11 +75,15 @@ export class AnalysisPage implements OnInit {
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
-      this.resetAccount();
+      if (this.analysisType == 'sale') {
+        this.resetAccount();
+      } else {
+        this.resetMenuClass();
+      }
       console.log('ngOnInit');
     });
   }
-
+  //=====================================================================================================
   resetAccount() {
     console.log('resetAccount');
     var that = this;
@@ -92,50 +103,242 @@ export class AnalysisPage implements OnInit {
         that.accountExpense[pay]['total'] = 0;
       });//console.log(that.accountIncome, that.accountExpense);
     }).then(e => {
-      this.changeDuringTime(this.period);
+      this.resetTotal(this.period);
+    });
+  }
+  //-----------------------------------------------------------------------------------------------------
+  resetMenuClass() {
+    console.log('resetMenuClass');
+    var that = this; var classList = []; var orderItem;
+    var DBMenuClass = this.afDB.database.ref(this.userId + '/menuClass');
+    DBMenuClass.once('value', function (snapshot) {
+      var item = snapshot.val(); console.log('menuClass', item);
+      that.menuClass = item;
+      Object.values(item).forEach(element => {//{className: "3", createTime: 20200213133333}
+        that.menuClass[element['className']]['quan'] = 0;
+        that.menuClass[element['className']]['quanPercent'] = 0;
+        that.menuClass[element['className']]['amount'] = 0;
+        that.menuClass[element['className']]['amountPercent'] = 0;
+      });
+      orderItem = Object.values(item).sort(function (one, two) {
+        return one['createTime'] - two['createTime'];
+      });
+    }).then(e => {
+      this.showList(orderItem[0]['className']);
     });
   }
 
-  changeDuringTime(period) {
-    console.log('resetTotal');
+  showList(className) {
+    console.log('showList');
+    this.className = className; //console.log(this.className);
     var that = this;
-    var DBaccounType = this.afDB.database.ref(this.userId + '/setting/accounType');
-    DBaccounType.once('value', function (snapshot) {
-      var item = snapshot.val();
-      that.income = 0;
-      that.expense = 0;
-      Object.keys(item).forEach(pay => {
-        that.accountIncome[pay]['total'] = 0;
-        that.accountExpense[pay]['total'] = 0;
-      });//console.log(that.accountIncome, that.accountExpense);
-    }).then(e => {
-      console.log('changeDuringTime');
-      this.period = period;
-      var today = moment();//.format('YYYY/MM/DD');
-      if (period == 'today') {
-        this.start = today.format('YYYY/MM/DD');
-        this.end = this.start;
-        this.duringTime(this.start);
-      } else if (period == 'thisMon') {
-        var daysInMonth = today.daysInMonth();
-        this.start = today.format('YYYY/MM/') + '01';
-        this.end = today.format('YYYY/MM/') + daysInMonth;
-        this.duringTime(today.format('YYYY/MM'));
-      } else if (period == 'thisYear') {
-        this.start = today.format('YYYY') + '/01/01';
-        this.end = today.format('YYYY') + '/12/31'
-        this.duringTime(today.format('YYYY'));
-      } else if (period == 'thisWeek') {
-        var startDayWeekday = today.weekday();
-        var startDay = moment().subtract(startDayWeekday, 'day');
-        this.start = startDay.format('YYYY/MM/DD');
-        this.end = startDay.add(6, 'day').format('YYYY/MM/DD');
-        this.calcDuringTime();
-      } else if (period == 'custom') {
-        this.datetimePicker();
+    var DBMenuList = this.afDB.database.ref(this.userId + '/menuList/' + this.className);
+    DBMenuList.once('value', function (snapshot) {
+      var item = snapshot.val(); console.log('menuList', item);
+      if (item) {
+        that.menuList = item;
+        Object.values(item).forEach(element => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
+          that.menuList[element['name']]['quan'] = 0;
+          that.menuList[element['name']]['quanPercent'] = 0;
+          that.menuList[element['name']]['amount'] = 0;
+          that.menuList[element['name']]['amountPercent'] = 0;
+        });
+      } else {
+        that.menuList = false;
       }
-      console.log(period, this.start, this.end);
+    }).then(e => {
+      this.resetTotal(this.period);
     });
+  }
+  //=====================================================================================================
+
+  resetTotal(period) {
+    this.period = period;
+    console.log('resetTotal');
+    if (this.analysisType == 'sale') {
+      var that = this;
+      var DBaccounType = this.afDB.database.ref(this.userId + '/setting/accounType');
+      DBaccounType.once('value', function (snapshot) {
+        var item = snapshot.val();
+        that.income = 0;
+        that.expense = 0;
+        Object.keys(item).forEach(pay => {
+          that.accountIncome[pay]['total'] = 0;
+          that.accountExpense[pay]['total'] = 0;
+        });//console.log(that.accountIncome, that.accountExpense);
+      }).then(e => {
+        this.changeDuringTime();
+      });
+    } else {
+      this.quan = 0;
+      this.amount = 0;
+      var that = this;
+      var DBMenuClass = this.afDB.database.ref(this.userId + '/menuClass');
+      DBMenuClass.once('value', function (snapshot) {
+        var item = snapshot.val(); //console.log(item);
+        Object.values(item).forEach(className => {//{className: "3", createTime: 20200213133333}
+          that.menuClass[className['className']]['quan'] = 0;
+          that.menuClass[className['className']]['quanPercent'] = 0;
+          that.menuClass[className['className']]['amount'] = 0;
+          that.menuClass[className['className']]['amountPercent'] = 0;
+        });
+      }).then(e => {
+        var DBMenuList = this.afDB.database.ref(this.userId + '/menuList/' + this.className);
+        DBMenuList.once('value', function (snapshot) {
+          var item = snapshot.val(); //console.log(item);
+          if (item) {
+            Object.values(item).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
+              that.menuList[itemName['name']]['quan'] = 0;
+              that.menuList[itemName['name']]['quanPercent'] = 0;
+              that.menuList[itemName['name']]['amount'] = 0;
+              that.menuList[itemName['name']]['amountPercent'] = 0;
+            });
+          }
+        }).then(e => {
+          this.changeDuringTime();
+        });
+      });
+    }
+  }
+
+  changeDuringTime() {
+    console.log('changeDuringTime');
+    var today = moment();//.format('YYYY/MM/DD');
+    if (this.period == 'today') {
+      this.start = today.format('YYYY/MM/DD');
+      this.end = this.start;
+      this.duringTime(this.start);
+    } else if (this.period == 'thisMon') {
+      var daysInMonth = today.daysInMonth();
+      this.start = today.format('YYYY/MM/') + '01';
+      this.end = today.format('YYYY/MM/') + daysInMonth;
+      this.duringTime(today.format('YYYY/MM'));
+    } else if (this.period == 'thisYear') {
+      this.start = today.format('YYYY') + '/01/01';
+      this.end = today.format('YYYY') + '/12/31'
+      this.duringTime(today.format('YYYY'));
+    } else if (this.period == 'thisWeek') {
+      var startDayWeekday = today.weekday();
+      var startDay = moment().subtract(startDayWeekday, 'day');
+      this.start = startDay.format('YYYY/MM/DD');
+      this.end = startDay.add(6, 'day').format('YYYY/MM/DD');
+      this.calcDuringTime();
+    } else if (this.period == 'custom') {
+      this.datetimePicker();
+    }
+    console.log(this.period, this.start, this.end);
+  }
+
+  duringTime(date) {//console.log(date);
+    var orderList;
+    this.afDB.database.ref(this.userId + '/orderList/' + date)
+      .once('value', function (snapshot) {
+        orderList = snapshot.val();
+      }).then(e => {
+        if (orderList) {
+          if (this.period == 'thisYear') {
+            Object.values(orderList).forEach(item => {
+              Object.values(item).forEach(item => {
+                this.calcOrderTotal(item);
+              });
+            });
+          } else if (this.period == 'thisMon') {
+            Object.values(orderList).forEach(item => {
+              this.calcOrderTotal(item);
+            });
+          } else if (this.period == 'today') {
+            this.calcOrderTotal(orderList);
+          } else if (this.period == 'thisWeek') {
+            this.calcOrderTotal(orderList);
+          } else {
+            this.calcOrderTotal(orderList);
+          }
+        } else { }
+      });
+    if (this.analysisType == 'sale') {
+      var report;
+      this.afDB.database.ref(this.userId + '/report/record/' + date)
+        .once('value', function (snapshot) {
+          report = snapshot.val();
+        }).then(e => {
+          if (report) {
+            if (this.period == 'thisYear') {
+              Object.values(report).forEach(item => {
+                Object.values(item).forEach(item => {
+                  this.calcReportTotal(item);
+                });
+              });
+            } else if (this.period == 'thisMon') {
+              Object.values(report).forEach(item => {
+                this.calcReportTotal(item);
+              });
+            } else if (this.period == 'today') {
+              this.calcReportTotal(report);
+            } else if (this.period == 'thisWeek') {
+              this.calcReportTotal(report);
+            } else {
+              this.calcReportTotal(report);
+            }
+          } else { }
+        });
+    } else { }
+  }
+
+  calcOrderTotal(date) {
+    if (this.analysisType == 'sale') {
+      Object.values(date).forEach(id => {
+        var other = id['other'];// console.log('orderList', other);
+        if (other['status'] == 'complete' || other['status'] == 'prepare') {
+          this.income += other['subtotal']; //console.log(this.income);
+          this.accountIncome[other['payment']]['total'] += other['subtotal'];
+          //console.log(this.accountIncome);
+        }
+      });
+    } else {
+      Object.values(date).forEach(id => {//console.log('orderList_itemId', id['itemId']);
+        if (id['other']['status'] == 'complete') {//console.log(Object.values(itemId));
+          Object.values(id['itemId']).forEach(key => {//console.log(key);
+            this.quan += key['quan'];
+            this.amount += key['quan'] * key['price'];
+            this.menuClass[key['className']]['quan'] += key['quan'];
+            this.menuClass[key['className']]['amount'] += key['quan'] * key['price'];
+            if (this.className == key['className']) {
+              this.menuList[key['itemName']]['quan'] += key['quan'];
+              this.menuList[key['itemName']]['amount'] += key['quan'] * key['price'];
+            }
+          });//console.log(this.amount, this.quan);
+        }
+      });
+    }
+  }
+
+  calcReportTotal(date) {
+    //console.log(date);
+    var report = {};
+    this.afDB.database.ref(this.userId + '/setting/accountList')
+      .once('value', function (snapshot) {
+        var item = snapshot.val(); if (item) {//console.log(item);
+          Object.values(item).forEach(item => {
+            Object.values(item).forEach(item => {
+              report[item['account']] = item['accounType'];//{信用卡: "刷卡", 未收: "未收", 店長: "現金",收銀台: "現金",linePay: "線上", 街口: "線上", 台新: "轉帳"}
+            });
+          });
+        }
+      }).then(e => {
+        Object.values(date).forEach(id => {
+          //console.log(id);
+          var amount = parseInt(id['amount']);
+          if (id['categoryType'] == 'expense') {
+            this.expense += amount; //console.log(this.expense);
+            this.accountExpense[report[id['account']]]['total'] += amount;
+            //console.log('expense', this.accountExpense);
+          } else {
+            this.income += amount; //console.log(this.income);
+            this.accountIncome[report[id['account']]]['total'] += amount;
+            //console.log('income', this.accountIncome);
+          }
+        });
+      });
   }
 
   calcDuringTime() {
@@ -153,7 +356,6 @@ export class AnalysisPage implements OnInit {
     var endMon = this.end.substring(5, 7);
     var endDay = this.end.substring(8);
     if (startYear == endYear) {
-
       if (startMon == endMon) {
         if (startDay == endDay) {
           //2020/03/30-2020/03/30
@@ -184,59 +386,22 @@ export class AnalysisPage implements OnInit {
       this.calcDay(1, endDay, endYear, endMon);
     }
   }
+  calcDay(s, e, y, m) {
+    for (var i = parseInt(s); i <= e; i++) {
+      if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
+      this.duringTime(y + '/' + m + '/' + d);
+    }
+  }
 
-  duringTime(date) {
-    //console.log(date);
-    var orderList;
-    this.afDB.database.ref(this.userId + '/orderList/' + date)
-      .once('value', function (snapshot) {
-        orderList = snapshot.val();
-      }).then(e => {
-        if (orderList) {
-          if (this.period == 'thisYear') {
-            Object.values(orderList).forEach(item => {
-              Object.values(item).forEach(item => {
-                this.calcOrderTotal(item);
-              });
-            });
-          } else if (this.period == 'thisMon') {
-            Object.values(orderList).forEach(item => {
-              this.calcOrderTotal(item);
-            });
-          } else if (this.period == 'today') {
-            this.calcOrderTotal(orderList);
-          } else if (this.period == 'thisWeek') {
-            this.calcOrderTotal(orderList);
-          } else {
-            this.calcOrderTotal(orderList);
-          }
-        } else { }
-      });
-    var report;
-    this.afDB.database.ref(this.userId + '/report/record/' + date)
-      .once('value', function (snapshot) {
-        report = snapshot.val();
-      }).then(e => {
-        if (report) {
-          if (this.period == 'thisYear') {
-            Object.values(report).forEach(item => {
-              Object.values(item).forEach(item => {
-                this.calcReportTotal(item);
-              });
-            });
-          } else if (this.period == 'thisMon') {
-            Object.values(report).forEach(item => {
-              this.calcReportTotal(item);
-            });
-          } else if (this.period == 'today') {
-            this.calcReportTotal(report);
-          } else if (this.period == 'thisWeek') {
-            this.calcReportTotal(report);
-          } else {
-            this.calcReportTotal(report);
-          }
-        } else { }
-      });
+  calcMonth(s, e, y) {
+    for (var j = (parseInt(s)); j <= parseInt(e); j++) {
+      if (j <= 9) { var jMonth = '0' + j.toString(); } else { var jMonth = j.toString(); }
+      var jdaysInMonth = moment(y + '-' + jMonth, "YYYY-MM").daysInMonth();
+      for (var i = 1; i <= jdaysInMonth; i++) {
+        if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
+        this.duringTime(y + '/' + jMonth + '/' + d);
+      }
+    }
   }
 
   async datetimePicker() {
@@ -285,69 +450,23 @@ export class AnalysisPage implements OnInit {
     });
     picker.onDidDismiss();
     await picker.present();
-
   }
 
   goToReport() {
     this.router.navigateByUrl('/tabs/(report:report)');
   }
-
-  calcDay(s, e, y, m) {
-    for (var i = parseInt(s); i <= e; i++) {
-      if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
-      this.duringTime(y + '/' + m + '/' + d);
+  goBack() {
+    this.navCtrl.goBack();
+    //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
+  }
+  changeType(type) {
+    this.analysisType = type;
+    console.log(type);
+    if (this.analysisType == 'sale') {
+      this.resetAccount();
+    } else {
+      this.resetMenuClass();
     }
-  }
-
-  calcMonth(s, e, y) {
-    for (var j = (parseInt(s)); j <= parseInt(e); j++) {
-      if (j <= 9) { var jMonth = '0' + j.toString(); } else { var jMonth = j.toString(); }
-      var jdaysInMonth = moment(y + '-' + jMonth, "YYYY-MM").daysInMonth();
-      for (var i = 1; i <= jdaysInMonth; i++) {
-        if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
-        this.duringTime(y + '/' + jMonth + '/' + d);
-      }
-    }
-  }
-
-  calcOrderTotal(date) {
-    Object.values(date).forEach(id => {
-      var other = id['other'];// console.log('orderList', other);
-      if (other['status'] == 'complete' || other['status'] == 'prepare') {
-        this.income += other['subtotal']; //console.log(this.income);
-        this.accountIncome[other['payment']]['total'] += other['subtotal'];
-        //console.log(this.accountIncome);
-      }
-    });
-  }
-
-  calcReportTotal(date) {
-    //console.log(date);
-    var report = {};
-    this.afDB.database.ref(this.userId + '/setting/accountList')
-      .once('value', function (snapshot) {
-        var item = snapshot.val(); if (item) {//console.log(item);
-          Object.values(item).forEach(item => {
-            Object.values(item).forEach(item => {
-              report[item['account']] = item['accounType'];//{信用卡: "刷卡", 未收: "未收", 店長: "現金",收銀台: "現金",linePay: "線上", 街口: "線上", 台新: "轉帳"}
-            });
-          });
-        }
-      }).then(e => {
-        Object.values(date).forEach(id => {
-          //console.log(id);
-          var amount = parseInt(id['amount']);
-          if (id['categoryType'] == 'expense') {
-            this.expense += amount; //console.log(this.expense);
-            this.accountExpense[report[id['account']]]['total'] += amount;
-            //console.log('expense', this.accountExpense);
-          } else {
-            this.income += amount; //console.log(this.income);
-            this.accountIncome[report[id['account']]]['total'] += amount;
-            //console.log('income', this.accountIncome);
-          }
-        });
-      });
   }
 
 }

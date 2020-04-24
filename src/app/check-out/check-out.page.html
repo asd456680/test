@@ -15,7 +15,7 @@
         </div>
       </ion-item>
     </div>
-    </div>
+  </div>
 </ion-header>
 
 <ion-content>
@@ -134,7 +134,7 @@
         <div class="labelStart">{{ i+1 }}. {{item.itemName}}
           <div>({{item.specName}})</div>
         </div>
-        <div class="labelMiddle">x {{item.amount}}</div>
+        <div class="labelMiddle">x {{item.quan}}</div>
         <div class="labelEnd"> ${{item.price}} </div>
       </ion-item>
     </div>
@@ -365,8 +365,8 @@
     </div>
   </div>
   <ng-template #sendButton>
-    <ion-button expand="full" (click)='sendOutAnOrder()'>
-      <ion-label id="sendButton">確認付款</ion-label>
+    <ion-button expand="full" color="success" (click)='sendOutAnOrder()'>
+     確認付款
     </ion-button>
   </ng-template>
 

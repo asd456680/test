@@ -6,20 +6,38 @@
 	border: 0.5px solid #d7d8da;
 }
 //  <div class="graybg1px"></div>
-
-.fieldRed {
-	color: #f04141;
-}
-
 .greenButton {
 	--background: #32CD32;
 	--background-activated: #32CD32;
 }
-
 .greenIcon {
 	color: #32CD32;
 }
-
+//====================三均等====================
+.equalParts > ion-item{
+	//--border-style: none;
+	//--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+}
+.labelStart{ 
+    width:25vw;
+	//background:yellow;
+}
+.labelMiddle{
+    width:50vw;
+	text-align:right;
+	//background:skyblue;
+}
+.labelEnd{
+    width:25vw;
+    text-align:right;
+	//background:salmon;
+}
+.labelMiddle>ion-label{
+	margin-right:0px;
+}
 
 
 //----------------header-------------------
@@ -41,7 +59,6 @@
 	//background: skyblue;
 }
 #title > .labelMiddle > ion-label {
-	padding: 0px;
 	width: 60vw;
 	font-size: 18px;
 	font-weight: bold;
@@ -63,36 +80,7 @@
 #header{
 	background: #32CD32;
 }
-//====================三均等====================
 
-.equalParts > ion-item > div {
-	display: inline-block;
-	margin: 0px;
-}
-
-.labelStart {
-	width: 65vw;
-	margin-right: 1vw;
-	//background: yellow;
-}
-
-.labelMiddle {
-	width: 15vw;
-	text-align: right;
-	//background: skyblue;
-}
-
-.labelEnd {
-	width: 20vw;
-	text-align: right;
-	margin-right: 1vw;
-	padding-right: 1vw;
-	//background: salmon;
-}
-
-.equalParts > ion-item > div > ion-label > ion-label {
-	display: inline-block;
-}
 //===============mealStyle====================
 #mealStyle {
 }
@@ -139,22 +127,31 @@
 	width: 10vw;
 }
 //==================itemDetail==================
+
 #subtitle {
 	padding-top: 5px;
 	--min-height: 10px;
 	--border-style: none;
 }
-
+#itemDetail>.labelStart{
+	width: 65vw;
+}
+#itemDetail>.labelStart>div {
+	display: inline-block;
+	font-size: 12px;
+	color: #444444;
+}
+#itemDetail>.labelMiddle{
+	width: 15vw;
+}
+#itemDetail>.labelEnd{
+	width: 20vw;
+}
 ion-checkbox {
 	margin-right: 3px;
 	display: inline-block;
 }
 
-#itemDetail>.labelStart>div {
-	display: inline-block;
-	font-size: 8px;
-	color: #444444;
-}
 //====================fee====================
 #fee>.labelStart {
 	width: 55vw;
@@ -262,7 +259,7 @@ ion-card > ion-toolbar {
 }
 #electronicNumber{
 	display: inline-block;
-	//border: 1px solid black;
+	vertical-align: middle;
 }
 #electronicNumber>ion-input{
 	margin-left: 2vw;
@@ -279,20 +276,19 @@ ion-card > ion-toolbar {
 	--min-height: 1px;
 }
 .select{
-	--background: #32CD32;
 	--border-color:#32CD32;
+	--background: #32CD32;
 	--background-activated:#32CD32;
 	--color: #FFFFFF;
 	--color-activated: #FFFFFF;
 }
-
 .cancel{
+	--border-color:#32CD32;
 	--background: #FFFFFF;
 	--background-activated: #FFFFFF;
-	--border-color:#32CD32;
 	--color: #32CD32;
+	--color-activated: #32CD32;	
 }
-
 .openInvote {
 }
 
@@ -383,7 +379,7 @@ ion-footer >ion-button{
 	position: Relative;
 }
 
-#amount>div {
+#quan>div {
 	display: inline-block;
 }
 

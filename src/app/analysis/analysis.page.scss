@@ -17,81 +17,77 @@
 	color:#ffd306;
 }
 
-
 //====================三均等====================
 .equalParts > ion-item{
-	--border-style: none;
-    --min-height: 1px;
-    padding: 0px;
-	--padding-start:0px;
-	font-size: 14px;
+	//--border-style: none;
+	//--min-height: 1px;
 }
 .equalParts > ion-item > div{
     display: inline-block;
-    margin: 0px;  
 }
-.labelStart{   
-    width:30vw;
-	margin-right:1vw; 
+.labelStart{ 
+    width:25vw;
 	//background:yellow;
 }
-.labelMiddle{ 
-    width:40vw;
-	text-align:center;
+.labelMiddle{
+    width:50vw;
 	//background:skyblue;
 }
-.labelEnd{ 
-    width:30vw;
+.labelEnd{
+    width:25vw;
     text-align:right;
-	margin-right:1vw; 
-	padding-right:1vw; 
 	//background:salmon;
 }
-.equalParts > ion-item > div > ion-label > ion-label{
-	display:inline-block;
+.labelMiddle>ion-label{
+	margin-right:0px;
 }
-//=============================================
-
 //----------------header-------------------
-#title{
-    padding-left:0px;
-    --padding-start:0px;
-    padding-right:0px;
-    padding-top:14px;
+#title {
 	--border-style: none;
+	--padding-start: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+	padding-top: 10px;
 }
 #title > .labelStart {
-	width: 35vw;
+	width: 30vw;
 	//background: yellow;
 }
 #title > .labelMiddle {
-	width: 30vw;
+	width: 40vw;    
 	text-align: center;
 	//background: skyblue;
 }
-#title > .labelMiddle > ion-label {
-    --padding-end:0px;
-	font-size: 18px;
-	font-weight: bold;
-	text-align: center;
-}
 #title > .labelEnd {
-	width: 35vw;
+	width: 30vw;
 	//background: salmon;
 }
-#title > div > ion-button {
-	color: black;
+#title > .labelStart > ion-button {
 	font-size: 16px;
-	width: 20vw;
+}
+#title > .labelMiddle > ion-button{
+    font-weight: bold;
+	font-size: 18px;
 }
 #header{
 	background: #ffd306;
 }
 
 //=============================================
+.select{
+	--background: white;
+	--background-activated:white;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancel{
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
+}
 
-
-//
+//=============================================
 #duringTime>div{
 	display: inline-block;
     text-align: center;
@@ -100,7 +96,6 @@
     padding-top: 2vw;
     padding-bottom: 2vw;
 }
-
 .selectPeriod{
 	background: white;
     border-top-left-radius: 10px;
@@ -109,4 +104,78 @@
 .cancelPeriod{
 
 }
-//=============================================
+//================================================
+#menu{
+	width: 100%;
+	height: 100%;
+	display: inline-block;
+}
+//=======================listClass=========================
+#listClass {
+	display: inline-block;
+	width: 25vw;
+	height: 88vh;
+	overflow: scroll;
+	overflow-x: hidden;
+	background: #F5F5F5;
+}
+#listClass > .listItem{
+	--border-style:none;
+	--background-activated:white;
+	--inner-padding-end:0px;	
+	--padding-start:0px;
+	padding-top: 3vh;
+	padding-bottom: 3vh;
+	text-align: center;
+}
+#listClass > .listItem > div{
+	text-align: center;
+	width:100%;
+}
+.selectClass {
+	background: white;
+	color:#ffd306;
+	font-weight:bold;
+}
+.cancelClass {
+	color: gray;
+}
+//=======================listProd=========================
+#listProd {
+	display: inline-block;
+	width: 75vw;
+	height: 88vh;
+	overflow: scroll;
+	overflow-x: hidden;	
+}
+#listProd >.listItem{
+	--border-style:none;
+	margin-top: 2vh;
+	margin-bottom: 2vh;
+	height:23vw;
+}
+#listProd >.listItem>ion-label{
+	text-align: left;
+	margin:0px;
+}
+//================================================
+#noMenu{
+	text-align: center;
+	font-size: 20px;
+}
+#prodImg{
+	width:20vw;
+	height:20vw;
+	margin-right: 2vw;
+}
+#itemName{
+	font-size: 20px;//font-weight: bold;
+}
+#quan{
+	font-size: 14px;
+}
+#percent{
+	display: inline-block;
+	font-size: 12px;
+}
+//========================================================

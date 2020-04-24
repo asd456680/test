@@ -3,12 +3,13 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" color="dark" (click)="goToReport()">
+          <ion-button fill="clear" color="dark" (click)="goBack()">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
-        <div class="labelMiddle">
-          <ion-label>營業分析</ion-label>
+        <div class="labelMiddle" id="analysisType">
+          <ion-button [ngClass]="analysisType=='sale' ?'select' :'cancel'" (click)="changeType('sale')">營業</ion-button>
+          <ion-button [ngClass]="analysisType=='product' ?'select' :'cancel'" (click)="changeType('product')">產品</ion-button>
         </div>
         <div class="labelEnd">
           <div>{{start}}</div>
@@ -17,25 +18,21 @@
       </ion-item>
     </div>
     <div id="duringTime">
-      <div (click)="changeDuringTime('today')" [ngClass]="period=='today' ?'selectPeriod' :'cancelPeriod'">本日</div>
-      <div (click)="changeDuringTime('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
-      <div (click)="changeDuringTime('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
-      <div (click)="changeDuringTime('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div>
-      <div (click)="changeDuringTime('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">自訂</div>
+      <div (click)="resetTotal('today')" [ngClass]="period=='today' ?'selectPeriod' :'cancelPeriod'">本日</div>
+      <div (click)="resetTotal('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
+      <div (click)="resetTotal('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
+      <div (click)="resetTotal('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div>
+      <div (click)="resetTotal('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">自訂</div>
     </div>
   </div>
-
-
-
 </ion-header>
 
 
 
-<ion-content>
+<ion-content *ngIf="analysisType=='sale'; else product;">
   <!-->
   <div *ngIf="start; else noData">
     </!-->
-
     <ion-item-divider>
       <ion-label color="dark">收入 {{income}}</ion-label>
     </ion-item-divider>
@@ -94,6 +91,62 @@
 
   </!-->
 </ion-content>
+
+<ng-template #product>
+  <ion-content scrollY="false">
+    <div id="menu">
+      <ion-list id='listClass' *ngIf="menuClass">
+        <ion-item class="listItem">
+          <div>
+            <div>{{quan}}件
+              <div id="percent">{{quanPercent}}%</div>
+            </div>
+            <div>${{amount}}
+              <div id="percent">{{amountPercent}}%</div>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item *ngFor="let classItem of orderByTime(menuClass)" (click)="showList(classItem.className)" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
+          button detail="false">
+          <div>
+            <div>{{classItem.className}}</div>
+            <div id="quan">{{classItem.quan}}件
+              <div id="percent">{{percent(classItem.quan,quan)}}%</div>
+            </div>
+            <div id="quan">${{classItem.amount}}
+              <div id="percent">{{percent(classItem.amount,amount)}}%</div>
+            </div>
+          </div>
+        </ion-item>
+      </ion-list>
+      <ion-list id='listProd' *ngIf="menuList; else noMenuList;">
+        <ion-item class="listItem" *ngFor="let item of orderByTime(menuList)" button detail="false">
+          <ion-thumbnail id="prodImg">
+            <img src="assets/images/breakfast.jpg">
+          </ion-thumbnail>
+          <ion-label>
+            <!-->[ngClass]="item.deleted ?'':'deletedItem'"</!-->
+            <div id="itemName">{{item.name}}</div>
+            <div id="quan">{{item.quan}}件
+              <div id="percent">{{percent(item.quan,menuClass[className]['quan'])}}%</div>
+            </div>
+            <div id="quan">${{item.amount}}
+              <div id="percent">{{percent(item.amount,menuClass[className]['amount'])}}%</div>
+            </div>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+      <ng-template #noMenuList>
+        <ion-list id='listProd'>
+          <div class="listItem">
+            <ion-label id="noMenu">此類別無產品</ion-label>
+          </div>
+        </ion-list>
+      </ng-template>
+    </div>
+  </ion-content>
+</ng-template>
+
 
 <ion-footer>
 

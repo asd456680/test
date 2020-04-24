@@ -17,7 +17,7 @@
         <div class="labelEnd">
           <ion-label>
             <ion-icon name="ios-stats" (tap)="goToAnalysis()"></ion-icon>
-            <ion-icon name="ios-list"></ion-icon>
+           <!--> <ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon></!-->
           </ion-label>
         </div>
       </ion-item>
@@ -69,8 +69,10 @@
         <div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)">
           </!-->
           <div *ngFor="let id of showOrder | async">
-            <ion-item button (click)="goToOrderDetail(id)" *ngIf="id.other.status=='complete'">
-              <ion-label>#{{id.other.numberPlate}} {{id.other.mealStyle}}</ion-label>
+            <ion-item button (click)="goToOrderDetail(id)" *ngIf="id.other.status!='cancel'">
+              <ion-label>#{{id.other.numberPlate}} {{id.other.mealStyle}}
+                <div id="remark">已完成</div>
+              </ion-label>
               <ion-note slot="end" color="dark">+ {{id.other.subtotal}}
                 <div id="account">{{id.other.payment}}</div>
               </ion-note>

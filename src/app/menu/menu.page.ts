@@ -12,8 +12,6 @@ import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 import { ActionSheetController } from '@ionic/angular';
 
-
-
 //import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
 
@@ -60,7 +58,7 @@ export class MenuPage implements OnInit {
   addToCart;
   itemSpecNameList;
   itemSpeClassList;
-  amount = 1;
+  quan = 1;
   bag = [];
 
   //==========================
@@ -128,7 +126,7 @@ export class MenuPage implements OnInit {
     } else {
       if (this.cart) {
         this.cart = false;
-        this.amount = 1;
+        this.quan = 1;
         console.log('關掉cart');
       } else {
         if (this.cart_length == 0) {
@@ -145,7 +143,7 @@ export class MenuPage implements OnInit {
     if (itemName) {
       if (this.addToCart) {
         this.itemName = '';
-        this.amount = 1;
+        this.quan = 1;
         this.addToCart = false;
         console.log('關掉addTo');
       } else {
@@ -156,7 +154,7 @@ export class MenuPage implements OnInit {
       }
     } else {
       this.addToCart = false;
-      this.amount = 1;
+      this.quan = 1;
     }
   }
 
@@ -202,73 +200,73 @@ export class MenuPage implements OnInit {
         cartPrice += parseInt(this.bag[bagItem].price);
       });//console.log(cartSpec);
       var name_spec = this.itemName + '_' + cartSpec;
-      var cartAmount = 0;
-      var getCartAmount = this.afDB.database.ref(this.userId + '/cart/' + this.storeId + '/itemId/' + name_spec);
-      getCartAmount.once('value', function (snapshot) {
+      var cartQuan = 0;
+      var getCartQuan = this.afDB.database.ref(this.userId + '/cart/' + this.storeId + '/itemId/' + name_spec);
+      getCartQuan.once('value', function (snapshot) {
         var item = snapshot.val(); console.log(item, Boolean(item));
-        if (item) { cartAmount = item['amount']; } else { cartAmount = 0; }//console.log('cartAmount', item);
+        if (item) { cartQuan = item['quan']; } else { cartQuan = 0; }//console.log('cartQuan', item);
       }).then(v => { });
-      this.sentToCart(name_spec, cartSpec, cartPrice, cartAmount);
+      this.sentToCart(name_spec, cartSpec, cartPrice, cartQuan);
     } else {
       this.presentToast('請選擇規格', 'middle');
     }
-    //console.log(name_spec, cartSpec, cartPrice, cartAmount);
+    //console.log(name_spec, cartSpec, cartPrice, cartQuan);
   }
 
-  sentToCart(name_spec, cartSpec, cartPrice, cartAmount) {
-    var amount: number = parseInt(cartAmount) + this.amount;
+  sentToCart(name_spec, cartSpec, cartPrice, cartQuan) {
+    var quan: number = parseInt(cartQuan) + this.quan;
     var cartDetail = {
       'itemName': this.itemName,
       'className': this.className,
       'specName': cartSpec,
       'price': parseInt(cartPrice),
-      'amount': amount,
+      'quan': quan,
     };
     this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').set(name_spec, cartDetail)
       .then(v => {
         this.bag = [];
         this.addToCart = false;
-        this.amount = 1;
+        this.quan = 1;
       });
   }
 
-  addAmount() {
-    var amount = this.amount;
-    amount++;
-    this.amount = amount;
+  addQuan() {
+    var quan = this.quan;
+    quan++;
+    this.quan = quan;
   }
-  rmAmount() {
-    var amount = this.amount;
-    if (amount > 1) {
-      amount--;
+  rmQuan() {
+    var quan = this.quan;
+    if (quan > 1) {
+      quan--;
     } else {
       this.presentToast('只剩一個了！！！', 'middle');
     }
-    this.amount = amount;
+    this.quan = quan;
   }
-  cartAddAmount(item, amount) {
+  cartAddQuan(item, quan) {
     var DBcart_store = this.userId + '/cart/' + this.storeId;
     var spec = item['specName'];
-    amount++;
+    quan++;
     var itemId = '/itemId/' + item['itemName'] + '_' + spec;
-    this.afDB.list(DBcart_store + itemId).set('amount', amount);
-    var total = item['price'] * item['amount'];
+    this.afDB.list(DBcart_store + itemId).set('quan', quan);
+    var total = item['price'] * item['quan'];
     this.cartTotal = this.cartTotal + total;
-    console.log(item, amount);
+    console.log(item, quan);
   }
-  cartRmAmount(item, amount) {
+  cartRmQuan(item, quan) {
     var DBcart_store = this.userId + '/cart/' + this.storeId;
     var spec = item['specName'];
     var itemId = '/itemId/' + item['itemName'] + '_' + spec;
-    if (amount > 1) {
-      amount--;
-      this.afDB.list(DBcart_store + itemId).set('amount', amount);
+    if (quan > 1) {
+      quan--;
+      this.afDB.list(DBcart_store + itemId).set('quan', quan);
     } else {
       this.afDB.list(DBcart_store + itemId).remove();
     }
-    var total = item['price'] * item['amount'];
+    var total = item['price'] * item['quan'];
     this.cartTotal = this.cartTotal - total;
-    console.log(item, amount);
+    console.log(item, quan);
   }
 
   sumUpTotal() {
@@ -277,7 +275,7 @@ export class MenuPage implements OnInit {
       this.cartTotal = 0;
       itemId.forEach(itemId => {
         if (itemId['price'] > 0) {
-          cartTotal = itemId['price'] * itemId['amount'];
+          cartTotal = itemId['price'] * itemId['quan'];
         }
         this.cartTotal += cartTotal;
       });

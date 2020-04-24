@@ -65,12 +65,15 @@
 }
 #title > div > ion-button {
 	color: white;
-	font-size: 16px;
+    font-size: 16px;
+    --color-activated:white;
 	//width: 20vw;
 }
 #title > .labelEnd > ion-button {
-	color: #32CD32;
-	--background:white;
+	color:#32CD32;
+    --color-activated:#32CD32;
+    --background-activated:white;
+    --background:white;
 }
 #header{
 	background: #32CD32;

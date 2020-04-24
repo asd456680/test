@@ -12,7 +12,6 @@ const routes: Routes = [
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
-  { path: 'register', loadChildren: './register/register.module#RegisterPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
   { path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'addCustAddress/:key', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
@@ -23,7 +22,6 @@ const routes: Routes = [
   { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addNewExpense/:date/:key', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addBank', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
-//  { path: 'addBank/:key', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
   { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' }
 
 ];
