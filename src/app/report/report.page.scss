@@ -133,10 +133,10 @@
 
 //-------------------detail---------------------
 #statement{
-	font-size:10px;
+	--min-height:1px;
 	padding-top:1vw;
 	padding-bottom:1vw;
-	--min-height:1px;
+	font-size:10px;
 	color: #444444;
 	background: #F5F5F5;
 }

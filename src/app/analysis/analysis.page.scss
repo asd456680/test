@@ -72,21 +72,6 @@
 #header{
 	background: #ffd306;
 }
-
-//=============================================
-.select{
-	--background: white;
-	--background-activated:white;
-	--color:#222428;
-	--color-activated:#222428;
-}
-.cancel{
-	--background: #ffd306;;
-	--background-activated:#ffd306;
-	--color:#222428;
-	--color-activated:#222428;
-}
-
 //=============================================
 #duringTime>div{
 	display: inline-block;
@@ -103,6 +88,19 @@
 }
 .cancelPeriod{
 
+}
+//=============================================
+.select{
+	--background: white;
+	--background-activated:white;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancel{
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
 }
 //================================================
 #menu{
@@ -159,6 +157,9 @@
 	margin:0px;
 }
 //================================================
+ion-item-divider >ion-label{
+	font-weight: bold;
+}
 #noMenu{
 	text-align: center;
 	font-size: 20px;

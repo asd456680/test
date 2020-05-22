@@ -155,18 +155,29 @@
   </ion-button>
 </ion-card>
 
-<ion-footer *ngIf="(!cart) && (!addToCart)" (click)='presentCart()'>
-  <div id="toolbar">
-    <div id='footerLeft'>
-      <ion-label>
-        <ion-label *ngIf="cartTotal != 0">$ {{cartTotal}} </ion-label>
-      </ion-label>
+<ion-footer *ngIf="(!cart) && (!addToCart)">
+  <ion-fab id="cartIcon" vertical="bottom" horizontal="start" slot="fixed" (click)='presentCart()'>
+    <ion-fab-button class="greenButton">
+      <ion-icon name="ios-cart"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <ion-item id="footer" lines="none" *ngIf="cartTotal != 0;else cartNoData;">
+    <div id='footerLeft' (click)='presentCart()'>
+      <ion-label> $ {{cartTotal}} </ion-label>
     </div>
-    <div id="footerRight">
-      <ion-label>
-        <ion-icon name="ios-cart"></ion-icon>
-        <ion-label>購物車</ion-label>
-      </ion-label>
+    <div id="footerRight" (click)="goToCheckOut()">
+      <ion-label>去結算</ion-label>
     </div>
-  </div>
+  </ion-item>
+
+  <ng-template #cartNoData>
+    <ion-item id="footer" lines="none" (click)="presentToast('購物車沒有商品','middle')">
+      <div id='footerLeft'>
+        <ion-label> $ {{cartTotal}} </ion-label>
+      </div>
+      <div id="footerRight">
+        <ion-label>去結算</ion-label>
+      </div>
+    </ion-item>
+  </ng-template>
 </ion-footer>

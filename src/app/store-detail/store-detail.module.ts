@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -5,15 +6,12 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { IonicModule } from '@ionic/angular';
 
-import { AccountPage } from './account.page';
-
-import { NgxQRCodeModule } from 'ngx-qrcode2';
-
+import { StoreDetailPage } from './store-detail.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: AccountPage
+    component: StoreDetailPage
   }
 ];
 
@@ -22,10 +20,8 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     IonicModule,
-    RouterModule.forChild(routes),
-    NgxQRCodeModule
-
+    RouterModule.forChild(routes)
   ],
-  declarations: [AccountPage]
+  declarations: [StoreDetailPage]
 })
-export class AccountPageModule { }
+export class StoreDetailPageModule {}

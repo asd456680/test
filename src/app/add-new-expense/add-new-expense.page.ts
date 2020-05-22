@@ -53,7 +53,7 @@ export class AddNewExpensePage implements OnInit {
   key;
 
   //input
-  showAmount;
+  showAmount: number;
   showRemark = '';
 
 
@@ -87,16 +87,37 @@ export class AddNewExpensePage implements OnInit {
       this.pickerYear = parseInt(this.currDate['year']);
       this.key = this.route.snapshot.paramMap.get('key');
       if (this.key) {
-        this.updateEditPage();
         this.pageType = 'editPage';
+        this.updateEditPage();
+      } else { }
+      this.showBank();
+      this.changeType(this.categoryType);
+    });
+  }
+
+  changeType(type) {
+    this.categoryType = type;
+    if (type == 'transfer') {
+      var DBcategory = this.userId + '/report/category/expense';
+    } else {
+      var DBcategory = this.userId + '/report/category/' + this.categoryType;
+    }
+    this.categoryList = this.afDB.list(DBcategory).valueChanges();
+    var item;
+    this.afDB.database.ref(DBcategory).once('value', function (snapshot) {
+      item = snapshot.val(); //console.log(item);if (item) { } else { }
+    }).then(e => {
+      if (this.pageType == 'editPage') {
+
       } else {
-        this.showBank();
-        this.changeType(this.categoryType);
+        this.showCategory = Object.values(item)[0];
       }
+      console.log(this.showCategory);
     });
   }
 
   updateEditPage() {
+    console.log('updateEditPage');
     var item;
     var date = this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'];
     var DBRecordList = this.afDB.database.ref(this.userId + '/report/record/' + date + '/' + this.key);
@@ -104,23 +125,46 @@ export class AddNewExpensePage implements OnInit {
       item = snapshot.val(); console.log(item);
       if (item) { } else { }
     }).then(e => {
-      this.showAmount = item['amount'];
+      this.showAmount = parseInt(item['amount']);
       this.showAccount = item['account'];
-      this.showRemark = item['remark'];
       this.showCategory = item['category'];
       this.categoryType = item['categoryType'];
-      this.changeType(this.categoryType);
-
+      this.showRemark = item['remark'];
     });
   }
 
   showBank() {
+    console.log('showBank');
     var DBReportBank = this.afDB.list(this.userId + '/report/selectBank').valueChanges();
     DBReportBank.forEach(bank => {
       if (bank.length == 0) {
-        this.showAccount = false;
+        if (this.pageType == 'editPage') {
+          var item;
+          this.afDB.database.ref(this.userId + '/report/record/' + this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'] + '/' + this.key)
+            .once('value', function (snapshot) { item = snapshot.val(); })
+            .then(e => { this.showAccount = item['account']; });
+        } else {
+          this.showAccount = false;
+        }
       } else { this.showAccount = bank[0]; } //console.log(item, Boolean(item));
     });
+  }
+
+  async deleteExpense() {
+    const alert = await this.alertController.create({
+      header: '確定刪除此筆紀錄嗎？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            var DBReport_Record = this.userId + '/report/record/' + this.currDate['year'] + '/' + this.currDate['mon'] + '/' + this.currDate['day'] + '/' + this.key;
+            this.afDB.list(DBReport_Record).remove();
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   async deleteAccount(account) {
@@ -223,13 +267,12 @@ export class AddNewExpensePage implements OnInit {
     }
   }
 
-
   saveRecord() {
     var pickerDate = moment(this.pickerDate).format('YYYY/MM/DD');
     var DBReport_type = this.userId + '/report/record/' + pickerDate;
     var key = this.afDB.list(DBReport_type).push({
       categoryType: this.categoryType,
-      amount: parseInt(this.showAmount),
+      amount: this.showAmount,
       remark: this.showRemark,
       account: this.showAccount,
       category: this.showCategory,
@@ -246,11 +289,11 @@ export class AddNewExpensePage implements OnInit {
     var DBReport_type = this.userId + '/report/record/' + pickerDate;
     if (pickerDate == currDate) {
       this.afDB.list(DBReport_type).update(this.key, {
-        'categoryType': this.categoryType,
-        'amount': parseInt(this.showAmount),
-        'remark': this.showRemark,
-        'account': this.showAccount,
-        'category': this.showCategory
+        categoryType: this.categoryType,
+        amount: this.showAmount,
+        remark: this.showRemark,
+        account: this.showAccount,
+        category: this.showCategory
       }).then(e => {
         this.goToReport();
       });
@@ -261,19 +304,6 @@ export class AddNewExpensePage implements OnInit {
   }
 
 
-  changeType(type) {
-    this.categoryType = type;
-    var DBcategory = this.userId + '/report/category/' + this.categoryType;
-    this.categoryList = this.afDB.list(DBcategory).valueChanges();
-    var item;
-    this.afDB.database.ref(DBcategory).once('value', function (snapshot) {
-      item = snapshot.val(); //console.log(item);if (item) { } else { }
-    }).then(e => {
-      //this.categoryList = item;
-      this.showCategory = Object.values(item)[0];
-      console.log(this.showCategory);
-    });
-  }
 
   selectAccount(account) {
     this.showAccount = account;
@@ -283,7 +313,7 @@ export class AddNewExpensePage implements OnInit {
   }
   goToAddBank() {
     //  if (this.pageType == 'addPage') {
-    this.router.navigateByUrl('/addBank');
+    this.router.navigateByUrl('/addBank/' + this.categoryType + '/addNewExpense');
     //  } else {
     //  this.router.navigateByUrl('/addBank/' + this.key);
     // }
@@ -291,7 +321,6 @@ export class AddNewExpensePage implements OnInit {
 
   goToReport() {
     this.afDB.list(this.userId + '/report/selectBank').remove();
-    this.showAmount = '';
     this.router.navigateByUrl('/tabs/(report:report)');
   }
 

@@ -43,17 +43,13 @@ export class AddBankPage implements OnInit {
   storeId;
 
 
-  /*
-    pageType = 'addPage';
-    key;
-  */
-
   showAccount = '收銀台';
 
   accounType;
   accountList;
 
-
+  pageName;
+  categoryType;
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -63,7 +59,11 @@ export class AddBankPage implements OnInit {
       this.storeId = this.userId;
       this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       this.accountList = this.afDB.list(this.userId + '/setting/accountList', ref => ref.orderByChild('createTime')).valueChanges();
-      console.log('ngOnInit');
+      this.categoryType = this.route.snapshot.paramMap.get('categoryType');
+      this.pageName = this.route.snapshot.paramMap.get('pageName');
+      if (this.pageName == 'checkOut') {
+
+      } else { }
       /* this.key = this.route.snapshot.paramMap.get('key');
        if (this.key) {
          this.pageType = 'editPage';
@@ -71,6 +71,8 @@ export class AddBankPage implements OnInit {
          this.pageType = 'addPage';
        }*/
     });
+    console.log('ngOnInit');
+
   }
 
   selectBank() {
@@ -87,8 +89,8 @@ export class AddBankPage implements OnInit {
 
   async addAccounType() {
     const alert = await this.alertController.create({
-      header: '新增交易類別',
-      inputs: [{ name: 'account', type: 'text', placeholder: '' },],
+      header: '新增交易方式',
+      inputs: [{ name: 'account', type: 'text', placeholder: '銀行、預付、現金' }],
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
@@ -97,7 +99,7 @@ export class AddBankPage implements OnInit {
             var createTime = moment().format('YYYYMMDDHHmmss');
             var DBReport_AccounType = this.userId + '/setting/accounType/' + data.account;
             this.afDB.list(DBReport_AccounType).set("createTime", parseInt(createTime));
-            this.afDB.list(DBReport_AccounType).set("account", data.account);
+            this.afDB.list(DBReport_AccounType).set("accounType", data.account);
             console.log(data.account);
           }
         }
@@ -105,10 +107,10 @@ export class AddBankPage implements OnInit {
     });
     await alert.present();
   }
-  
+
   async editAccounType(oldAccounType) {
     const alert = await this.alertController.create({
-      header: '編輯交易類別',
+      header: '編輯交易方式',
       inputs: [{ name: 'accounType', value: oldAccounType, type: 'text' }],
       buttons: [
         {

@@ -19,11 +19,11 @@ import { NgxQRCodeModule } from 'ngx-qrcode2';
 
 
 @Component({
-  selector: 'app-account',
-  templateUrl: './account.page.html',
-  styleUrls: ['./account.page.scss'],
+  selector: 'app-store',
+  templateUrl: './store.page.html',
+  styleUrls: ['./store.page.scss'],
 })
-export class AccountPage implements OnInit {
+export class StorePage implements OnInit {
 
   title = 'app';
   elementType = 'url';
@@ -39,6 +39,16 @@ export class AccountPage implements OnInit {
   ngOnInit() {
 
   }
+
+
+  showData(type) {
+    console.log(type);
+
+    this.router.navigateByUrl('/storeDetail/'+type);
+
+  }
+
+
 
   goToMenu() {
     this.router.navigateByUrl('/tabs/(menu:menu)');

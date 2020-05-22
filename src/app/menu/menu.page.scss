@@ -117,6 +117,7 @@ ion-toggle{
 }
 #listProd >.listItem{
 	--border-style:none;
+	--inner-padding-end:0px;
 	margin-top: 2vh;
 	margin-bottom: 2vh;
 }
@@ -126,8 +127,8 @@ ion-toggle{
 }
 #listProd >.listItem>div{
 	height:100%;
-	width:13vw;
-	text-align: center;
+	width:20vw;
+	text-align: left;
 	padding-top: 8vw;
 	padding-bottom: 8vw;
 }
@@ -140,9 +141,12 @@ ion-toggle{
 }
 #addNewButton{
 	text-align: center;
+	margin-bottom: 3vh;
 }
+
 #addToCartIcon{
-	font-size: 35px;
+	//font-size: 35px;
+	font-size: 40px;
 	color:#32CD32;
 }
 #prodImg{
@@ -164,6 +168,8 @@ ion-card > ion-toolbar{
 #addToCart{
 	margin:0px;
 	height:75vh;
+	margin-left: 5vw;
+	margin-right: 5vw;
 }
 #addToTitle{	
 	--min-height:8vh;
@@ -263,41 +269,27 @@ ion-card > ion-toolbar{
 }
 //-------------------footer----------------------
 
-#toolbar{
-	height:6vh;
-	border-top:1px #F5F5F5 solid;
-}
-#toolbar > div {
-	display: inline-block;
-	height:6vh;
+#footer{
+	--padding-start:0px;
+	--inner-padding-end:0px;
 }
 #footerLeft {
-	position: absolute;
 	background: white;
 	width: 65vw;
 	text-align: center;
+	font-size:20px;	
 }
 #footerRight {
-	text-align: center;
-	margin-left: 65vw;
 	background: #32CD32;
 	color: white;
+	text-align: center;
 	width: 35vw;
-	padding-left:10px;
+	//padding-left:10px;
+	//margin-left: 65vw;
 }
-#footerLeft>ion-label >ion-label{
-	padding-left:16px;
-	margin: 0px;
-	font-size:20px;	
-	color: red;
+#cartIcon{
+	margin-left:3vw;
+	margin-bottom: -2vw;
 }
-#footerRight>ion-label >ion-icon {
-	font-size: 25px;	
-	position: absolute;
-}	
-#footerRight>ion-label >ion-label {
-	margin: 0px;
-	margin-left: 25px;
-	display: inline-block;
-}	
+
 //==============================================

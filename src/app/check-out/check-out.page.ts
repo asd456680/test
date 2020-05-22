@@ -56,7 +56,7 @@ export class CheckOutPage implements OnInit {
 
 
   serviceFeeChecked = false;
-  deliveryFeeChecked = true;
+  deliveryFeeChecked = false;
   serviceFee;
   deliveryFee;
 
@@ -72,6 +72,9 @@ export class CheckOutPage implements OnInit {
   tableClassList;
   nameList;
   tableUpdate = false;
+
+
+  accounType;
 
   //adults;
   //kids;
@@ -90,29 +93,28 @@ export class CheckOutPage implements OnInit {
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
       this.cartAddress = this.afDB.list(this.userId + '/cart/' + this.storeId).valueChanges();
+      this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       this.getCart();
-      this.getTable();//console.log(this.tableUpdate); 
+      this.getTable();
       if (this.tableUpdate) { this.getTable(); }
-      console.log('ngOnInit');
-      //this.showAccountList();
+      //this.showAccounType();
       this.updateDatetime();
     });
+    console.log('ngOnInit');
   }
   /*
-    showAccountList() {
+    showAccounType() {
       var item;
-      var accountList = this.afDB.database.ref(this.userId + '/report/accountList');
-      accountList.once('value', function (snapshot) {
-        item = snapshot.val(); console.log('showAccountList', item);
+      this.afDB.database.ref(this.userId + '/setting/accounType').once('value', function (snapshot) {
+        item = snapshot.val(); console.log('showAccounType', item);
       }).then(e => {
         if (item) {
-          this.accountList = item; console.log('accountList', item);
+          this.accounType = item; console.log('accounType', Object.keys(item));
         } else {
-          this.accountList = false;
+          this.accounType = false;
         }
       });
-    }
-  */
+    }*/
 
   async datetimePicker() {
     var now = moment();//.add(9, 'months');
@@ -145,7 +147,6 @@ export class CheckOutPage implements OnInit {
           var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
           var dateTime = this.dateFormat(nowDate);
           this.setDateTime(dateTime);
-          //this.ngOnInit();
         }
       }, {
         text: '確定', handler: data => {
@@ -340,43 +341,6 @@ export class CheckOutPage implements OnInit {
     this.mealStyle = mealStyle;
   }
 
-  checkAddress() {
-    console.log('serviceFeeChecked', this.serviceFeeChecked);
-    console.log('deliveryFeeChecked', this.deliveryFeeChecked);
-    this.getCart();
-    console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
-    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
-      this.checkField();
-    } else {
-      this.presentToast('請輸入客戶資訊', 'middle');
-    }
-  }
-
-  checkField() {
-    this.updateDatetime();
-    var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
-    if (this.mealStyle == '內用') {
-      if (this.table) {
-        this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
-        this.afDB.list(DBcart_store).set('table', this.table);
-        this.presentPayment();
-      } else {
-        this.presentToast('請輸入桌號', 'middle');
-      }
-    } else {
-      this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
-      this.presentPayment();
-      console.log('else', this.mealStyle);
-    }
-    /*else if (this.mealStyle == '排隊') {
-      if (this.adults) {
-        this.setMealStyle(this.mealStyle);
-        console.log(this.adults, this.kids);
-      } else {
-        this.presentToast('請輸入訂位人數');
-      }
-    } */
-  }
 
   presentTable() {
     if (this.tableCard) {
@@ -491,6 +455,40 @@ export class CheckOutPage implements OnInit {
     await alert.present();
   }
 
+
+  checkAddress() {
+    console.log('serviceFeeChecked', this.serviceFeeChecked);
+    console.log('deliveryFeeChecked', this.deliveryFeeChecked);
+    this.getCart();
+    console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
+    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
+      this.updateDatetime();
+      var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
+      if (this.mealStyle == '內用') {
+        if (this.table) {
+          this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
+          this.afDB.list(DBcart_store).set('table', this.table);
+          this.sendOutAnOrder();
+        } else {
+          this.presentToast('請輸入桌號', 'middle');
+        }
+      } else {
+        this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
+        this.sendOutAnOrder();
+        console.log('else', this.mealStyle);
+      }
+    /*else if (this.mealStyle == '排隊') {
+      if (this.adults) {
+        this.setMealStyle(this.mealStyle);
+        console.log(this.adults, this.kids);
+      } else {
+        this.presentToast('請輸入訂位人數');
+      }
+    } */    } else {
+      this.presentToast('請輸入客戶資訊', 'middle');
+    }
+  }
+
   async sendOutAnOrder() {
     this.getCart();
     var stores = this.cart;
@@ -507,7 +505,7 @@ export class CheckOutPage implements OnInit {
             stores['other']['subtotal'] = this.cartTotal;
             stores['other']['payment'] = this.payment;
             stores['other']['invote'] = this.invote;
-            stores['other']['status'] = 'newOrder';
+            stores['other']['status'] = '新訂單';
             if (stores['address']) { } else { stores['address'] = {}; }
             var key = this.afDB.list(DBorderList).push({
               address: stores['address'],
@@ -567,23 +565,13 @@ export class CheckOutPage implements OnInit {
     console.log('checkPayment');
   }
 
-  presentPayment() {
-    if (this.payCard) {
-      this.payCard = false;
-      console.log('關掉card');
-    } else {
-      this.payCard = true;
-      console.log('打開card');
-    }
-  }
-
   ionBackdropTap(e) {
     this.payCard = false;
   }
 
   addBank() {
     this.payCard = false;
-    this.router.navigateByUrl('/addBank');
+    this.router.navigateByUrl('/addBank/income/checkOut');
   }
 
   goToAddressList() {

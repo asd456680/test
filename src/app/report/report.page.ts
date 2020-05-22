@@ -124,7 +124,7 @@ export class ReportPage implements OnInit {
         order = snapshot.val(); //console.log('showOrder', order);
         if (order) {
           Object.values(order).forEach(item => {
-            if (item['other']['status'] == 'complete') {
+            if (item['other']['status'] == '已完成') {
               var amount = item['other']['subtotal'];
               income += amount;
             }
@@ -158,7 +158,7 @@ export class ReportPage implements OnInit {
     });
     this.showOrder.forEach(key => {
       key.forEach(item => {
-        if (item['other']['status'] == 'complete') {
+        if (item['other']['status'] == '已完成') {
           var amount = item['other']['subtotal'];
           income += amount;
         }
@@ -196,7 +196,7 @@ export class ReportPage implements OnInit {
        order = snapshot.val(); //console.log('showOrder', order);
        if (order) {
          Object.values(order).forEach(item => {
-           if (item['other']['status'] == 'complete') {
+           if (item['other']['status'] == '已完成') {
              var amount = item['other']['subtotal'];
              income += amount;
            }

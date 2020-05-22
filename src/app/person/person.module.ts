@@ -7,6 +7,9 @@ import { IonicModule } from '@ionic/angular';
 
 import { PersonPage } from './person.page';
 
+import { NgxQRCodeModule } from 'ngx-qrcode2';
+
+
 const routes: Routes = [
   {
     path: '',
@@ -19,8 +22,9 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     IonicModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
+    NgxQRCodeModule
   ],
   declarations: [PersonPage]
 })
-export class PersonPageModule {}
+export class PersonPageModule { }

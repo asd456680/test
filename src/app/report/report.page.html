@@ -17,7 +17,9 @@
         <div class="labelEnd">
           <ion-label>
             <ion-icon name="ios-stats" (tap)="goToAnalysis()"></ion-icon>
-           <!--> <ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon></!-->
+            <!-->
+            <ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon>
+            </!-->
           </ion-label>
         </div>
       </ion-item>
@@ -57,8 +59,13 @@
                 <div id="remark">{{id.remark}}</div>
               </ion-label>
               <ion-note slot="end" color="dark">
+                <!-->
                 <div *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>
                 <ng-template #categoryIncome>+ {{id.amount}}</ng-template>
+                </!-->
+                <div *ngIf="id.categoryType=='income'">+ {{id.amount}}</div>
+                <div *ngIf="id.categoryType=='expense'">- {{id.amount}}</div>
+                <div *ngIf="id.categoryType=='transfer'">代付 {{id.amount}}</div>
                 <div id="account">{{id.account}}</div>
               </ion-note>
             </ion-item>
@@ -71,7 +78,7 @@
           <div *ngFor="let id of showOrder | async">
             <ion-item button (click)="goToOrderDetail(id)" *ngIf="id.other.status!='cancel'">
               <ion-label>#{{id.other.numberPlate}} {{id.other.mealStyle}}
-                <div id="remark">已完成</div>
+                <div id="remark">{{id.other.status}}</div>
               </ion-label>
               <ion-note slot="end" color="dark">+ {{id.other.subtotal}}
                 <div id="account">{{id.other.payment}}</div>

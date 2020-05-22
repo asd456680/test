@@ -134,21 +134,28 @@ export class OrderDetailPage implements OnInit {
 
   checkOut() {
     var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key;
-    //console.log(Boolean(this.electronicNumber));
-    if (this.invote == 'papar' || this.electronicNumber) {
-      //  if (this.invote == 'electronic' && this.electronicNumber) { } else { this.electronicNumber = ''; }
+    if (this.invote == 'electronic') {
+      if (this.electronicNumber) {
+        this.afDB.list(DBorderList).update('other', {
+          payment: this.payment,
+          invote: this.invote,
+          electronicNumber: this.electronicNumber
+        }).then(e => {
+          this.presentPayment();
+          this.goBack();
+        });
+      } else {
+        this.presentToast('請輸入載具號碼', 'middle');
+      }
+    } else {
       this.afDB.list(DBorderList).update('other', {
         payment: this.payment,
         invote: this.invote,
-        electronicNumber: this.electronicNumber
       }).then(e => {
+        this.afDB.list(DBorderList + '/other/electronicNumber').remove();
         this.presentPayment();
         this.goBack();
       });
-    } else if (this.invote == 'electronic' && !this.electronicNumber) {
-      this.presentToast('請輸入載具號碼', 'middle');
-    }else{
-
     }
   }
 
@@ -161,10 +168,12 @@ export class OrderDetailPage implements OnInit {
   */
   checkPayment() {
     if (this.payment) { } else {
-      this.presentToast('請選擇付款方式','middle');
+      this.presentToast('請選擇付款方式', 'middle');
     }
     console.log('checkPayment');
   }
+
+
 
   async presentToast(message, position) {
     if (position) { } else { position = 'bottom'; }
@@ -178,10 +187,10 @@ export class OrderDetailPage implements OnInit {
 
   goBack() {
     this.navCtrl.goBack();
-  //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
+    //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   goToOrderList() {
-      this.router.navigateByUrl('/tabs/(orderList:orderList)');
+    this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
 

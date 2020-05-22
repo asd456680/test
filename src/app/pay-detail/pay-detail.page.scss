@@ -1,14 +1,21 @@
 
-
-.yellowButton{
---background:#ffd306;
---background-activated: #ffd306;
+//====================單獨=====================
+.graybg {
+	border: 2px solid #d7d8da;
 }
-
-.yellowIcon{
+//  <div class="graybg"></div>
+.graybg1px {
+	border: 0.5px solid #d7d8da;
+}
+//  <div class="graybg1px"></div>
+.yellowButton{
+	--background:#ffd306;
+	background:#ffd306;
+}
+.yellowColor{
+	--color:#ffd306;
 	color:#ffd306;
 }
-
 
 //====================三均等====================
 .equalParts > ion-item{
@@ -24,7 +31,6 @@
 }
 .labelMiddle{
     width:50vw;
-	text-align:right;
 	//background:skyblue;
 }
 .labelEnd{
@@ -44,28 +50,57 @@
 	padding-top: 10px;
 }
 #title > .labelStart {
-	width: 35vw;
+	width: 30vw;
 	//background: yellow;
 }
 #title > .labelMiddle {
-	width: 30vw;
+	width: 40vw;    
 	text-align: center;
 	//background: skyblue;
 }
-#title > .labelMiddle > ion-label {
-	font-size: 18px;
-	font-weight: bold;
-	text-align: center;
-}
 #title > .labelEnd {
-	width: 35vw;
+	width: 30vw;
 	//background: salmon;
 }
-#title > div > ion-button {
+#title > .labelStart > ion-button {
 	font-size: 16px;
+}
+#title > .labelMiddle > ion-button{
+    font-weight: bold;
+	font-size: 18px;
 }
 #header{
 	background: #ffd306;
+}
+//=============================================
+#duringTime>div{
+	display: inline-block;
+    text-align: center;
+	width: 20vw;
+    height: 8vw;
+    padding-top: 2vw;
+    padding-bottom: 2vw;
+}
+.selectPeriod{
+	background: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;	
+}
+.cancelPeriod{
+
+}
+//=============================================
+.select{
+	--background: white;
+	--background-activated:white;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancel{
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
 }
 //================================================
 #menu{
@@ -74,7 +109,6 @@
 	display: inline-block;
 }
 //=======================listClass=========================
-
 #listClass {
 	display: inline-block;
 	width: 25vw;
@@ -142,23 +176,25 @@
 	display: inline-block;
 	font-size: 12px;
 }
-//========================================================
-
-#duringTime>div{
-	display: inline-block;
-    text-align: center;
-	width: 20vw;
-    height: 8vw;
-    padding-top: 2vw;
-    padding-bottom: 2vw;
+//-------------------detail---------------------
+#statement{
+	font-size:10px;
+	padding-top:1vw;
+	padding-bottom:1vw;
+	--min-height:1px;
+	color: #444444;
+	background: #F5F5F5;
 }
-
-.selectPeriod{
-	background: white;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;	
+#statement>ion-label{
+	margin:0px;
 }
-.cancelPeriod{
-
+#remark{
+	//display: inline-block;
+	font-size:14px;
+	color: #444444;
 }
-//==============================================
+#account{
+	text-align: right;	
+	font-size:14px;
+	color: #444444;
+}

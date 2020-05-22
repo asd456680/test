@@ -2,36 +2,41 @@
   <div id="header">
     <div class="equalParts">
       <ion-item id="title">
-        <div class="labelStart">
+        <div class="labelStart"> </div>
+        <div class="labelMiddle">
+          <ion-button [ngClass]="categoryType=='expense' ?'select' :'cancel'" (click)="changeType('expense')">支出</ion-button>
+          <ion-button [ngClass]="categoryType=='income' ?'select' :'cancel'" (click)="changeType('income')">收入</ion-button>
+          <ion-button [ngClass]="categoryType=='transfer' ?'select' :'cancel'" (click)="changeType('transfer')">代付</ion-button>
         </div>
-        <div class="labelMiddle" *ngIf="pageType=='addPage'; else editPage;">
-          <ion-button id="categoryType" [ngClass]="categoryType=='expense' ?'select' :'cancel'" (click)="changeType('expense')">支出</ion-button>
-          <ion-button id="categoryType" [ngClass]="categoryType=='income' ?'select' :'cancel'" (click)="changeType('income')">收入</ion-button>
-          <!-->
-          <div [ngClass]="categoryType=='transfer' ?'select' :'cancel'" (tap)="changeType('transfer')">未付</div>
-          <!-->
-        </div>
-        <ng-template #editPage>
-          <div class="labelMiddle">
-            <div *ngIf="categoryType=='expense'">支出</div>
-            <div *ngIf="categoryType=='income'">收入</div>
-            <!-->
-            <div *ngIf="categoryType=='transfer'">未付</div>
-            <!-->
-          </div>
-        </ng-template>
         <div class="labelEnd" (tap)="goToReport()">
-          <ion-icon name="ios-close"></ion-icon>
+          <!-->
+          <ion-button fill="clear">
+            </!-->
+            <ion-icon name="ios-close"></ion-icon>
+            <!-->
+          </ion-button>
+          </!-->
         </div>
       </ion-item>
     </div>
   </div>
-
-
 </ion-header>
 
 
 <ion-content>
+  <!-->
+  <div class="equalParts">
+    <ion-item id="mealDetail">
+      <div class="labelStart">
+        <ion-label>帳本:</ion-label>
+      </div>
+      <div class="labelMiddle">本店</div>
+      <div class="labelEnd">
+        <ion-icon name="ios-add"></ion-icon>
+      </div>
+    </ion-item>
+  </div>
+  </!-->
   <div class="equalParts">
     <ion-item id="mealDetail">
       <div class="labelStart">
@@ -61,9 +66,9 @@
   <div class="equalParts">
     <ion-item id="mealDetail" (click)="goToAddBank()">
       <div class="labelStart">
-        <ion-label>帳戶:</ion-label>
+        <ion-label>付款:</ion-label>
       </div>
-      <div class="labelMiddle" *ngIf="showAccount; else noAccount;">{{showAccount}} </div>
+      <div class="labelMiddle" *ngIf="showAccount; else noAccount;">{{showAccount}}</div>
       <ng-template #noAccount>
         <div class="labelMiddle"> 請選擇帳戶 </div>
       </ng-template>
@@ -72,33 +77,33 @@
       </div>
     </ion-item>
   </div>
+
   <div class="graybg"></div>
-
-  <!-->
-  <div id="category" *ngIf="categoryList">
-    <div *ngFor="let category of objectValues(categoryList)" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
-      </!-->
-      <div id="category">
-        <div *ngFor="let category of categoryList | async" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
-          (tap)="selectCategory(category)" (press)="editCategory(category)">{{category}}
-        </div>
-        <div (tap)="addCategory()" class="cancelCategory categoryButton">
-          <div>＋</div>
-        </div>
-      </div>
-      <div class="graybg1px"></div>
-
-      <ion-item id="remark">
-        <ion-label>備註:</ion-label>
-        <ion-input placeholder="輸入備註" [(ngModel)]="showRemark"></ion-input>
-      </ion-item>
+  <div id="category">
+    <div *ngFor="let category of categoryList | async" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
+      (tap)="selectCategory(category)" (press)="editCategory(category)">{{category}}
+    </div>
+    <div (tap)="addCategory()" class="cancelCategory categoryButton">
+      <div>＋</div>
+    </div>
+  </div>
+  <div class="graybg1px"></div>
+  <ion-item id="remark">
+    <ion-label>備註:</ion-label>
+    <ion-input placeholder="輸入備註" [(ngModel)]="showRemark"></ion-input>
+  </ion-item>
 </ion-content>
 
-<ion-footer (tap)="checkField()">
-  <div id="toolbar">
-    <ion-label *ngIf="pageType=='addPage'; else editButton;">保存</ion-label>
-    <ng-template #editButton>
-      <ion-label>完成編輯</ion-label>
-    </ng-template>
+<ion-footer>
+  <ion-button expand="full" *ngIf="pageType=='addPage'; else editButton;" (click)="checkField()">
+    確認
+  </ion-button>
+  <ng-template #editButton>
+   <div id="button" (click)='deleteExpense()'>
+    <ion-label>刪除</ion-label>
   </div>
+  <div id="button" (click)='checkField()'>
+    <ion-label>完成編輯</ion-label>
+  </div>
+  </ng-template>
 </ion-footer>

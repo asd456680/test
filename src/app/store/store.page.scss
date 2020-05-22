@@ -1,0 +1,85 @@
+
+//====================單獨=====================
+.graybg {
+	border: 2px solid #d7d8da;
+}
+//  <div class="graybg"></div>
+.graybg1px {
+	border: 0.5px solid #d7d8da;
+}
+//  <div class="graybg1px"></div>
+.greenButton{
+	--background:#ffd306;
+	background:#ffd306;
+}
+.greenColor{
+	--color:#ffd306;
+	color:#ffd306;
+}
+
+//====================三均等====================
+.equalParts > ion-item{
+	--border-style: none;
+	//--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+}
+.labelStart{ 
+    width:25vw;
+	//background:yellow;
+}
+.labelMiddle{
+    width:50vw;
+	text-align:center;
+	//background:skyblue;
+}
+.labelEnd{
+    width:25vw;
+    text-align:right;
+	//background:salmon;
+}
+.labelMiddle>ion-label{
+	margin-right:0px;
+}
+//----------------header-------------------
+#title {
+	--border-style: none;
+	--padding-start: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+	padding-top: 10px;
+}
+#title > .labelStart{
+	padding:1vw;
+	text-align: right;
+	//background:yellow;
+}
+#title > .labelStart>ion-item {
+	--padding-start: 0px;
+	--inner-padding-end:0px;
+	--min-height: 1px;	
+}
+#title > .labelStart>ion-item >ion-label{
+	font-size: 12px;
+	padding:0px;
+	margin: 0px;	
+}
+ion-toggle{
+	zoom: 0.6;
+}	
+#title > .labelMiddle{
+	font-weight:bold;
+	font-size: 18px;
+    //background:skyblue;
+}
+#header{
+	background: #ffd306;
+}
+//================================================
+
+
+
+//-------------------footer---------------------
+
+//==============================================

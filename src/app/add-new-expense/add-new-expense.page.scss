@@ -8,23 +8,10 @@
 	border: 0.5px solid #d7d8da;
 }
 //  <div class="graybg1px"></div>
-.yellowButton{
-	--background:#ffd306;
-	background:#ffd306;
-}
-.yellowColor{
-	--color:#ffd306;
-	color:#ffd306;
-}
-
 
 //====================三均等====================
 .equalParts > ion-item{
-	//--border-style: none;
-    --min-height: 1px;
     padding: 0px;
-	//--padding-start:0px;
-	font-size: 18px;
 }
 .equalParts > ion-item > div{
     display: inline-block;
@@ -32,7 +19,6 @@
 }
 .labelStart{   
     width:20vw;
-	margin-right:1vw; 
 	//background:yellow;
 }
 .labelMiddle{ 
@@ -43,22 +29,17 @@
 .labelEnd{ 
     width:10vw;
     text-align:right;
-	margin-right:1vw; 
-	padding-right:1vw; 
 	//background:salmon;
-}
-.equalParts > ion-item > div > ion-label > ion-label{
-	display:inline-block;
 }
 //=============================================
 
 //----------------header-------------------
 #title{
-    padding-left:0px;
+	--border-style: none;
     --padding-start:0px;
+    padding-left:0px;
     padding-right:0px;
     padding-top:14px;
-	--border-style: none;
 }
 #title > .labelStart{
     width:10vw;
@@ -71,24 +52,30 @@
 }
 #title > .labelEnd{
     width:10vw;
-    text-align: right;
+	text-align: right;
 	//background:salmon;
 }
-#title > .labelMiddle > div{
-    display: inline-block;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: center;
-    margin-left: 3vw;
-    margin-right: 3vw;
-}
-#title > div >ion-icon{
-    font-size: 35px;
+#title > .labelEnd >ion-icon{
+	font-size: 35px;	
+	vertical-align: bottom;
 }
 #header{
 	background: #ffd306;
 }
-
+.select{
+	font-size: 5vw;	
+	--background: white;
+	--background-activated:white;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancel{
+	font-size: 5vw;	
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
+}
 
 //================mealDetail===================
 
@@ -104,8 +91,6 @@
 ion-datetime{
 	padding:0px;
 }
-
-
 
 #remark{
 	margin-top:2vw;
@@ -150,7 +135,6 @@ ion-datetime{
 	margin-right:8vw;
 	margin-bottom:5vw;	
 }
-
 .categoryButton>div{
 	font-weight: bold;
 }
@@ -161,126 +145,26 @@ ion-datetime{
 	background: #F5F5F5;
 }
 
-
-
-.selectAccount{
-	--border-color:white;
-	--background: white;
-    --background-activated: white;
-	--color:#222428;
-	--color-activated:#222428;
-} 
-.cancelAccount{
-	--border-color:#b99800;
-	--background-activated:#ffd306;
-	--color: #222428;
-	--color-activated:#222428;
+//======================footer========================
+ion-footer{
+	background: white;
+	text-align: center;	
 }
-
-#categoryType{
-	font-size: 5vw;
-}
-.select{
-	--background: white;
-	--background-activated:white;
-	--color:#222428;
-	--color-activated:#222428;
-}
-.cancel{
+ion-footer >ion-button{
+	text-align: center;	
 	--background: #ffd306;;
 	--background-activated:#ffd306;
 	--color:#222428;
 	--color-activated:#222428;
 }
 
-//====================card======================
-ion-card > ion-toolbar {
-	--padding-bottom: 0px;
-	--padding-end: 0px;
-	--padding-start: 0px;
-	--padding-top: 0px;
-	--min-height: 1px;
-}
-
-#cardTitle {
-	height: 6vh;
-	--min-height: 6vh;
-	--border-style: none;
-	--padding-start: 0px;
-	background: #f4f5f8;
-}
-
-#cardTitle>.labelStart {
-	width: 25vw;
-}
-
-#cardTitle>.labelMiddle {
-	width: 50vw;
-	text-align: center;
-}
-
-#cardTitle >.labelEnd {
-	width: 25vw;
-}
-
-#cardTitle >.labelEnd>ion-button {
-	font-size: 16px;
-}
-
-#titleIcon {
-	font-size: 30px;
-}
-//====================addAccountCard======================
-#addAccountCard {
-	margin: 0px;
-	background: white;
-	position: absolute;
-	width: 90vw;
-	height: 50vh;
-	top: 35vh;
-	//bottom: -15vh;
-	left: 5vw;
-	right: 5vw;
-}
-
-#addToContent {
-	height: 38vh;
-	overflow: scroll;
-}
-
-.tableClassList {
-	border-bottom: 1px solid #f4f5f8;
-	padding-top: 0px;
-}
-
-.selectTable {
-	--background: #32CD32;
-	--background-activated: #32CD32;
-	--color: white;
-}
-
-.cancelTable {
-	--background: #f4f5f8;
-	--background-activated: #32CD32;
-	--color: black;
-}
-
-#addNewButton {
-	text-align: center;
-}
-
-//======================footer========================
-
-
-#toolbar{
-	text-align: center;
-}
-
-
-
-ion-footer{
-	--background:#ffd306;
-	background:#ffd306;
+#button{
+    text-align: center;
+    display: inline-block;
+	background: #ffd306;
+	border-radius: 10px;    
+    margin: 2.5vw;
+	width:40vw;
 }
 
 //==============================================

@@ -31,11 +31,13 @@ export class OrderListPage implements OnInit {
   userId: string;
   storeId;
   orderList: Observable<any[]>;
-  status = 'newOrder';
+  status = '新訂單';
 
   today = moment().format('YYYY-MM-DD');
   lists = [];
   itemId = [];
+
+  showDate
 
   constructor(public navCtrl: NavController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
@@ -92,7 +94,7 @@ export class OrderListPage implements OnInit {
             console.log(id, nowStatus);
             var format = this.dateFormat(id['other']['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'complete');
+            this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', '已完成');
           }
         }
       ]
@@ -110,10 +112,10 @@ export class OrderListPage implements OnInit {
             console.log(id, nowStatus);
             var format = this.dateFormat(id['other']['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            if (id['other']['mealStyle'] == '外送' && nowStatus == 'prepare') {
+            if (id['other']['mealStyle'] == '外送' && nowStatus == '製作中') {
               this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'transit');
             } else {
-              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'complete');
+              this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', '已完成');
             }
           }
         }

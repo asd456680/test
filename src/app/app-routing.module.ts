@@ -5,10 +5,9 @@ const routes: Routes = [
   { path: '', loadChildren: './tabs/tabs.module#TabsPageModule' },
   { path: 'person', loadChildren: './person/person.module#PersonPageModule' },
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
-  { path: 'account', loadChildren: './account/account.module#AccountPageModule' },
+  { path: 'store', loadChildren: './store/store.module#StorePageModule' },
   { path: 'menu/:userId', loadChildren: './menu/menu.module#MenuPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
-  { path: 'addNewProduct/:className', loadChildren: './add-new-product/add-new-product.module#AddNewProductPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
@@ -21,8 +20,10 @@ const routes: Routes = [
   { path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addNewExpense/:date/:key', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  { path: 'addBank', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
-  { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' }
+  { path: 'addBank/:categoryType/:pageName', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
+  { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' },
+  { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
+  { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' }
 
 ];
 @NgModule({

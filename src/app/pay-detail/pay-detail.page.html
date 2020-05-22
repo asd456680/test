@@ -1,0 +1,49 @@
+<ion-header>
+  <div class="equalParts" id="header">
+    <ion-item id="title">
+      <div class="labelStart">
+        <ion-button fill="clear" color="dark" (click)="goBack()">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="labelMiddle" id="analysisType">
+        {{pay}}
+      </div>
+      <div class="labelEnd">
+        <div>{{start}}</div>
+        <div *ngIf="start!=end">{{end}}</div>
+      </div>
+    </ion-item>
+  </div>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="payDetail">
+    <div *ngFor="let year of objectValues(payDetail)">
+      <div *ngFor="let mon of objectValues(year)">
+        <div *ngFor="let date of objectValues(mon)">
+          <div *ngFor="let key of objectValues(date); let i = index;">
+            <ion-item-divider *ngIf="i == 0">
+              <ion-label color="dark">{{key.date}}</ion-label>
+            </ion-item-divider>
+            <ion-item>
+              <ion-label>#{{key.showName}}
+                <div id="remark">{{key.remark}}</div>
+              </ion-label>
+              <ion-note slot="end" color="dark">
+                <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
+                <div *ngIf="categoryType=='expense'">- {{key.amount}}</div>
+                <div id="account">{{key.account}}</div>
+              </ion-note>
+            </ion-item>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+
+<ion-footer>
+
+</ion-footer>

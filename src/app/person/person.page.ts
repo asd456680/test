@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
 
+import { NgxQRCodeModule } from 'ngx-qrcode2';
+
 
 @Component({
   selector: 'app-person',
@@ -9,6 +11,12 @@ import { AngularFireDatabase } from '@angular/fire/database';
   styleUrls: ['./person.page.scss'],
 })
 export class PersonPage implements OnInit {
+  
+  
+  title = 'app';
+  elementType = 'url';
+  value = '桌號1';
+
 
   constructor(
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth

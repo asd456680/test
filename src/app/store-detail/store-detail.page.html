@@ -1,0 +1,37 @@
+<ion-header>
+  <div class="equalParts" id="header">
+    <ion-item id="title">
+      <div class="labelStart">
+        <ion-button fill="clear" color="dark" (click)="goBack()">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="labelMiddle">
+        <ion-label>{{pageType}}</ion-label>
+      </div>
+      <div class="labelEnd">
+      </div>
+    </ion-item>
+  </div>
+</ion-header>
+
+<ion-content>
+
+  <div *ngIf="pageType=='shopInfo';">
+
+  </div>
+  <div *ngIf="pageType=='person';">
+
+  </div>
+  <div *ngIf="pageType=='payStyle';">
+
+  </div>
+  <div *ngIf="pageType=='invoice';">
+
+  </div>
+  <div *ngIf="pageType=='bonus';">
+
+  </div>
+
+
+</ion-content>

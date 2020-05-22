@@ -7,7 +7,7 @@ import { TabsPage } from './tabs.page';
 import { MenuPage } from '../menu/menu.page';
 import { ReportPage } from '../report/report.page';
 import { PersonPage } from '../person/person.page';
-import { AccountPage } from '../account/account.page';
+import { StorePage } from '../store/store.page';
 import { OrderListPage } from '../order-list/order-list.page';
 
 
@@ -42,9 +42,9 @@ const routes: Routes = [
         component: PersonPage
       },
       {
-        path: 'account',
-        outlet: 'account',
-        component: AccountPage
+        path: 'store',
+        outlet: 'store',
+        component: StorePage
       }
     ]
   },

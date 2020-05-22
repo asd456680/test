@@ -130,7 +130,7 @@ export class MenuPage implements OnInit {
         console.log('關掉cart');
       } else {
         if (this.cart_length == 0) {
-          alert('購物車沒有商品');
+          this.presentToast('購物車沒有商品','middle');
         } else {
           this.cart = true;
           console.log('打開cart');
@@ -368,7 +368,7 @@ export class MenuPage implements OnInit {
       //page   addProd  /className  edit  /className/itemName
       this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
-      this.presentToast('請先選擇左方類別','middle');
+      this.presentToast('請先選擇左方類別', 'middle');
     }
   }
 
@@ -395,7 +395,9 @@ export class MenuPage implements OnInit {
     });
     await alert.present();
   }
-
+  goToCheckOut() {
+    this.router.navigateByUrl('/checkOut/' + this.userId);
+  }
   /*
   
     getClass() {
