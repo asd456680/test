@@ -21,23 +21,23 @@ export class OrderListPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
 
-  orderBy(key: string, prop) {
+  orderBy(prop) {
+    var that = this;
     var item = Object.values(prop).sort(function (one, two) {
-      return one[key] > two[key] ? 1 : -1;
+      return one < two ? 1 : -1;
     });
     return item;
   }
+
 
   userId: string;
   storeId;
   orderList: Observable<any[]>;
   status = '新訂單';
 
-  today = moment().format('YYYY-MM-DD');
+  today = moment().format('YYYY/MM/DD');
   lists = [];
   itemId = [];
-
-  showDate
 
   constructor(public navCtrl: NavController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
