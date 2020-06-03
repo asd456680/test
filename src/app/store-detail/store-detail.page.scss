@@ -4,6 +4,9 @@
 --background:#ffd306;
 --background-activated: #ffd306;
 }
+.yellowButton>ion-label{
+	color: black;
+}
 
 .yellowIcon{
 	color:#ffd306;
@@ -67,3 +70,17 @@
 #header{
 	background: #ffd306;
 }
+
+//========================================
+
+#field{
+	text-align: right;
+}
+
+#address>ion-item{
+	text-align: right;
+	--border-style: none;
+	--inner-padding-end: 0px;
+
+}
+//========================================

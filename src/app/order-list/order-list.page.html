@@ -16,8 +16,8 @@
     <div id="statusList">
       <div (click)="showStatus('已取消')" [ngClass]="status=='已取消' ?'selectStatus' :'cancelStatus'"> 已取消 </div>
       <div (click)="showStatus('新訂單')" [ngClass]="status=='新訂單' ?'selectStatus' :'cancelStatus'"> 新訂單 </div>
+      <!-- <div (click)="showStatus('預約中')" [ngClass]="status=='預約中' ?'selectStatus' :'cancelStatus'"> 預約中 </div>-->
       <div (click)="showStatus('製作中')" [ngClass]="status=='製作中' ?'selectStatus' :'cancelStatus'"> 製作中 </div>
-      <div (click)="showStatus('配送中')" [ngClass]="status=='配送中' ?'selectStatus' :'cancelStatus'"> 配送中 </div>
       <div (click)="showStatus('已完成')" [ngClass]="status=='已完成' ?'selectStatus' :'cancelStatus'"> 已完成 </div>
     </div>
   </div>
@@ -76,7 +76,7 @@
                       </ion-button>
                       <div *ngIf="orderItem.address; else noCust;">{{orderItem.address.name}} {{orderItem.address.phone}}</div>
                       <ng-template #noCust>
-                        <div> </div>
+                        <div> 無資料 </div>
                       </ng-template>
                     </ion-item>
                   </ion-label>
@@ -88,19 +88,22 @@
                   </ion-label>
                 </div>
                 <ng-template #statusBar>
-                  <div class="labelEnd" *ngIf="orderItem.other.status=='已完成'; else transitBar;" (click)="goToDetail(orderItem)">
+                  <div class="labelEnd" *ngIf="orderItem.other.status=='已完成';" (click)="goToDetail(orderItem)">
+                    <!--<div class="labelEnd" *ngIf="orderItem.other.status=='已完成'; else transitBar;" (click)="goToDetail(orderItem)">-->
                     <ion-label>
                       <ion-button *ngIf="orderItem.other.payment=='未收'" fill="outline" color="success">未收</ion-button>
                       <ion-icon *ngIf="orderItem.other.payment!='未收'" name="ios-more"></ion-icon>
                     </ion-label>
                   </div>
+                  <!-->
                   <ng-template #transitBar>
-                    <div class="labelEnd" (click)="TransitToComplete(orderItem, orderItem.other.status)">
+                    <div class="labelEnd" (click)="transitToComplete(orderItem, orderItem.other.status)">
                       <ion-label>
                         <ion-button fill="outline" color="success">未送達</ion-button>
                       </ion-label>
                     </div>
                   </ng-template>
+                  </!-->
                 </ng-template>
               </ion-item>
             </div>
@@ -137,14 +140,16 @@
               </div>
               <div class="graybg1px"></div>
               <ion-item lines="none">
-                <ion-label>
-                  <!-->
-                  <div id="date"> {{orderItem.other.date}} </div>
-                  </!-->
-                  出餐時間：{{orderItem.other.time}}</ion-label>
+                <ion-label>出餐：{{orderItem.other.time}}</ion-label>
                 <ion-note slot="end">
-                  <ion-button size="default" (click)="changeStatus(orderItem,'已取消')" fill="outline" id="cancelButton" color="success">退單</ion-button>
-                  <ion-button size="default" (click)="changeStatus(orderItem,'製作中')" color="success">接單</ion-button>
+                  <ion-button size="default" color="success" (click)="changeStatusTo(orderItem,'已取消')" fill="outline" id="cancelButton">退單</ion-button>
+                  <ion-button size="default" color="success" (click)="changeStatusTo(orderItem,'製作中')" *ngIf="orderItem.other.date == today ; else noToday;">製作>></ion-button>
+                  <ng-template #noToday>
+                    <ion-button size="default" color="success" (click)="presentToast('當日才能開始製作！')" *ngIf="orderItem.other.reserve; else noReady;">{{orderItem.other.reserve}}</ion-button>
+                    <ng-template #noReady>
+                      <ion-button size="default" color="success" (click)="changeReserve(orderItem)">預訂</ion-button>
+                    </ng-template>
+                  </ng-template>
                 </ion-note>
               </ion-item>
               <!--  <div class="graybg" [hidden]="idLast"></div> -->
@@ -162,7 +167,7 @@
               <div class="graybg1px"></div>
               <ion-item lines="none">
                 <ion-note slot="end">
-                  <ion-button size="default" (click)="statusToComplete(orderItem, orderItem.other.status)" color="success">全部完成</ion-button>
+                  <ion-button size="default" (click)="changeStatusTo(orderItem,'已完成')" color="success">全部完成</ion-button>
                 </ion-note>
               </ion-item>
               <!--  <div class="graybg" [hidden]="idLast"></div> -->

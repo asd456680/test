@@ -7,7 +7,7 @@
         </ion-button>
       </div>
       <div class="labelMiddle">
-        <ion-label>{{pageType}}</ion-label>
+        <ion-label>{{pageName}}</ion-label>
       </div>
       <div class="labelEnd">
       </div>
@@ -16,22 +16,75 @@
 </ion-header>
 
 <ion-content>
+  <!--=============================店舖資訊================================-->
+  <ng-container *ngIf="pageName=='店舖資訊'">
+    <ion-item>
+      <ion-label>店鋪名稱</ion-label>
+      <ion-input id="field" placeholder="ＡＢＣＤ" [(ngModel)]="shopName"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>店舖電話</ion-label>
+      <ion-input id="field" type="tel" placeholder="0911-111-111" [(ngModel)]="shopPhone"></ion-input>
+    </ion-item>
+    <ion-item id="address">
+      <ion-label>店舖地址</ion-label>
+      <ion-item (click)="chooseCity()">
+        <div *ngIf="!city">縣市</div>
+        <div>{{city}}</div>
+        <ion-icon name="ios-arrow-down"></ion-icon>
+      </ion-item>
+      <ion-item (click)="chooseDist()">
+        <div *ngIf="!dist">鄉/鎮/區</div>
+        <div>{{dist}}</div>
+        <ion-icon name="ios-arrow-down"></ion-icon>
+      </ion-item>
+    </ion-item>
+    <ion-item>
+      <!-- <ion-label>詳細地址</ion-label> -->
+      <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>開店時間</ion-label>
+      <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours"></ion-datetime>
+      <ion-icon name="ios-arrow-down"></ion-icon>
+    </ion-item>
+    <ion-item>
+      <ion-label>打烊時間</ion-label>
+      <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
+      <ion-icon name="ios-arrow-down"></ion-icon>
+    </ion-item>
+    <ion-item>
+      <ion-label>負責人姓名</ion-label>
+      <ion-input id="field" placeholder="徐大名" [(ngModel)]="owner"></ion-input>
+    </ion-item>
+    <ion-button class="yellowButton" expand="full" (click)='save()'>
+      <ion-label>保存</ion-label>
+    </ion-button>
+  </ng-container>
+  <!--=============================人員管理================================-->
+  <ng-container *ngIf="pageName=='人員管理'">
 
-  <div *ngIf="pageType=='shopInfo';">
+  </ng-container>
 
-  </div>
-  <div *ngIf="pageType=='person';">
 
-  </div>
-  <div *ngIf="pageType=='payStyle';">
+  <!--=============================支付認證================================-->
 
-  </div>
-  <div *ngIf="pageType=='invoice';">
 
-  </div>
-  <div *ngIf="pageType=='bonus';">
+  <ng-container *ngIf="pageName=='支付認證'">
 
-  </div>
+  </ng-container>
+
+  <!--=============================發票作業================================-->
+
+  <ng-container *ngIf="pageName=='發票作業'">
+
+  </ng-container>
+
+  <!--=============================加值服務================================-->
+
+  <ng-container *ngIf="pageName=='加值服務'">
+
+  </ng-container>
 
 
 </ion-content>
