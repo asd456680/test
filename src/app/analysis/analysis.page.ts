@@ -77,13 +77,63 @@ export class AnalysisPage implements OnInit {
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
-      if (this.analysisType == 'sale') {
-        this.resetAccount();
-      } else {
-        this.resetMenuClass();
-      }
-      console.log('ngOnInit');
     });
+    console.log('ngOnInit');
+  }
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
+    this.checkPage();
+  }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  async checkPage() {
+    const alert = await this.alertController.create({
+      header: '此頁面已加密，請輸入密碼',
+      inputs: [{ name: 'pagePsw', type: 'password' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            console.log('取消');
+            this.presentToast('密碼錯誤，返回上頁');
+            this.router.navigateByUrl('/tabs/(report:report)');
+          }
+        }, {
+          text: '確定', handler: data => {
+            var pass;
+            this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
+              pass = snapshot.val(); console.log(pass);
+            }).then(e => {
+              if (data.pagePsw == pass) {
+                if (this.analysisType == 'sale') {
+                  this.resetAccount();
+                } else {
+                  this.resetMenuClass();
+                }
+              } else {
+                this.presentToast('密碼錯誤，返回上頁');
+                this.router.navigateByUrl('/tabs/(report:report)');
+              }
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  doRefresh(event) {
+    if (this.analysisType == 'sale') {
+      this.resetAccount();
+    } else {
+      this.resetMenuClass();
+    }
+    setTimeout(() => {
+      console.log('Async operation has ended');
+      event.target.complete();
+    }, 2000);
   }
   //=====================================================================================================
   resetAccount() {

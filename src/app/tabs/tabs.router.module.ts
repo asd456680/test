@@ -14,37 +14,33 @@ import { OrderListPage } from '../order-list/order-list.page';
 const routes: Routes = [
   {
     path: 'tabs',
-    component: TabsPage,
+    component: TabsPage,//loadChildren: './tabs/tabs.module#TabsPageModule',
     children: [
-      {
-        path: '',
-        redirectTo: '/tabs/(menu:menu)',
-        pathMatch: 'full',
-      },
+      { path: '', redirectTo: '/tabs/(menu:menu)', pathMatch: 'full', },
       {
         path: 'menu',
-        outlet: 'menu',
-        component: MenuPage
+        outlet: 'menu', component: MenuPage
+        //,children: [{ path: '', loadChildren: './menu/menu.module#MenuPageModule' }]
       },
       {
         path: 'orderList',
-        outlet: 'orderList',
-        component: OrderListPage
+        outlet: 'orderList', component: OrderListPage
+        //,children: [{ path: '', loadChildren: './orderList/orderList.module#OrderListPageModule' }]
       },
       {
         path: 'report',
-        outlet: 'report',
-        component: ReportPage
+        outlet: 'report', component: ReportPage
+        //,children: [{ path: '', loadChildren: './report/report.module#ReportPageModule' }]
       },
-      {
+     /* {
         path: 'person',
-        outlet: 'person',
-        component: PersonPage
-      },
+        outlet: 'person', component: PersonPage
+        //,children: [{ path: '', loadChildren: './person/person.module#PersonPageModule'}]
+      },*/
       {
         path: 'store',
-        outlet: 'store',
-        component: StorePage
+        outlet: 'store', component: StorePage
+        //,children: [{ path: '', loadChildren: './store/store.module#StorePageModule' }]
       }
     ]
   },
@@ -54,6 +50,7 @@ const routes: Routes = [
     pathMatch: 'full'
   }
 ];
+
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],

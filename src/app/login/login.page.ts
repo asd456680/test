@@ -29,8 +29,11 @@ export class LoginPage implements OnInit {
   userPwd;
   surePwd;
 
-  page = 'login';
+  verifyEmail = true;
+  verifyPsw = true;
+  verifyCkPsw = true;
 
+  page = 'login';
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -55,23 +58,39 @@ export class LoginPage implements OnInit {
 
   login() {
     if (this.userEmail) {
-      this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
-        .then(() => this.router.navigateByUrl('/tabs/(menu:menu)'))
-        .catch(function (error) {
-          var errorCode = error.code;
-          var errorMessage = error.message;
-          if (errorCode === 'auth/wrong-password') {
-            this.presentToast('密碼錯誤', 'middle');
-          } else if (errorCode == 'auth/invalid-email') {
-            this.presentToast('信箱格式錯誤', 'middle');
-          } else if (errorCode == 'auth/user-disabled') {
-            this.presentToast('用戶狀態被禁用', 'middle');
-          } else if (errorCode == 'auth/user-not-found') {
-            this.presentToast('用戶未註冊', 'middle');
-          }
-        });
+      if (this.userPwd) {
+        if (!this.verifyPsw) { this.verifyPsw = true; }
+        var that = this;
+        this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
+          .then(() => { this.router.navigateByUrl('/tabs/(menu:menu)'); })
+          .catch(function (error) {
+            console.log(error);
+            that.verifyEmail = false;
+            var errorCode = error.code;
+            var errorMessage = error.message;
+            if (errorCode === 'auth/wrong-password') {
+              that.presentToast('密碼錯誤');
+              that.verifyEmail = true;
+              that.verifyPsw = false;
+            } else if (errorCode == 'auth/invalid-email') {
+              that.presentToast('信箱格式錯誤');
+            } else if (errorCode == 'auth/argument-error') {
+              that.presentToast('信箱格式錯誤');
+            } else if (errorCode == 'auth/user-disabled') {
+              that.presentToast('用戶狀態被禁用，請聯繫客服');
+            } else if (errorCode == 'auth/user-not-found') {
+              that.presentToast('用戶未註冊');
+            } else {
+              that.presentToast('信箱錯誤');
+            }
+          });
+      } else {
+        this.verifyPsw = false;
+        this.presentToast('請輸入密碼');
+      }
     } else {
-      this.presentToast('請輸入信箱', 'middle');
+      this.verifyEmail = false;
+      this.presentToast('請輸入信箱');
     }
   }
 
@@ -89,27 +108,33 @@ export class LoginPage implements OnInit {
 
   register() {
     if (this.page == 'register') {
-      console.log(this.userPwd, ',', this.surePwd);
       if ((this.userPwd != null) && (this.surePwd != null) && (this.userPwd == this.surePwd)) {
+        var that = this;
         this.afAuth.auth
           .createUserWithEmailAndPassword(this.userEmail, this.surePwd)
-          .then(() => { this.router.navigateByUrl('/tabs/(menu:menu)') })
+          .then(() => {
+            this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.surePwd);
+            this.router.navigateByUrl('/tabs/(menu:menu)')
+          })
           .catch(function (error) {
+            console.log(error);
             var errorCode = error.code;//var errorMessage = error.message;
             if (errorCode === 'auth/email-already-in-use') {
-              this.presentToast('信箱已被註冊', 'middle');
+              that.presentToast('此用戶已被註冊');
+              that.verifyEmail = false;
             } else if (errorCode == 'auth/invalid-email') {
-              this.presentToast('信箱格式錯誤', 'middle');
+              that.presentToast('信箱格式錯誤');
+              that.verifyEmail = false;
             } else if (errorCode == 'auth/weak-password') {
-              this.presentToast('密碼太脆弱', 'middle');
-            } else {
-              console.log(error);
-            }
+              that.presentToast('密碼必須使用英數字混合，包含至少5個字元');
+              that.verifyPsw = false;
+            } else { }
           });
       } else {
-        this.presentToast('密碼不一致', 'middle');
+        this.presentToast('密碼不一致');
+        this.verifyPsw = false;
+        this.verifyCkPsw = false;
       }
-      this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.surePwd);
     } else {
       this.page = 'register';
     }
@@ -139,10 +164,9 @@ export class LoginPage implements OnInit {
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
       //  color:'danger'

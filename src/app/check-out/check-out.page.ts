@@ -102,6 +102,12 @@ export class CheckOutPage implements OnInit {
     });
     console.log('ngOnInit');
   }
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
   /*
     showAccounType() {
       var item;
@@ -239,10 +245,10 @@ export class CheckOutPage implements OnInit {
   async presentToast(message, position) {
     if (position) { } else { position = 'bottom'; }
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
-      //  color:'danger'
+      cssClass: 'toasText'
     });
     toast.present();
   }

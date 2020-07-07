@@ -27,15 +27,15 @@
   <ng-container *ngFor="let years of orderList|async">
     <ng-container *ngFor="let mons of objectValues(years)">
       <ng-container *ngFor="let dates of objectValues(mons)">
-        <ng-container *ngFor="let orderItem of objectValues(dates); let idIndex = index;">
-          <div *ngIf="orderItem.other.status==status">
-            <ng-container *ngIf="idIndex==0; else endBlock;">
+        <ng-container *ngFor="let orderItem of orderBy(dates); let idIndex = index;">
+          <div *ngIf="orderItem.other.status == status">
+            <ng-container *ngIf="idIndex == 0; else endBlock;">
               <ion-item-divider>
                 <ion-label color="dark">{{dateFormat(orderItem.other.date).year}}/{{dateFormat(orderItem.other.date).mon}}/{{dateFormat(orderItem.other.date).day}}</ion-label>
               </ion-item-divider>
             </ng-container>
             <ng-template #endBlock>
-              <div *ngIf="orderItem.other.status=='新訂單'||orderItem.other.status=='製作中'; else graybg1px;">
+              <div *ngIf="orderItem.other.status == '新訂單'||orderItem.other.status == '製作中'; else graybg1px;">
                 <div class="graybg"></div>
               </div>
               <ng-template #graybg1px>
@@ -140,7 +140,7 @@
               </div>
               <div class="graybg1px"></div>
               <ion-item lines="none">
-                <ion-label>出餐：{{orderItem.other.time}}</ion-label>
+                <ion-label>{{orderItem.other.date}} {{orderItem.other.time}}</ion-label>
                 <ion-note slot="end">
                   <ion-button size="default" color="success" (click)="changeStatusTo(orderItem,'已取消')" fill="outline" id="cancelButton">退單</ion-button>
                   <ion-button size="default" color="success" (click)="changeStatusTo(orderItem,'製作中')" *ngIf="orderItem.other.date == today ; else noToday;">製作>></ion-button>

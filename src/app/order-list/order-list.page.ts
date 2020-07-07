@@ -67,18 +67,24 @@ export class OrderListPage implements OnInit {
     public actionSheetController: ActionSheetController
   ) { }
 
-
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);//console.log(this.userId);
-      this.storeId = this.userId;
-      var DBorderList = this.userId + '/orderList';
-      this.orderList = this.afDB.list(DBorderList, ref => ref.orderByChild('time')).valueChanges();
-      //this.itemSpeClassList = this.afDB.list(itemDBAddress + '/speClass', ref => ref.orderByChild('createTime')).valueChanges();
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); } else {
+        var addressNumber = data['email'].indexOf('@');
+        this.userId = data['email'].substring(0, addressNumber);
+        this.storeId = this.userId;
+        var DBorderList = this.userId + '/orderList';
+        this.orderList = this.afDB.list(DBorderList, ref => ref.orderByChild('time')).valueChanges();
+      }
     });
+    console.log('ngOnInit');
   }
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
 
   async changeStatusTo(id, newStatus) {
     if (newStatus == '已取消') { var headerMsg = '取消訂單？'; }

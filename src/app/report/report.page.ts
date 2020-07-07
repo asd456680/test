@@ -85,11 +85,17 @@ export class ReportPage implements OnInit {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber); this.storeId = this.userId;
-
       this.showCanlen(this.showMoment);
-      console.log('ngOnInit');
     });
+    console.log('ngOnInit');
   }
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+
 
   updateDetail() {
     var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
@@ -138,6 +144,16 @@ export class ReportPage implements OnInit {
     });
 
   }
+
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',
+      message: message,
+      duration: 1500
+    });
+    toast.present();
+  }
+
   /*  
 ==============================async====================================
   calcRevenue() {

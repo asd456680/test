@@ -28,8 +28,11 @@
 </ion-header>
 
 
-
 <ion-content *ngIf="analysisType=='sale'; else product;">
+
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles"></ion-refresher-content>
+  </ion-refresher>
 
   <ion-item-divider>
     <ion-label color="dark">收入 {{income}}</ion-label>

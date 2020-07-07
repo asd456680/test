@@ -85,23 +85,20 @@ export class MenuPage implements OnInit {
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
         this.menuClass = this.afDB.list(this.userId + '/menuClass', ref => ref.orderByChild('createTime')).valueChanges();
-        this.menuClass.forEach(className => {
-          this.showList(className[0]['className']);
-        });
-        var DBcart_store = this.userId + '/cart/' + this.storeId;
-        this.cart_itemId = this.afDB.list(DBcart_store + '/itemId').valueChanges();
+        this.menuClass.forEach(className => { this.showList(className[0]['className']); });
+        this.cart_itemId = this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').valueChanges();
         this.cart_itemId.forEach(item => { this.cart_length = item.length; });
         this.sumUpTotal();
-        //this.getOnce();
       }
     });
     console.log('ngOnInit');
   }
-  ngOnDestroy() { console.log('ngOnDestroy'); }
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
 
 
   showList(className) {
@@ -130,7 +127,7 @@ export class MenuPage implements OnInit {
         console.log('關掉cart');
       } else {
         if (this.cart_length == 0) {
-          this.presentToast('購物車沒有商品','middle');
+          this.presentToast('購物車沒有商品', 'middle');
         } else {
           this.cart = true;
           console.log('打開cart');

@@ -44,24 +44,31 @@ export class StoreDetailPage implements OnInit {
 
   pageName;
   pageType;
-  //===========shopInfo===============
-  shopName;
-  shopPhone;
-  city;
-  dist;
-  road;
+  //===========shopInfo==========
+  unfilled = false;
+
+  shopName: string;
+  shopPhone: number;
+  ownerID: string;
+  ownerName: string;
+  city: string;
+  dist: string;
+  road: string;
   openingHours;
   closingTime;
-  owner;
-  //===========person===============
+  //===========encrypt============
 
-  //===========payStyle===============
+  // menuPage = false;
+  // orderListPage = false;
+  reportPage = false;
+  storePage = false;
 
-  //===========invoice===============
+  //===========payStyle===========
 
-  //===========bonus===============
+  //===========invoice============
 
-  //==========================
+  //===========bonus==============
+
 
   //==========================
 
@@ -78,6 +85,7 @@ export class StoreDetailPage implements OnInit {
       if (!data) {
         this.router.navigateByUrl('/login'); console.log('goToLogin');
       } else {
+        console.log(data);
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
@@ -87,14 +95,16 @@ export class StoreDetailPage implements OnInit {
 
         if (pageType == 'shopInfo') {
           this.pageName = '店舖資訊';
-        } else if (pageType == 'person') {
-          this.pageName = '人員管理';
+        } else if (pageType == 'verifyOnline') {
+          this.pageName = '上線驗證';
         } else if (pageType == 'payStyle') {
           this.pageName = '支付認證';
         } else if (pageType == 'invoice') {
           this.pageName = '發票作業';
         } else if (pageType == 'bonus') {
           this.pageName = '加值服務';
+        } else if (pageType == 'encrypt') {
+          this.pageName = '頁面加密';
         } else {
           this.pageName = '其他';
         }
@@ -104,6 +114,13 @@ export class StoreDetailPage implements OnInit {
     console.log('ngOnInit');
   }
 
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+
   getInfo() {
     var pageType = this.pageType;
     var DBsetting = this.userId + '/setting';
@@ -112,72 +129,121 @@ export class StoreDetailPage implements OnInit {
       item = snapshot.val(); console.log('setting/', pageType, item);
     }).then(e => {
       if (item) {
-        this.shopName = item['shopName'];
-        this.shopPhone = item['shopPhone'];
-        this.city = item['city'];
-        this.dist = item['dist'];
-        this.road = item['road'];
-        this.openingHours = item['openingHours'];
-        this.closingTime = item['closingTime'];
-        this.owner = item['owner'];
-      } else {
+        if (pageType == 'shopInfo') {
+          this.shopName = item['shopName'];
+          this.shopPhone = item['shopPhone'];
+          this.city = item['city'];
+          this.dist = item['dist'];
+          this.road = item['road'];
+          this.openingHours = item['openingHours'];
+          this.closingTime = item['closingTime'];
+          this.ownerID = item['ownerID'];
+          this.ownerName = item['ownerName'];
+        } else if (pageType == 'encrypt') {
+          this.reportPage = item['reportPage'];
+          this.storePage = item['storePage'];
+        } else if (pageType == 'verifyOnline') {
 
-      }
+        } else if (pageType == 'payStyle') {
+        } else if (pageType == 'invoice') {
+        } else if (pageType == 'bonus') {
+        } else { }
+      } else { }
     });
-
-    /*
-      if (pageType == 'shopInfo') {
-        this.afDB.list(DBsetting).set(pageType, {
-          shopName: this.shopName,
-          shopPhone: this.shopPhone,
-          city: this.city,
-          dist: this.dist,
-          road: this.road,
-          taxID: this.taxID,
-          openingHours: this.openingHours,
-          closingTime: this.closingTime,
-          owner: this.owner,
-        });
-      } else if (pageType == 'person') {
-  
-      } else if (pageType == 'payStyle') {
-  
-  
-      } else if (pageType == 'invoice') {
-  
-  
-      } else if (pageType == 'bonus') {
-  
-      }*/
   }
 
-  save() {
+  DBset(DBaddress: string, setName: string, setProp) {
+    if (setProp) {
+      this.afDB.list(DBaddress).set(setName, setProp);
+    }
+  }
+  checkField() {
     var pageType = this.pageType;
     if (pageType == 'shopInfo') {
-      var DBsetting = this.userId + '/setting/';
-      this.afDB.list(DBsetting).set(pageType, {
-        shopName: this.shopName,
-        shopPhone: this.shopPhone,
-        city: this.city,
-        dist: this.dist,
-        road: this.road,
-        openingHours: this.openingHours,
-        closingTime: this.closingTime,
-        owner: this.owner,
-      });
-    } else if (pageType == 'person') {
-
+      if (this.shopName && this.shopPhone && this.ownerID && this.ownerName) {
+        this.save(pageType);
+        this.unfilled = false;
+      } else {
+        this.unfilled = true;
+        this.presentToast('必填欄位未填');
+      }
+    } else if (pageType == 'encrypt') {
+      this.save(pageType);
     } else if (pageType == 'payStyle') {
 
+    } else if (pageType == 'verifyOnline') {
 
     } else if (pageType == 'invoice') {
-
 
     } else if (pageType == 'bonus') {
 
 
-    }
+    } else { }
   }
+
+  save(pageType) {
+    if (pageType == 'shopInfo') {
+      var DBsetting = this.userId + '/setting/' + pageType;
+      this.afDB.list(DBsetting).set('shopName', this.shopName);
+      this.afDB.list(DBsetting).set('shopPhone', this.shopPhone);
+      this.afDB.list(DBsetting).set('ownerID', this.ownerID);
+      this.afDB.list(DBsetting).set('ownerName', this.ownerName);
+
+      this.DBset(DBsetting, 'city', this.city);
+      this.DBset(DBsetting, 'dist', this.dist);
+      this.DBset(DBsetting, 'road', this.road);
+      this.DBset(DBsetting, 'openingHours', this.openingHours);
+      this.DBset(DBsetting, 'closingTime', this.closingTime);
+      /*this.afDB.list(DBsetting).set('city', this.city);
+      this.afDB.list(DBsetting).set('dist', this.dist);
+      this.afDB.list(DBsetting).set('road', this.road);
+      this.afDB.list(DBsetting).set('openingHours', this.openingHours);
+      this.afDB.list(DBsetting).set('closingTime', this.closingTime);*/
+    } else if (pageType == 'encrypt') {
+      var DBsetting = this.userId + '/setting/encrypt';
+      //   this.afDB.list(DBsetting).set('menuPage', this.menuPage);
+      //  this.afDB.list(DBsetting).set('orderListPage', this.orderListPage);
+      this.afDB.list(DBsetting).set('reportPage', this.reportPage);
+      // this.afDB.list(DBsetting).set('personPage', this.personPage);
+      this.afDB.list(DBsetting).set('storePage', this.storePage);
+    } else if (pageType == 'payStyle') {
+
+    } else if (pageType == 'invoice') {
+
+    } else if (pageType == 'bonus') {
+
+    } else if (pageType == 'verifyOnline') {
+
+
+    } else { }
+    this.presentToast('已保存！！！！');
+  }
+  //=============================頁面加密================================
+
+  async changePagePsw() {
+    const alert = await this.alertController.create({
+      header: '輸入新密碼',
+      inputs: [{ name: 'newPsw', type: 'password' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.afDB.list(this.userId + '/setting/encrypt').set('pagePassW', data.newPsw);
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  fogetPagePsw() {
+
+  }
+  selectPage() {
+    // console.log(this.menuPage, this.orderListPage, this.reportPage, this.personPage, this.storePage);
+  }
+  //==============================店舖資訊================================
 
   dateFormat(nowDate) {
     console.log(nowDate);
@@ -209,7 +275,6 @@ export class StoreDetailPage implements OnInit {
     });
     await picker.present();
   }
-
   async chooseDist() {
     var dists;
     switch (this.city) {
@@ -275,16 +340,17 @@ export class StoreDetailPage implements OnInit {
     await picker.present();
   }
 
+  //======================================================================
+
 
   goBack() {
     this.navCtrl.goBack();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
       //  color:'danger'

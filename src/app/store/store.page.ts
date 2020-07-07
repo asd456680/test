@@ -25,9 +25,10 @@ import { NgxQRCodeModule } from 'ngx-qrcode2';
 })
 export class StorePage implements OnInit {
 
-  title = 'app';
-  elementType = 'url';
-  value = '桌號1';
+
+  userId;
+  storeId;
+
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
@@ -36,18 +37,65 @@ export class StorePage implements OnInit {
     public actionSheetController: ActionSheetController
   ) { }
 
-  ngOnInit() {
 
+  ngOnInit() {
+    this.afAuth.authState.subscribe((data) => {
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
+      var addressNumber = data['email'].indexOf('@');
+      this.userId = data['email'].substring(0, addressNumber); this.storeId = this.userId;
+    });
+    console.log('ngOnInit');
   }
 
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  async checkPage(type) {
+    const alert = await this.alertController.create({
+      header: '此頁面已加密，請輸入密碼',
+      inputs: [{ name: 'pagePsw', type: 'password' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            this.presentToast('密碼錯誤');
+            this.ngOnInit();
+            console.log('取消');
+          }
+        }, {
+          text: '確定', handler: data => {
+            var pass;
+            this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
+              pass = snapshot.val(); console.log(pass);
+            }).then(e => {
+              if (data.pagePsw == pass) {
+                this.showData(type);
+              } else {
+                this.presentToast('密碼錯誤');
+                //this.router.navigateByUrl('/tabs/(store:store)');
+                this.ngOnInit();
+              }
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
 
   showData(type) {
     console.log(type);
-
-    this.router.navigateByUrl('/storeDetail/'+type);
-
+    this.router.navigateByUrl('/storeDetail/' + type);
   }
 
+
+
+  logout() {
+    this.afAuth.auth.signOut();
+  }
 
 
   goToMenu() {
@@ -57,5 +105,14 @@ export class StorePage implements OnInit {
     this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',  //default:"bottom" | "middle" | "top"
+      message: message,
+      duration: 2000,
+      //  color:'danger'
+    });
+    toast.present();
+  }
 }
 

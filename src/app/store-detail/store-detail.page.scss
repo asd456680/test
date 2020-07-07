@@ -26,8 +26,8 @@
 	//background:yellow;
 }
 .labelMiddle{
-    width:50vw;
-	text-align:right;
+	width:50vw;
+    text-align:center;	
 	//background:skyblue;
 }
 .labelEnd{
@@ -84,3 +84,11 @@
 
 }
 //========================================
+
+
+.fieldUnfilled{
+	color: #f04141;
+}
+.fieldReady{
+	color: black;
+}

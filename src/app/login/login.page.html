@@ -15,18 +15,18 @@
     </!-->
     <div id="loginData">
       <ion-item>
-        <ion-label>信箱</ion-label>
+        <ion-label [ngClass]="verifyEmail ?'fieldCorrect' :'fieldError'">信箱</ion-label>
         <ion-input type="email" placeholder="email@Qpos.com" [(ngModel)]="userEmail"></ion-input>
         <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
       </ion-item>
       <ion-item>
-        <ion-label>密碼</ion-label>
+        <ion-label [ngClass]="verifyPsw ?'fieldCorrect' :'fieldError'">密碼</ion-label>
         <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
         <ion-button fill='outline' (click)='forgetPwd()'>忘記密碼</ion-button>
       </ion-item>
       <div *ngIf="page=='register'">
         <ion-item>
-          <ion-label>確認密碼</ion-label>
+          <ion-label [ngClass]="verifyCkPsw ?'fieldCorrect' :'fieldError'">確認密碼</ion-label>
           <ion-input type="password" placeholder="確認密碼" [(ngModel)]="surePwd"></ion-input>
         </ion-item>
       </div>
@@ -42,11 +42,9 @@
 
 
 <ion-footer>
-  <!-->
+  <ion-button class="loginButton" color="success" expand="full" (click)="login()">Email登入</ion-button>
+  <ion-button class="loginButton" expand="full" (click)="register()">Email註冊</ion-button>
   <ion-button class="loginButton" expand="full" (click)="FBLogin()">
     <ion-icon name="logo-facebook"></ion-icon>facebook登入/註冊
   </ion-button>
-  </!-->
-  <ion-button class="loginButton" color="success" expand="full" (click)="login()">Email登入</ion-button>
-  <ion-button class="loginButton" expand="full" (click)="register()">Email註冊</ion-button>
 </ion-footer>
