@@ -54,18 +54,6 @@ export class ReportPage implements OnInit {
     });
     return item;
   }
-  chiTOEng(original) {
-    var account;
-    switch (original) {
-      case 'cash': account = '現金'; break;
-      case 'unpaid': account = '未收'; break;
-      case 'card': account = '刷卡'; break;
-      case 'trans': account = '轉帳'; break;
-      case 'online': account = '線上'; break;
-      default: account = '未知'; break;
-    }
-    return account;
-  }
   userId;
   storeId;
 
@@ -95,7 +83,6 @@ export class ReportPage implements OnInit {
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
-
 
   updateDetail() {
     var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
@@ -153,80 +140,6 @@ export class ReportPage implements OnInit {
     });
     toast.present();
   }
-
-  /*  
-==============================async====================================
-  calcRevenue() {
-    var income = 0, expense = 0;
-    this.showRecord.forEach(id => {
-      console.log(id, 'expense', expense, 'income', income);
-      Object.values(id).forEach(item => {
-        var amount = parseInt(item['amount']);
-        if (item['categoryType'] == 'income') {
-          income += amount;
-        } else {
-          expense += amount;
-        }
-      });
-      this.showRevenue = income - expense;
-      this.showExpense = expense;
-      this.showIncome = income;
-    });
-    this.showOrder.forEach(key => {
-      key.forEach(item => {
-        if (item['other']['status'] == '已完成') {
-          var amount = item['other']['subtotal'];
-          income += amount;
-        }
-      });
-      this.showRevenue = income - expense;
-      this.showExpense = expense;
-      this.showIncome = income;
-      console.log(this.showRevenue, this.showExpense, this.showIncome);
-    });
-  }
-==============================需要重整report====================================
- updateDetail() {
-   var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
-   var record;
-   var income = 0, expense = 0;
-   var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + date);
-   showRecord.once('value', function (snapshot) {
-     record = snapshot.val(); //console.log('showRecord', record);
-     if (record) {
-       Object.values(record).forEach(item => {
-         var amount = parseInt(item['amount']);
-         if (item['categoryType'] == 'income') {
-           income += amount;
-         } else {
-           expense += amount;
-         }
-       });
-     } else { }
-   }).then(e => {
-     this.showRecord = record;
-     this.showExpense = expense;
-     var order;
-     var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + date);
-     showOrder.once('value', function (snapshot) {
-       order = snapshot.val(); //console.log('showOrder', order);
-       if (order) {
-         Object.values(order).forEach(item => {
-           if (item['other']['status'] == '已完成') {
-             var amount = item['other']['subtotal'];
-             income += amount;
-           }
-         });
-       } else { }
-     }).then(e => {
-       this.showOrder = order;
-       this.showIncome = income;
-       this.showRevenue = income - expense;
-     });
-   });
-
- }
- */
 
   swipe(e) {//2 右往左 mon+1   4 左往右 mon-1
     this.startSwipe = true;
@@ -333,7 +246,98 @@ export class ReportPage implements OnInit {
   goToAnalysis() {
     this.router.navigateByUrl('/analysis');
   }
+
+  /*  
+==============================async====================================
+  calcRevenue() {
+    var income = 0, expense = 0;
+    this.showRecord.forEach(id => {
+      console.log(id, 'expense', expense, 'income', income);
+      Object.values(id).forEach(item => {
+        var amount = parseInt(item['amount']);
+        if (item['categoryType'] == 'income') {
+          income += amount;
+        } else {
+          expense += amount;
+        }
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+    });
+    this.showOrder.forEach(key => {
+      key.forEach(item => {
+        if (item['other']['status'] == '已完成') {
+          var amount = item['other']['subtotal'];
+          income += amount;
+        }
+      });
+      this.showRevenue = income - expense;
+      this.showExpense = expense;
+      this.showIncome = income;
+      console.log(this.showRevenue, this.showExpense, this.showIncome);
+    });
+  }
+==============================需要重整report====================================
+ updateDetail() {
+   var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+   var record;
+   var income = 0, expense = 0;
+   var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + date);
+   showRecord.once('value', function (snapshot) {
+     record = snapshot.val(); //console.log('showRecord', record);
+     if (record) {
+       Object.values(record).forEach(item => {
+         var amount = parseInt(item['amount']);
+         if (item['categoryType'] == 'income') {
+           income += amount;
+         } else {
+           expense += amount;
+         }
+       });
+     } else { }
+   }).then(e => {
+     this.showRecord = record;
+     this.showExpense = expense;
+     var order;
+     var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + date);
+     showOrder.once('value', function (snapshot) {
+       order = snapshot.val(); //console.log('showOrder', order);
+       if (order) {
+         Object.values(order).forEach(item => {
+           if (item['other']['status'] == '已完成') {
+             var amount = item['other']['subtotal'];
+             income += amount;
+           }
+         });
+       } else { }
+     }).then(e => {
+       this.showOrder = order;
+       this.showIncome = income;
+       this.showRevenue = income - expense;
+     });
+   });
+
+ }
+ */
+
+
   /*
+
+  chiTOEng(original) {
+    var account;
+    switch (original) {
+      case 'cash': account = '現金'; break;
+      case 'unpaid': account = '未收'; break;
+      case 'card': account = '刷卡'; break;
+      case 'trans': account = '轉帳'; break;
+      case 'online': account = '線上'; break;
+      default: account = '未知'; break;
+    }
+    return account;
+  }
+
+
   goToProductAnalysis() {
     this.router.navigateByUrl('/productAnalysis');
   }

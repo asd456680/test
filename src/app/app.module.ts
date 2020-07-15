@@ -1,27 +1,27 @@
+import { AppComponent } from './app.component';
+import { AppRoutingModule } from './app-routing.module';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
-
+import { HttpModule } from '@angular/http';
+import { FormsModule } from '@angular/forms';
+import { IonicStorageModule } from '@ionic/storage';
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
-import { IonicStorageModule } from '@ionic/storage';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
-import { FormsModule } from '@angular/forms';
-
-
-import { HttpModule } from '@angular/http';
-import { AngularFireDatabaseModule, AngularFireDatabase } from 'angularfire2/database';
+//import { Firebase } from '@ionic-native/firebase';
+//import * as firebase from 'firebase';
 import { AngularFireModule } from 'angularfire2';
-import { Firebase } from '@ionic-native/firebase';
-import * as firebase from 'firebase';
-
-import { AngularFireAuthModule, AngularFireAuth } from 'angularfire2/auth';
-
+import { AngularFireAuthModule, AngularFireAuth } from '@angular/fire/auth'; //angularfire2/auth';
+import { AngularFireDatabaseModule, AngularFireDatabase } from '@angular/fire/database'; //'angularfire2/database';
+import { AngularFireStorageModule, AngularFireStorage } from '@angular/fire/storage';
 
 import { NgxQRCodeModule } from 'ngx-qrcode2';
+import { ImagePicker } from '@ionic-native/image-picker/ngx';
+import { Crop } from '@ionic-native/crop/ngx';
+import { File } from '@ionic-native/file/ngx';
+
 
 
 
@@ -42,8 +42,9 @@ const firebaseConfig = {
     IonicModule.forRoot(),
     AppRoutingModule,
     HttpModule,
-    AngularFireDatabaseModule,
     AngularFireAuthModule,
+    AngularFireDatabaseModule,
+    AngularFireStorageModule,
     AngularFireModule.initializeApp(firebaseConfig),
     IonicStorageModule.forRoot(),
     FormsModule,
@@ -53,7 +54,7 @@ const firebaseConfig = {
     StatusBar,
     SplashScreen,
     NativeStorage,
-    AngularFireDatabase,
+    ImagePicker, Crop, File,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

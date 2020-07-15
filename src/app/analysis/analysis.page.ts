@@ -80,15 +80,35 @@ export class AnalysisPage implements OnInit {
     });
     console.log('ngOnInit');
   }
-  ionViewWillEnter() {
-    console.log('ionViewWillEnter');
-    this.checkPage();
-  }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
 
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
+    this.checkPageEncrypt();
+  }
+  
+  checkPageEncrypt() {
+    var encrypt;
+    this.afDB.database.ref(this.userId + '/setting/encrypt/reportPage')
+      .once('value', function (snapshot) {
+        encrypt = snapshot.val(); console.log('encrypt', encrypt);
+      }).then(e => {
+        if (encrypt) {
+          this.checkPage();
+        } else {
+          if (this.analysisType == 'sale') {
+            this.resetAccount();
+          } else {
+            this.resetMenuClass();
+          }
+        }
+      });
+  }
 
   async checkPage() {
     const alert = await this.alertController.create({

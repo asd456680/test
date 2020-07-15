@@ -20,43 +20,56 @@
 </ion-header>
 
 <ion-content>
-  <ion-item lines="none" id="field">
-    <div id="detail">
-      <div *ngIf="page=='addProd'; else hasItemName;">
-        <ion-item>
-          <ion-label>商品名稱</ion-label>
-          <ion-input placeholder="輸入名稱" [(ngModel)]="itemName" (ionBlur)="checkItemName(itemName)"></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-label>商品描述</ion-label>
-          <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
-        </ion-item>
+
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles"></ion-refresher-content>
+  </ion-refresher>
+  <div id="photo" *ngIf="showImageSrc; else addNewImages;">
+    <ion-thumbnail id="prodImg">
+      <ion-img [src]="showImageSrc"></ion-img>
+    </ion-thumbnail>
+    <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+  </div>
+  <ng-template #addNewImages>
+    <div id="photo" (click)="pickerImages()">
+      <div id="addNewImages">
+        <ion-label>點擊新增菜單圖片</ion-label>
+        <ion-icon name="ios-images"></ion-icon>
       </div>
-      <ng-template #hasItemName>
-        <ion-item>
-          <ion-label>商品名稱 {{itemName}}</ion-label>
-        </ion-item>
-        <ion-item *ngIf="editField=='desc'; else showDesc">
-          <ion-label>商品描述</ion-label>
-          <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
-        </ion-item>
-        <ng-template #showDesc>
-          <ion-item>
-            <ion-label>商品描述</ion-label>
-            <ion-label>{{descript}}</ion-label>
-            <ion-button fill="clear" (click)="editDesc()">
-              <ion-icon name="md-create"></ion-icon>
-            </ion-button>
-          </ion-item>
-        </ng-template>
-      </ng-template>
     </div>
-    <div id="photo">
-      <ion-thumbnail id="prodImg">
-        <img src="assets/images/breakfast.jpg">
-      </ion-thumbnail>
-    </div>
-  </ion-item>
+  </ng-template>
+
+
+
+  <!--  <ion-button>上傳照片</ion-button>-->
+  <div *ngIf="page=='addProd'; else hasItemName;">
+    <ion-item>
+      <ion-label>商品名稱</ion-label>
+      <ion-input placeholder="輸入名稱" [(ngModel)]="itemName" (ionBlur)="checkItemName(itemName)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>商品描述</ion-label>
+      <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
+    </ion-item>
+  </div>
+  <ng-template #hasItemName>
+    <ion-item>
+      <ion-label>商品名稱 {{itemName}}</ion-label>
+    </ion-item>
+    <ion-item *ngIf="editField=='desc'; else showDesc">
+      <ion-label>商品描述</ion-label>
+      <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
+    </ion-item>
+    <ng-template #showDesc>
+      <ion-item>
+        <ion-label>商品描述</ion-label>
+        <ion-label>{{descript}}</ion-label>
+        <ion-button fill="clear" (click)="editDesc()">
+          <ion-icon name="md-create"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </ng-template>
+  </ng-template>
   <!--=================================================-->
   <div padding class='speClassList'>
     <ion-label>規格</ion-label>

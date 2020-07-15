@@ -28,6 +28,7 @@ export class StorePage implements OnInit {
 
   userId;
   storeId;
+  pageEncrypt: Boolean;
 
 
   constructor(public navCtrl: NavController,
@@ -46,44 +47,63 @@ export class StorePage implements OnInit {
     });
     console.log('ngOnInit');
   }
-
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
-
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
-  async checkPage(type) {
-    const alert = await this.alertController.create({
-      header: '此頁面已加密，請輸入密碼',
-      inputs: [{ name: 'pagePsw', type: 'password' }],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
-            this.presentToast('密碼錯誤');
-            this.ngOnInit();
-            console.log('取消');
-          }
-        }, {
-          text: '確定', handler: data => {
-            var pass;
-            this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
-              pass = snapshot.val(); console.log(pass);
-            }).then(e => {
-              if (data.pagePsw == pass) {
-                this.showData(type);
-              } else {
-                this.presentToast('密碼錯誤');
-                //this.router.navigateByUrl('/tabs/(store:store)');
-                this.ngOnInit();
-              }
-            });
-          }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
+    this.checkPageEncrypt();
+  }
+  checkPageEncrypt() {
+    console.log('checkPageEncrypt');
+    var encrypt;
+    this.afDB.database.ref(this.userId + '/setting/encrypt/storePage')
+      .once('value', function (snapshot) {
+        encrypt = snapshot.val(); console.log('encrypt', encrypt);
+      }).then(e => {
+        if (encrypt) {
+          this.pageEncrypt = true;
+        } else {
+          this.pageEncrypt = false;
         }
-      ]
-    });
-    await alert.present();
+      });
+  }
+  async checkPage(type) {
+    if (this.pageEncrypt) {
+      const alert = await this.alertController.create({
+        header: '此頁面已加密，請輸入密碼',
+        inputs: [{ name: 'pagePsw', type: 'password' }],
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+              this.presentToast('密碼錯誤');
+              this.ngOnInit();
+              console.log('取消');
+            }
+          }, {
+            text: '確定', handler: data => {
+              var pass;
+              this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
+                pass = snapshot.val(); console.log(pass);
+              }).then(e => {
+                if (data.pagePsw == pass) {
+                  this.showData(type);
+                } else {
+                  this.presentToast('密碼錯誤');
+                  //this.router.navigateByUrl('/tabs/(store:store)');
+                  this.ngOnInit();
+                }
+              });
+            }
+          }
+        ]
+      });
+      await alert.present();
+    } else {
+      this.showData(type);
+    }
   }
 
   showData(type) {

@@ -4,17 +4,23 @@ import { NavController } from '@ionic/angular';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
+import { AngularFireStorage } from '@angular/fire/storage';
 
-import { ToastController } from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
+import { LoadingController } from '@ionic/angular';
 
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { ActionSheetController } from '@ionic/angular';
-
 import * as moment from 'moment';
+import { ImagePicker } from '@ionic-native/image-picker/ngx';
+import { Crop } from '@ionic-native/crop/ngx';
+import { File } from '@ionic-native/file/ngx';
 
+
+import * as firebase from 'firebase/app';
 
 
 @Component({
@@ -34,16 +40,10 @@ export class AddNewSpecPage implements OnInit {
     return spec;
   }
 
-
-  stringSpec = '規格';
-
-
   className: string;
   itemName: string;
   descript: string = '';
-
-  //specify = [];
-  //speClass = [];
+  showImageSrc = false;
 
 
   specName = [];
@@ -51,13 +51,11 @@ export class AddNewSpecPage implements OnInit {
   itemSpec;
   quan = 1;
 
-
   itemList = [];
   existedProd = {};
   newProd = {};
   newSpeClass;
   newSpecify;
-
 
   bag = [];
   page = 'addProd';
@@ -71,13 +69,14 @@ export class AddNewSpecPage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
+    private route: ActivatedRoute, private router: Router, public actionSheetController: ActionSheetController
+    , private imagePicker: ImagePicker, private crop: Crop, private file: File, public loadingController: LoadingController
   ) { }
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -91,6 +90,7 @@ export class AddNewSpecPage implements OnInit {
       if (this.itemName) {
         this.page = 'edit';
         this.getItemDetail();
+        this.getImageSrc();
       } else {
         this.page = 'addProd';
         this.itemName = '';
@@ -99,7 +99,126 @@ export class AddNewSpecPage implements OnInit {
       this.getItemList();
       console.log('ngOnInit');
     });
+    /* const randomId = Math.random().toString(36).substring(2, 8);
+       console.log('randomId', randomId);*/
   }
+
+  pickerImages() {
+    var options = { maximumImagesCount: 1, quality: 100 };
+    this.imagePicker.getPictures(options).then(
+      results => {
+        for (var i = 0; i < results.length; i++) {
+          this.cropImage(results[i]);
+        }
+      },
+      err => { console.log(err); });
+  }
+  cropImage(imgPath) {
+    this.crop.crop(imgPath, { quality: 25 }).then(
+      newPath => { this.showCroppedImage(newPath.split('?')[0]) },
+      error => { console.log('Error cropping image' + error); });
+  }
+  //croppedImagepath;
+  showCroppedImage(ImagePath) {
+    var splitPath = ImagePath.split('/');
+    var imageName = splitPath[splitPath.length - 1];
+    var filePath = ImagePath.split(imageName)[0];
+    //const randomId = Math.random().toString(36).substring(2, 8); console.log('randomId', randomId);
+    this.file.readAsDataURL(filePath, imageName).then(
+      base64 => {        //this.croppedImagepath = base64;
+        this.uploadImage(base64);
+      },
+      error => { alert('Error in showing image' + error); });
+  }
+  progress;
+  uploadImage(imageURI) {
+    var that = this;
+    this.presentLoading();
+    return new Promise<any>((resolve, reject) => {
+      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+      var storageRef = this.afStorage.ref(itemDBAddress);
+      this.encodeImageUri(imageURI, function (image64) {
+        var updateTack = storageRef.putString(image64, 'data_url');
+        updateTack.then(
+          snapshot => {
+            that.progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            /*switch (snapshot.state) {
+               case firebase.storage.TaskState.PAUSED: console.log('Upload is paused'); break;
+               case firebase.storage.TaskState.RUNNING: console.log('Upload is running'); break;
+             }*/
+            snapshot.ref.getDownloadURL().then(url => {//alert('url: ' + url);
+              that.getImageSrc();
+              that.afDB.list(itemDBAddress).set('photo', url);
+              resolve(url);
+            });
+          },
+          err => { reject(err); })
+      });
+    });
+  }
+
+  getImageSrc() {
+    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+    this.afStorage.ref(itemDBAddress)
+      .getDownloadURL().forEach(url => {
+        console.log('url: ', url);
+        this.showImageSrc = url;
+      }).catch(err => {
+        console.log(err);
+        this.showImageSrc = false;
+      });
+  }
+
+  async deleteImages() {
+    const alert = await this.alertController.create({
+      header: '確認刪除照片？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
+        }, {
+          text: '確定', handler: data => {
+            var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+            this.afStorage.ref(itemDBAddress).delete();
+            this.afDB.list(itemDBAddress).remove();
+            this.showImageSrc = false;
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  //this.presentLoading();
+  async presentLoading() {
+    const loading = await this.loadingController.create({
+      cssClass: 'my-custom-class',
+      translucent: true,
+      message: '上傳中.....',
+      duration: 5000
+    });
+    await loading.present();
+    const { role, data } = await loading.onDidDismiss();
+  }
+
+  encodeImageUri(imageUri, callback) {
+    var c = document.createElement('canvas');
+    var ctx = c.getContext("2d");
+    var img = new Image();
+    img.onload = function () {
+      var aux: any = this;
+      c.width = aux.width;
+      c.height = aux.height;
+      ctx.drawImage(img, 0, 0);
+      var dataURL = c.toDataURL("image/jpeg");
+      callback(dataURL);
+    };
+    img.src = imageUri;
+  }
+
+  //======================================================================================
+
+  //======================================================================================
+
 
   getItemList() {
     var that = this;
@@ -430,14 +549,14 @@ export class AddNewSpecPage implements OnInit {
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
           this.presentToast('至少輸入一組規格', 'middle');
-        } 
+        }
         console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'addOtherSpec') {
         if (spec && spec['規格']) {
           this.addSpeClass();
         } else {
           this.presentToast('請先輸入一組規格', 'middle');
-        } 
+        }
         console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'backButton') {
         this.router.navigateByUrl('/tabs/(menu:menu)');
@@ -501,5 +620,14 @@ export class AddNewSpecPage implements OnInit {
   }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
+
+
+  doRefresh(event) {
+    this.ngOnInit();
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
+
 
 }

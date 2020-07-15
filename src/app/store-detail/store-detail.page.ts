@@ -238,7 +238,7 @@ export class StoreDetailPage implements OnInit {
   }
 
   fogetPagePsw() {
-
+this.presentToast('功能尚未啟用');
   }
   selectPage() {
     // console.log(this.menuPage, this.orderListPage, this.reportPage, this.personPage, this.storePage);
@@ -353,7 +353,7 @@ export class StoreDetailPage implements OnInit {
       position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
-      //  color:'danger'
+      cssClass:'--colorRed'
     });
     toast.present();
   }

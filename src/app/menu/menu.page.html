@@ -44,7 +44,10 @@
     <ion-list id='listProd'>
       <ion-item class="listItem" *ngFor="let item of menuList | async" button detail="false">
         <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
-          <img src="assets/images/breakfast.jpg">
+          <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+          <ng-template #showDefaultPhoto>
+            <img src='assets/images/breakfast.jpg'>
+          </ng-template>
         </ion-thumbnail>
         <ion-label (click)="chooseProductAction(item)">
           <div id="itemName">{{item.name}}</div>

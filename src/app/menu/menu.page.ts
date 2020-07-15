@@ -2,15 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireDatabase } from '@angular/fire/database';
 
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
+import { ActionSheetController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
-import { ActionSheetController } from '@ionic/angular';
 
 //import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
@@ -44,8 +44,6 @@ export class MenuPage implements OnInit {
 
   className: string;
   itemName: string;
-
-
 
   //===========card===========
   cart;
@@ -99,7 +97,6 @@ export class MenuPage implements OnInit {
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
-
 
   showList(className) {
     this.className = className; console.log(this.className);
