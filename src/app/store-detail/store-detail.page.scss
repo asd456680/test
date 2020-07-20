@@ -1,8 +1,11 @@
 
 
 .yellowButton{
---background:#ffd306;
---background-activated: #ffd306;
+	--background:#ffd306;
+	--background-activated: #ffd306;
+	color: black;
+	--color:#222428;
+	--color-activated:#222428;
 }
 .yellowButton>ion-label{
 	color: black;
@@ -22,16 +25,16 @@
     display: inline-block;
 }
 .labelStart{ 
-    width:25vw;
+    width:15vw;
 	//background:yellow;
 }
 .labelMiddle{
-	width:50vw;
+	width:70vw;
     text-align:center;	
 	//background:skyblue;
 }
 .labelEnd{
-    width:25vw;
+    width:15vw;
     text-align:right;
 	//background:salmon;
 }
@@ -47,11 +50,9 @@
 	padding-top: 10px;
 }
 #title > .labelStart {
-	width: 35vw;
 	//background: yellow;
 }
 #title > .labelMiddle {
-	width: 30vw;
 	text-align: center;
 	//background: skyblue;
 }
@@ -61,7 +62,6 @@
 	text-align: center;
 }
 #title > .labelEnd {
-	width: 35vw;
 	//background: salmon;
 }
 #title > div > ion-button {
@@ -73,6 +73,8 @@
 
 //========================================
 
+//==================shopInfo======================
+
 #field{
 	text-align: right;
 }
@@ -83,12 +85,75 @@
 	--inner-padding-end: 0px;
 
 }
-//========================================
-
-
 .fieldUnfilled{
 	color: #f04141;
 }
 .fieldReady{
 	color: black;
+}
+
+
+//==================printArea======================
+
+#addNewButton{
+	text-align: center;
+}
+
+//====================card======================
+ion-card > ion-toolbar{
+--padding-bottom:0px;
+--padding-end:0px;
+--padding-start:0px;
+--padding-top:0px;
+--min-height:1px;
+}
+//====================printCard======================
+#printCard{
+	margin:0px;
+	height:80vh;
+	margin-left: 5vw;
+	margin-right: 5vw;
+	margin-bottom: 8vh;
+}
+#printCardTitle{	
+	--min-height:8vh;
+	background:#ffd306;//F5F5F5; //DCDCDC;	
+	font-size: 18px;	
+	font-weight: bold;
+	text-align: center;
+}
+#printCardTitle>.labelMiddle{
+}
+#printCardTitle>.labelend{
+}
+#printCardTitle>div>ion-button > ion-icon {
+	font-size: 35px;color:black;
+}
+
+#printCardContent{
+	height:65vh;
+	overflow: scroll;
+}
+.speClassList {
+	border-bottom: 1px solid #f4f5f8;
+	padding-top: 0px;
+}
+.selectSpec {
+	--background: #ffd306;
+    --background-activated: #ffd306;
+	--color: white;
+}
+.cancelSpec {
+    --background: #f4f5f8;
+    --background-activated: #ffd306;
+	--color: black;
+}
+
+
+#printCardFooter{
+	//background:#DCDCDC;//#ffd306;//#F5F5F5; 
+	border-top:1px solid  #f4f5f8;
+}
+#printCardFooter>div>ion-button{
+	font-size: 16px;
 }

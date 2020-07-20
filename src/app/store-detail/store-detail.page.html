@@ -16,6 +16,7 @@
 </ion-header>
 
 <ion-content>
+  <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <!--=============================店舖資訊================================-->
   <ng-container *ngIf="pageName=='店舖資訊'">
     <ion-item>
@@ -64,16 +65,10 @@
 
   </ng-container>
 
-  <!--=============================支付認證================================-->
+  <!--=============================發票與金流作業================================-->
 
 
-  <ng-container *ngIf="pageName=='支付認證'">
-
-  </ng-container>
-
-  <!--=============================發票作業================================-->
-
-  <ng-container *ngIf="pageName=='發票作業'">
+  <ng-container *ngIf="pageName=='發票與金流作業'">
     <ion-item>
       硬體
     </ion-item>
@@ -88,9 +83,9 @@
 
   </ng-container>
 
-  <!--=============================頁面加密================================-->
+  <!--=============================功能加密================================-->
 
-  <ng-container *ngIf="pageName=='頁面加密'">
+  <ng-container *ngIf="pageName=='功能加密'">
     <ion-item-divider>
       <ion-label>管理密碼</ion-label>
     </ion-item-divider>
@@ -114,12 +109,50 @@
     </ion-item>
   </ng-container>
 
-
-
+  <!--=============================列印設定================================-->
+  <ng-container *ngIf="pageName=='列印設定'">
+    <ion-item *ngFor="let print of printArea | async" detail (click)="presentPrintCard(print)">
+      <ion-label>{{print.name}}</ion-label>
+      <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>--></ion-item>
+    <div padding id="addNewButton">
+      <ion-button class="yellowButton" (click)="addPrintArea()">
+        <ion-icon name="ios-add"></ion-icon>新增列印區域
+      </ion-button>
+    </div>
+  </ng-container>
+  <!--=============================================================-->
   <ion-button class="yellowButton" expand="full" (click)='checkField()'>
     <ion-label>保存</ion-label>
   </ion-button>
-
-
-
 </ion-content>
+
+<ion-card *ngIf='printCard' id="printCard">
+  <div class="equalParts">
+    <ion-item id="printCardTitle" lines="none">
+      <div class="labelStart"></div>
+      <div class="labelMiddle">{{printName}}</div>
+      <div class="labelEnd" (click)="presentPrintCard(false)">
+        <ion-button fill="clear">
+          <ion-icon name="ios-close"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </div>
+  <div id="printCardContent" *ngIf="print.classList">
+    <ion-item lines="none">
+      <ion-label>選擇此印表機列印的分類</ion-label>
+    </ion-item>
+    <ion-item id="fee" *ngFor="let class of objectValues(print.classList)">
+      <ion-checkbox [(ngModel)]="class.status" color="success" (ionChange)="changePrintStatus(class.className,class.status)"></ion-checkbox>
+      <ion-label>{{class.className}}</ion-label>
+    </ion-item>
+
+    <ion-button expand="full" class="yellowButton" (click)="testPrint()">測試列印</ion-button>
+  </div>
+  <!-->
+  <div id="printCardFooter">
+    <ion-button expand="full" class="yellowButton" (click)='savePrintArea()'>保存</ion-button>
+    <ion-button expand="full" class="yellowButton" (click)="testPrint(print.name)">測試列印</ion-button>
+  </div>
+  </!-->
+</ion-card>

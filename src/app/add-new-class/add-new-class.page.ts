@@ -27,7 +27,9 @@ export class AddNewClassPage implements OnInit {
   menuClass;
   menuList;
 
-
+  page = 'addN';
+  printArea;
+  printArray = {};
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
@@ -42,12 +44,23 @@ export class AddNewClassPage implements OnInit {
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       console.log(this.userId);
+      var className = this.route.snapshot.paramMap.get('className');
+      if (className) {
+        this.page = 'edit';
+        this.className = className;
+      } else {
+        this.page = 'addN';
+      }
+      this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
       //this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
       //this.getMenuClass();
     });
   }
-
-
+  changePrintStatus(print) {
+    console.log(print);
+    this.afDB.list(this.userId + '/menuClass/' + this.className + '/printArea')
+      .set(print['name'], print['status']);
+  }
 
   saveClass() {
     var DBHasThisName: boolean = false;
@@ -65,18 +78,27 @@ export class AddNewClassPage implements OnInit {
         this.presentToast("已存在此分類", 'middle');
       } else {
         var currenTime = moment().format('YYYYMMDDHHmmss');
-        this.afDB.list(this.userId + '/menuClass').set(
-          className, {
+        this.afDB.list(this.userId + '/menuClass')
+          .set(className, {
             'className': className,
             'createTime': parseInt(currenTime)
-          });
+          });/*
+        var printArea;
+        this.afDB.database.ref(this.userId + '/setting/printArea').once('value', function (snapshot) {
+          printArea = snapshot.val();
+        }).then(e => {
+          if (printArea) {
+
+          } else { }
+
+        });*/
         this.presentToast("已成功新增，正在前往「菜單頁」", 'middle');
         this.router.navigateByUrl('/tabs/(menu:menu)');
         console.log('saveClass and goToMenu');
       }
     });
   }
-  
+
   async presentToast(message, position) {
     if (position) { } else { position = 'bottom'; }
     const toast = await this.toastController.create({

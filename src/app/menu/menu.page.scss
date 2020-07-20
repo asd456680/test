@@ -41,7 +41,7 @@
 	padding-left: 0px;
 	padding-right: 0px;
 	padding-top: 10px;
-	color: white;
+	color: #32CD32;
 }
 #title > .labelStart{
 	padding:1vw;
@@ -57,7 +57,7 @@
 	font-size: 12px;
 	padding:0px;
 	margin: 0px;	
-	color:white;
+	color:#32CD32;
 }
 ion-toggle{
 	zoom: 0.6;
@@ -68,7 +68,8 @@ ion-toggle{
     //background:skyblue;
 }
 #header{
-	background: #32CD32;
+	background: white;
+	border-bottom: 1px solid #F5F5F5;
 }
 //================================================
 #menu{
@@ -101,7 +102,7 @@ ion-toggle{
 }
 .selectClass {
 	background: white;
-	color:#32CD32;
+	color:black;
 	font-weight:bold;
 }
 .cancelClass {
@@ -214,13 +215,13 @@ ion-card > ion-toolbar{
 	--min-height:8vh;
 }
 #addToFooter>.labelStart{
-	width:60vw;
+	width:50vw;
 }
 #addToFooter>.labelMiddle{
 	width:10vw;
 }
 #addToFooter>.labelEnd{
-	width:30vw;
+	width:40vw;
 	text-align: left;
 }
 #addToFooter>div>ion-button{
@@ -287,9 +288,14 @@ ion-card > ion-toolbar{
 	//padding-left:10px;
 	//margin-left: 65vw;
 }
-#cartIcon{
-	margin-left:3vw;
-	margin-bottom: -2vw;
+ion-fab {
+	margin-left: 6vw;
 }
-
+ion-fab-button{
+	--width:65px;
+	--height:65px;
+}
+ion-fab-button > ion-icon{
+	font-size: 35px;
+}
 //==============================================

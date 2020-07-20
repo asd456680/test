@@ -47,7 +47,6 @@
 	padding-left: 0px;
 	padding-right: 0px;
 	padding-top: 10px;
-	color: white;
 }
 #title > .labelStart{
 	width:20vw;    
@@ -64,19 +63,20 @@
 	//background:salmon;
 }
 #title > div > ion-button {
-	color: white;
     font-size: 16px;
-    --color-activated:white;
+	color: black;
+    --color-activated:black;
 	//width: 20vw;
 }
 #title > .labelEnd > ion-button {
-	color:#32CD32;
-    --color-activated:#32CD32;
-    --background-activated:white;
-    --background:white;
+	color:white;
+    --color-activated:white;
+    --background-activated:#32CD32;
+    --background:#32CD32;
 }
 #header{
-	background: #32CD32;
+	background: white;
+	border-bottom: 1px solid #d7d8da;
 }
 
 //=====================photo=========================
@@ -86,7 +86,7 @@
 	padding:2vh;
 	margin: 2vh;
 	text-align: center;	
-	border: 1px solid gray;	
+	//border: 1px solid gray;	
 }
 
 #prodImg{

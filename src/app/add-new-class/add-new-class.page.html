@@ -8,7 +8,8 @@
           </ion-button>
         </div>
         <div class="labelMiddle">
-          <ion-label>新增分類</ion-label>
+          <ion-label *ngIf="page=='addN'">新增分類</ion-label>
+          <ion-label *ngIf="page=='edit'">編輯分類</ion-label>
         </div>
         <div class="labelEnd">
         </div>
@@ -22,35 +23,20 @@
     <ion-label>分類名稱</ion-label>
     <ion-input placeholder="分類名稱" [(ngModel)]="className"></ion-input>
   </ion-item>
-  <ion-item>
-    <ion-label>發票機</ion-label>
-    <ion-toggle color="success"></ion-toggle>
+  <ion-item *ngFor="let print of printArea | async">
+    <ion-label>{{print.name}}</ion-label>
+    <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>
   </ion-item>
-  <ion-item>
-    <ion-label>貼紙機</ion-label>
-    <ion-toggle color="success"></ion-toggle>
-  </ion-item>
-  <ion-item>
-    <ion-label>前場標籤</ion-label>
-    <ion-toggle color="success"></ion-toggle>
-  </ion-item>
-  <ion-item>
-    <ion-label>後場標籤</ion-label>
-    <ion-toggle color="success"></ion-toggle>
-  </ion-item>
+
 </ion-content>
 <ion-footer>
 
-  <div id="toolbar">
-    <div id='footerLeft'>
-      <ion-label>
-        <ion-label></ion-label>
-      </ion-label>
+  <div padding>
+    <div id="button" (click)='deleteClass()' *ngIf="page=='edit'">
+      <ion-label>刪除</ion-label>
     </div>
-    <div id="footerRight" (click)="saveClass()">
-      <ion-label>
-        <ion-label>保存</ion-label>
-      </ion-label>
+    <div id="button" (click)='saveClass()'>
+      <ion-label>保存</ion-label>
     </div>
   </div>
 </ion-footer>

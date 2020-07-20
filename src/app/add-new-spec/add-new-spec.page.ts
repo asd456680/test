@@ -130,7 +130,6 @@ export class AddNewSpecPage implements OnInit {
       },
       error => { alert('Error in showing image' + error); });
   }
-  progress;
   uploadImage(imageURI) {
     var that = this;
     this.presentLoading();
@@ -141,8 +140,8 @@ export class AddNewSpecPage implements OnInit {
         var updateTack = storageRef.putString(image64, 'data_url');
         updateTack.then(
           snapshot => {
-            that.progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            /*switch (snapshot.state) {
+            /*that.progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              switch (snapshot.state) {
                case firebase.storage.TaskState.PAUSED: console.log('Upload is paused'); break;
                case firebase.storage.TaskState.RUNNING: console.log('Upload is running'); break;
              }*/
@@ -179,7 +178,7 @@ export class AddNewSpecPage implements OnInit {
           text: '確定', handler: data => {
             var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
             this.afStorage.ref(itemDBAddress).delete();
-            this.afDB.list(itemDBAddress).remove();
+            this.afDB.list(itemDBAddress + '/photo').remove();
             this.showImageSrc = false;
           }
         }

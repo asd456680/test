@@ -48,7 +48,7 @@ export class CheckOutPage implements OnInit {
   cartAddress: Observable<any[]>;
 
 
-  payCard = false;
+  //payCard = false;
   payment = '現金';
   income;
   money = "定額";
@@ -67,7 +67,7 @@ export class CheckOutPage implements OnInit {
 
   mealStyle = '自取';
   tableCard = false;
-  table;
+  table = "選擇桌號";
   chooseItem;
   tableClassList;
   nameList;
@@ -522,7 +522,7 @@ export class CheckOutPage implements OnInit {
             this.setNumberPlate(DBorderList, key);
             this.afDB.list(this.userId + '/cart/' + this.storeId).remove().then(e => {
               console.log(e, 'remove');
-              this.payCard = false;
+              //this.payCard = false;
               this.router.navigateByUrl('/tabs/(orderList:orderList)');
               console.log('sendOutAnOrder');
             });
@@ -570,13 +570,13 @@ export class CheckOutPage implements OnInit {
     }
     console.log('checkPayment');
   }
-
+/*
   ionBackdropTap(e) {
     this.payCard = false;
   }
-
+*/
   addBank() {
-    this.payCard = false;
+   // this.payCard = false;
     this.router.navigateByUrl('/addBank/income/checkOut');
   }
 

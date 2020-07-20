@@ -111,8 +111,8 @@ export class MenuPage implements OnInit {
   ionBackdropTap(e) {
     this.cart = false;
     this.addToCart = false;
-    //e.target.style.background='#222428';
-    //console.log(e, e.target.style.background);
+    e.target.style.background = '#000';
+    console.log(e, e.target.style.background);
   }
   presentCart() {
     if (this.addToCart) {//這個開著就先關掉
@@ -313,7 +313,31 @@ export class MenuPage implements OnInit {
     });
     await actionSheet.present();
   }
-
+  async chooseClassAction(item) {
+    const actionSheet = await this.actionSheetController.create({
+      header: '編輯  ' + item['className'],
+      buttons: [{
+        text: '編輯分類',
+        icon: 'md-create',
+        handler: () => {
+          this.router.navigateByUrl('/addNewClass/' + item['className']);
+        }
+      }, {
+        text: '刪除分類',
+        icon: 'ios-trash',
+        handler: () => {
+          this.deleteClass(item);
+          console.log('刪除');
+        }
+      }, {
+        text: '取消',
+        icon: 'close',
+        role: 'cancel',
+        handler: () => { console.log('Cancel clicked', item); }
+      }]
+    });
+    await actionSheet.present();
+  }
   async deleteClass(item) {
     console.log(item['className']);
     const alert = await this.alertController.create({

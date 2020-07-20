@@ -63,12 +63,15 @@ export class StoreDetailPage implements OnInit {
   reportPage = false;
   storePage = false;
 
-  //===========payStyle===========
+  //===========invoicePayflow===========
 
-  //===========invoice============
+  //===========bonus============
 
-  //===========bonus==============
-
+  //===========printArea==============
+  printArea;
+  printCard;
+  print = {};
+  printName;
 
   //==========================
 
@@ -84,8 +87,7 @@ export class StoreDetailPage implements OnInit {
     this.afAuth.authState.subscribe((data) => {
       if (!data) {
         this.router.navigateByUrl('/login'); console.log('goToLogin');
-      } else {
-        console.log(data);
+      } else {//console.log(data);
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
@@ -95,16 +97,15 @@ export class StoreDetailPage implements OnInit {
 
         if (pageType == 'shopInfo') {
           this.pageName = '店舖資訊';
-        } else if (pageType == 'verifyOnline') {
-          this.pageName = '上線驗證';
-        } else if (pageType == 'payStyle') {
-          this.pageName = '支付認證';
-        } else if (pageType == 'invoice') {
-          this.pageName = '發票作業';
+        } else if (pageType == 'invoicePayflow') {
+          this.pageName = '發票與金流作業';
         } else if (pageType == 'bonus') {
           this.pageName = '加值服務';
         } else if (pageType == 'encrypt') {
-          this.pageName = '頁面加密';
+          this.pageName = '功能加密';
+        } else if (pageType == 'printArea') {
+          this.pageName = '列印設定';
+          this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
         } else {
           this.pageName = '其他';
         }
@@ -142,11 +143,10 @@ export class StoreDetailPage implements OnInit {
         } else if (pageType == 'encrypt') {
           this.reportPage = item['reportPage'];
           this.storePage = item['storePage'];
-        } else if (pageType == 'verifyOnline') {
-
-        } else if (pageType == 'payStyle') {
-        } else if (pageType == 'invoice') {
+        } else if (pageType == 'invoicePayflow') {
         } else if (pageType == 'bonus') {
+        } else if (pageType == 'printArea') {
+
         } else { }
       } else { }
     });
@@ -169,15 +169,9 @@ export class StoreDetailPage implements OnInit {
       }
     } else if (pageType == 'encrypt') {
       this.save(pageType);
-    } else if (pageType == 'payStyle') {
-
-    } else if (pageType == 'verifyOnline') {
-
-    } else if (pageType == 'invoice') {
-
+    } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
-
-
+    } else if (pageType == 'printArea') {
     } else { }
   }
 
@@ -201,24 +195,89 @@ export class StoreDetailPage implements OnInit {
       this.afDB.list(DBsetting).set('closingTime', this.closingTime);*/
     } else if (pageType == 'encrypt') {
       var DBsetting = this.userId + '/setting/encrypt';
-      //   this.afDB.list(DBsetting).set('menuPage', this.menuPage);
-      //  this.afDB.list(DBsetting).set('orderListPage', this.orderListPage);
+      //this.afDB.list(DBsetting).set('menuPage', this.menuPage);
+      //this.afDB.list(DBsetting).set('orderListPage', this.orderListPage);
+      //this.afDB.list(DBsetting).set('personPage', this.personPage);
       this.afDB.list(DBsetting).set('reportPage', this.reportPage);
-      // this.afDB.list(DBsetting).set('personPage', this.personPage);
       this.afDB.list(DBsetting).set('storePage', this.storePage);
-    } else if (pageType == 'payStyle') {
-
-    } else if (pageType == 'invoice') {
-
+    } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
-
-    } else if (pageType == 'verifyOnline') {
-
-
+    } else if (pageType == 'printArea') {
     } else { }
     this.presentToast('已保存！！！！');
   }
-  //=============================頁面加密================================
+  //=============================列印設定================================
+
+  changePrintStatus(className, status) {
+    console.log(className, status);
+    var DBPrintArea = this.userId + '/setting/printArea/' + this.printName['name'] + '/printClass'
+    this.afDB.list(DBPrintArea).set(className, status);
+  }
+
+  ionBackdropTap(e) {
+    this.printCard = false;
+    e.target.style.background = '#000';
+    console.log(e, e.target.style.background);
+  }
+
+  presentPrintCard(print) {
+    if (print) {
+      if (this.printCard) {
+        this.printCard = false;
+        console.log('關掉printCard');
+      } else {
+        this.printCard = true;
+        this.printName = print['name'];
+        this.print = print;
+        var menuClass, printClass;
+        this.afDB.database.ref(this.userId + '/menuClass')
+          .orderByChild('createTime')
+          .once('value', snapshot => { menuClass = snapshot.val(); }).then(e => {
+            Object.values(menuClass).forEach(classItem => {
+              var className = classItem['className'];
+              this.print['classList'] = menuClass;
+              this.afDB.database.ref(this.userId + '/setting/printArea/' + print['name'] + '/printClass')
+                .once('value', snapshot => { printClass = snapshot.val(); }).then(e => {
+                  if (printClass) { this.print['classList'][className]['status'] = printClass[className]; }
+                });
+            });
+            //console.log(this.print);
+          });
+        console.log('打開printCard');
+      }
+    } else {
+      this.printCard = false;
+      console.log('關掉printCard');
+    }
+  }
+
+  async addPrintArea() {
+    const alert = await this.alertController.create({
+      header: '請輸入印表機名稱',
+      inputs: [{ name: 'printName', type: 'text' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            var currenTime = moment().format('YYYYMMDDHHmmss');
+            this.afDB.list(this.userId + '/setting/printArea')
+              .set(data.printName, {
+                name: data.printName,
+                createTime: currenTime
+              });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  testPrint() {
+    this.presentToast('功能尚未啟用');
+  }
+
+  //=============================功能加密================================
 
   async changePagePsw() {
     const alert = await this.alertController.create({
@@ -236,11 +295,11 @@ export class StoreDetailPage implements OnInit {
     });
     await alert.present();
   }
-
-  fogetPagePsw() {
-this.presentToast('功能尚未啟用');
+  fogetPagePsw() {//this.printName;
+    this.presentToast('功能尚未啟用');
   }
-  selectPage() {
+  selectPage() {      //ion-checkbox (ionChange)="selectPage()"
+
     // console.log(this.menuPage, this.orderListPage, this.reportPage, this.personPage, this.storePage);
   }
   //==============================店舖資訊================================
@@ -353,7 +412,7 @@ this.presentToast('功能尚未啟用');
       position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
-      cssClass:'--colorRed'
+      cssClass: '--colorRed'
     });
     toast.present();
   }

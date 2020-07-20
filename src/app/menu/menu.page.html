@@ -32,7 +32,7 @@
     <ion-list id='listClass'>
       <ion-item *ngFor="let classItem of menuClass | async" (click)="showList(classItem.className)" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
         button detail="false">
-        <div (press)="deleteClass(classItem)">{{classItem.className}}</div>
+        <div (press)="chooseClassAction(classItem)">{{classItem.className}}</div>
       </ion-item>
       <div id="addNewButton" class="listItem">
         <ion-button size='small' class="greenButton" href='/addNewClass'>
