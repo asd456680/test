@@ -273,21 +273,26 @@ ion-card > ion-toolbar{
 #footer{
 	--padding-start:0px;
 	--inner-padding-end:0px;
-}
-#footerLeft {
 	background: white;
-	width: 65vw;
-	text-align: center;
+}
+#footer>.labelMiddle{
+	width: 40vw;
 	font-size:20px;	
-}
-#footerRight {
-	background: #32CD32;
-	color: white;
+	font-weight: bold;
 	text-align: center;
-	width: 35vw;
-	//padding-left:10px;
-	//margin-left: 65vw;
 }
+
+#footer>.labelEnd{
+	width: 35vw;
+	color: white;
+	background: #32CD32;
+	text-align: center;
+}
+#money{
+	font-size: 10px;//6
+	display: inline-block;
+}
+
 ion-fab {
 	margin-left: 6vw;
 }

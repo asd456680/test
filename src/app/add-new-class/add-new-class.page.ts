@@ -51,15 +51,9 @@ export class AddNewClassPage implements OnInit {
       } else {
         this.page = 'addN';
       }
-      this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
       //this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
       //this.getMenuClass();
     });
-  }
-  changePrintStatus(print) {
-    console.log(print);
-    this.afDB.list(this.userId + '/menuClass/' + this.className + '/printArea')
-      .set(print['name'], print['status']);
   }
 
   saveClass() {

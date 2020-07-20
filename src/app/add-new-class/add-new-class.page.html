@@ -23,11 +23,6 @@
     <ion-label>分類名稱</ion-label>
     <ion-input placeholder="分類名稱" [(ngModel)]="className"></ion-input>
   </ion-item>
-  <ion-item *ngFor="let print of printArea | async">
-    <ion-label>{{print.name}}</ion-label>
-    <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>
-  </ion-item>
-
 </ion-content>
 <ion-footer>
 

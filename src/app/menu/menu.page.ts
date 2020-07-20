@@ -12,6 +12,8 @@ import { ActionSheetController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 
+import * as moment from 'moment';
+
 //import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
 
@@ -124,7 +126,7 @@ export class MenuPage implements OnInit {
         console.log('關掉cart');
       } else {
         if (this.cart_length == 0) {
-          this.presentToast('購物車沒有商品', 'middle');
+          this.presentToast('購物車沒有商品');
         } else {
           this.cart = true;
           console.log('打開cart');
@@ -202,7 +204,7 @@ export class MenuPage implements OnInit {
       }).then(v => { });
       this.sentToCart(name_spec, cartSpec, cartPrice, cartQuan);
     } else {
-      this.presentToast('請選擇規格', 'middle');
+      this.presentToast('請選擇規格');
     }
     //console.log(name_spec, cartSpec, cartPrice, cartQuan);
   }
@@ -234,7 +236,7 @@ export class MenuPage implements OnInit {
     if (quan > 1) {
       quan--;
     } else {
-      this.presentToast('只剩一個了！！！', 'middle');
+      this.presentToast('只剩一個了！！！');
     }
     this.quan = quan;
   }
@@ -277,10 +279,9 @@ export class MenuPage implements OnInit {
     });
   }
 
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 1500
     });
@@ -313,35 +314,107 @@ export class MenuPage implements OnInit {
     });
     await actionSheet.present();
   }
-  async chooseClassAction(item) {
-    const actionSheet = await this.actionSheetController.create({
-      header: '編輯  ' + item['className'],
-      buttons: [{
-        text: '編輯分類',
-        icon: 'md-create',
-        handler: () => {
-          this.router.navigateByUrl('/addNewClass/' + item['className']);
+
+  async addClass() {
+    const alert = await this.alertController.create({
+      header: '分類名稱',
+      inputs: [
+        { name: 'className', type: 'text', placeholder: '分類名稱' },
+      ],
+      buttons: [
+        {
+          text: '取消', cssClass: 'secondary', handler: () => { }
+        }, {
+          text: '確定', handler: data => {
+            var DBHasThisName: boolean = false;
+            var className: string = data.className;
+            this.afDB.database.ref(this.userId + '/menuClass').once('value', snapshot => {
+              var item = snapshot.val();
+              if (item) {//Object.keys(item)=(5) ["3", "9", "aaa", "newwww", "yyy"]
+                DBHasThisName = Object.keys(item).some(name => {
+                  console.log(name, className);
+                  return name == className;
+                });
+              } else { DBHasThisName = false; }
+            }).then(e => {
+              if (DBHasThisName) {
+                this.presentToast("已存在此分類");
+              } else {
+                var currenTime = moment().format('YYYYMMDDHHmmss');
+                this.afDB.list(this.userId + '/menuClass')
+                  .set(className, {
+                    'className': className,
+                    'createTime': parseInt(currenTime)
+                  });
+                this.presentToast("已成功新增");
+              }
+            });
+          }
         }
-      }, {
-        text: '刪除分類',
-        icon: 'ios-trash',
-        handler: () => {
-          this.deleteClass(item);
-          console.log('刪除');
-        }
-      }, {
-        text: '取消',
-        icon: 'close',
-        role: 'cancel',
-        handler: () => { console.log('Cancel clicked', item); }
-      }]
+      ]
     });
-    await actionSheet.present();
+    await alert.present();
+  }
+
+
+  async editClass(classItem) {
+    var oldClassName = classItem['className'];
+    const alert = await this.alertController.create({
+      header: '編輯分類',
+      inputs: [
+        { name: 'className', value: oldClassName, type: 'text', placeholder: '分類名稱' },
+      ],
+      buttons: [
+        {
+          text: '刪除分類', cssClass: 'secondary',
+          handler: () => {
+            this.deleteClass(classItem);
+          }
+        }, {
+          text: '確定', handler: data => {
+            if (data.className == oldClassName) { } else {
+              var DBHasThisName: boolean = false;
+              var className: string = data.className;
+              this.afDB.database.ref(this.userId + '/menuClass').once('value', snapshot => {
+                var item = snapshot.val();
+                if (item) {//Object.keys(item)=(5) ["3", "9", "aaa", "newwww", "yyy"]
+                  DBHasThisName = Object.keys(item).some(name => {
+                    console.log(name, className);
+                    return name == className;
+                  });
+                } else { DBHasThisName = false; }
+              }).then(e => {
+                if (DBHasThisName) {
+                  this.presentToast("已存在此分類");
+                } else {
+                  var menuList;
+                  this.afDB.database.ref(this.userId + '/menuList/' + oldClassName).once('value', snapshot => {
+                    menuList = snapshot.val();
+                  }).then(e => {
+                    this.afDB.list(this.userId + '/menuList/' + oldClassName).remove();
+                    this.afDB.list(this.userId + '/menuClass/' + oldClassName).remove();
+                    this.afDB.list(this.userId + '/menuList').set(className, menuList);
+                    var currenTime = moment().format('YYYYMMDDHHmmss');
+                    this.afDB.list(this.userId + '/menuClass')
+                      .set(className, {
+                        'className': className,
+                        'createTime': parseInt(currenTime)
+                      });
+                  });
+                  this.presentToast("已成功新增");
+                }
+              });
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
   async deleteClass(item) {
     console.log(item['className']);
     const alert = await this.alertController.create({
-      header: '刪除「 ' + item['className'] + ' 」分類',
+      header: '確定刪除「 ' + item['className'] + ' 」？',
       buttons: [
         {
           text: '取消',
@@ -386,7 +459,7 @@ export class MenuPage implements OnInit {
       //page   addProd  /className  edit  /className/itemName
       this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
-      this.presentToast('請先選擇左方類別', 'middle');
+      this.presentToast('請先選擇左方類別');
     }
   }
 
@@ -418,6 +491,32 @@ export class MenuPage implements OnInit {
   }
   /*
   
+  async chooseClassAction(item) {
+    const actionSheet = await this.actionSheetController.create({
+      header: '編輯  ' + item['className'],
+      buttons: [{
+        text: '編輯分類',
+        icon: 'md-create',
+        handler: () => {
+          //this.router.navigateByUrl('/addNewClass/' + item['className']);
+        }
+      }, {
+        text: '刪除分類',
+        icon: 'ios-trash',
+        handler: () => {
+          this.deleteClass(item);
+          console.log('刪除');
+        }
+      }, {
+        text: '取消',
+        icon: 'close',
+        role: 'cancel',
+        handler: () => { console.log('Cancel clicked', item); }
+      }]
+    });
+    await actionSheet.present();
+  }
+
     getClass() {
     this.navStorage.getItem('menus')
       .then(

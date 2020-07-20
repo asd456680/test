@@ -210,7 +210,7 @@ export class StoreDetailPage implements OnInit {
 
   changePrintStatus(className, status) {
     console.log(className, status);
-    var DBPrintArea = this.userId + '/setting/printArea/' + this.printName['name'] + '/printClass'
+    var DBPrintArea = this.userId + '/setting/printArea/' + this.printName + '/printClass'
     this.afDB.list(DBPrintArea).set(className, status);
   }
 
@@ -230,8 +230,7 @@ export class StoreDetailPage implements OnInit {
         this.printName = print['name'];
         this.print = print;
         var menuClass, printClass;
-        this.afDB.database.ref(this.userId + '/menuClass')
-          .orderByChild('createTime')
+        this.afDB.database.ref(this.userId + '/menuClass').orderByChild('createTime')
           .once('value', snapshot => { menuClass = snapshot.val(); }).then(e => {
             Object.values(menuClass).forEach(classItem => {
               var className = classItem['className'];
@@ -240,8 +239,7 @@ export class StoreDetailPage implements OnInit {
                 .once('value', snapshot => { printClass = snapshot.val(); }).then(e => {
                   if (printClass) { this.print['classList'][className]['status'] = printClass[className]; }
                 });
-            });
-            //console.log(this.print);
+            }); //console.log(this.print);
           });
         console.log('打開printCard');
       }

@@ -32,10 +32,10 @@
     <ion-list id='listClass'>
       <ion-item *ngFor="let classItem of menuClass | async" (click)="showList(classItem.className)" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
         button detail="false">
-        <div (press)="chooseClassAction(classItem)">{{classItem.className}}</div>
+        <div (press)="editClass(classItem)">{{classItem.className}}</div>
       </ion-item>
       <div id="addNewButton" class="listItem">
-        <ion-button size='small' class="greenButton" href='/addNewClass'>
+        <ion-button size='small' class="greenButton" (click)="addClass()">
           <ion-icon name="ios-add"></ion-icon>
           <ion-label>分類</ion-label>
         </ion-button>
@@ -165,22 +165,30 @@
     </ion-fab-button>
   </ion-fab>
   <ion-item id="footer" lines="none" *ngIf="cartTotal != 0;else cartNoData;">
-    <div id='footerLeft' (click)='presentCart()'>
-      <ion-label> $ {{cartTotal}} </ion-label>
+    <div class="labelStart" (click)='presentCart()'> </div>
+    <div class="labelMiddle" (click)='presentCart()'>
+      <ion-label>
+        <div id="money">$</div>{{cartTotal}}
+      </ion-label>
     </div>
-    <div id="footerRight" (click)="goToCheckOut()">
+    <div class="labelEnd" (click)="goToCheckOut()">
       <ion-label>去結算</ion-label>
     </div>
   </ion-item>
 
   <ng-template #cartNoData>
-    <ion-item id="footer" lines="none" (click)="presentToast('購物車沒有商品','middle')">
-      <div id='footerLeft'>
-        <ion-label> $ {{cartTotal}} </ion-label>
-      </div>
-      <div id="footerRight">
-        <ion-label>去結算</ion-label>
-      </div>
-    </ion-item>
+    <div class="equalParts">
+      <ion-item id="footer" (click)="presentToast('購物車沒有商品','middle')">
+        <div class="labelStart"> </div>
+        <div class="labelMiddle">
+          <ion-label>
+            <div id="money">$</div>{{cartTotal}}
+          </ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-label>去結算</ion-label>
+        </div>
+      </ion-item>
+    </div>
   </ng-template>
 </ion-footer>
