@@ -74,26 +74,29 @@ export class OrderDetailPage implements OnInit {
       var item;
       var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已完成/' + this.key;
       this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
-        item = snapshot.val();
+        item = snapshot.val(); console.log(item, Boolean(item));
       }).then(e => {
+        console.log('then');
         if (item) {
           this.orderItem = item; console.log(this.orderItem);
           this.total = item['other']['subtotal'];
           this.income = item['other']['subtotal'];
           this.invote = item['other']['invote'];
           if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-        } else { }
-      }).catch(e => {
-        var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
-        this.afDB.database.ref(DBorderList).once('value', function (snapshot) { item = snapshot.val(); }).then(e => {
-          if (item) {
-            this.orderItem = item; console.log(this.orderItem);
-            this.total = item['other']['subtotal'];
-            this.income = item['other']['subtotal'];
-            this.invote = item['other']['invote'];
-            if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-          } else { }
-        });
+        } else {
+          var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
+          this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
+            item = snapshot.val(); console.log(item);
+          }).then(e => {
+            if (item) {
+              this.orderItem = item; console.log(this.orderItem);
+              this.total = item['other']['subtotal'];
+              this.income = item['other']['subtotal'];
+              this.invote = item['other']['invote'];
+              if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
+            } else { }
+          });
+        }
       });
     });
   }
