@@ -23,15 +23,15 @@
   <div id="mealStyleBar">
     <div [ngClass]="mealStyle=='內用' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('內用')">
       <ion-icon name="ios-restaurant"></ion-icon>
-      <div>內用</div>
+      <div>內用排位</div>
     </div>
     <div [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('自取')">
       <ion-icon name="ios-basket"></ion-icon>
-      <div>自取</div>
+      <div>即刻自取</div>
     </div>
     <div [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('外送')">
       <ion-icon name="ios-car"></ion-icon>
-      <div>外送</div>
+      <div>預定外送</div>
     </div>
     <!-->
     <div [ngClass]="mealStyle=='排隊' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('排隊')">
@@ -50,16 +50,12 @@
     <!--=====================================內用===========================================-->
     <ng-template #stayIn>
       <div class="equalParts" *ngIf="mealStyle=='內用'; else other;">
-        <ion-item id="mealDetail" (click)='presentTable()'>
+        <ion-item id="mealDetail" detail detailIcon="ios-arrow-down" (click)='presentTable()'>
           <div class="labelStart">
             <ion-img src="assets/images/desk.png"></ion-img>
           </div>
-          <div class="labelMiddle">{{table}}
-            <!-->
-            <ion-input placeholder="請輸入桌號" [(ngModel)]="table"></ion-input>
-            </!-->
-          </div>
-          <ion-icon name="ios-arrow-down"></ion-icon>
+          <div class="labelMiddle">{{table}}</div>
+          <!--<ion-icon name="ios-arrow-down"></ion-icon>-->
         </ion-item>
       </div>
     </ng-template>
@@ -89,11 +85,11 @@
     <!--=====================================自取/外送===========================================-->
     <ng-template #other>
       <div class="equalParts">
-        <ion-item id="mealDetail">
+        <ion-item id="mealDetail" detail detailIcon="ios-arrow-down" (click)="datetimePicker()">
           <div class="labelStart">
             <ion-icon name="ios-timer"></ion-icon>
           </div>
-          <div class="labelMiddle" (click)="datetimePicker()">
+          <div class="labelMiddle">
             {{showDate}}
             <!-->
             <ion-datetime display-format="MM月DD日, HH:mm" [pickerOptions]="datetimePicker" [(ngModel)]="nowDate" [monthShortNames]="monthValues"
@@ -104,7 +100,7 @@
             <div (click)="datetimePicker()">{{nowDate}}</div>
             </!-->
           </div>
-          <ion-icon name="ios-arrow-down"></ion-icon>
+          <!--<ion-icon name="ios-arrow-down"></ion-icon>-->
         </ion-item>
       </div>
     </ng-template>
@@ -112,17 +108,17 @@
 
   <!--=====================================cart===========================================-->
   <div *ngIf="cart">
-    <div *ngFor="let address of cartAddress | async; let i = index;" (click)="goToAddressList()">
+    <div *ngFor="let address of cartAddress | async; let i = index;">
       <div *ngIf="i==0">
-        <ion-item *ngIf="address.hasOwnProperty('name'); else noName;" id="mealDetail">
+        <ion-item *ngIf="address.hasOwnProperty('name'); else noName;" id="mealDetail" (click)="goToAddressList()" button>
           <div class="labelStart">
             <ion-icon name="ios-call"></ion-icon>
           </div>
           <div class="labelMiddle">{{address.phone}} {{address.name}}</div>
-          <ion-icon name="ios-arrow-forward"></ion-icon>
+          <!--<ion-icon name="ios-arrow-forward"></ion-icon>-->
         </ion-item>
         <ng-template #noName>
-          <ion-item id="mealDetail">
+          <ion-item id="mealDetail" (click)="goToAddressList()" button>
             <div class="labelStart">
               <ion-icon name="ios-call"></ion-icon>
             </div>
@@ -130,7 +126,7 @@
             <ng-template #unessential>
               <div class="labelMiddle">選填</div>
             </ng-template>
-            <ion-icon name="ios-arrow-forward"></ion-icon>
+            <!--<ion-icon name="ios-arrow-forward"></ion-icon>-->
           </ion-item>
         </ng-template>
       </div>
@@ -192,10 +188,10 @@
       </div>
       <div class="labelMiddle">
         <div *ngIf="accounType">
-          <ion-button *ngFor="let accType of accounType | async" [ngClass]="payment==accType.accounType ?'select' :'cancel'" fill="outline"
-            size="small" (click)="changePay(accType.accounType)">{{accType.accounType}}
+          <ion-button fill="outline" size="small" (click)="changePay(accType.accounType)" [ngClass]="payment==accType.accounType ?'select' :'cancel'"
+            *ngFor="let accType of accounType | async">{{accType.accounType}}
           </ion-button>
-          <ion-button [ngClass]="payment=='賒帳' ?'select' :'cancel'" fill="outline" size="small" (click)="changePay('賒帳')">賒帳</ion-button>
+          <ion-button fill="outline" size="small" (click)="changePay('賒帳')" [ngClass]="payment=='賒帳' ?'select' :'cancel'">賒帳</ion-button>
           <!-->
           <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" fill="outline" (click)="changePay('未收')">未收</ion-button>
           <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡</ion-button>
@@ -203,7 +199,9 @@
           </!-->
         </div>
       </div>
-      <ion-icon name="ios-arrow-forward" (click)="addBank()"></ion-icon>
+      <div class="labelEnd" (click)="addBank()">
+        <ion-icon name="ios-arrow-forward"></ion-icon>
+      </div>
     </ion-item>
   </div>
   <div class="equalParts">
@@ -305,31 +303,31 @@
 <ion-card *ngIf='tableCard' id="tableCard">
   <div class="equalParts">
     <ion-item id="cardTitle">
-      <div class="labelStart">
-        <ion-button fill="clear" color="dark" (click)="presentTable()">
-          <ion-icon id="titleIcon" name="ios-close"></ion-icon>
+      <div class="labelStart"></div>
+      <div class="labelMiddle">選擇桌號</div>
+      <div class="labelEnd" (click)="presentTable()">
+        <ion-button fill="clear">
+          <ion-icon name="ios-close"></ion-icon>
         </ion-button>
-      </div>
-      <div class="labelMiddle">選擇桌號 </div>
-      <div class="labelEnd">
-        <ion-button fill="clear"></ion-button>
       </div>
     </ion-item>
   </div>
-  <div id="addToContent">
-    <div *ngIf="tableClassList">
-      <div padding class='tableClassList' *ngFor="let detail of objectValues(tableClassList)">
+  <div id="cardContent">
+    <div padding class='speClassList'>
+      <ion-label>內用排位</ion-label>
+      <div class="specButton" [ngClass]="chooseItem=='排位' ?'selectTable' :'cancelTable'" (click)="chooseTable('排位')">排位</div>
+    </div>
+    <ng-container *ngIf="tableClassList">
+      <div padding class='speClassList' *ngFor="let detail of orderByTime(tableClassList)">
         <ion-label (click)="deleteTable(detail.className)"> {{detail.className}}
           <ion-icon name="md-create"></ion-icon>
         </ion-label>
-        <div>
-          <ion-button *ngFor="let item of orderByTime(detail.tableList)" [ngClass]="chooseItem==item.table ?'selectTable' :'cancelTable'"
-            (click)="chooseTable(item)">
-            {{item.table}}
-          </ion-button>
+        <div class="specButton" [ngClass]="chooseItem==item.table ?'selectTable' :'cancelTable'" (click)="chooseTable(item.table)"
+          *ngFor="let item of orderByTime(detail.tableList)">
+          <div>{{item.table}}</div>
         </div>
       </div>
-    </div>
+    </ng-container>
     <div id="addNewButton">
       <ion-button class="greenButton" (click)="addTable('group')">
         <ion-icon name="ios-add"></ion-icon>
@@ -338,11 +336,11 @@
     </div>
   </div>
   <div class="equalParts">
-    <ion-item id="cardTitle">
+    <ion-item id="cardFooter">
       <div class="labelStart"> </div>
       <div class="labelMiddle"></div>
       <div class="labelEnd">
-        <ion-button class="greenButton" (click)='selectTable()'>確認桌號</ion-button>
+        <ion-button (click)='selectTable()'>確認桌號</ion-button>
       </div>
     </ion-item>
   </div>

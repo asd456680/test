@@ -3,35 +3,32 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" (click)="goBack()">
-            <ion-icon name="ios-arrow-back"></ion-icon>
-          </ion-button>
+          <ion-button (click)="goBack()">返回</ion-button>
         </div>
         <div class="labelMiddle">
-          <ion-label *ngIf="page=='addN'">新增分類</ion-label>
-          <ion-label *ngIf="page=='edit'">編輯分類</ion-label>
+          <ion-label>訂單管理</ion-label>
         </div>
         <div class="labelEnd">
+          <ion-button fill="clear"></ion-button>
         </div>
       </ion-item>
+    </div>
+    <div id="statusList">
+      <div (click)="showStatus('已取消')" [ngClass]="status=='已取消' ?'selectStatus' :'cancelStatus'"> 已取消 </div>
+      <div (click)="showStatus('新訂單')" [ngClass]="status=='新訂單' ?'selectStatus' :'cancelStatus'"> 新訂單 </div>
+      <!-- <div (click)="showStatus('預約中')" [ngClass]="status=='預約中' ?'selectStatus' :'cancelStatus'"> 預約中 </div>-->
+      <div (click)="showStatus('製作中')" [ngClass]="status=='製作中' ?'selectStatus' :'cancelStatus'"> 製作中 </div>
+      <div (click)="showStatus('已完成')" [ngClass]="status=='已完成' ?'selectStatus' :'cancelStatus'"> 已完成 </div>
     </div>
   </div>
 </ion-header>
 
 <ion-content>
-  <ion-item>
-    <ion-label>分類名稱</ion-label>
-    <ion-input placeholder="分類名稱" [(ngModel)]="className"></ion-input>
-  </ion-item>
+
+
+
+
 </ion-content>
 <ion-footer>
 
-  <div padding>
-    <div id="button" (click)='deleteClass()' *ngIf="page=='edit'">
-      <ion-label>刪除</ion-label>
-    </div>
-    <div id="button" (click)='saveClass()'>
-      <ion-label>保存</ion-label>
-    </div>
-  </div>
 </ion-footer>

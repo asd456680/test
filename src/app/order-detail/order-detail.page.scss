@@ -107,7 +107,6 @@ ion-card > ion-toolbar {
 	--padding-top: 0px;
 	--min-height: 1px;
 }
-
 #cardTitle {
 	height: 6vh;
 	--min-height: 6vh;
@@ -115,24 +114,19 @@ ion-card > ion-toolbar {
 	--padding-start: 0px;
 	background: #f4f5f8;
 }
-
 #cardTitle>.labelStart {
 	width: 25vw;
 }
-
 #cardTitle>.labelMiddle {
 	width: 50vw;
 	text-align: center;
 }
-
 #cardTitle >.labelEnd {
 	width: 25vw;
 }
-
 #cardTitle >.labelEnd>ion-button {
 	font-size: 16px;
 }
-
 #titleIcon {
 	font-size: 30px;
 }
@@ -141,33 +135,91 @@ ion-card > ion-toolbar {
 	margin: 0px;
 	height: 65vh;
 }
-//------------------payStyle-------------------
+//------------------income-----------------------
+#income {
+	--border-style: none;
+	--min-height: 1px;
+}
+.select{
+	--border-color:#32CD32;
+	--background: #32CD32;
+	--background-activated:#32CD32;
+	--color: #FFFFFF;
+	--color-activated: #FFFFFF;
+}
+.cancel{
+	--border-color:#32CD32;
+	--background: #FFFFFF;
+	--background-activated: #FFFFFF;
+	--color: #32CD32;
+	--color-activated: #32CD32;	
+}
+.openInvote {
+}
+
+.closeInvote {
+	--background: #d7d8da;
+}
+
+//------------------calc-------------------
+#calc>ion-item {
+	--border-style: none;
+}
+
+.num {
+	border: 1px solid #d7d8da;
+	text-align: center;
+	margin: 0px;
+	margin-bottom: 1vh;
+	margin-top: 1vh;
+	font-size: 20px;
+}
+
+#calc {
+	padding-top: 0px;
+	padding-bottom: 0px;
+}
+
+.closeCalc {
+	visibility: hidden;
+}
+
+.openCalc {
+}
+
+#sendButton {
+	text-align: center;
+}
+//====================payStyle====================
 #payStyle>.labelStart {
-	width: 15vw;
-	font-size: 15px;
+	width: 25vw;
 }
-
-#payStyle>.labelStart>ion-label {
-	margin-right: 0px;
-}
-
 #payStyle>.labelMiddle {
-	width: 85vw;
+	width: 65vw;
+	text-align: left;
+}
+#payStyle>.labelEnd {
+	width: 10vw;
+}
+#electronic{
+	--inner-padding-end:0px;
+}
+#electronic>.labelStart {
+	width: 25vw;
+}
+#electronic>.labelMiddle {
+	width: 75vw;
 	text-align: left;
 }
 #electronicNumber{
 	display: inline-block;
-	//border: 1px solid black;
+	vertical-align: middle;
 }
 #electronicNumber>ion-input{
+	--padding-end:0px; 
 	margin-left: 2vw;
-	width:48vw;
+	width:33vw;
 }
-#payStyle>.labelEnd {
-	width: 5vw;
-	text-align: center;
-}
-
 //------------------income-----------------------
 #income {
 	--border-style: none;

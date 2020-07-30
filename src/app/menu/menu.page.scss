@@ -73,16 +73,20 @@ ion-toggle{
 }
 //================================================
 #ad{
-	width: 100%;
-	height:10%;
-	background: #32CD32;
+	width: 100vw;
+	height:8vh;
+	background: #accf0d;
 	color: white;
 	text-align: center;
 	font-size: 40px;
 }
+#ad>img{
+	height:100%;
+}
+
 #menu{
-	width: 100%;
-	height: 90%;
+	width: 100vw;
+	height: 90vh;
 	display: inline-block;
 }
 //=======================listClass=========================
@@ -106,7 +110,7 @@ ion-toggle{
 }
 #listClass > .listItem > div{
 	text-align: center;
-	width:100%;
+	width:100vw;
 }
 .selectClass {
 	background: white;
@@ -127,30 +131,47 @@ ion-toggle{
 #listProd >.listItem{
 	--border-style:none;
 	--inner-padding-end:0px;
-	margin-top: 2vh;
-	margin-bottom: 2vh;
-}
-#listProd >.listItem>ion-label{
-	text-align: left;
-	margin:0px;
+	margin-top: 1vh;
+	margin-bottom: 1vh;
 }
 #listProd >.listItem>div{
-	height:100%;
-	width:20vw;
+	//height:100vh;
+	width:48vw;	
 	text-align: left;
-	padding-top: 8vw;
-	padding-bottom: 8vw;
+	//padding-top: 8vw;
+	//padding-bottom: 8vw;
 }
 //================================================
+
+#prodImg{
+	width:25vw;
+	height:25vw;
+	margin-right: 2vw;
+}
 #itemName{
-	font-size: 20px;//font-weight: bold;
+	width:40vw;
+	font-size: 14px;
+	font-weight: bold;
+}
+#itemDetail{ 
+}
+#itemDesc{
+	display: inline-block;
+	width:25vw;
+}
+#itemIcon{
+	display: inline-block;
+	width:18vw;
+	text-align: center;
+}
+
+#desc{
+	font-size: 12px;
+	color:gray;
+	margin: 0px;
 }
 #price{
 	color:red;
-}
-#addNewButton{
-	text-align: center;
-	margin-bottom: 3vh;
 }
 
 #addToCartIcon{
@@ -158,10 +179,9 @@ ion-toggle{
 	font-size: 40px;
 	color:#32CD32;
 }
-#prodImg{
-	width:20vw;
-	height:20vw;
-	margin-right: 2vw;
+#addNewButton{
+	text-align: center;
+	margin-bottom: 3vh;
 }
 //========================================================
 
@@ -196,27 +216,10 @@ ion-card > ion-toolbar{
 	font-size: 35px;
 	color:white;
 }
-
 #addToContent{
 	height:59vh;
 	overflow: scroll;
 }
-.speClassList {
-	border-bottom: 1px solid #f4f5f8;
-	padding-top: 0px;
-}
-.selectSpec {
-	--background: #32CD32;
-    --background-activated: #32CD32;
-	--color: white;
-}
-.cancelSpec {
-    --background: #f4f5f8;
-    --background-activated: #32CD32;
-	--color: black;
-}
-
-
 #addToFooter{
 	background:#DCDCDC;//#32CD32;//#F5F5F5; 
 	border-top:1px solid  #f4f5f8;
@@ -236,6 +239,38 @@ ion-card > ion-toolbar{
 	font-size: 16px;
 }
 
+//====================spec======================
+.speClassList {
+	border-bottom: 1px solid #f4f5f8;
+	padding:4vw;
+	padding-top:0px;
+}
+#divSpeClass {
+	padding-left: 3%;
+	width:80vw;
+}
+.specButton{
+	border: 1px solid #f4f5f8;
+	border-radius: 10px;
+	margin-right:2vw;
+	margin-bottom: 2vw;
+	padding: 2vw;
+	width:23vw;
+	min-height: 12vw;
+	text-align: center;
+	vertical-align: top;
+	display: inline-block;
+}
+.selectSpec {
+	background: #32CD32;
+    --background-activated: #32CD32;
+	color: white;
+}
+.cancelSpec {
+    background: #f4f5f8;
+    --background-activated: #32CD32;
+	color: black;
+}
 //====================cart======================
 #cart {
 	margin: 0px;
@@ -285,7 +320,7 @@ ion-card > ion-toolbar{
 }
 #footer>.labelMiddle{
 	width: 40vw;
-	font-size:20px;	
+	font-size:22px;	
 	font-weight: bold;
 	text-align: center;
 }
@@ -297,7 +332,7 @@ ion-card > ion-toolbar{
 	text-align: center;
 }
 #money{
-	font-size: 10px;//6
+	font-size: 12px;//6
 	display: inline-block;
 }
 

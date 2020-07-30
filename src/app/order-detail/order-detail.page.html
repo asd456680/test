@@ -118,24 +118,30 @@
     </ion-item>
   </ion-toolbar>
   <div class="equalParts">
-    <ion-item id="payStyle">
+    <ion-item id="payStyle" (click)="addBank()" detail>
       <div class="labelStart">
-        <ion-label>付款：</ion-label>
+        <ion-label>收款：</ion-label>
       </div>
       <div class="labelMiddle">
-        <ion-label>
-          <ion-button [ngClass]="payment=='現金' ?'select' :'cancel'" fill="outline" (click)="changePay('現金')">現金 </ion-button>
-          <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡 </ion-button>
-          <ion-button [ngClass]="payment=='轉帳' ?'select' :'cancel'" fill="outline" (click)="changePay('轉帳')">轉帳 </ion-button>
-        </ion-label>
+        <div *ngIf="accounType">
+          <ion-button *ngFor="let accType of accounType | async" [ngClass]="payment==accType.accounType ?'select' :'cancel'" fill="outline"
+            size="small" (click)="changePay(accType.accounType)">{{accType.accounType}}
+          </ion-button>
+          <ion-button [ngClass]="payment=='賒帳' ?'select' :'cancel'" fill="outline" size="small" (click)="changePay('賒帳')">賒帳</ion-button>
+          <!-->
+          <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" fill="outline" (click)="changePay('未收')">未收</ion-button>
+          <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡</ion-button>
+          <ion-button [ngClass]="payment=='轉帳' ?'select' :'cancel'" fill="outline" (click)="changePay('轉帳')">轉帳</ion-button>
+          </!-->
+        </div>
       </div>
-      <div class="labelEnd" (click)="addBank()">
-        <ion-icon name="ios-add"></ion-icon>
-      </div>
+      <!-->
+      <ion-icon name="ios-arrow-forward" (click)="addBank()"></ion-icon>
+      </!-->
     </ion-item>
   </div>
   <div class="equalParts">
-    <ion-item id="payStyle">
+    <ion-item id="electronic">
       <div class="labelStart">
         <ion-label>發票：</ion-label>
       </div>
@@ -145,27 +151,27 @@
           <ion-button [ngClass]="invote=='electronic' ?'select' :'cancel'" fill="outline" (click)="changeInvote('electronic')">載具</ion-button>
         </div>
         <div id="electronicNumber" *ngIf="invote=='electronic'">
-          <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>
+          <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼"></ion-input>
+          <!--  <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>-->
         </div>
       </div>
     </ion-item>
   </div>
-  <div class="graybg"></div>
-
-  <!--==================calc======================-->
-  <div id="calc" padding>
+  <!--========================================================================================-->
+  <div id="calc">
     <ion-item id="income">
       <ion-label *ngIf="payment=='未收'; else receive">應收：{{income}}</ion-label>
       <ng-template #receive>
-        <ion-label *ngIf="payment=='card'; else cashIncome">實收：{{income}}</ion-label>
+        <ion-label *ngIf="payment=='刷卡'; else cashIncome">實收：{{income}}</ion-label>
         <ng-template #cashIncome>
           <ion-label>實收：{{income}}</ion-label>
-          <ion-label *ngIf="payment=='cash'">找零：{{change}}</ion-label>
+          <ion-label *ngIf="payment=='現金'">找零：{{change}}</ion-label>
         </ng-template>
       </ng-template>
     </ion-item>
   </div>
-  <div id="calc" [ngClass]="payment=='cash' ?'openCalc' :'closeCalc'" padding>
+  <div class="graybg" *ngIf="payment!='現金'"></div>
+  <div id="calc" [ngClass]="payment=='現金' ?'openCalc' :'closeCalc'">
     <ion-item>
       <ion-label class="num" (click)="Rmoney('1')">
         <ion-label>1</ion-label>
@@ -233,7 +239,7 @@
   <div class="toolbar" *ngIf='!payCard; else sendButton;'>
     <div id='footerLeft'> </div>
     <div id="footerRight" *ngIf="orderItem">
-      <ion-label *ngIf="orderItem.other.payment!='未收'; else receivable;">已結帳</ion-label>
+      <ion-label *ngIf="orderItem.other.payment!='賒帳'; else receivable;">已結帳</ion-label>
       <ng-template #receivable>
         <ion-label (click)="presentPayment()">去結帳</ion-label>
       </ng-template>
@@ -253,7 +259,7 @@
         </ion-label>
       </div>
       <div id="footerRight">
-        <ion-label *ngIf="orderItem.other.payment!='未收'; else receivable;">已結帳</ion-label>
+        <ion-label *ngIf="orderItem.other.payment!='賒帳'; else receivable;">已結帳</ion-label>
         <ng-template #receivable>
           <ion-label (click)="presentPayment()">去結帳</ion-label>
         </ng-template>

@@ -347,6 +347,7 @@ export class MenuPage implements OnInit {
                     'createTime': parseInt(currenTime)
                   });
                 this.presentToast("已成功新增");
+                this.ngOnInit();
               }
             });
           }
@@ -489,6 +490,8 @@ export class MenuPage implements OnInit {
   goToCheckOut() {
     this.router.navigateByUrl('/checkOut/' + this.userId);
   }
+
+
   /*
   
   async chooseClassAction(item) {

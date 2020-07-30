@@ -26,6 +26,8 @@ import * as moment from 'moment';
 export class CheckOutPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
+  
+  
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
       return one['createTime'] - two['createTime'];
@@ -65,7 +67,7 @@ export class CheckOutPage implements OnInit {
   openInvote: Boolean = true;
   orderRemarks = '';
 
-  mealStyle = '自取';
+  mealStyle = '內用';
   tableCard = false;
   table = "選擇桌號";
   chooseItem;
@@ -105,7 +107,10 @@ export class CheckOutPage implements OnInit {
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
-  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewWillLeave() {
+    console.log('ionViewWillLeave');
+    this.chooseItem = undefined;
+  }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
   /*
@@ -185,10 +190,9 @@ export class CheckOutPage implements OnInit {
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
       var item = snapshot.val(); //console.log('getCart', item);
-
       if (item['other']) {
-        day = item['other']['date']
-        time = item['other']['time'];
+        day = item['date']
+        time = item['time'];
       } else {
         day = moment().format('YYYY/MM/DD');
         time = moment().format('HH:mm');
@@ -201,8 +205,8 @@ export class CheckOutPage implements OnInit {
       var mins = time.substring(3);//console.log(year, mon, date, hour, mins);
       var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
       var dateTime = this.dateFormat(nowDate);
-      console.log(parseInt(year + mon + date + hour + mins), parseInt(dateTime['nowTime']));
-      console.log(this.showDate);
+      //console.log(parseInt(year + mon + date + hour + mins), parseInt(dateTime['nowTime']));
+      //console.log(this.showDate);
       if (parseInt(year + mon + date + hour + mins) <= parseInt(dateTime['nowTime'])) {
         if (this.showDate != '立即出餐') {
           this.presentToast('updateDatetime,時間已過，更改為「立即出餐」', 'middle');
@@ -217,7 +221,7 @@ export class CheckOutPage implements OnInit {
   }
 
   dateFormat(nowDate) {
-    console.log(nowDate);
+    //console.log(nowDate);
     var t = nowDate.indexOf('T');
     var dateTime = {};
     dateTime['year'] = nowDate.substring(0, 4);
@@ -227,7 +231,7 @@ export class CheckOutPage implements OnInit {
     dateTime['hour'] = nowDate.substring(t + 1, t + 3);
     dateTime['mins'] = nowDate.substring(t + 4, t + 6);
     dateTime['nowTime'] = parseInt(dateTime['year'] + dateTime['mon'] + dateTime['date'] + dateTime['hour'] + dateTime['mins']);
-    console.log(dateTime);
+    //console.log(dateTime);
     return dateTime;
   }
 
@@ -238,7 +242,8 @@ export class CheckOutPage implements OnInit {
     var time = dateTime['time'];
     var DBcart_store = this.userId + '/cart/' + this.storeId;
     this.afDB.list(DBcart_store + '/other').set('date', year + '/' + mon + '/' + date);
-    this.afDB.list(DBcart_store + '/other').set('time', time);
+    this.afDB.list(DBcart_store).set('date', year + '-' + mon + '-' + date);
+    this.afDB.list(DBcart_store).set('time', time);
   }
 
 
@@ -259,9 +264,9 @@ export class CheckOutPage implements OnInit {
     var cartTotal = 0;
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log('getCart', item);
+      var item = snapshot.val();
       that.cart = item;
-      cartId = item['itemId']; //console.log('getCart', cartId);
+      cartId = item['itemId'];
       Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
         if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['quan']; }
       });
@@ -353,6 +358,7 @@ export class CheckOutPage implements OnInit {
       this.tableCard = false;
       console.log('關掉card');
     } else {
+      if (!this.chooseItem) { this.chooseItem = '排位'; }
       this.tableCard = true;
       this.getTable();
       console.log('打開card');
@@ -376,8 +382,8 @@ export class CheckOutPage implements OnInit {
   }
 
   chooseTable(item) {
-    this.chooseItem = item['table'];
-    // console.log(item);
+    this.chooseItem = item;
+    console.log(item);
   }
   selectTable() {
     this.table = this.chooseItem;
@@ -463,8 +469,6 @@ export class CheckOutPage implements OnInit {
 
 
   checkAddress() {
-    console.log('serviceFeeChecked', this.serviceFeeChecked);
-    console.log('deliveryFeeChecked', this.deliveryFeeChecked);
     this.getCart();
     console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
     if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
@@ -497,7 +501,7 @@ export class CheckOutPage implements OnInit {
 
   async sendOutAnOrder() {
     this.getCart();
-    var stores = this.cart;
+    var stores = this.cart; console.log(stores);
     this.updateDatetime();
     const alert = await this.alertController.create({
       header: '送出訂單？',
@@ -506,25 +510,25 @@ export class CheckOutPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            var DBorderList = this.userId + '/orderList/' + stores['other']['date'];
-            console.log(DBorderList);
+            var DBorderList = this.userId + '/orderList/' + stores['other']['date'] + '/' + stores['date'];
             stores['other']['subtotal'] = this.cartTotal;
             stores['other']['payment'] = this.payment;
             stores['other']['invote'] = this.invote;
+            stores['other']['orderRemarks'] = this.orderRemarks;
             stores['other']['status'] = '新訂單';
             if (stores['address']) { } else { stores['address'] = {}; }
-            var key = this.afDB.list(DBorderList).push({
+            var key = this.afDB.list(DBorderList + '/新訂單').push({
               address: stores['address'],
               itemId: stores['itemId'],
-              other: stores['other']
+              other: stores['other'],
+              date: stores['date'],
+              time: stores['time']
             }).key;
-            this.afDB.list(DBorderList + '/' + key).set('key', key);
+            this.afDB.list(DBorderList + '/新訂單/' + key).set('key', key);
             this.setNumberPlate(DBorderList, key);
             this.afDB.list(this.userId + '/cart/' + this.storeId).remove().then(e => {
-              console.log(e, 'remove');
-              //this.payCard = false;
               this.router.navigateByUrl('/tabs/(orderList:orderList)');
-              console.log('sendOutAnOrder');
+              console.log('remove & sendOutAnOrder');
             });
           }
         }
@@ -534,11 +538,17 @@ export class CheckOutPage implements OnInit {
   }
 
   setNumberPlate(DBorderList, key) {
-    var numberPlate;
+    var numberPlate: number = 0;
     var cart = this.afDB.database.ref(DBorderList);
     cart.once('value', function (snapshot) {
       var order = snapshot.val(); console.log('order', order);
-      numberPlate = Object.keys(order).length;//console.log(Object.keys(order).length);
+      if (order) {
+        if (order['新訂單']) { numberPlate += Object.keys(order['新訂單']).length; }
+        if (order['製作中']) { numberPlate += Object.keys(order['製作中']).length; }
+        if (order['已完成']) { numberPlate += Object.keys(order['已完成']).length; }
+        if (order['已取消']) { numberPlate += Object.keys(order['已取消']).length; }
+      } else { numberPlate = 1; }
+      //numberPlate = Object.keys(order).length;//console.log(Object.keys(order).length);
     }).then(v => {
       var already = this.formatNumberPlate(DBorderList, key, numberPlate);//console.log(already);
     });
@@ -560,7 +570,7 @@ export class CheckOutPage implements OnInit {
       else if (n1.length == 3) { plate = n1; }
       else { }
     } else { console.log('other'); }
-    this.afDB.list(DBorderList + '/' + key + '/other').set('numberPlate', plate);
+    this.afDB.list(DBorderList + '/新訂單/' + key + '/other').set('numberPlate', plate);
     return true;
   }
 
@@ -570,13 +580,13 @@ export class CheckOutPage implements OnInit {
     }
     console.log('checkPayment');
   }
-/*
-  ionBackdropTap(e) {
-    this.payCard = false;
-  }
-*/
+  /*
+    ionBackdropTap(e) {
+      this.payCard = false;
+    }
+  */
   addBank() {
-   // this.payCard = false;
+    // this.payCard = false;
     this.router.navigateByUrl('/addBank/income/checkOut');
   }
 

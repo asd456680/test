@@ -74,13 +74,11 @@ export class AddressListPage implements OnInit {
   getCustList() {
     var item;
     var cust = this.afDB.database.ref(this.userId + '/custDetail');
-    cust.once('value', function (snapshot) {
-      item = snapshot.val(); console.log(item);
-    }).then(v => {
+    cust.once('value', function (snapshot) { item = snapshot.val(); /*console.log(item);*/ }).then(e => {
       if (item) {
         this.custDetail = item;
       } else {
-       // this.presentToast('尚未新增客戶', 'middle');
+        // this.presentToast('尚未新增客戶', 'middle');
       }
     });
   }

@@ -27,13 +27,22 @@ export class OrderListPage implements OnInit {
   objectKeys = Object.keys;
 
   orderBy(prop) {
-    var that = this;
     var item = Object.values(prop).sort(function (one, two) {
+      if (one['other']['time'] == two['other']['time']) {
+        return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
+      }
       return one['other']['time'] > two['other']['time'] ? 1 : -1;
     });
     return item;
   }
-
+  orderByDay(prop) {
+    //console.log(prop);
+    var item = Object.values(prop).sort(function (one, two) {
+      //console.log(Boolean(Object.keys(one)< Object.keys(two)));
+      return Object.keys(one) > Object.keys(two) ? 1 : -1;
+    });
+    return item;
+  }
   /*
   {address: {…}, itemId: {…}, key: "-M4Hsd7CR2nDDb7M89r8", other: {…}}
   -address: {key: "-M4HrW5ge2sm4P1lR8K3", name: "陳", phone: "0911222333", taxID: ""}
@@ -74,10 +83,11 @@ export class OrderListPage implements OnInit {
         this.userId = data['email'].substring(0, addressNumber);
         this.storeId = this.userId;
         var DBorderList = this.userId + '/orderList';
-        this.orderList = this.afDB.list(DBorderList, ref => ref.orderByChild('time')).valueChanges();
+        this.orderList = this.afDB.list(DBorderList).valueChanges();
       }
     });
     console.log('ngOnInit');
+
   }
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
@@ -99,9 +109,13 @@ export class OrderListPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             console.log(id, newStatus);
-            var format = this.dateFormat(id['other']['date']);
-            var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', newStatus);
+            var oldStatus = id['other']['status'];
+            id['other']['status'] = newStatus;
+            var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+            this.afDB.list(DBorderDay + '/' + oldStatus + '/' + id['key']).remove().then(e => {
+              this.afDB.list(DBorderDay + '/' + newStatus).set(id['key'], id);
+            });
+
           }
         }
       ]
@@ -110,17 +124,45 @@ export class OrderListPage implements OnInit {
   }
 
   changeReserve(id) {
-    var format = this.dateFormat(id['other']['date']);
-    var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-    this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('reserve', '已預約');
+    var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+    this.afDB.list(DBorderDay + '/新訂單/' + id['key'] + '/other').set('reserve', '已預約');
   }
 
   showStatus(status) {
     console.log(status);
     this.status = status;
+    if(this.openDetail){this.openDetail=false;}
     // this.ngOnInit();
   }
 
+  checkPageStatus(id) {
+    if (this.status == '新訂單') {
+      this.openItemDetail(id);
+    } else if (this.status == '製作中') {
+    } else if (this.status == '已完成') {
+      this.goToDetail(id);
+    } else if (this.status == '已取消') {
+      this.goToDetail(id);
+    } else {
+
+    }
+
+  }
+
+  openDetail;
+  openItemDetail(id) {
+    console.log(id);
+    if (this.openDetail) {
+      if (this.openDetail == id['key']) {
+        this.openDetail = false;
+      } else {
+        this.openDetail = id['key'];
+      }
+    } else {
+      this.openDetail = id['key'];
+    }
+    console.log('openDetail', this.openDetail);
+  }
   /*
   async statusToComplete(id, nowStatus) {
     const alert = await this.alertController.create({

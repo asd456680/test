@@ -22,14 +22,12 @@ import * as moment from 'moment';
   styleUrls: ['./add-new-class.page.scss'],
 })
 export class AddNewClassPage implements OnInit {
-  className: string;
   userId;
-  menuClass;
-  menuList;
+  storeId;
 
-  page = 'addN';
-  printArea;
-  printArray = {};
+  orderList;
+  status = '新訂單';
+
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
@@ -38,60 +36,43 @@ export class AddNewClassPage implements OnInit {
   ) { }
 
 
+
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      console.log(this.userId);
-      var className = this.route.snapshot.paramMap.get('className');
-      if (className) {
-        this.page = 'edit';
-        this.className = className;
-      } else {
-        this.page = 'addN';
+      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); } else {
+        var addressNumber = data['email'].indexOf('@');
+        this.userId = data['email'].substring(0, addressNumber);
+        this.storeId = this.userId;
+        var DBorderList = this.userId + '/orderList';
       }
-      //this.menuClass = this.afDB.list(this.userId + '/menuClass').valueChanges();
-      //this.getMenuClass();
     });
+    console.log('ngOnInit');
   }
 
-  saveClass() {
-    var DBHasThisName: boolean = false;
-    var className: string = this.className;
-    this.afDB.database.ref(this.userId + '/menuClass').once('value', function (snapshot) {
-      var item = snapshot.val();
-      if (item) {//Object.keys(item)=(5) ["3", "9", "aaa", "newwww", "yyy"]
-        DBHasThisName = Object.keys(item).some(function (name, index, array) {
-          console.log(name, className);
-          return name == className;
+
+
+  showStatus(status) {
+    console.log(status);
+    this.status = status;
+
+ var item; var fee = 0;
+    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
+      item = snapshot.val(); //console.log('fee', item);
+      if (item) {
+        Object.keys(item).forEach(feeName => {
+          console.log(feeName, item[feeName]);
+          if (item[feeName]) { fee += item[feeName]; }
         });
-      } else { DBHasThisName = false; }
+      } else { }
     }).then(e => {
-      if (DBHasThisName) {
-        this.presentToast("已存在此分類", 'middle');
-      } else {
-        var currenTime = moment().format('YYYYMMDDHHmmss');
-        this.afDB.list(this.userId + '/menuClass')
-          .set(className, {
-            'className': className,
-            'createTime': parseInt(currenTime)
-          });/*
-        var printArea;
-        this.afDB.database.ref(this.userId + '/setting/printArea').once('value', function (snapshot) {
-          printArea = snapshot.val();
-        }).then(e => {
-          if (printArea) {
-
-          } else { }
-
-        });*/
-        this.presentToast("已成功新增，正在前往「菜單頁」", 'middle');
-        this.router.navigateByUrl('/tabs/(menu:menu)');
-        console.log('saveClass and goToMenu');
-      }
+      console.log(fee);
     });
+
+
+    // this.ngOnInit();
   }
+
+
 
   async presentToast(message, position) {
     if (position) { } else { position = 'bottom'; }
@@ -107,20 +88,4 @@ export class AddNewClassPage implements OnInit {
     this.navCtrl.goBack();
   }
 
-  /*
-    getClass() {
-      this.navStorage.getItem('menus')
-        .then(
-        data => this.menuClass = data.menuClass,
-        error => console.error(error)
-        );
-    }
-    getList() {
-      this.navStorage.getItem('menus')
-        .then(
-        data => this.menuList.push(data.menuList),
-        error => console.error(error)
-        );
-    }
-      */
 }

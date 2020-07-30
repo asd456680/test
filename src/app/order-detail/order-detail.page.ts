@@ -49,6 +49,7 @@ export class OrderDetailPage implements OnInit {
 
 
   payCard = false;
+  accounType;
   payment;
   total;
   invote;
@@ -71,18 +72,28 @@ export class OrderDetailPage implements OnInit {
       var date = this.route.snapshot.paramMap.get('date');
       this.days = this.dateFormat(date);
       var item;
-      var table = this.afDB.database.ref(this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key);
-      table.once('value', function (snapshot) {
-        item = snapshot.val();// console.log('/setting/table', item);
+      var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已完成/' + this.key;
+      this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
+        item = snapshot.val();
       }).then(e => {
         if (item) {
-          this.orderItem = item; //console.log(this.orderItem);
+          this.orderItem = item; console.log(this.orderItem);
           this.total = item['other']['subtotal'];
           this.income = item['other']['subtotal'];
           this.invote = item['other']['invote'];
           if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-        } else {
-        }
+        } else { }
+      }).catch(e => {
+        var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
+        this.afDB.database.ref(DBorderList).once('value', function (snapshot) { item = snapshot.val(); }).then(e => {
+          if (item) {
+            this.orderItem = item; console.log(this.orderItem);
+            this.total = item['other']['subtotal'];
+            this.income = item['other']['subtotal'];
+            this.invote = item['other']['invote'];
+            if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
+          } else { }
+        });
       });
     });
   }
@@ -94,6 +105,7 @@ export class OrderDetailPage implements OnInit {
       console.log('關掉card');
     } else {
       this.payCard = true;
+      this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       console.log('打開card');
     }
   }
@@ -133,7 +145,7 @@ export class OrderDetailPage implements OnInit {
   }
 
   checkOut() {
-    var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key;
+    var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已完成/' + this.key;
     if (this.invote == 'electronic') {
       if (this.electronicNumber) {
         this.afDB.list(DBorderList).update('other', {
@@ -187,6 +199,7 @@ export class OrderDetailPage implements OnInit {
 
   goBack() {
     this.navCtrl.goBack();
+    this.payCard = false;
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   goToOrderList() {

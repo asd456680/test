@@ -85,17 +85,19 @@ export class ReportPage implements OnInit {
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
   updateDetail() {
-    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
-    this.showOrder = this.afDB.list(this.userId + '/orderList/' + date).valueChanges();
-    this.showRecord = this.afDB.list(this.userId + '/report/record/' + date).valueChanges();
+    var recordDate = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    var orderDate = recordDate + '/' + this.showYear + '-' + this.showMon + '-' + this.showDay + '/已完成';
+    this.showOrder = this.afDB.list(this.userId + '/orderList/' + orderDate).valueChanges();
+    this.showRecord = this.afDB.list(this.userId + '/report/record/' + recordDate).valueChanges();
     this.showRecord.forEach(id => { this.calcRevenue(); });
     // this.calcRevenue();
   }
   calcRevenue() {
-    var date = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    var recordDate = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    var orderDate = recordDate + '/' + this.showYear + '-' + this.showMon + '-' + this.showDay + '/已完成';
     var record;
     var income = 0, expense = 0;
-    var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + date);
+    var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + recordDate);
     showRecord.once('value', function (snapshot) {
       record = snapshot.val(); //console.log('showRecord', record);
       if (record) {
@@ -112,7 +114,7 @@ export class ReportPage implements OnInit {
       // this.showRecord = record;
       this.showExpense = expense;
       var order;
-      var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + date);
+      var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + orderDate);
       showOrder.once('value', function (snapshot) {
         order = snapshot.val(); //console.log('showOrder', order);
         if (order) {
@@ -191,13 +193,19 @@ export class ReportPage implements OnInit {
     }
     //===========================================================================
     var hasRecordData, hasOrderData;
+    var recordDate = this.showYear + '/' + this.showMon + '/' + this.showDay;
+    var orderDate = recordDate + '/' + this.showYear + '-' + this.showMon + '-' + this.showDay + '/已完成';
+
     this.afDB.database.ref(this.userId + '/orderList/' + date.format('YYYY/MM'))
       .once('value', function (snapshot) {
         hasOrderData = snapshot.val(); console.log('hasOrderData', hasOrderData);
       }).then(e => {
         if (hasOrderData) {
-          Object.keys(hasOrderData).forEach(item => {
-            this.canlen[mon + '/' + item]['hasData'] = true;
+          Object.values(hasOrderData).forEach(item => {
+            Object.values(item).forEach(item => {
+              console.log(item);
+              this.canlen[mon + '/' + item]['hasData'] = true;
+            });
           });
         } else { }
         this.afDB.database.ref(this.userId + '/report/record/' + date.format('YYYY/MM'))

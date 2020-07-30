@@ -43,7 +43,7 @@ export class AddNewSpecPage implements OnInit {
   className: string;
   itemName: string;
   descript: string = '';
-  showImageSrc = false;
+  showImageSrc;
 
 
   specName = [];
@@ -125,8 +125,9 @@ export class AddNewSpecPage implements OnInit {
     var filePath = ImagePath.split(imageName)[0];
     //const randomId = Math.random().toString(36).substring(2, 8); console.log('randomId', randomId);
     this.file.readAsDataURL(filePath, imageName).then(
-      base64 => {        //this.croppedImagepath = base64;
-        this.uploadImage(base64);
+      base64 => {        
+        this.showImageSrc = base64;
+        //this.uploadImage(base64);
       },
       error => { alert('Error in showing image' + error); });
   }
@@ -545,6 +546,7 @@ export class AddNewSpecPage implements OnInit {
     }).then(e => {
       if (type == 'saveProduct') {
         if (spec && spec['規格']) {
+          this.uploadImage(this.showImageSrc);
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
           this.presentToast('至少輸入一組規格', 'middle');
@@ -558,8 +560,8 @@ export class AddNewSpecPage implements OnInit {
           this.presentToast('請先輸入一組規格', 'middle');
         }
         console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
-    /*  } else if (type == 'backButton') {
-        this.router.navigateByUrl('/tabs/(menu:menu)');*/
+    } else if (type == 'backButton') {
+        this.router.navigateByUrl('/tabs/(menu:menu)');
       } else {
         console.log(type);
         this.router.navigateByUrl('/tabs/(menu:menu)');
