@@ -201,10 +201,10 @@ export class ReportPage implements OnInit {
         hasOrderData = snapshot.val(); console.log('hasOrderData', hasOrderData);
       }).then(e => {
         if (hasOrderData) {
-          Object.values(hasOrderData).forEach(item => {
-            Object.values(item).forEach(item => {
-              console.log(item);
-              this.canlen[mon + '/' + item]['hasData'] = true;
+          Object.values(hasOrderData).forEach(day => {
+            var date = Object.keys(day).toString().substring(8);
+            Object.values(day).forEach(item => {
+              if (item['已完成']) { this.canlen[mon + '/' + date]['hasData'] = true; }
             });
           });
         } else { }
