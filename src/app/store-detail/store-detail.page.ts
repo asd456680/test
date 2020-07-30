@@ -220,7 +220,38 @@ export class StoreDetailPage implements OnInit {
     console.log(e, e.target.style.background);
   }
 
+  async editPrintName() {
+    var oldPrintName = this.print['name'];
+    const alert = await this.alertController.create({
+      header: '印表機名稱',
+      inputs: [{ name: 'printName', type: 'text', value: oldPrintName }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            var print;
+            var oldPrintName = this.print['name'];
+            this.afDB.database.ref(this.userId + '/setting/printArea/' + oldPrintName)
+              .once('value', snapshot => {
+                print = snapshot.val();
+                console.log('oldPrint', print);
+              }).then(e => {
+                print['name'] = data.printName;
+                this.afDB.list(this.userId + '/setting/printArea/' + oldPrintName).remove();
+                this.afDB.list(this.userId + '/setting/printArea').set(data.printName, print);
+                this.print['name']=data.printName;
+                this.printName=data.printName;
+              });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   presentPrintCard(print) {
+    console.log(print);
     if (print) {
       if (this.printCard) {
         this.printCard = false;

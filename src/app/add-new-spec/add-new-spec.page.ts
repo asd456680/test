@@ -548,6 +548,7 @@ export class AddNewSpecPage implements OnInit {
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
           this.presentToast('至少輸入一組規格', 'middle');
+          this.addSpec('規格');
         }
         console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'addOtherSpec') {
@@ -557,8 +558,8 @@ export class AddNewSpecPage implements OnInit {
           this.presentToast('請先輸入一組規格', 'middle');
         }
         console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
-      } else if (type == 'backButton') {
-        this.router.navigateByUrl('/tabs/(menu:menu)');
+    /*  } else if (type == 'backButton') {
+        this.router.navigateByUrl('/tabs/(menu:menu)');*/
       } else {
         console.log(type);
         this.router.navigateByUrl('/tabs/(menu:menu)');

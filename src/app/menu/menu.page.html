@@ -28,6 +28,7 @@
   <!-->//position:absolute會在backdrop後面 所以會無法click card
   <ion-backdrop (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   </!-->
+  <div id="ad">ad</div>
   <div id="menu">
     <ion-list id='listClass'>
       <ion-item *ngFor="let classItem of menuClass | async" (click)="showList(classItem.className)" [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"

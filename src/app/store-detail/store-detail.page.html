@@ -130,7 +130,9 @@
   <div class="equalParts">
     <ion-item id="printCardTitle" lines="none">
       <div class="labelStart"></div>
-      <div class="labelMiddle">{{printName}}</div>
+      <div class="labelMiddle">{{printName}}
+        <ion-icon name="md-create" (click)="editPrintName()"></ion-icon>
+      </div>
       <div class="labelEnd" (click)="presentPrintCard(false)">
         <ion-button fill="clear">
           <ion-icon name="ios-close"></ion-icon>

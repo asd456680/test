@@ -349,7 +349,22 @@
 </ion-card>
 
 <ion-footer>
+  <ion-item lines="none" id="footer">
+    <div class="labelStart">
+      <ion-label></ion-label>
+    </div>
+    <div class="labelMiddle">
+      <ion-label>
+        <div id="money">合計 $</div>{{cartTotal}}
+      </ion-label>
+    </div>
+    <div class="labelEnd" (click)="checkAddress()">
+      <div>送出訂單</div>
+    </div>
+  </ion-item>
+  <!-->
   <ion-button expand="full" class="select" (click)='checkAddress()'>
     結算。送出訂單
   </ion-button>
+  </!-->
 </ion-footer>

@@ -149,6 +149,7 @@ ion-checkbox {
 }
 #fee>.labelEnd {
 	width: 20vw;
+	padding-right: 2vw;
 }
 #specName{
 	display: inline-block;
@@ -171,6 +172,7 @@ ion-checkbox {
 }
 #subTotal>.labelEnd {
 	width: 20vw;
+	padding-right: 2vw;
 }
 #remarks>ion-input{
 	text-align: right;
@@ -325,14 +327,47 @@ ion-card > ion-toolbar {
 #sendButton {
 	text-align: center;
 }
-
-
-
-//-------------------footer---------------------
-
 //==================space==================
-
 #space{
 	height: 30vh;
 }
+//-------------------footer----------------------
 
+#footer{
+	--min-height:7vh;
+	--padding-start:0px;
+	--inner-padding-end:0px;
+	background: white;
+	border-top: 1px solid #d7d8da;
+}
+#footer>.labelStart{
+	width: 20vw;
+	text-align: right;
+}
+#footer>.labelMiddle{
+	width: 40vw;
+	font-size:30px;	
+	font-weight: bold;
+	text-align: right;
+}
+#money{
+	font-size: 14px;//6
+	display: inline-block;
+}
+#footer>.labelEnd{
+	width: 40vw;
+	color: white;
+	text-align: right;	
+	padding-right: 3vw;
+}
+#footer>.labelEnd>div{
+	border-radius: 40px;
+	border:1px solid #32CD32;
+	background: #32CD32;
+	display: inline-block;
+	text-align: center;
+	padding: 1.5vh;
+	height: 6vh;
+	width: 35vw;
+}
+//==============================================

@@ -24,12 +24,11 @@
     display: inline-block;
 }
 .labelStart{ 
-    width:25vw;
+    width:15vw;
 	//background:yellow;
 }
 .labelMiddle{
-    width:50vw;
-	text-align:center;
+    width:60vw;
 	//background:skyblue;
 }
 .labelEnd{
@@ -58,6 +57,9 @@
 	text-align: center;
     //background:skyblue;
 }
+#title > .labelMiddle>ion-label{
+	margin-right:0px;
+}
 #title > .labelEnd{
 	width:20vw;
 	//background:salmon;
@@ -84,7 +86,6 @@
 #photo{ 
 	height: 30vh;
 	padding:2vh;
-	margin: 2vh;
 	text-align: center;	
 	//border: 1px solid gray;	
 }
@@ -117,7 +118,8 @@
 
 .speClassList {
 	border-bottom: 1px solid #f4f5f8;
-	padding-top: 0px;
+	margin:4vw; 
+	margin-top:0px; 
 }
 #divSpeClass {
 	padding-left: 3%;
@@ -126,38 +128,44 @@
 #specButton {
 	display: inline-block;
 }
+.specButton{
+	border: 1px solid #f4f5f8;
+	border-radius: 10px;
+	margin-right:2vw;
+	margin-bottom: 2vw;
+	padding: 2vw;
+	width:27vw;
+	min-height: 12vw;
+	text-align: center;
+	vertical-align: top;
+	display: inline-block;
+}
 #editSpecButton{
+	background: #f4f5f8;	
 	--background: #f4f5f8;
 	--background-activated: #f4f5f8;
 	--color: black;
 	--color-activated: black;
 }
 
-.selectSpec {
-	--background: #32CD32;
-    --background-activated: #32CD32;
-	--color: white;
-}
-
-.cancelSpec {
-    --background: #f4f5f8;
-    --background-activated: #32CD32;
-	--color: black;
-}
 #buttonAddSpec{
 	--background:white;
 	--background-activated: white;
 }
 #iconAddSpec{
 	font-size: 10vw;
+	color:#32CD32;
 }
 
 
 #iconAddOtherSpec{
-	//--background: #32CD32;
-	//text-align: left;
+	margin:4vw; 
+	margin-top:0px; 
 }
 #iconAddOtherSpec>ion-button{
+	--background: #32CD32;
+    --background-activated: #32CD32;
+	--color: white;
 	font-size: 20px;
 }
 

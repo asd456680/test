@@ -72,9 +72,17 @@ ion-toggle{
 	border-bottom: 1px solid #F5F5F5;
 }
 //================================================
+#ad{
+	width: 100%;
+	height:10%;
+	background: #32CD32;
+	color: white;
+	text-align: center;
+	font-size: 40px;
+}
 #menu{
 	width: 100%;
-	height: 100%;
+	height: 90%;
 	display: inline-block;
 }
 //=======================listClass=========================
@@ -82,7 +90,7 @@ ion-toggle{
 #listClass {
 	display: inline-block;
 	width: 25vw;
-	height: 80vh;
+	height: 70vh;//80
 	overflow: scroll;
 	overflow-x: hidden;
 	background: #F5F5F5;
@@ -112,7 +120,7 @@ ion-toggle{
 #listProd {
 	display: inline-block;
 	width: 75vw;
-	height: 80vh;
+	height: 70vh;//80
 	overflow: scroll;
 	overflow-x: hidden;	
 }
