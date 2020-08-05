@@ -43,31 +43,20 @@ export class OrderListPage implements OnInit {
     });
     return item;
   }
-  /*
-  {address: {…}, itemId: {…}, key: "-M4Hsd7CR2nDDb7M89r8", other: {…}}
-  -address: {key: "-M4HrW5ge2sm4P1lR8K3", name: "陳", phone: "0911222333", taxID: ""}
-  -itemId: {fdfds_22: {…}}
-  -key: "-M4Hsd7CR2nDDb7M89r8"
-  -other:{
-    date: "2020/04/07"
-    invote: "paper"
-    mealStyle: "外送"
-    numberPlate: "002"
-    payment: "刷卡"
-    status: "已完成"
-    subtotal: 82
-    time: "12:25"
+
+  orderByTime(prop: string) {
+    var spec = Object.values(prop).sort(function (one, two) {
+      return one['createTime'] - two['createTime'];
+    });
+    return spec;
   }
-  */
+
   userId: string;
   storeId;
   orderList: Observable<any[]>;
   status = '新訂單';
 
   today = moment().format('YYYY/MM/DD');
-  lists = [];
-  itemId = [];
-
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -84,17 +73,73 @@ export class OrderListPage implements OnInit {
         this.storeId = this.userId;
         var DBorderList = this.userId + '/orderList';
         this.orderList = this.afDB.list(DBorderList).valueChanges();
+        //this.checkHistoryOrder();
       }
     });
     console.log('ngOnInit');
-
   }
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewWillEnter() {
+    //this.checkHistoryOrder();
+    console.log('ionViewWillEnter');
+  }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  async checkHistoryOrder() {
+    const alert = await this.alertController.create({
+      header: '確認取消超時訂單？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
+        }, {
+          text: '確定', handler: data => {
+            var orderList;
+            this.afDB.database.ref(this.userId + '/orderList').once('value', function (snapshot) {
+              orderList = snapshot.val(); console.log('orderList', orderList);
+            }).then(e => {
+              if (orderList) {
+                var today = moment().format('YYYY-MM-DD');
+                Object.values(orderList).forEach(mon => {
+                  Object.values(mon).forEach(day => {
+                    Object.values(day).forEach(date__ => {
+                      if (Object.keys(date__).toString() < today) {
+                        Object.values(date__).forEach(key => {
+                          if (key['新訂單'] || key['製作中']) {
+                            Object.values(key['新訂單']).forEach(id => {
+                              var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+                              id['other']['status'] = '已取消';
+                              this.afDB.list(DBorderDay + '/新訂單/' + id['key']).remove().then(e => {
+                                this.afDB.list(DBorderDay + '/已取消').set(id['key'], id).then(e => {
+                                  this.ngOnInit();
+                                });
+                              });
+                            });
+                            Object.values(key['製作中']).forEach(id => {
+                              var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+                              id['other']['status'] = '已取消';
+                              this.afDB.list(DBorderDay + '/製作中/' + id['key']).remove().then(e => {
+                                this.afDB.list(DBorderDay + '/已取消').set(id['key'], id).then(e => {
+                                  this.ngOnInit();
+                                });
+                              });
+                            });
+                          }
+                        })
+                      }
+                    });
+                  });
+                });
+              } else { }
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
 
   async changeStatusTo(id, newStatus) {
     if (newStatus == '已取消') { var headerMsg = '取消訂單？'; }
@@ -115,7 +160,6 @@ export class OrderListPage implements OnInit {
             this.afDB.list(DBorderDay + '/' + oldStatus + '/' + id['key']).remove().then(e => {
               this.afDB.list(DBorderDay + '/' + newStatus).set(id['key'], id);
             });
-
           }
         }
       ]
@@ -129,29 +173,13 @@ export class OrderListPage implements OnInit {
   }
 
   showStatus(status) {
-    console.log(status);
+    //console.log(status);
     this.status = status;
-    if(this.openDetail){this.openDetail=false;}
+    if (this.openDetail) { this.openDetail = false; }
     // this.ngOnInit();
   }
-
-  checkPageStatus(id) {
-    if (this.status == '新訂單') {
-      this.openItemDetail(id);
-    } else if (this.status == '製作中') {
-    } else if (this.status == '已完成') {
-      this.goToDetail(id);
-    } else if (this.status == '已取消') {
-      this.goToDetail(id);
-    } else {
-
-    }
-
-  }
-
   openDetail;
-  openItemDetail(id) {
-    console.log(id);
+  openItemDetail(id) {//console.log(id);
     if (this.openDetail) {
       if (this.openDetail == id['key']) {
         this.openDetail = false;
@@ -160,9 +188,147 @@ export class OrderListPage implements OnInit {
       }
     } else {
       this.openDetail = id['key'];
-    }
-    console.log('openDetail', this.openDetail);
+    }//console.log('openDetail', this.openDetail);
   }
+  checkPageStatus(id) {
+    if (this.status == '新訂單') {
+      this.openItemDetail(id);
+    } else if (this.status == '製作中') {
+    } else if (this.status == '已完成') {
+      this.goToDetail(id);
+    } else if (this.status == '已取消') {
+      this.goToDetail(id);
+    } else { }
+  }
+
+  tableCard;
+  chooseItem;
+  tableClassList;
+  nameList;
+  table;
+  tableUpdate;
+  //=-------------------tableCard--------------------=
+  presentTable(id) {
+    if (id) {
+      if (this.tableCard) {
+        this.tableCard = false;
+        console.log('關掉card');
+      } else {
+        if (!this.chooseItem) { this.chooseItem = '排位'; }
+        this.table = id;
+        this.tableCard = true;
+        this.getTable();
+        console.log('打開card');
+      }
+    } else {
+      this.tableCard = false;
+      console.log('關掉card');
+    }
+  }
+
+  getTable() {
+    var item;
+    var table = this.afDB.database.ref(this.userId + '/setting/table');
+    table.once('value', function (snapshot) {
+      item = snapshot.val();// console.log('/setting/table', item);
+    }).then(e => {
+      if (item) {
+        this.tableClassList = item['tableClass']; //console.log('tableClass', item['tableClass']);
+        this.nameList = Object.keys(item['tableClass']); //console.log('nameList', this.nameList);
+      } else {
+        this.tableClassList = false;
+        this.nameList = [];
+      }
+    });
+  }
+
+  chooseTable(item) {
+    this.chooseItem = item;
+    console.log(item);
+  }
+  selectTable() {
+    var id = this.table;
+    this.afDB.list(this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'] + '/新訂單/' + id['key'] + '/other').set('table', this.chooseItem);
+    this.presentTable(false);
+  }
+
+  async deleteTable(oldTableClass) {
+    console.log(oldTableClass);
+    const alert = await this.alertController.create({
+      header: '確定刪除「' + oldTableClass + '」區域？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
+            this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
+            this.tableUpdate = true;
+            this.ngOnInit();
+            console.log('deleteTable', this.tableUpdate);
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  async addTable() {
+    const alert = await this.alertController.create({
+      header: '桌號名稱',
+      message: '輸入起始編號 及 結束編號',
+      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
+      //inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名', value: 'a' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號', value: '1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號', value: '3' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.getTable();
+            if (!data.tableClass || !data.endNumber || !data.startNumber) {
+              if (!data.tableClass) { this.presentToast('區域未命名'); }
+              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
+              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
+              this.afDB.list('').set(data.tableClass, undefined);
+            } else {
+              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
+              console.log('validaTable', validaTable, 'nameList', this.nameList);
+              if (validaTable) {
+                this.presentToast('區域名稱已存在');
+                this.afDB.list('').set(data.tableClass, undefined);
+              } else {
+                var startNumber = parseInt(data.startNumber);
+                var endNumber = parseInt(data.endNumber);
+                if (startNumber > endNumber) {
+                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
+                } else {
+                  var tableList = {};
+                  var createTime = moment().format('YYYYMMDDHHmmss');
+                  for (var i = startNumber; i <= endNumber; i++) {
+                    var time = parseInt(createTime) + i;
+                    var tableNumber = data.tableClass + i; console.log(tableNumber);
+                    tableList[tableNumber] = {
+                      'tableClass': data.tableClass,
+                      'table': tableNumber,
+                      'createTime': time
+                    };
+                  }
+                  this.afDB.list(this.userId + '/setting/table/tableClass').update(data.tableClass, {
+                    'tableList': tableList,
+                    'className': data.tableClass,
+                    'createTime': parseInt(createTime)
+                  });
+                  this.tableUpdate = true;
+                  this.ngOnInit(); console.log('addTable');
+                }
+              }
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  //=---------------------------------------=
   /*
   async statusToComplete(id, nowStatus) {
     const alert = await this.alertController.create({

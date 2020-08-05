@@ -67,6 +67,9 @@ export class StoreDetailPage implements OnInit {
 
   //===========bonus============
 
+  //===========fee==============
+  fee;
+
   //===========printArea==============
   printArea;
   printCard;
@@ -103,6 +106,9 @@ export class StoreDetailPage implements OnInit {
           this.pageName = '加值服務';
         } else if (pageType == 'encrypt') {
           this.pageName = '功能加密';
+        } else if (pageType == 'fee') {
+          this.pageName = '費用設定';
+          this.fee = this.afDB.list(this.userId + '/setting/fee', ref => ref.orderByChild('createTime')).valueChanges();
         } else if (pageType == 'printArea') {
           this.pageName = '列印設定';
           this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
@@ -146,7 +152,7 @@ export class StoreDetailPage implements OnInit {
         } else if (pageType == 'invoicePayflow') {
         } else if (pageType == 'bonus') {
         } else if (pageType == 'printArea') {
-
+        } else if (pageType == 'fee') {
         } else { }
       } else { }
     });
@@ -172,6 +178,7 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
+    } else if (pageType == 'fee') {
     } else { }
   }
 
@@ -203,9 +210,40 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
+    } else if (pageType == 'fee') {
     } else { }
     this.presentToast('已保存！！！！');
   }
+
+  //=============================費用設定================================
+  async  editFeeItem(feeItem) {
+    var oldFeeName = feeItem['feeName'];
+    const alert = await this.alertController.create({
+      header: feeItem['feeNameCN'],
+      inputs: [
+        { name: 'fee', type: 'text', placeholder: '費用金額', value: feeItem['fee'] }],
+      buttons: [
+        { text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); } },
+        {
+          text: '確定', handler: data => {
+            if (oldFeeName == data.feeName) {
+              this.afDB.list(this.userId + '/setting/fee/' + data.feeName).set('fee', data.fee);
+            } else {
+              this.afDB.list(this.userId + '/setting/fee/' + oldFeeName).remove();
+              var currenTime = moment().format('YYYYMMDDHHmmss');
+              this.afDB.list(this.userId + '/setting/fee').set(data.feeName, {
+                feeName: data.feeName,
+                createTime: feeItem['createTime'],
+                fee: data.fee
+              });
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   //=============================列印設定================================
 
   changePrintStatus(className, status) {
@@ -240,8 +278,8 @@ export class StoreDetailPage implements OnInit {
                 print['name'] = data.printName;
                 this.afDB.list(this.userId + '/setting/printArea/' + oldPrintName).remove();
                 this.afDB.list(this.userId + '/setting/printArea').set(data.printName, print);
-                this.print['name']=data.printName;
-                this.printName=data.printName;
+                this.print['name'] = data.printName;
+                this.printName = data.printName;
               });
           }
         }

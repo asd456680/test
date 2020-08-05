@@ -1,5 +1,5 @@
 .graybg {
-	border: 2px solid #d7d8da;
+	border: 1.5px solid #d7d8da;
 }
 //  <div class="graybg"></div>
 .graybg1px {
@@ -77,34 +77,51 @@
 }
 #header{
 	background: white;
-	border-bottom: 1px solid #d7d8da;
+	//border-bottom: 1px solid #d7d8da;
 }
 //===============mealStyleBar====================
-#mealStyleBar {	}
+#mealStyleBar {
+	padding-left: 0.5vw;
+	padding-right: 0.5vw; 
+	height: 13vh;
+}
 #mealStyleBar > div {
 	//border-bottom: 1px solid #d7d8da;
-	width: 33.3vw;
-	height:8vh;	
+	width: 30vw;
+	height: 10vh;
+	margin: 1.5vw;
+	border-radius: 10px;	
+	display: inline-block;
+	border: 1px solid white;
 }
-#mealStyleBar>div>ion-icon {
-	//padding-top:1vw;
-	font-size: 35px;
+#mealStyleBar>div>ion-img {
+	display: inline-block;
+	padding-top:2vw;
+	height: 42.5px;
 	width: inherit;
 }
+#mealStyleBar>div>ion-icon {
+	display: inline-block;	
+	padding-top:2vw;
+	font-size: 35px;
+	width: inherit;
+	color:black;
+}
 #mealStyleBar>div>div {
-	font-size: 12px;
 	text-align: center;
+	font-size: 12px;
 	margin-top: -3%;
+	color: black;
 }
 .selectMealStyle {
 	display: inline-block;
-	color: #32CD32;
-	background: white;
+	//color: white;
+	background: #32CD32;
 }
 .cancelMealStyle {
 	display: inline-block;
-	color: white;
-	background: #333333;
+	//color: #32CD32;
+	background: #f4f5f8;
 }
 #mealStyleOption{
 	background: white;
@@ -161,6 +178,11 @@ ion-checkbox {
 }
 .cancelFee{
 	color:#d7d8da;
+}
+#freeShipping{
+	font-size: 10px;
+	color:gray;
+	display: inline-block;
 }
 //====================小計====================
 #subTotal>.labelStart {
@@ -378,6 +400,7 @@ ion-card > ion-toolbar{
 	font-size:30px;	
 	font-weight: bold;
 	text-align: right;
+	color:#f04141;	
 }
 #money{
 	font-size: 14px;//6

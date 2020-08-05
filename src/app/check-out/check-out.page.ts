@@ -24,10 +24,11 @@ import * as moment from 'moment';
 })
 
 export class CheckOutPage implements OnInit {
+
   objectValues = Object.values;
   objectKeys = Object.keys;
-  
-  
+
+
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
       return one['createTime'] - two['createTime'];
@@ -61,13 +62,14 @@ export class CheckOutPage implements OnInit {
   deliveryFeeChecked = false;
   serviceFee;
   deliveryFee;
+  freeShipping;
 
 
   invote = "paper";
   openInvote: Boolean = true;
   orderRemarks = '';
 
-  mealStyle = '內用';
+  mealStyle = '外送';
   tableCard = false;
   table = "選擇桌號";
   chooseItem;
@@ -98,13 +100,17 @@ export class CheckOutPage implements OnInit {
       this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       this.getCart();
       this.getTable();
+      //this.getFee();
       if (this.tableUpdate) { this.getTable(); }
       //this.showAccounType();
       this.updateDatetime();
     });
     console.log('ngOnInit');
   }
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
+    this.ngOnInit();
+  }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
   ionViewWillLeave() {
@@ -113,19 +119,6 @@ export class CheckOutPage implements OnInit {
   }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
-  /*
-    showAccounType() {
-      var item;
-      this.afDB.database.ref(this.userId + '/setting/accounType').once('value', function (snapshot) {
-        item = snapshot.val(); console.log('showAccounType', item);
-      }).then(e => {
-        if (item) {
-          this.accounType = item; console.log('accounType', Object.keys(item));
-        } else {
-          this.accounType = false;
-        }
-      });
-    }*/
 
   async datetimePicker() {
     var now = moment();//.add(9, 'months');
@@ -276,15 +269,18 @@ export class CheckOutPage implements OnInit {
   }
 
   sumUpTotal(cartTotal) {
-    var fee = {};
+    var fee = {};var that=this;
     if (this.deliveryFeeChecked) { fee['deliveryFeeChecked'] = true; } else { fee['deliveryFeeChecked'] = false; }
     if (this.serviceFeeChecked) { fee['serviceFeeChecked'] = true; } else { fee['serviceFeeChecked'] = false; }
     var feeTotal = 0;
     this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
       var item = snapshot.val(); //console.log('fee', item);
       if (item) {
-        Object.keys(item).forEach(feeName => {//console.log(feeName,fee);
-          if (item[feeName] && fee[feeName + 'Checked']) { feeTotal += item[feeName]; }
+        Object.keys(item).forEach(feeName => { //console.log(feeName,fee);
+          if (feeName == 'deliveryFee') { that.deliveryFee = item[feeName]['fee']; }
+          if (feeName == 'serviceFee') { that.serviceFee = item[feeName]['fee']; }
+          if (feeName == 'freeShipping') { that.freeShipping = item[feeName]['fee']; }
+          if (item[feeName] && fee[feeName + 'Checked']) { feeTotal += parseInt(item[feeName]['fee']); }
         });
       } else { }
     }).then(e => {
@@ -293,24 +289,24 @@ export class CheckOutPage implements OnInit {
     });
 
   }
-
+/*
   getFee() {
-    var item; var fee = 0;
+    var item; //var fee = 0;
     this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
-      item = snapshot.val(); //console.log('fee', item);
+      item = snapshot.val(); console.log('fee', item);
+    }).then(e => {
       if (item) {
         Object.keys(item).forEach(feeName => {
+          if (feeName == 'deliveryFee') { this.deliveryFee = item[feeName]['fee']; }
+          if (feeName == 'serviceFee') { this.serviceFee = item[feeName]['fee']; }
           console.log(feeName, item[feeName]);
-          if (item[feeName]) { fee += item[feeName]; }
+          //if (item[feeName]) { fee += item[feeName]; }
         });
       } else { }
-    }).then(e => {
-      console.log(fee);
     });
-    return fee;
-
+    //return fee;
   }
-
+*/
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
       this.money = '定額';
@@ -338,11 +334,9 @@ export class CheckOutPage implements OnInit {
       this.change = 0;
     }
   }
-
   changeInvote(invote) {
     this.invote = invote;
   }
-
   changeMeal(mealStyle) {
     /*  if (mealStyle == '排隊') {
         this.ShowGoToPay = '保存菜單';
@@ -352,6 +346,16 @@ export class CheckOutPage implements OnInit {
     this.mealStyle = mealStyle;
   }
 
+  async deleteCartItem(slidingItem, item) {
+    var DBcart_store = this.userId + '/cart/' + this.storeId;
+    var spec = item['specName'];
+    var itemId = '/itemId/' + item['itemName'] + '_' + spec;
+    console.log(DBcart_store + itemId);
+    this.afDB.list(DBcart_store + itemId).remove().then(e => {
+      this.getCart();
+      slidingItem.close(); // <-- this is the important bit!
+    });
+  }
 
   presentTable() {
     if (this.tableCard) {
@@ -475,7 +479,8 @@ export class CheckOutPage implements OnInit {
       this.updateDatetime();
       var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
       if (this.mealStyle == '內用') {
-        if (this.table) {
+        console.log(this.table);
+        if (this.table && this.table != '選擇桌號') {
           this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
           this.afDB.list(DBcart_store).set('table', this.table);
           this.sendOutAnOrder();
@@ -516,6 +521,8 @@ export class CheckOutPage implements OnInit {
             stores['other']['invote'] = this.invote;
             stores['other']['orderRemarks'] = this.orderRemarks;
             stores['other']['status'] = '新訂單';
+            if (this.mealStyle == '外送') { stores['other']['deliveryFee'] = this.deliveryFee; }
+            if (this.mealStyle == '內用') { stores['other']['serviceFee'] = this.serviceFee; }
             if (stores['address']) { } else { stores['address'] = {}; }
             var key = this.afDB.list(DBorderList + '/新訂單').push({
               address: stores['address'],

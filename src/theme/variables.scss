@@ -4,19 +4,23 @@
 /** Ionic CSS Variables **/
 :root {
 //========自訂==========
-  /** limegreen **/
-  //--ion-background-color:#111D12;
-  //--ion-tabs-color:#32CD32;
 
+  /** limegreen **/
+  --ion-color-limegreen: #32CD32;
+  --ion-color-limegreen-rgb: 50,205,50;
+  --ion-color-limegreen-contrast: #ffffff;
+  --ion-color-limegreen-contrast-rgb: 255,255,255;
+  --ion-color-limegreen-shade: #2db92d;
+  --ion-color-limegreen-tint: #47d247;
 
 //======================
   /** primary **/
-  --ion-color-primary: #3880ff;
-  --ion-color-primary-rgb: 56,128,255;
+  --ion-color-primary: #32CD32;
+  --ion-color-primary-rgb: 50,205,50;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255,255,255;
-  --ion-color-primary-shade: #3171e0;
-  --ion-color-primary-tint: #4c8dff;
+  --ion-color-primary-shade: #2db92d;
+  --ion-color-primary-tint: #47d247;
 
   /** secondary **/
   --ion-color-secondary: #0cd1e8;
@@ -43,10 +47,10 @@
   --ion-color-success-tint: #28e070;
 
   /** warning **/
-  --ion-color-warning: #ffce00;
+  --ion-color-warning: #ffd306;
   --ion-color-warning-rgb: 255,206,0;
-  --ion-color-warning-contrast: #ffffff;
-  --ion-color-warning-contrast-rgb: 255,255,255;
+  --ion-color-warning-contrast: #222428;
+  --ion-color-warning-contrast-rgb: 0,0,0;
   --ion-color-warning-shade: #e0b500;
   --ion-color-warning-tint: #ffd31a;
 

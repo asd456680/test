@@ -104,7 +104,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   pickerImages() {
-    var options = { maximumImagesCount: 1, quality: 100 };
+    var options = { maximumImagesCount: 1, quality: 50 };
     this.imagePicker.getPictures(options).then(
       results => {
         for (var i = 0; i < results.length; i++) {
@@ -114,7 +114,7 @@ export class AddNewSpecPage implements OnInit {
       err => { console.log(err); });
   }
   cropImage(imgPath) {
-    this.crop.crop(imgPath, { quality: 25 }).then(
+    this.crop.crop(imgPath, { quality: 10 }).then(
       newPath => { this.showCroppedImage(newPath.split('?')[0]) },
       error => { console.log('Error cropping image' + error); });
   }
@@ -125,7 +125,7 @@ export class AddNewSpecPage implements OnInit {
     var filePath = ImagePath.split(imageName)[0];
     //const randomId = Math.random().toString(36).substring(2, 8); console.log('randomId', randomId);
     this.file.readAsDataURL(filePath, imageName).then(
-      base64 => {        
+      base64 => {
         this.showImageSrc = base64;
         //this.uploadImage(base64);
       },
@@ -263,8 +263,7 @@ export class AddNewSpecPage implements OnInit {
 
   //=================================================================
   async addSpec(itemSpeClass) {
-    this.getItemDetail();
-    console.log('page', this.page);
+    this.getItemDetail();//console.log('page', this.page);
     const alert = await this.alertController.create({
       header: '新增細項',
       inputs: [
@@ -299,7 +298,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   async editSpec(oldSpec) {
-    this.getItemDetail(); console.log(this.page);
+    this.getItemDetail();
     const alert = await this.alertController.create({
       header: '編輯細項',
       inputs: [
@@ -321,8 +320,12 @@ export class AddNewSpecPage implements OnInit {
           }
         }, {
           text: '刪除', handler: data => {
-            var oldSpecAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/' + oldSpec['speClass'] + '/' + oldSpec['specName'];
-            this.afDB.list(oldSpecAddress).remove().then(e => { oldSpecAddress = ''; console.log(e, 'remove', oldSpecAddress); });
+            if (Object.values(this.newSpecify['規格']).length == 1) {
+              this.presentToast('至少輸入一組規格');
+            } else {
+              var oldSpecAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/' + oldSpec['speClass'] + '/' + oldSpec['specName'];
+              this.afDB.list(oldSpecAddress).remove().then(e => { oldSpecAddress = ''; console.log(e, 'remove', oldSpecAddress); });
+            }//console.log(Object.values(this.newSpecify['規格']).length);
           }
         }, { text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Cancel', oldSpec); } }
       ]
@@ -340,7 +343,7 @@ export class AddNewSpecPage implements OnInit {
         var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/' + oldSpec['speClass'];
       } else {
         if (validaSpecName) {
-          this.presentToast('重複的規格名稱', 'middle');
+          this.presentToast('重複的規格名稱');
           var itemDBAddress = '';
         } else {
           if (oldSpec) {
@@ -351,7 +354,7 @@ export class AddNewSpecPage implements OnInit {
         }
       }
     } else {
-      this.presentToast('請輸入規格名稱', 'middle');
+      this.presentToast('請輸入規格名稱');
       var itemDBAddress = '';
     }
     return itemDBAddress;
@@ -368,7 +371,7 @@ export class AddNewSpecPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             var itemDBAddress = this.validaSpeClass(data, false);
-            console.log(itemDBAddress);
+            //console.log(itemDBAddress);
             var createTime = moment().format('YYYYMMDDHHmmss');
             this.afDB.list(itemDBAddress).update(data.speClass, {
               className: data.speClass,
@@ -384,17 +387,17 @@ export class AddNewSpecPage implements OnInit {
   validaSpeClass(data, oldSpeClass) {
     if (data.speClass) {
       var classList = [];
-      console.log(this.newSpeClass);
+      //console.log(this.newSpeClass);
       if (this.newSpeClass) { } else { this.newSpeClass = {}; }
       Object.values(this.newSpeClass).forEach(item => { classList.push(item['className']); });
       var validaSpeClass = classList.some(item => { return item == data.speClass; });
-      console.log(validaSpeClass, classList);
+      //console.log(validaSpeClass, classList);
       if (data.speClass == oldSpeClass['className']) {
         var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
       } else {
         if (validaSpeClass) {
           var itemDBAddress = ''; console.log(Boolean(itemDBAddress));
-          this.presentToast('重複的分類名稱', 'middle');
+          this.presentToast('重複的分類名稱');
         } else {
           if (oldSpeClass) {//editSpec
             var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
@@ -404,7 +407,7 @@ export class AddNewSpecPage implements OnInit {
         }
       }
     } else {
-      this.presentToast('請輸入分類名稱', 'middle');
+      this.presentToast('請輸入分類名稱');
       var itemDBAddress = '';
     }
     return itemDBAddress;
@@ -502,7 +505,7 @@ export class AddNewSpecPage implements OnInit {
                 this.afDB.list(this.userId + '/menuList/' + this.className + '/' + name).set('minPrice', parseInt(minPrice));
               });
             });
-            this.presentToast('已同步完成，請至菜單頁查看', 'middle');
+            this.presentToast('已同步完成，請至菜單頁查看');
           }
         }
       ]
@@ -523,12 +526,12 @@ export class AddNewSpecPage implements OnInit {
 
   checkItemName(itemName) {
     if (itemName == '') {
-      this.presentToast('請輸入商品名稱', 'middle');
+      this.presentToast('請輸入商品名稱');
     } else {
       var required = this.itemList.some(function (name, index, bagClass) { return name == itemName; });
       console.log('checkItemName', required);
       if (required) {
-        this.presentToast('已存在此名稱', 'middle');
+        this.presentToast('已存在此名稱');
         this.itemName = '';
       } else { //正常流程的「新增商品」
         this.getItemDetail();
@@ -541,26 +544,26 @@ export class AddNewSpecPage implements OnInit {
     var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
     var prod = this.afDB.database.ref(itemDBAddress);
     prod.once('value', function (snapshot) {
-      var item = snapshot.val(); console.log(item);
+      var item = snapshot.val(); //console.log(item);
       if (item) { spec = item['specify']; } else { spec = false; }//console.log('spec', spec);
     }).then(e => {
       if (type == 'saveProduct') {
         if (spec && spec['規格']) {
-          this.uploadImage(this.showImageSrc);
+          if(this.showImageSrc){this.uploadImage(this.showImageSrc);}
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
-          this.presentToast('至少輸入一組規格', 'middle');
+          this.presentToast('至少輸入一組規格');
           this.addSpec('規格');
         }
-        console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
+        //console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
       } else if (type == 'addOtherSpec') {
         if (spec && spec['規格']) {
           this.addSpeClass();
         } else {
-          this.presentToast('請先輸入一組規格', 'middle');
+          this.presentToast('請先輸入一組規格');
         }
-        console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
-    } else if (type == 'backButton') {
+        //console.log(Boolean(spec && spec['規格']), 'spec', spec, 'spec["規格"]', spec['規格']);
+      } else if (type == 'backButton') {
         this.router.navigateByUrl('/tabs/(menu:menu)');
       } else {
         console.log(type);
@@ -589,9 +592,9 @@ export class AddNewSpecPage implements OnInit {
     });
   }
 
-  async presentToast(message, position) {
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,
+      position: 'middle',
       message: message,
       duration: 1500
     });
@@ -610,7 +613,7 @@ export class AddNewSpecPage implements OnInit {
   rmQuan() {
     var quan = this.quan;
     if (quan == 1) {
-      this.presentToast('只剩一個了', 'middle');
+      this.presentToast('只剩一個了');
     } else {
       quan -= 1;
     }

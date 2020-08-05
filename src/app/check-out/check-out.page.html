@@ -22,7 +22,7 @@
   <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='presentTable()'></ion-backdrop>
   <div id="mealStyleBar">
     <div [ngClass]="mealStyle=='內用' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('內用')">
-      <ion-icon name="ios-restaurant"></ion-icon>
+      <ion-img src="assets/images/chair.png"></ion-img>
       <div>內用排位</div>
     </div>
     <div [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('自取')">
@@ -30,7 +30,7 @@
       <div>即刻自取</div>
     </div>
     <div [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('外送')">
-      <ion-icon name="ios-car"></ion-icon>
+      <ion-img src="assets/images/1650733-200.png"></ion-img>
       <div>預定外送</div>
     </div>
     <!-->
@@ -110,7 +110,7 @@
   <div *ngIf="cart">
     <div *ngFor="let address of cartAddress | async; let i = index;">
       <div *ngIf="i==0">
-        <ion-item *ngIf="address.hasOwnProperty('name'); else noName;" id="mealDetail" (click)="goToAddressList()" button>
+        <ion-item lines="none" *ngIf="address.hasOwnProperty('name'); else noName;" id="mealDetail" (click)="goToAddressList()" button>
           <div class="labelStart">
             <ion-icon name="ios-call"></ion-icon>
           </div>
@@ -118,7 +118,7 @@
           <!--<ion-icon name="ios-arrow-forward"></ion-icon>-->
         </ion-item>
         <ng-template #noName>
-          <ion-item id="mealDetail" (click)="goToAddressList()" button>
+          <ion-item lines="none" id="mealDetail" (click)="goToAddressList()" button>
             <div class="labelStart">
               <ion-icon name="ios-call"></ion-icon>
             </div>
@@ -138,14 +138,19 @@
   <ion-item lines="none" id="subtitle">訂單明細：</ion-item>
   <div *ngIf="cart">
     <div *ngFor="let item of objectValues(cart.itemId); let i = index;" class="equalParts">
-      <ion-item id="fee" *ngIf="item.hasOwnProperty('itemName')">
-        <div id="itemIndex">{{i+1}}.</div>
-        <div class="labelStart">{{item.itemName}}
-          <div id="specName">({{item.specName}})</div>
-        </div>
-        <div class="labelMiddle">x {{item.quan}}</div>
-        <div class="labelEnd"> ${{item.price}} </div>
-      </ion-item>
+      <ion-item-sliding #slidingItem>
+        <ion-item id="fee" *ngIf="item.hasOwnProperty('itemName')">
+          <div id="itemIndex">{{i+1}}.</div>
+          <div class="labelStart">{{item.itemName}}
+            <div id="specName">({{item.specName}})</div>
+          </div>
+          <div class="labelMiddle">x {{item.quan}}</div>
+          <div class="labelEnd"> ${{item.price}} </div>
+        </ion-item>
+        <ion-item-options>
+          <ion-item-option (click)="deleteCartItem(slidingItem,item)">刪除</ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
     </div>
   </div>
   <div class="equalParts" *ngIf="mealStyle=='內用'">
@@ -154,8 +159,8 @@
         <ion-checkbox color="success" [(ngModel)]="serviceFeeChecked" (ionChange)="getCart()"></ion-checkbox>
       </div>
       <div class="labelStart">服務費</div>
-      <div class="labelMiddle">x 1%</div>
-      <div class="labelEnd"> $30</div>
+      <div class="labelMiddle"></div>
+      <div class="labelEnd">${{serviceFee}}</div>
     </ion-item>
   </div>
   <div class="equalParts" *ngIf="mealStyle=='外送'">
@@ -163,9 +168,9 @@
       <div id="itemIndex">
         <ion-checkbox color="success" [(ngModel)]="deliveryFeeChecked" (ionChange)="getCart()"></ion-checkbox>
       </div>
-      <div class="labelStart">外送費</div>
-      <div class="labelMiddle">x 1%</div>
-      <div class="labelEnd">$30</div>
+      <div class="labelStart">外送費<div id="freeShipping">滿${{freeShipping}}免運</div> </div>
+      <div class="labelMiddle"></div>
+      <div class="labelEnd">${{deliveryFee}}</div>
     </ion-item>
   </div>
   <div class="equalParts">
@@ -175,7 +180,7 @@
       <div class="labelEnd">${{cartTotal}}</div>
     </ion-item>
   </div>
-  <ion-item id="remarks">
+  <ion-item lines="none" id="remarks">
     <ion-label>訂單備註：</ion-label>
     <ion-input placeholder="其他需求" [(ngModel)]="orderRemarks"></ion-input>
   </ion-item>

@@ -91,7 +91,7 @@ export class AnalysisPage implements OnInit {
     console.log('ionViewWillEnter');
     this.checkPageEncrypt();
   }
-  
+
   checkPageEncrypt() {
     var encrypt;
     this.afDB.database.ref(this.userId + '/setting/encrypt/reportPage')
@@ -333,29 +333,40 @@ export class AnalysisPage implements OnInit {
     console.log(this.period, this.start, this.end);
   }
 
-  duringTime(date) {//console.log(date);
+  duringTime(date) {
+    console.log(date);
     this.payDetail = {};
     var orderList;
     this.afDB.database.ref(this.userId + '/orderList/' + date)
-      .once('value', function (snapshot) { orderList = snapshot.val(); })
+      .once('value', function (snapshot) { orderList = snapshot.val(); console.log(orderList); })
       .then(e => {
         if (orderList) {
           if (this.period == 'thisYear') {
             Object.values(orderList).forEach(item => {
               Object.values(item).forEach(item => {
-                this.calcOrderTotal(item);
+                Object.values(item).forEach(item => {
+                  if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
+                });
               });
             });
-          } else if (this.period == 'thisMon') {
+          } else if (this.period == 'thisMon') {//{27: {…}, 29: {…}, 30: {…}}
             Object.values(orderList).forEach(item => {
-              this.calcOrderTotal(item);
+              Object.values(item).forEach(item => {
+                if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
+              });
             });
           } else if (this.period == 'today') {
-            this.calcOrderTotal(orderList);
+            Object.values(orderList).forEach(item => {
+              if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
+            });
           } else if (this.period == 'thisWeek') {
-            this.calcOrderTotal(orderList);
+            Object.values(orderList).forEach(item => {
+              if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
+            });
           } else {
-            this.calcOrderTotal(orderList);
+            Object.values(orderList).forEach(item => {
+              if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
+            });
           }
         } else { }
       });
@@ -387,12 +398,11 @@ export class AnalysisPage implements OnInit {
     } else { }
   }
 
-  calcOrderTotal(keyList) {
-    //console.log('calcOrderTotal', keyList);
+  calcOrderTotal(keyList) {//console.log('calcOrderTotal', keyList);
     if (this.analysisType == 'sale') {
-      Object.values(keyList).forEach(id => {
+      Object.values(keyList).forEach(id => {//console.log('keyList', id);
         var other = id['other']; //console.log('orderList', other);
-        if (other['status'] == '已完成' || other['status'] == '製作中') {
+        if (other['status'] == '已完成') {
           this.income += other['subtotal']; //console.log(this.income);
           this.accountIncome[other['payment']]['total'] += other['subtotal'];//console.log(this.accountIncome);
           this.setPayDetail('order', 'income', other['payment'], id);
@@ -416,8 +426,7 @@ export class AnalysisPage implements OnInit {
     }
   }
 
-  calcReportTotal(keyList) {
-    //console.log('calcReportTotal', keyList);
+  calcReportTotal(keyList) {//console.log('calcReportTotal', keyList);
     var report = {};
     this.afDB.database.ref(this.userId + '/setting/accountList')
       .once('value', function (snapshot) {
@@ -429,8 +438,7 @@ export class AnalysisPage implements OnInit {
             });
           });
         }
-      }).then(e => {
-        // console.log('report', report);
+      }).then(e => {// console.log('report', report);
         Object.values(keyList).forEach(id => {//console.log('id', id);
           var amount = parseInt(id['amount']);
           var account = id['account'];

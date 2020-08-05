@@ -120,6 +120,17 @@
       </ion-button>
     </div>
   </ng-container>
+  <!--=============================費用設定================================-->
+  <ng-container *ngIf="pageName=='費用設定'">
+    <ion-item *ngFor="let feeItem of fee | async" detail (click)="editFeeItem(feeItem)">
+      <ion-label *ngIf="feeItem.feeNameCN; else feeName;">{{feeItem.feeNameCN}}</ion-label>
+      <ng-template #feeName>
+        <ion-label>{{feeItem.feeName}}</ion-label>
+      </ng-template>
+      <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
+    </ion-item>
+  </ng-container>
+
   <!--=============================================================-->
   <ion-button class="yellowButton" expand="full" (click)='checkField()'>
     <ion-label>保存</ion-label>

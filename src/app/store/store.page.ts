@@ -110,14 +110,24 @@ export class StorePage implements OnInit {
     console.log(type);
     this.router.navigateByUrl('/storeDetail/' + type);
   }
+  
+  async clearMenu() {
+    const alert = await this.alertController.create({
+      header: '確認清空菜單？ 確認商家是否下限？ 清空前必須先關閉線上接單的功能 菜單為0禁止開啟線上接單',
+      buttons: [
+        { text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { } },
+        {
+          text: '確定', handler: data => {
 
-
-
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   logout() {
     this.afAuth.auth.signOut();
   }
-
-
   goToMenu() {
     this.router.navigateByUrl('/tabs/(menu:menu)');
   }
