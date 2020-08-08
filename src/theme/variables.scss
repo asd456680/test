@@ -2,9 +2,29 @@
 // http://ionicframework.com/docs/theming/
 
 /** Ionic CSS Variables **/
+/*
+  :root {
+    --ion-font-family: 'Hanalei Fill';
+  }
+  :root[mode=md] {
+    --ion-font-family: 'Hanalei Fill';
+  }
+  :root[mode=ios] {
+    --ion-font-family: 'Hanalei Fill';
+  }
+*/
+/*
+@font-face {
+  font-family: 'font2';
+  src: '../assets/font/STHeiti-UltraLight-2.ttc';
+}
+*/
+
 :root {
 //========自訂==========
 
+  //--ion-font-family: 'font2';
+  
   /** limegreen **/
   --ion-color-limegreen: #32CD32;
   --ion-color-limegreen-rgb: 50,205,50;
@@ -12,14 +32,13 @@
   --ion-color-limegreen-contrast-rgb: 255,255,255;
   --ion-color-limegreen-shade: #2db92d;
   --ion-color-limegreen-tint: #47d247;
-
 //======================
   /** primary **/
   --ion-color-primary: #32CD32;
   --ion-color-primary-rgb: 50,205,50;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255,255,255;
-  --ion-color-primary-shade: #2db92d;
+  --ion-color-primary-shade: #2cb42c;
   --ion-color-primary-tint: #47d247;
 
   /** secondary **/
@@ -86,4 +105,23 @@
   --ion-color-light-shade: #d7d8da;
   --ion-color-light-tint: #f5f6f9;
 
+}
+
+
+:root {
+  --ion-color-blue: #3880ff;
+  --ion-color-blue-rgb: 56,128,255;
+  --ion-color-blue-contrast: #ffffff;
+  --ion-color-blue-contrast-rgb: 255,255,255;
+  --ion-color-blue-shade: #3171e0;
+  --ion-color-blue-tint: #4c8dff;
+}
+
+.ion-color-blue {
+  --ion-color-base: var(--ion-color-blue);
+  --ion-color-base-rgb: var(--ion-color-blue-rgb);
+  --ion-color-contrast: var(--ion-color-blue-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-blue-contrast-rgb);
+  --ion-color-shade: var(--ion-color-blue-shade);
+  --ion-color-tint: var(--ion-color-blue-tint);
 }

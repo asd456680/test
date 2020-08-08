@@ -168,7 +168,9 @@
       <div id="itemIndex">
         <ion-checkbox color="success" [(ngModel)]="deliveryFeeChecked" (ionChange)="getCart()"></ion-checkbox>
       </div>
-      <div class="labelStart">外送費<div id="freeShipping">滿${{freeShipping}}免運</div> </div>
+      <div class="labelStart">外送費
+        <div id="freeShipping">滿${{freeShipping}}免運</div>
+      </div>
       <div class="labelMiddle"></div>
       <div class="labelEnd">${{deliveryFee}}</div>
     </ion-item>
@@ -193,10 +195,10 @@
       </div>
       <div class="labelMiddle">
         <div *ngIf="accounType">
-          <ion-button fill="outline" size="small" (click)="changePay(accType.accounType)" [ngClass]="payment==accType.accounType ?'select' :'cancel'"
+          <ion-button size="small" (click)="changePay(accType.accounType)" [ngClass]="payment==accType.accounType ?'select' :'cancel'"
             *ngFor="let accType of accounType | async">{{accType.accounType}}
           </ion-button>
-          <ion-button fill="outline" size="small" (click)="changePay('賒帳')" [ngClass]="payment=='賒帳' ?'select' :'cancel'">賒帳</ion-button>
+          <ion-button size="small" (click)="changePay('賒帳')" [ngClass]="payment=='賒帳' ?'select' :'cancel'">賒帳</ion-button>
           <!-->
           <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" fill="outline" (click)="changePay('未收')">未收</ion-button>
           <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡</ion-button>
@@ -365,9 +367,4 @@
       <div>送出訂單</div>
     </div>
   </ion-item>
-  <!-->
-  <ion-button expand="full" class="select" (click)='checkAddress()'>
-    結算。送出訂單
-  </ion-button>
-  </!-->
 </ion-footer>

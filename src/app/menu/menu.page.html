@@ -45,29 +45,57 @@
       </div>
     </ion-list>
     <ion-list id='listProd'>
-      <ion-item class="listItem" *ngFor="let item of menuList | async" button detail="false">
-        <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
-          <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
-          <ng-template #showDefaultPhoto>
-            <img src='assets/images/breakfast.jpg'>
-          </ng-template>
-        </ion-thumbnail>
-        <div>
-          <div id="itemName" (click)="chooseProductAction(item)">{{item.name}}</div>
+      <ng-container *ngFor="let item of menuList | async">
+        <ion-item *ngIf="!item.stopSelling; else stopSelling;" class="listItem" button detail="false">
+          <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
+            <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+            <ng-template #showDefaultPhoto>
+              <img src='assets/images/breakfast.jpg'>
+            </ng-template>
+          </ion-thumbnail>
           <div id="itemDetail">
-            <div id="itemDesc" (click)="chooseProductAction(item)">
-              <ion-label *ngIf="item.descript!=''; else noDesc" id="desc">{{item.descript}}</ion-label>
-              <ng-template #noDesc>
-                <ion-label> </ion-label>
-              </ng-template>
-              <div id="price"> ${{item.minPrice}}起</div>
-            </div>
-            <div id="itemIcon" (click)="presentAddToCart(item.name)">
-              <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+            <div id="itemName" (click)="presentAddToCart(item.name)">{{item.name}}</div>
+            <div>
+              <div id="itemDesc" (click)="presentAddToCart(item.name)">
+                <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
+                <ng-template #noDesc>
+                  <ion-label> </ion-label>
+                </ng-template>
+                <div id="price"> ${{item.minPrice}}起</div>
+              </div>
+              <div id="itemIcon" (click)="presentAddToCart(item.name)">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
             </div>
           </div>
-        </div>
-      </ion-item>
+        </ion-item>
+        <ng-template #stopSelling>
+          <ion-item class="item_disabled listItem" button detail="false" (click)="chooseProductAction(item)">
+            <ion-thumbnail id="prodImg">
+              <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+              <ng-template #showDefaultPhoto>
+                <img src='assets/images/breakfast.jpg'>
+              </ng-template>
+            </ion-thumbnail>
+            <div id="itemDetail">
+              <div id="itemName">{{item.name}}</div>
+              <div>
+                <div id="itemDesc">
+                  <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
+                  <ng-template #noDesc>
+                    <ion-label> </ion-label>
+                  </ng-template>
+                  <div id="price"> ${{item.minPrice}}起</div>
+                </div>
+                <div id="itemIcon">
+                  <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                </div>
+              </div>
+            </div>
+          </ion-item>
+        </ng-template>
+      </ng-container>
+
       <div id="addNewButton" class="listItem">
         <ion-button (click)="addNewProd(className)" class="greenButton">
           <ion-icon name="ios-add"></ion-icon>

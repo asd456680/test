@@ -8,7 +8,6 @@ const routes: Routes = [
   { path: 'store', loadChildren: './store/store.module#StorePageModule' },
   { path: 'menu/:userId', loadChildren: './menu/menu.module#MenuPageModule' },
   { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
-  { path: 'addNewClass/:className', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },

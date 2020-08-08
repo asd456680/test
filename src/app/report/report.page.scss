@@ -137,7 +137,7 @@
 	padding-top:1vw;
 	padding-bottom:1vw;
 	font-size:10px;
-	color: #444444;
+	color: #555555;
 	background: #F5F5F5;
 }
 #statement>ion-label{
@@ -146,10 +146,16 @@
 #remark{
 	//display: inline-block;
 	font-size:14px;
-	color: #444444;
+	color: #555555;
 }
 #account{
 	text-align: right;	
 	font-size:14px;
+	color: #555555;
+}
+#orderItem>ion-label{
 	color: #444444;
+}
+#orderItem>ion-note{
+	--color:#444444;
 }

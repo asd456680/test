@@ -289,13 +289,30 @@ export class MenuPage implements OnInit {
   }
 
   async chooseProductAction(item) {
+    var prodStatus = item['stopSelling'];
+    var prodStatusIcon;
+    if (item['stopSelling']) {
+      var prodStatusHeader = '開賣商品';
+      prodStatusIcon = 'ios-checkmark-circle-outline';
+      prodStatus = false;
+    } else {
+      var prodStatusHeader = '停賣商品';
+      prodStatusIcon = 'ios-remove-circle-outline';
+      prodStatus = true;
+    }
+    //stopSelling
     const actionSheet = await this.actionSheetController.create({
       header: '編輯  ' + item['name'],
       buttons: [{
+        text: prodStatusHeader,
+        icon: prodStatusIcon,
+        handler: () => {
+          this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).set('stopSelling', prodStatus);
+        }
+      }, {
         text: '編輯商品',
         icon: 'md-create',
         handler: () => {
-          //page   addProd  /className  edit  /className/itemName
           this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['name']);
         }
       }, {
@@ -307,7 +324,6 @@ export class MenuPage implements OnInit {
         }
       }, {
         text: '取消',
-        icon: 'close',
         role: 'cancel',
         handler: () => { console.log('Cancel clicked', item); }
       }]

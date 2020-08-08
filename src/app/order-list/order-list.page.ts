@@ -57,6 +57,7 @@ export class OrderListPage implements OnInit {
   status = '新訂單';
 
   today = moment().format('YYYY/MM/DD');
+  order_Success;
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -73,15 +74,12 @@ export class OrderListPage implements OnInit {
         this.storeId = this.userId;
         var DBorderList = this.userId + '/orderList';
         this.orderList = this.afDB.list(DBorderList).valueChanges();
-        //this.checkHistoryOrder();
+
       }
     });
     console.log('ngOnInit');
   }
-  ionViewWillEnter() {
-    //this.checkHistoryOrder();
-    console.log('ionViewWillEnter');
-  }
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
@@ -107,7 +105,7 @@ export class OrderListPage implements OnInit {
                     Object.values(day).forEach(date__ => {
                       if (Object.keys(date__).toString() < today) {
                         Object.values(date__).forEach(key => {
-                          if (key['新訂單'] || key['製作中']) {
+                          if (key['新訂單']) {
                             Object.values(key['新訂單']).forEach(id => {
                               var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
                               id['other']['status'] = '已取消';
@@ -117,6 +115,8 @@ export class OrderListPage implements OnInit {
                                 });
                               });
                             });
+                          }
+                          if (key['製作中']) {
                             Object.values(key['製作中']).forEach(id => {
                               var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
                               id['other']['status'] = '已取消';
@@ -176,6 +176,15 @@ export class OrderListPage implements OnInit {
     //console.log(status);
     this.status = status;
     if (this.openDetail) { this.openDetail = false; }
+    if (status == '已完成') {
+      var today__ = moment().format('YYYY-MM-DD');
+      var order_Success;
+      this.afDB.database.ref(this.userId + '/orderList/' + this.today + '/' + today__ + '/已完成').once('value', function (snapshot) {
+        order_Success = snapshot.val(); console.log('order_Success', order_Success);
+      }).then(e => {
+        this.order_Success = order_Success;
+      });
+    }
     // this.ngOnInit();
   }
   openDetail;

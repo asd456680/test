@@ -8,7 +8,6 @@
 .greenIcon{
 	color:#32CD32;
 }
-
 //====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
@@ -62,7 +61,8 @@
 ion-toggle{
 	zoom: 0.6;
 }	
-#title > .labelMiddle{
+#title > .labelMiddle{	
+	font-family: "font2";
 	font-weight:bold;
 	font-size: 18px;
     //background:skyblue;
@@ -70,7 +70,11 @@ ion-toggle{
 #header{
 	background: white;
 	border-bottom: 1px solid #F5F5F5;
-}
+}/*
+@font-face {
+  font-family: 'font2';
+  src: '../assets/font/QingSongShouXieTi1-2.ttf';
+}*/
 //================================================
 #ad{
 	width: 100vw;
@@ -134,12 +138,12 @@ ion-toggle{
 	margin-top: 1vh;
 	margin-bottom: 1vh;
 }
-#listProd >.listItem>div{
-	//height:100vh;
+#itemDetail{ 
 	width:48vw;	
 	text-align: left;
-	//padding-top: 8vw;
-	//padding-bottom: 8vw;
+}
+.item_disabled{
+	opacity: 0.3;
 }
 //================================================
 
@@ -152,8 +156,6 @@ ion-toggle{
 	width:40vw;
 	font-size: 14px;
 	font-weight: bold;
-}
-#itemDetail{ 
 }
 #itemDesc{
 	display: inline-block;

@@ -160,7 +160,7 @@ export class OrderDetailPage implements OnInit {
           this.goBack();
         });
       } else {
-        this.presentToast('請輸入載具號碼', 'middle');
+        this.presentToast('請輸入載具號碼');
       }
     } else {
       this.afDB.list(DBorderList).update('other', {
@@ -174,26 +174,42 @@ export class OrderDetailPage implements OnInit {
     }
   }
 
-  /*
-  checkElectronicNumber() {
-    if (this.invote == 'electronic' && this.electronicNumber) { } else {
-      this.presentToast('請輸入載具號碼', 'middle');
-    }
+  async deleteOrder() {
+    var orderItem = this.orderItem;
+    const alert = await this.alertController.create({
+      header: '永久刪除此訂單？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
+            this.afDB.list(DBorderList).remove()
+              .then(e => {
+                this.presentToast('成功刪除，返回訂單管理');
+                this.goBack();
+              }).catch(e => {
+                this.presentToast('刪除失敗，返回訂單管理');
+                this.goBack();
+              });
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
-  */
+
   checkPayment() {
     if (this.payment) { } else {
-      this.presentToast('請選擇付款方式', 'middle');
+      this.presentToast('請選擇付款方式');
     }
     console.log('checkPayment');
   }
 
 
-
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 1500
     });
