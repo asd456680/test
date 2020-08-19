@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
@@ -16,7 +16,6 @@ import { ActionSheetController } from '@ionic/angular';
 import { NgxQRCodeModule } from 'ngx-qrcode2';
 
 //=====================================
-
 
 @Component({
   selector: 'app-store',
@@ -110,21 +109,7 @@ export class StorePage implements OnInit {
     console.log(type);
     this.router.navigateByUrl('/storeDetail/' + type);
   }
-  
-  async clearMenu() {
-    const alert = await this.alertController.create({
-      header: '確認清空菜單？ 確認商家是否下限？ 清空前必須先關閉線上接單的功能 菜單為0禁止開啟線上接單',
-      buttons: [
-        { text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { } },
-        {
-          text: '確定', handler: data => {
 
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
   logout() {
     this.afAuth.auth.signOut();
   }
@@ -135,6 +120,10 @@ export class StorePage implements OnInit {
     this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
+  goToAddressList() {
+    this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'storePage');
+    this.router.navigateByUrl('/addressList');
+  }
   async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',  //default:"bottom" | "middle" | "top"

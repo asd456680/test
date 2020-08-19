@@ -66,6 +66,7 @@ export class CheckOutPage implements OnInit {
 
 
   invote = "paper";
+  electronicNumber;
   openInvote: Boolean = true;
   orderRemarks = '';
 
@@ -269,7 +270,7 @@ export class CheckOutPage implements OnInit {
   }
 
   sumUpTotal(cartTotal) {
-    var fee = {};var that=this;
+    var fee = {}; var that = this;
     if (this.deliveryFeeChecked) { fee['deliveryFeeChecked'] = true; } else { fee['deliveryFeeChecked'] = false; }
     if (this.serviceFeeChecked) { fee['serviceFeeChecked'] = true; } else { fee['serviceFeeChecked'] = false; }
     var feeTotal = 0;
@@ -289,24 +290,24 @@ export class CheckOutPage implements OnInit {
     });
 
   }
-/*
-  getFee() {
-    var item; //var fee = 0;
-    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
-      item = snapshot.val(); console.log('fee', item);
-    }).then(e => {
-      if (item) {
-        Object.keys(item).forEach(feeName => {
-          if (feeName == 'deliveryFee') { this.deliveryFee = item[feeName]['fee']; }
-          if (feeName == 'serviceFee') { this.serviceFee = item[feeName]['fee']; }
-          console.log(feeName, item[feeName]);
-          //if (item[feeName]) { fee += item[feeName]; }
-        });
-      } else { }
-    });
-    //return fee;
-  }
-*/
+  /*
+    getFee() {
+      var item; //var fee = 0;
+      this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
+        item = snapshot.val(); console.log('fee', item);
+      }).then(e => {
+        if (item) {
+          Object.keys(item).forEach(feeName => {
+            if (feeName == 'deliveryFee') { this.deliveryFee = item[feeName]['fee']; }
+            if (feeName == 'serviceFee') { this.serviceFee = item[feeName]['fee']; }
+            console.log(feeName, item[feeName]);
+            //if (item[feeName]) { fee += item[feeName]; }
+          });
+        } else { }
+      });
+      //return fee;
+    }
+  */
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
       this.money = '定額';
@@ -515,21 +516,31 @@ export class CheckOutPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
+            var createTime = moment().format('HH:mm');
             var DBorderList = this.userId + '/orderList/' + stores['other']['date'] + '/' + stores['date'];
             stores['other']['subtotal'] = this.cartTotal;
             stores['other']['payment'] = this.payment;
             stores['other']['invote'] = this.invote;
+            if (this.invote == 'electronic') { stores['other']['electronicNumber'] = this.electronicNumber; }
             stores['other']['orderRemarks'] = this.orderRemarks;
             stores['other']['status'] = '新訂單';
-            if (this.mealStyle == '外送') { stores['other']['deliveryFee'] = this.deliveryFee; }
-            if (this.mealStyle == '內用') { stores['other']['serviceFee'] = this.serviceFee; }
+            stores['other']['createOrderTime'] = createTime;
+            if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
+              stores['other']['deliveryFee'] = this.deliveryFee;
+              //} else {  stores['other']['deliveryFee'] = 0;
+            }
+            if (this.mealStyle == '內用' && this.serviceFeeChecked) {
+              stores['other']['serviceFee'] = this.serviceFee;
+              //} else {  stores['other']['serviceFee'] = 0;
+            }
             if (stores['address']) { } else { stores['address'] = {}; }
             var key = this.afDB.list(DBorderList + '/新訂單').push({
               address: stores['address'],
               itemId: stores['itemId'],
               other: stores['other'],
               date: stores['date'],
-              time: stores['time']
+              time: stores['time'],
+              identity:this.userId
             }).key;
             this.afDB.list(DBorderList + '/新訂單/' + key).set('key', key);
             this.setNumberPlate(DBorderList, key);
@@ -598,7 +609,7 @@ export class CheckOutPage implements OnInit {
   }
 
   goToAddressList() {
-    console.log('goTo AddressList');
+    this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'checkOutPage');
     this.router.navigateByUrl('/addressList');
   }
   goToMenu() {

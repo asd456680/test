@@ -39,6 +39,7 @@ export class AddressListPage implements OnInit {
   storeId;
   custDetail;
   searchPhone;
+  pageName;
 
   /*
   custItems = [];
@@ -67,6 +68,14 @@ export class AddressListPage implements OnInit {
       console.log(this.userId);
       this.storeId = this.userId;
       this.getCustList();
+      var custUpperLayer;
+      this.afDB.database.ref(this.userId + '/setting/custUpperLayer').once('value', function (snapshot) {
+        custUpperLayer = snapshot.val(); /*console.log(item);*/
+      }).then(e => {
+        if (custUpperLayer) {
+          this.pageName = custUpperLayer;
+        } else { }
+      });
     });
     //this.showCustItem = this.custItems;
   }
@@ -113,6 +122,13 @@ export class AddressListPage implements OnInit {
   editCust(itemDetail) {
     console.log(itemDetail);
     this.router.navigateByUrl('/addCustAddress/' + itemDetail);
+  }
+  goBack() {
+    if (this.pageName == 'checkOutPage') {
+      this.router.navigateByUrl('/checkOut/' + this.userId);
+    } else {
+      this.router.navigateByUrl('/tabs/(store:store)');
+    }
   }
 
   doRefresh(event) {

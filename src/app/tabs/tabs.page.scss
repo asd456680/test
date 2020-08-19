@@ -2,25 +2,20 @@ ion-tabs{
     //--ion-tabbar-background-color:#333333;
 }
 
-/*
 
-ion-tab {
-  --color-selected: red;
- }
-ion-tab-bar, ion-tab-button{
- background: #32CD32;
+.tab-btn-badge{
+    background: #f04141;
+    --background: #f04141;
+    color: #f04141;
+    --color: #f04141;
+}
+ion-badge{
+    background: #f04141;
+    --background: #f04141;
+    color: #f04141;
+    --color: #f04141;
 }
 
-
-ion-icon{
-  color: white;
-}
-
-ion-tab-button{
-    --color: white;
-    color: white;
-    --ion-tabbar-color:white;
-}*/
 
 .tab{
     //--color: white;

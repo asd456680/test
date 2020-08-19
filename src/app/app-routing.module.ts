@@ -3,7 +3,6 @@ import { Routes, RouterModule } from '@angular/router';
 
 const routes: Routes = [
   { path: '', loadChildren: './tabs/tabs.module#TabsPageModule' },
-  { path: 'person', loadChildren: './person/person.module#PersonPageModule' },
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'store', loadChildren: './store/store.module#StorePageModule' },
   { path: 'menu/:userId', loadChildren: './menu/menu.module#MenuPageModule' },

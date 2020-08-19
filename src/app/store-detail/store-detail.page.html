@@ -17,8 +17,9 @@
 
 <ion-content>
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <!--=============================店舖資訊================================-->
-  <ng-container *ngIf="pageName=='店舖資訊'">
+  <!--=============================店舖上線================================-->
+  <ng-container *ngIf="pageName=='店舖上線'">
+    <ion-item-divider>店舖資訊</ion-item-divider>
     <ion-item>
       <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">店鋪名稱</ion-label>
       <ion-input id="field" placeholder="ＡＢＣＤ" [(ngModel)]="shopName"></ion-input>
@@ -35,35 +36,63 @@
       <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">負責人身分證</ion-label>
       <ion-input id="field" placeholder="A123456789" [(ngModel)]="ownerID"></ion-input>
     </ion-item>
+    <ion-item>
+      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">上傳身分證</ion-label>
+    </ion-item>
     <ion-item id="address">
       <ion-label>店舖地址</ion-label>
-      <ion-item (click)="chooseCity()">
+      <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down">
         <div *ngIf="!city">縣市</div>
         <div>{{city}}</div>
-        <ion-icon name="ios-arrow-down"></ion-icon>
       </ion-item>
-      <ion-item (click)="chooseDist()">
+      <ion-item (click)="chooseDist()" button detailIcon="ios-arrow-down">
         <div *ngIf="!dist">鄉/鎮/區</div>
         <div>{{dist}}</div>
-        <ion-icon name="ios-arrow-down"></ion-icon>
       </ion-item>
     </ion-item>
     <ion-item>
       <!-- <ion-label>詳細地址</ion-label> -->
       <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road"></ion-input>
     </ion-item>
-    <ion-item>
+    <ion-item button detailIcon="ios-arrow-down">
       <ion-label>開店時間</ion-label>
       <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours"></ion-datetime>
-      <ion-icon name="ios-arrow-down"></ion-icon>
     </ion-item>
-    <ion-item>
+    <ion-item button detailIcon="ios-arrow-down">
       <ion-label>打烊時間</ion-label>
       <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
-      <ion-icon name="ios-arrow-down"></ion-icon>
     </ion-item>
-
+    <ion-item-divider>配送資訊</ion-item-divider>
+    <ion-item>
+      <ion-label>配送範圍</ion-label>12345 km
+    </ion-item>
+    <ion-item *ngFor="let feeItem of fee | async" detail (click)="editFeeItem(feeItem)">
+      <ion-label *ngIf="feeItem.feeNameCN; else feeName;">{{feeItem.feeNameCN}}</ion-label>
+      <ng-template #feeName>
+        <ion-label>{{feeItem.feeName}}</ion-label>
+      </ng-template>
+      <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
+    </ion-item>
+    <ion-list>
+      <ion-item-divider>線上接單</ion-item-divider>
+      <ion-item lines="none">
+        <ion-label>打開其中一個使店舖上線，讓客戶線上點單</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="openStayIn" color="success"> </ion-toggle>
+        <ion-label>內用</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="openTakeOut" color="success"> </ion-toggle>
+        <ion-label>自取</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
+        <ion-label>外送</ion-label>
+      </ion-item>
+    </ion-list>
   </ng-container>
+
 
   <!--=============================發票與金流作業================================-->
 
@@ -83,9 +112,9 @@
 
   </ng-container>
 
-  <!--=============================功能加密================================-->
+  <!--=============================權限管理================================-->
 
-  <ng-container *ngIf="pageName=='功能加密'">
+  <ng-container *ngIf="pageName=='權限管理'">
     <ion-item-divider>
       <ion-label>管理密碼</ion-label>
     </ion-item-divider>
@@ -120,17 +149,6 @@
       </ion-button>
     </div>
   </ng-container>
-  <!--=============================費用設定================================-->
-  <ng-container *ngIf="pageName=='費用設定'">
-    <ion-item *ngFor="let feeItem of fee | async" detail (click)="editFeeItem(feeItem)">
-      <ion-label *ngIf="feeItem.feeNameCN; else feeName;">{{feeItem.feeNameCN}}</ion-label>
-      <ng-template #feeName>
-        <ion-label>{{feeItem.feeName}}</ion-label>
-      </ng-template>
-      <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
-    </ion-item>
-  </ng-container>
-
   <!--=============================================================-->
   <ion-button class="yellowButton" expand="full" (click)='checkField()'>
     <ion-label>保存</ion-label>

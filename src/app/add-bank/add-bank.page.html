@@ -34,16 +34,16 @@
       </div>
     </div>
     <div *ngIf="categoryType=='income';" padding class='accounTypeList'>
-      <ion-label class="greenColor"> 賒帳 </ion-label>
+      <ion-label class="greenColor"> 餐後 </ion-label>
       <div id="divAccounType">
         <div id="accountButton" *ngFor="let accType of accountList | async">
           <div id="accountButton" *ngFor="let account of orderByTime(accType)">
-            <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='賒帳'" (click)="selectAccount(account.account)"
+            <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='餐後'" (click)="selectAccount(account.account)"
               (press)="editAccount(account)"> {{account.account}}
             </ion-button>
           </div>
         </div>
-        <ion-button class="cancel" (click)="addAccount('賒帳')">
+        <ion-button class="cancel" (click)="addAccount('餐後')">
           <ion-icon name="ios-add"></ion-icon>
         </ion-button>
       </div>
@@ -110,16 +110,16 @@
       </div>
     </div>
     <div *ngIf="categoryType=='income';" padding class='accounTypeList'>
-      <ion-label class="greenColor"> 賒帳 </ion-label>
+      <ion-label class="greenColor"> 餐後 </ion-label>
       <div id="divAccounType">
         <div id="accountButton" *ngFor="let accType of accountList | async">
           <div id="accountButton" *ngFor="let account of orderByTime(accType)">
-            <ion-button [ngClass]="showAccount==account.account ?'selectGreen' :'cancel'" *ngIf="account.accounType=='賒帳'" (click)="selectAccount(account.account)"
+            <ion-button [ngClass]="showAccount==account.account ?'selectGreen' :'cancel'" *ngIf="account.accounType=='餐後'" (click)="selectAccount(account.account)"
               (press)="editAccount(account)"> {{account.account}}
             </ion-button>
           </div>
         </div>
-        <ion-button class="cancel" (click)="addAccount('賒帳')">
+        <ion-button class="cancel" (click)="addAccount('餐後')">
           <ion-icon name="ios-add"></ion-icon>
         </ion-button>
       </div>

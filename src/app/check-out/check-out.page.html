@@ -50,7 +50,7 @@
     <!--=====================================內用===========================================-->
     <ng-template #stayIn>
       <div class="equalParts" *ngIf="mealStyle=='內用'; else other;">
-        <ion-item id="mealDetail" detail detailIcon="ios-arrow-down" (click)='presentTable()'>
+        <ion-item id="mealDetail" button detailIcon="ios-arrow-down" (click)='presentTable()'>
           <div class="labelStart">
             <ion-img src="assets/images/desk.png"></ion-img>
           </div>
@@ -85,7 +85,7 @@
     <!--=====================================自取/外送===========================================-->
     <ng-template #other>
       <div class="equalParts">
-        <ion-item id="mealDetail" detail detailIcon="ios-arrow-down" (click)="datetimePicker()">
+        <ion-item id="mealDetail" button detailIcon="ios-arrow-down" (click)="datetimePicker()">
           <div class="labelStart">
             <ion-icon name="ios-timer"></ion-icon>
           </div>
@@ -198,9 +198,9 @@
           <ion-button size="small" (click)="changePay(accType.accounType)" [ngClass]="payment==accType.accounType ?'select' :'cancel'"
             *ngFor="let accType of accounType | async">{{accType.accounType}}
           </ion-button>
-          <ion-button size="small" (click)="changePay('賒帳')" [ngClass]="payment=='賒帳' ?'select' :'cancel'">賒帳</ion-button>
+          <ion-button size="small" (click)="changePay('餐後')" [ngClass]="payment=='餐後' ?'select' :'cancel'">餐後</ion-button>
           <!-->
-          <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" fill="outline" (click)="changePay('未收')">未收</ion-button>
+          <ion-button [ngClass]="payment=='餐後' ?'select' :'cancel'" fill="outline" (click)="changePay('餐後')">餐後</ion-button>
           <ion-button [ngClass]="payment=='刷卡' ?'select' :'cancel'" fill="outline" (click)="changePay('刷卡')">刷卡</ion-button>
           <ion-button [ngClass]="payment=='轉帳' ?'select' :'cancel'" fill="outline" (click)="changePay('轉帳')">轉帳</ion-button>
           </!-->
@@ -230,9 +230,10 @@
   </div>
 
   <!--========================================================================================-->
+  <!-->
   <div id="calc">
     <ion-item id="income">
-      <ion-label *ngIf="payment=='未收'; else receive">應收：{{income}}</ion-label>
+      <ion-label *ngIf="payment=='餐後'; else receive">應收：{{income}}</ion-label>
       <ng-template #receive>
         <ion-label *ngIf="payment=='刷卡'; else cashIncome">實收：{{income}}</ion-label>
         <ng-template #cashIncome>
@@ -243,67 +244,67 @@
     </ion-item>
   </div>
   <div class="graybg" *ngIf="payment!='現金'"></div>
+  </!-->
   <div id="calc" [ngClass]="payment=='現金' ?'openCalc' :'closeCalc'">
-    <ion-item>
-      <ion-label class="num" (click)="Rmoney('1')">
+    <ion-list>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('1')">
         <ion-label>1</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('2')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('2')">
         <ion-label>2</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('3')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('3')">
         <ion-label>3</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('100')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('100')">
         <ion-label>100</ion-label>
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label class="num" (click)="Rmoney('4')">
+      </ion-item>
+    </ion-list>
+    <ion-list>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('4')">
         <ion-label>4</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('5')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('5')">
         <ion-label>5</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('6')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('6')">
         <ion-label>6</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('500')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('500')">
         <ion-label>500</ion-label>
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label class="num" (click)="Rmoney('7')">
+      </ion-item>
+    </ion-list>
+    <ion-list>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('7')">
         <ion-label>7</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('8')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('8')">
         <ion-label>8</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('9')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('9')">
         <ion-label>9</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('1000')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('1000')">
         <ion-label>1000</ion-label>
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label class="num" (click)="Rmoney('清空')">
+      </ion-item>
+    </ion-list>
+    <ion-list>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('清空')">
         <ion-label>清空</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('0')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('0')">
         <ion-label>0</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('.')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('.')">
         <ion-label>.</ion-label>
-      </ion-label>
-      <ion-label class="num" (click)="Rmoney('back')">
+      </ion-item>
+      <ion-item class="num" button detailIcon="false" (click)="Rmoney('back')">
         <ion-label>
-          <ion-icon name="ios-arrow-back"></ion-icon>
+          <ion-icon id="num_backButton" name="ios-arrow-back"></ion-icon>
         </ion-label>
-      </ion-label>
-    </ion-item>
+      </ion-item>
+    </ion-list>
   </div>
-  <div id="space"> </div>
 </ion-content>
 
 <!--======================================tableCard========================================-->
@@ -355,8 +356,11 @@
 
 <ion-footer>
   <ion-item lines="none" id="footer">
-    <div class="labelStart">
-      <ion-label></ion-label>
+    <div class="labelStart" id="income">
+      <ng-container *ngIf="payment=='現金'">
+        <div>實收：{{income}}</div>
+        <div>找零：{{change}}</div>
+      </ng-container>
     </div>
     <div class="labelMiddle">
       <ion-label>

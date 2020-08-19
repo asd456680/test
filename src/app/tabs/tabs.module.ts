@@ -11,7 +11,6 @@ import { TabsPage } from './tabs.page';
 
 import { MenuPageModule } from '../menu/menu.module';
 import { ReportPageModule } from '../report/report.module';
-import { PersonPageModule } from '../person/person.module';
 import { StorePageModule } from '../store/store.module';
 import { OrderListPageModule } from '../order-list/order-list.module';
 
@@ -26,7 +25,6 @@ import { OrderListPageModule } from '../order-list/order-list.module';
     TabsPageRoutingModule,
     MenuPageModule, 
     ReportPageModule,
-    PersonPageModule,
     StorePageModule,
     OrderListPageModule
   ],

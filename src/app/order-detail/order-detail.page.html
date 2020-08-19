@@ -87,33 +87,62 @@
           <div class="labelEnd">${{item.price}}</div>
         </ion-item>
       </div>
-      <div *ngIf="orderItem.other.serviceFee" class="equalParts">
+      <div class="equalParts">
         <ion-item id="itemDetail">
           <div class="labelStart">服務費</div>
           <div class="labelMiddle"></div>
-          <div class="labelEnd">${{orderItem.other.serviceFee}}</div>
+          <div class="labelEnd" *ngIf="orderItem.other.serviceFee; else serviceFee0">${{orderItem.other.serviceFee}}</div>
+          <ng-template #serviceFee0>
+            <div class="labelEnd">$0</div>
+          </ng-template>
         </ion-item>
       </div>
-      <div *ngIf="orderItem.other.deliveryFee" class="equalParts">
+      <div class="equalParts">
         <ion-item id="itemDetail">
           <div class="labelStart">外送費</div>
           <div class="labelMiddle"></div>
-          <div class="labelEnd">${{orderItem.other.deliveryFee}}</div>
+          <div class="labelEnd" *ngIf="orderItem.other.deliveryFee; else deliveryFee0">${{orderItem.other.deliveryFee}}</div>
+          <ng-template #deliveryFee0>
+            <div class="labelEnd">$0</div>
+          </ng-template>
         </ion-item>
       </div>
       <div class="equalParts">
         <ion-item id="itemDetail">
           <div class="labelStart"></div>
           <div class="labelMiddle">小計</div>
-          <div class="labelEnd">{{orderItem.other.subtotal}}</div>
+          <div class="labelEnd">${{orderItem.other.subtotal}}</div>
         </ion-item>
       </div>
     </div>
     <div class="graybgpadding"></div>
     <div id="divPadding">
-      <ion-item lines="none" id="subtitle">訂單訊息:
-        <ion-label *ngIf="orderItem.other.orderRemarks">{{orderItem.other.orderRemarks}}</ion-label>
-      </ion-item>
+      <div class="equalParts">
+        <ion-item id="custData">
+          <div class="labelStart">訂單訊息:</div>
+          <div>{{orderItem.other.orderRemarks}}</div>
+        </ion-item>
+      </div>
+    </div>
+    <div class="graybgpadding"></div>
+    <div id="divPadding">
+      <div class="equalParts">
+        <ion-item id="custData">
+          <div class="labelStart">付款方式:</div>
+          <div class="labelMiddle">{{orderItem.other.payment}}</div>
+          <div class="labelEnd"></div>
+        </ion-item>
+      </div>
+      <div class="equalParts">
+        <ion-item id="custData">
+          <div class="labelStart">發票開立:</div>
+          <div class="labelMiddle">
+            <div *ngIf="orderItem.other.invote=='paper'">已印出紙本發票</div>
+            <div *ngIf="orderItem.other.invote=='electronic'">載具 {{orderItem.other.electronicNumber}}</div>
+          </div>
+          <div class="labelEnd"></div>
+        </ion-item>
+      </div>
     </div>
   </div>
 </ion-content>
@@ -143,7 +172,7 @@
           <ion-button [ngClass]="payment==accType.accounType ?'select' :'cancel'" size="small" (click)="changePay(accType.accounType)"
             *ngFor="let accType of accounType | async">{{accType.accounType}}
           </ion-button>
-          <ion-button [ngClass]="payment=='賒帳' ?'select' :'cancel'" size="small" (click)="changePay('賒帳')">賒帳</ion-button>
+          <ion-button [ngClass]="payment=='餐後' ?'select' :'cancel'" size="small" (click)="changePay('餐後')">餐後</ion-button>
         </div>
       </div>
     </ion-item>
@@ -250,7 +279,7 @@
       <div class="labelMiddle">
         <ion-label> </ion-label>
       </div>
-      <div class="labelEnd" *ngIf="orderItem.other.payment!='賒帳'; else receivable;">
+      <div class="labelEnd" *ngIf="orderItem.other.payment!='餐後'; else receivable;">
         <div>已結帳</div>
       </div>
       <ng-template #receivable>

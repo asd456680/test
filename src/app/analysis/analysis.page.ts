@@ -52,6 +52,8 @@ export class AnalysisPage implements OnInit {
   accountExpense;
   accountIncome;
   accountTransfer;
+  surplus = 0;
+  cash_surplus = 0;
   //==========================
   menuList;
   menuClass;
@@ -164,14 +166,15 @@ export class AnalysisPage implements OnInit {
       var item = snapshot.val();
       that.income = 0;
       that.expense = 0;
+      that.cash_surplus = 0;
       that.accountIncome = {};
       that.accountExpense = {};
       that.accountExpense['未付'] = {};
       that.accountExpense['未付']['account'] = '未付';
       that.accountExpense['未付']['total'] = 0;
-      that.accountIncome['賒帳'] = {};
-      that.accountIncome['賒帳']['account'] = '賒帳';
-      that.accountIncome['賒帳']['total'] = 0;
+      that.accountIncome['餐後'] = {};
+      that.accountIncome['餐後']['account'] = '餐後';
+      that.accountIncome['餐後']['total'] = 0;
       Object.keys(item).forEach(pay => {//console.log(pay);
         that.accountIncome[pay] = {};
         that.accountIncome[pay]['account'] = pay;
@@ -254,7 +257,8 @@ export class AnalysisPage implements OnInit {
         var item = snapshot.val();
         that.income = 0;
         that.expense = 0;
-        that.accountIncome['賒帳']['total'] = 0;
+        that.cash_surplus = 0;
+        that.accountIncome['餐後']['total'] = 0;
         that.accountExpense['未付']['total'] = 0;
         Object.keys(item).forEach(pay => {//console.log(pay);
           that.accountIncome[pay]['total'] = 0;
@@ -405,6 +409,7 @@ export class AnalysisPage implements OnInit {
         if (other['status'] == '已完成') {
           this.income += other['subtotal']; //console.log(this.income);
           this.accountIncome[other['payment']]['total'] += other['subtotal'];//console.log(this.accountIncome);
+          if (other['payment'] == '現金') { this.cash_surplus += other['subtotal']; console.log('cash_surplus', this.cash_surplus); }
           this.setPayDetail('order', 'income', other['payment'], id);
         }
       });
@@ -438,18 +443,21 @@ export class AnalysisPage implements OnInit {
             });
           });
         }
-      }).then(e => {// console.log('report', report);
+      }).then(e => {
+        console.log('report', report);
         Object.values(keyList).forEach(id => {//console.log('id', id);
           var amount = parseInt(id['amount']);
           var account = id['account'];
           if (id['categoryType'] == 'expense') {
             this.expense += amount; //console.log('expense', this.accountExpense[report[account]]);
             this.accountExpense[report[account]]['total'] += amount;
+            if (report[account] == '現金') { this.cash_surplus -= amount; console.log('report_expense', this.cash_surplus); }
             this.setPayDetail('report', 'expense', report[account], id);
             //console.log('expense', this.accountExpense);
           } else if (id['categoryType'] == 'income') {
             this.income += amount; //console.log(this.income);
             this.accountIncome[report[account]]['total'] += amount;
+            if (report[account] == '現金') { this.cash_surplus += amount; console.log('report_income', this.cash_surplus); }
             this.setPayDetail('report', 'income', report[account], id);
             //console.log('income', this.accountIncome);
           } else {
@@ -464,7 +472,7 @@ export class AnalysisPage implements OnInit {
 
 
   setPayDetail(type, categoryType, payType, id) {
-    //console.log(this.payDetail); 
+    console.log(this.payDetail);
     if (type == 'order') {
       var other = id['other'];
       var date = this.dateFormat(other['date']);
@@ -507,9 +515,7 @@ export class AnalysisPage implements OnInit {
       console.log(this.payDetail[categoryType][pay]);
       console.log(this.start, this.end);
       this.router.navigateByUrl('/payDetail/' + categoryType + '/' + pay);
-    } else {
-      this.presentToast('無資料');
-    }
+    } else { this.presentToast('無資料'); }
   }
 
   calcDuringTime() {

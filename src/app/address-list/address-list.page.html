@@ -1,9 +1,9 @@
 <ion-header>
-  <div id="header">
+  <div id="header" [ngClass]="pageName=='storePage' ?'yellowHeader' :'greenHeader'">
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" href="/checkOut/{{storeId}}">
+          <ion-button fill="clear" (click)="goBack()">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>

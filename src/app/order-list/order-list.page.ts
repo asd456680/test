@@ -65,7 +65,6 @@ export class OrderListPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController
   ) { }
-
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); } else {
@@ -74,11 +73,11 @@ export class OrderListPage implements OnInit {
         this.storeId = this.userId;
         var DBorderList = this.userId + '/orderList';
         this.orderList = this.afDB.list(DBorderList).valueChanges();
-
       }
     });
     console.log('ngOnInit');
   }
+
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
@@ -87,8 +86,13 @@ export class OrderListPage implements OnInit {
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
   async checkHistoryOrder() {
+    if (this.status == '已取消') {
+      var msg = '刪除「已取消」的超時訂單？';
+    } else if (this.status == '新訂單') {
+      var msg = '刪除「新訂單」的超時訂單？';
+    } else { }
     const alert = await this.alertController.create({
-      header: '確認取消超時訂單？',
+      header: msg,//message: msg, subHeader: msg,
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
@@ -96,7 +100,7 @@ export class OrderListPage implements OnInit {
           text: '確定', handler: data => {
             var orderList;
             this.afDB.database.ref(this.userId + '/orderList').once('value', function (snapshot) {
-              orderList = snapshot.val(); console.log('orderList', orderList);
+              orderList = snapshot.val(); //console.log('orderList', orderList);
             }).then(e => {
               if (orderList) {
                 var today = moment().format('YYYY-MM-DD');
@@ -105,26 +109,19 @@ export class OrderListPage implements OnInit {
                     Object.values(day).forEach(date__ => {
                       if (Object.keys(date__).toString() < today) {
                         Object.values(date__).forEach(key => {
-                          if (key['新訂單']) {
-                            Object.values(key['新訂單']).forEach(id => {
+                          if (key[this.status]) {
+                            Object.values(key[this.status]).forEach(id => {
                               var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
-                              id['other']['status'] = '已取消';
-                              this.afDB.list(DBorderDay + '/新訂單/' + id['key']).remove().then(e => {
-                                this.afDB.list(DBorderDay + '/已取消').set(id['key'], id).then(e => {
-                                  this.ngOnInit();
+                              if (this.status == '已取消') {
+                                this.afDB.list(DBorderDay + '/已取消').remove().then(e => {
                                 });
-                              });
-                            });
-                          }
-                          if (key['製作中']) {
-                            Object.values(key['製作中']).forEach(id => {
-                              var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
-                              id['other']['status'] = '已取消';
-                              this.afDB.list(DBorderDay + '/製作中/' + id['key']).remove().then(e => {
-                                this.afDB.list(DBorderDay + '/已取消').set(id['key'], id).then(e => {
-                                  this.ngOnInit();
+                              } else {
+                                id['other']['status'] = '已取消';
+                                this.afDB.list(DBorderDay + '/新訂單/' + id['key']).remove().then(e => {
+                                  this.afDB.list(DBorderDay + '/已取消').set(id['key'], id).then(e => {
+                                  });
                                 });
-                              });
+                              }
                             });
                           }
                         })
@@ -132,6 +129,7 @@ export class OrderListPage implements OnInit {
                     });
                   });
                 });
+                this.ngOnInit();
               } else { }
             });
           }

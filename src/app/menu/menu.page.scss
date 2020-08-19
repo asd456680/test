@@ -62,7 +62,6 @@ ion-toggle{
 	zoom: 0.6;
 }	
 #title > .labelMiddle{	
-	font-family: "font2";
 	font-weight:bold;
 	font-size: 18px;
     //background:skyblue;
@@ -146,7 +145,10 @@ ion-toggle{
 	opacity: 0.3;
 }
 //================================================
-
+#defaultPhoto{
+	width:23vw;
+	height:23vw;
+}
 #prodImg{
 	width:25vw;
 	height:25vw;
@@ -198,12 +200,12 @@ ion-card > ion-toolbar{
 //====================addToCart======================
 #addToCart{
 	margin:0px;
-	height:75vh;
-	margin-left: 5vw;
-	margin-right: 5vw;
+	height:80vh;
+	margin-left: 3vw;
+	margin-right: 3vw;
 }
 #addToTitle{	
-	--min-height:8vh;
+	--min-height:7vh;
 	background:#32CD32;//F5F5F5; //DCDCDC;	
 	color:white;
 	font-size: 20px;	
@@ -219,7 +221,7 @@ ion-card > ion-toolbar{
 	color:white;
 }
 #addToContent{
-	height:59vh;
+	height:65vh;
 	overflow: scroll;
 }
 #addToFooter{
@@ -237,8 +239,20 @@ ion-card > ion-toolbar{
 	width:40vw;
 	text-align: left;
 }
-#addToFooter>div>ion-button{
-	font-size: 16px;
+#quanButton{
+	font-size: 18px;
+	width: 15vw;
+}
+#bagConfirmButton{    
+    border-radius: 10px;
+    border: 1px solid #32CD32;
+    background: #32CD32;
+    color: white;
+    text-align: center;
+    margin-left: 20vw;
+	width: 30vw;
+    height: 5vh;
+    padding: 1vw;
 }
 
 //====================spec======================
@@ -248,8 +262,8 @@ ion-card > ion-toolbar{
 	padding-top:0px;
 }
 #divSpeClass {
-	padding-left: 3%;
-	width:80vw;
+	padding-left: 5vw;
+	width:86vw;
 }
 .specButton{
 	border: 1px solid #f4f5f8;
@@ -257,11 +271,12 @@ ion-card > ion-toolbar{
 	margin-right:2vw;
 	margin-bottom: 2vw;
 	padding: 2vw;
-	width:23vw;
+	width:24vw;
 	min-height: 12vw;
 	text-align: center;
 	vertical-align: top;
 	display: inline-block;
+	font-size: 16px;
 }
 .selectSpec {
 	background: #32CD32;

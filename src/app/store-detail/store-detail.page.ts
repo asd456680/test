@@ -56,6 +56,12 @@ export class StoreDetailPage implements OnInit {
   road: string;
   openingHours;
   closingTime;
+
+  //===========fee==============
+  fee;
+  openStayIn;
+  openTakeOut;
+  openDelivery;
   //===========encrypt============
 
   // menuPage = false;
@@ -67,8 +73,6 @@ export class StoreDetailPage implements OnInit {
 
   //===========bonus============
 
-  //===========fee==============
-  fee;
 
   //===========printArea==============
   printArea;
@@ -99,16 +103,14 @@ export class StoreDetailPage implements OnInit {
         this.pageType = pageType;
 
         if (pageType == 'shopInfo') {
-          this.pageName = '店舖資訊';
+          this.pageName = '店舖上線';
+          this.fee = this.afDB.list(this.userId + '/setting/fee', ref => ref.orderByChild('createTime')).valueChanges();
         } else if (pageType == 'invoicePayflow') {
           this.pageName = '發票與金流作業';
         } else if (pageType == 'bonus') {
           this.pageName = '加值服務';
         } else if (pageType == 'encrypt') {
-          this.pageName = '功能加密';
-        } else if (pageType == 'fee') {
-          this.pageName = '費用設定';
-          this.fee = this.afDB.list(this.userId + '/setting/fee', ref => ref.orderByChild('createTime')).valueChanges();
+          this.pageName = '權限管理';
         } else if (pageType == 'printArea') {
           this.pageName = '列印設定';
           this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
@@ -344,7 +346,7 @@ export class StoreDetailPage implements OnInit {
     this.presentToast('功能尚未啟用');
   }
 
-  //=============================功能加密================================
+  //=============================權限管理================================
 
   async changePagePsw() {
     const alert = await this.alertController.create({
@@ -369,7 +371,7 @@ export class StoreDetailPage implements OnInit {
 
     // console.log(this.menuPage, this.orderListPage, this.reportPage, this.personPage, this.storePage);
   }
-  //==============================店舖資訊================================
+  //==============================店舖上線================================
 
   dateFormat(nowDate) {
     console.log(nowDate);

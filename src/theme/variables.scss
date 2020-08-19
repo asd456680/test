@@ -2,29 +2,19 @@
 // http://ionicframework.com/docs/theming/
 
 /** Ionic CSS Variables **/
-/*
-  :root {
+/*:root {
     --ion-font-family: 'Hanalei Fill';
-  }
-  :root[mode=md] {
-    --ion-font-family: 'Hanalei Fill';
-  }
-  :root[mode=ios] {
-    --ion-font-family: 'Hanalei Fill';
-  }
-*/
+  }*/
 /*
 @font-face {
-  font-family: 'font2';
-  src: '../assets/font/STHeiti-UltraLight-2.ttc';
+  font-family: 'sourceCode';
+  src: '../assets/font/sourceCodeText.ttf';
 }
 */
-
 :root {
 //========自訂==========
+  //--ion-font-family: arial;
 
-  //--ion-font-family: 'font2';
-  
   /** limegreen **/
   --ion-color-limegreen: #32CD32;
   --ion-color-limegreen-rgb: 50,205,50;
@@ -105,6 +95,35 @@
   --ion-color-light-shade: #d7d8da;
   --ion-color-light-tint: #f5f6f9;
 
+}
+.tab-btn-badge{
+    background: #f04141;
+    --background: #f04141;
+    color: #f04141;
+    --color: #f04141;
+}
+ion-badge{
+    background: #f04141;
+    --background: #f04141;
+    color: #f04141;
+    --color: #f04141;
+}
+:root {
+  --ion-color-red: #f04141;
+  --ion-color-red-rgb: 240,65,65;
+  --ion-color-red-contrast: #000000;
+  --ion-color-red-contrast-rgb: 255,255,255;
+  --ion-color-red-shade: #d33939;
+  --ion-color-red-tint: #f25454;
+}
+
+.ion-color-red {
+  --ion-color-base: var(--ion-color-red);
+  --ion-color-base-rgb: var(--ion-color-red-rgb);
+  --ion-color-contrast: var(--ion-color-red-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-red-contrast-rgb);
+  --ion-color-shade: var(--ion-color-red-shade);
+  --ion-color-tint: var(--ion-color-red-tint);
 }
 
 

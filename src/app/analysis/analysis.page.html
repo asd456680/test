@@ -94,17 +94,21 @@
     </div>
   </div>
 
-
   <ion-item-divider>
     <ion-label color="dark">結餘 {{income-expense}}</ion-label>
   </ion-item-divider>
-  <ion-item>
+  <ion-item *ngIf="cash_surplus!=0; else accountTotal0;">
     <ion-label>現金結餘</ion-label>
-    <ion-label></ion-label>
-    <ion-label>%</ion-label>
+    <ion-label>{{cash_surplus}}</ion-label>
+    <ion-label>{{percent(cash_surplus,(income-expense))}}%</ion-label>
   </ion-item>
-
-
+  <ng-template #accountTotal0>
+    <ion-item>
+      <ion-label>現金結餘</ion-label>
+      <ion-label>{{cash_surplus}}</ion-label>
+      <ion-label>0%</ion-label>
+    </ion-item>
+  </ng-template>
 
 </ion-content>
 

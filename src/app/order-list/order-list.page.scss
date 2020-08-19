@@ -7,7 +7,7 @@
 .graybg1px {
 	border-bottom: 1px solid #d7d8da;
 }
-.graybgpadding {
+.gray_padding_05px {
 	border-bottom: 0.5px solid #d7d8da;
 	margin-left:2.5vw;
 	margin-right:2.5vw;
@@ -122,14 +122,38 @@ ion-item-divider{
 //=======================mealBar=========================
 #mealBar{
 	--padding-start:0px;
+	--inner-padding-end:0px;
 	--min-height:8vh;
 	--border-style: none;
 }
-#mealBar>ion-label {
-	text-align: center;
-	margin-right: 0px;
-	font-size: 24px;
+#mealBar>.labelStart{
+	font-size: 20px;
+	font-weight: bold;
+	//width: 25vw;
+	padding:1vw;
+	text-align: center;	
+	border-right: 1px solid #d7d8da;
 }
+#mealBar>.labelMiddle{
+	font-size: 14px;
+	padding-left:2vw;
+	width: 30vw;
+}
+#mealBar>.labelMiddle>ion-label{
+	margin:0px;
+}
+#mealBar>.labelStart>div{
+	font-size: 12px;
+	color:gray;
+	//width:40vw;
+}
+/*
+#mealBar>.labelMiddle>ion-label >ion-icon{
+	font-size: 20px;
+	display: inline-block;
+	vertical-align: bottom;
+}*/
+
 #payment{
 	position: absolute;	
 	text-align: center;	
@@ -346,4 +370,13 @@ ion-card > ion-toolbar{
 #remind >ion-label{
 	color:gray;
 	text-align: center;
+}
+
+
+.mealBlack{
+color: black;
+}
+
+.mealRed{
+color: red;
 }

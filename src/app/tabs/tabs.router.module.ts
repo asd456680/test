@@ -6,7 +6,6 @@ import { TabsPage } from './tabs.page';
 
 import { MenuPage } from '../menu/menu.page';
 import { ReportPage } from '../report/report.page';
-import { PersonPage } from '../person/person.page';
 import { StorePage } from '../store/store.page';
 import { OrderListPage } from '../order-list/order-list.page';
 

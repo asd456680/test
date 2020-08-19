@@ -13,6 +13,7 @@ import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 
 import * as moment from 'moment';
+import { Tabs } from '@ionic/angular';
 
 //import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
@@ -64,16 +65,15 @@ export class MenuPage implements OnInit {
   //==========================
 
 
-
+  tabName: Tabs;
   online;
 
-
-  constructor(public navCtrl: NavController,
+  constructor(public navCtrl: NavController, private tab: Tabs,
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController
-  ) { }
+  ) {  }
 
   ngOnInit() {
     //this.router.navigateByUrl('/menu/asd456680');
@@ -93,6 +93,7 @@ export class MenuPage implements OnInit {
     });
     console.log('ngOnInit');
   }
+  
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
