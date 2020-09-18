@@ -11,7 +11,7 @@
           <ion-label *ngIf="page=='addProd'">新增{{className}}商品</ion-label>
           <ion-label *ngIf="page=='edit'">編輯商品</ion-label>
         </div>
-        <div class="labelEnd" (click)='syncSpec()'>
+        <div class="labelEnd" (click)='presentSyncCard()'>
           <ion-button fill="clear">同步</ion-button>
         </div>
       </ion-item>
@@ -33,7 +33,7 @@
   <ng-template #addNewImages>
     <div id="photo" (click)="pickerImages()">
       <div id="addNewImages">
-        <ion-label>點擊新增菜單圖片</ion-label>
+        <ion-label>新增菜單圖片</ion-label>
         <ion-icon name="ios-images"></ion-icon>
       </div>
     </div>
@@ -113,6 +113,26 @@
   </div>
 </ion-content>
 
+<ion-card *ngIf='syncCard' id="syncCard">
+  <div class="equalParts">
+    <ion-item id="CardTitle" lines="none">
+      <div class="labelStart"></div>
+      <div class="labelMiddle">選擇要複製的規格</div>
+      <div class="labelEnd" (click)="presentSyncCard()">
+        <ion-button fill="clear">
+          <ion-icon name="ios-close"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </div>
+  <div id="CardContent" *ngIf="itemList">
+    <ion-item id="fee" *ngFor="let prodName of itemList">
+      <ion-checkbox [(ngModel)]="checkList[prodName]" color="success" (ionChange)="changeProd(prodName)"></ion-checkbox>
+      <ion-label>{{prodName}}</ion-label>
+    </ion-item>
+    <ion-button expand="full" class="yellowButton" (click)="syncSpec()">確定同步</ion-button>
+  </div>
+</ion-card>
 
 <ion-footer>
   <div id="toolbar">

@@ -3,9 +3,15 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart" (tap)="goToAddNewExpense()">
+          <div id="addNew">
+              <ion-icon name="ios-add"></ion-icon>
+            <div>記帳</div>
+          </div>
+          <!-->
           <ion-label>
             <ion-icon name="ios-add"></ion-icon>
           </ion-label>
+          </!-->
         </div>
         <div class="labelMiddle">
           <ion-label>
@@ -75,7 +81,7 @@
       <div *ngIf="showOrder">
         <div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)">
           </!-->
-          <div *ngFor="let id of showOrder | async" >
+          <div *ngFor="let id of showOrder | async">
             <ion-item button (click)="goToOrderDetail(id)" id="orderItem" *ngIf="id.other.status!='cancel'">
               <ion-label>{{id.other.numberPlate}} {{id.other.mealStyle}}
                 <div id="remark">{{id.other.status}}</div>

@@ -62,7 +62,6 @@ orderList;
   }
 
   selectTabPage(tab: Tab, tabs: Tabs) {
-    //  console.log('set', tab.label);
     console.log('selectTabPage', tab.label, tab);
     if (tab['label'] == '訂單') {
       tab['badge'] = null;

@@ -48,10 +48,29 @@ export class LoginPage implements OnInit {
       if (data) {//console.log(data);console.log('goToLogin');
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
-        this.router.navigateByUrl('/tabs/(menu:menu)');
+        this.checkIdentity();
       }
       else {
         this.userId = '未登入';
+      }
+    });
+  }
+
+
+  checkIdentity() {
+    var userDB;
+    this.afDB.database.ref(this.userId).once('value', function (snapshot) {
+      userDB = snapshot.val(); console.log('userDB', userDB);
+    }).then(e => {
+      if (userDB['storeId']) {
+        if (userDB['storeId'] == this.userId) {
+          console.log('store');
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+        }
+      } else {
+        console.log('client');
+        this.presentToast('請從網頁客戶端登入');
+        this.logout();
       }
     });
   }
@@ -62,7 +81,9 @@ export class LoginPage implements OnInit {
         if (!this.verifyPsw) { this.verifyPsw = true; }
         var that = this;
         this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
-          .then(() => { this.router.navigateByUrl('/tabs/(menu:menu)'); })
+          .then(() => {
+            this.checkIdentity();
+          })
           .catch(function (error) {
             console.log(error);
             that.verifyEmail = false;
@@ -114,9 +135,12 @@ export class LoginPage implements OnInit {
           .createUserWithEmailAndPassword(this.userEmail, this.surePwd)
           .then(() => {
             this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.surePwd);
-            this.router.navigateByUrl('/tabs/(menu:menu)')
-          })
-          .catch(function (error) {
+            var addressNumber = this.userEmail.indexOf('@');
+            var storeId = this.userEmail.substring(0, addressNumber);
+            this.afDB.list(storeId).set('storeId', storeId).then(e => {
+              this.router.navigateByUrl('/tabs/(menu:menu)')
+            });
+          }).catch(function (error) {
             console.log(error);
             var errorCode = error.code;//var errorMessage = error.message;
             if (errorCode === 'auth/email-already-in-use') {

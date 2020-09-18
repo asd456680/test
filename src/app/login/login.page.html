@@ -1,7 +1,7 @@
 <ion-header>
   <div id="header">
     <img src="assets/images/logo.jpg">
-    <div>自由點</div>
+    <div>自由點_商家</div>
   </div>
   <!-->
   <div *ngIf="afAuth.authState | async; let user; else showLogin">
@@ -44,7 +44,7 @@
 <ion-footer>
   <ion-button class="loginButton" expand="full" (click)="login()">Email登入</ion-button>
   <ion-button class="loginButton" expand="full" (click)="register()">Email註冊</ion-button>
-  <ion-button class="loginButton" color="blue" expand="full" (click)="FBLogin()">
+ <!-- <ion-button class="loginButton" color="blue" expand="full" (click)="FBLogin()">
     <ion-icon name="logo-facebook"></ion-icon>facebook登入/註冊
-  </ion-button>
+  </ion-button>-->
 </ion-footer>

@@ -17,30 +17,36 @@
 
 <ion-content>
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <!--=============================店舖上線================================-->
-  <ng-container *ngIf="pageName=='店舖上線'">
+  <!--=============================線上接單與店舖驗證================================-->
+  <ng-container *ngIf="pageName=='線上接單與店舖驗證'">
     <ion-item-divider>店舖資訊</ion-item-divider>
+    <!--===========================================-->
+    <div id="photo" *ngIf="showImageSrc; else addNewImages;">
+      <ion-thumbnail id="prodImg">
+        <ion-img [src]="showImageSrc"></ion-img>
+      </ion-thumbnail>
+      <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+    </div>
+    <ng-template #addNewImages>
+      <div id="photo" (click)="pickerImages()">
+        <div id="addNewImages">
+          <ion-label>新增店鋪LOGO</ion-label>
+          <ion-icon name="ios-images"></ion-icon>
+        </div>
+      </div>
+    </ng-template>
+    <!--===========================================-->
     <ion-item>
-      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">店鋪名稱</ion-label>
+      <ion-label [ngClass]="!shopName ?'fieldUnfilled' :'fieldReady'">店鋪名稱</ion-label>
       <ion-input id="field" placeholder="ＡＢＣＤ" [(ngModel)]="shopName"></ion-input>
     </ion-item>
     <ion-item>
-      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">店舖電話</ion-label>
+      <ion-label [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">店舖電話</ion-label>
       <ion-input id="field" placeholder="0911-111-111" [(ngModel)]="shopPhone" type="tel"></ion-input>
     </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">負責人姓名</ion-label>
-      <ion-input id="field" placeholder="徐大名" [(ngModel)]="ownerName"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">負責人身分證</ion-label>
-      <ion-input id="field" placeholder="A123456789" [(ngModel)]="ownerID"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="unfilled ?'fieldUnfilled' :'fieldReady'">上傳身分證</ion-label>
-    </ion-item>
+
     <ion-item id="address">
-      <ion-label>店舖地址</ion-label>
+      <ion-label [ngClass]="!city||!dist||!road ?'fieldUnfilled' :'fieldReady'">店舖地址</ion-label>
       <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down">
         <div *ngIf="!city">縣市</div>
         <div>{{city}}</div>
@@ -51,7 +57,6 @@
       </ion-item>
     </ion-item>
     <ion-item>
-      <!-- <ion-label>詳細地址</ion-label> -->
       <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road"></ion-input>
     </ion-item>
     <ion-item button detailIcon="ios-arrow-down">
@@ -62,21 +67,51 @@
       <ion-label>打烊時間</ion-label>
       <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
     </ion-item>
+    <ion-item>
+      <ion-label [ngClass]="!ownerName ?'fieldUnfilled' :'fieldReady'">負責人姓名</ion-label>
+      <ion-input id="field" placeholder="徐大名" [(ngModel)]="ownerName"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label [ngClass]="!ownerID ?'fieldUnfilled' :'fieldReady'">負責人身分證</ion-label>
+      <ion-input id="field" placeholder="A123456789" [(ngModel)]="ownerID"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>上傳身分證</ion-label>
+    </ion-item>
     <ion-item-divider>配送資訊</ion-item-divider>
     <ion-item>
-      <ion-label>配送範圍</ion-label>12345 km
+      <ion-label [ngClass]="!deliveryArea ?'fieldUnfilled' :'fieldReady'">配送範圍</ion-label>
+      <ion-input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')" [(ngModel)]="deliveryArea"></ion-input>km
     </ion-item>
-    <ion-item *ngFor="let feeItem of fee | async" detail (click)="editFeeItem(feeItem)">
+
+    <ion-item>
+      <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
+      <ion-input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label [ngClass]="!deliveryFee ?'fieldUnfilled' :'fieldReady'">外送費</ion-label>
+      <ion-input id="field" type="tel" placeholder="60" [(ngModel)]="deliveryFee"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label [ngClass]="!freeShipping ?'fieldUnfilled' :'fieldReady'">店舖優惠活動</ion-label>
+      <ion-input id="field" placeholder="滿200免運，買五送一" [(ngModel)]="freeShipping"></ion-input>
+    </ion-item>
+
+
+    <ion-item *ngFor="let feeItem of fee | async" detail>
       <ion-label *ngIf="feeItem.feeNameCN; else feeName;">{{feeItem.feeNameCN}}</ion-label>
       <ng-template #feeName>
         <ion-label>{{feeItem.feeName}}</ion-label>
       </ng-template>
+      <ion-input id="field" *ngIf="feeItem.feeNameCN; else feeName;" placeholder="60" (ionBlur)="checkInputField('fee')" [(ngModel)]="feeItem.fee"></ion-input>
+      <!-->
       <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
+      </!-->
     </ion-item>
     <ion-list>
       <ion-item-divider>線上接單</ion-item-divider>
       <ion-item lines="none">
-        <ion-label>打開其中一個使店舖上線，讓客戶線上點單</ion-label>
+        <ion-label>開啟客戶端點餐功能</ion-label>
       </ion-item>
       <ion-item>
         <ion-toggle [(ngModel)]="openStayIn" color="success"> </ion-toggle>
@@ -90,6 +125,9 @@
         <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
         <ion-label>外送</ion-label>
       </ion-item>
+    </ion-list>
+    <ion-list>
+      <ion-item-divider>線上接單二維碼</ion-item-divider>
     </ion-list>
   </ng-container>
 
@@ -140,13 +178,23 @@
 
   <!--=============================列印設定================================-->
   <ng-container *ngIf="pageName=='列印設定'">
-    <ion-item *ngFor="let print of printArea | async" detail (click)="presentPrintCard(print)">
-      <ion-label>{{print.name}}</ion-label>
-      <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>--></ion-item>
-    <div padding id="addNewButton">
-      <ion-button class="yellowButton" (click)="addPrintArea()">
-        <ion-icon name="ios-add"></ion-icon>新增列印區域
-      </ion-button>
+
+    <div id="blockCorner">
+      <ion-item>
+        <ion-toggle color="success"></ion-toggle>
+        <ion-label>自動出票</ion-label>
+      </ion-item>
+    </div>
+
+    <div id="blockCorner">
+      <ion-item *ngFor="let print of printArea | async" detail (click)="presentPrintCard(print)">
+        <ion-label>{{print.name}}</ion-label>
+        <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>--></ion-item>
+      <div padding id="addNewButton">
+        <ion-button class="yellowButton" (click)="addPrintArea()">
+          <ion-icon name="ios-add"></ion-icon>新增列印區域
+        </ion-button>
+      </div>
     </div>
   </ng-container>
   <!--=============================================================-->

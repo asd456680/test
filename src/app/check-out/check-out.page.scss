@@ -13,7 +13,14 @@
 .greenIcon {
 	color: #32CD32;
 }
+.blockCorner{
+	border: 1px solid white;
+	border-radius: 10px;
+	background: white;
+	margin:5px;
+}
 //====================三均等====================
+
 .equalParts > ion-item{
 	//--border-style: none;
 	//--min-height: 1px;
@@ -76,72 +83,24 @@
 }
 #header{
 	background: white;
-	//border-bottom: 1px solid #d7d8da;
+	border-bottom: 1px solid #d7d8da;
 }
-//===============mealStyleBar====================
-#mealStyleBar {
-	padding-left: 0.5vw;
-	padding-right: 0.5vw; 
-	height: 13vh;
+//============================================
+ion-content{
+	--background: #f5f5f5;
 }
-#mealStyleBar > div {
-	//border-bottom: 1px solid #d7d8da;
-	width: 30vw;
-	height: 10vh;
-	margin: 1.5vw;
-	border-radius: 10px;	
-	display: inline-block;
-	border: 1px solid white;
+
+//==================custData==================
+#custData{
+	--border-style:none;
 }
-#mealStyleBar>div>ion-img {
-	display: inline-block;
-	padding-top:2vw;
-	height: 42.5px;
-	width: inherit;
-}
-#mealStyleBar>div>ion-icon {
-	display: inline-block;	
-	padding-top:2vw;
-	font-size: 35px;
-	width: inherit;
-	color:black;
-}
-#mealStyleBar>div>div {
-	text-align: center;
-	font-size: 12px;
-	margin-top: -3%;
-	color: black;
-}
-.selectMealStyle {
-	display: inline-block;
-	//color: white;
-	background: #32CD32;
-}
-.cancelMealStyle {
-	display: inline-block;
-	//color: #32CD32;
-	background: #f4f5f8;
-}
-#mealStyleOption{
-	background: white;
-}
-//==================mealDetail==================
-#mealDetail>.labelStart {
-	width: 25vw;
-}
-#mealDetail>.labelStart>ion-icon {
-	font-size: 25px;
-}
-#mealDetail>.labelStart>ion-img {
-	width:25px;
-	height:25px;
-}
-#mealDetail>.labelMiddle {
+#custDataAddress{
 	width: 65vw;
 	text-align: right;
+	margin:0px;
 }
-#mealDetail>.labelEnd {
-	width: 10vw;
+#custDataAddress>ion-label{
+	margin:0px;
 }
 //==================訂單明細==================
 #subtitle {
@@ -199,6 +158,9 @@ ion-checkbox {
 	text-align: right;
 }
 //====================payStyle====================
+#payStyle{
+	--border-style: none;
+}
 #payStyle>.labelStart {
 	width: 25vw;
 }
@@ -210,7 +172,7 @@ ion-checkbox {
 	width: 10vw;
 }
 #electronic{
-	--border-style: 0px;
+	--border-style: none;
 	//--inner-padding-end:0px;
 }
 #electronic>.labelStart {
@@ -230,99 +192,6 @@ ion-checkbox {
 	width:33vw;
 }
 
-//====================card======================
-ion-card > ion-toolbar{
---padding-bottom:0px;
---padding-end:0px;
---padding-start:0px;
---padding-top:0px;
---min-height:1px;
-}
-//====================tableCard======================
-#tableCard{
-	margin:0px;
-	height:75vh;
-	margin-left: 5vw;
-	margin-right: 5vw;
-}
-#cardTitle{	
-	--min-height:8vh;
-	background:#32CD32;//F5F5F5; //DCDCDC;	
-	color:white;
-	font-size: 20px;	
-	font-weight: bold;
-	text-align: center;
-}
-#cardTitle>.labelMiddle{
-}
-#cardTitle>.labelend{
-}
-#cardTitle>div>ion-button > ion-icon {
-	font-size: 35px;
-	color:white;
-}
-#cardContent{
-	height:59vh;
-	overflow: scroll;
-}
-#cardFooter{
-	background:#DCDCDC;//#32CD32;//#F5F5F5; 
-	border-top:1px solid  #f4f5f8;
-	--min-height:8vh;
-}
-#cardFooter>.labelStart{
-	width:50vw;
-}
-#cardFooter>.labelMiddle{
-	width:10vw;
-}
-#cardFooter>.labelEnd{
-	width:40vw;
-	text-align: left;
-}
-#cardFooter>div>ion-button{
-	font-size: 16px;
-	--background:#32CD32;
-	--background-activated:#32CD32;
-	--color:white;
-}
-
-//====================spec======================
-.speClassList {
-	border-bottom: 1px solid #f4f5f8;
-	padding:4vw;
-	padding-top:0px;
-}
-#divSpeClass {
-	padding-left: 3%;
-	width:80vw;
-}
-.specButton{
-	border: 1px solid #f4f5f8;
-	border-radius: 10px;
-	margin-right:2vw;
-	margin-bottom: 2vw;
-	padding: 3vw;
-	width:24vw;
-	min-height: 12vw;
-	text-align: center;
-	vertical-align: top;
-	display: inline-block;
-}
-.selectTable {
-	background: #32CD32;
-	--background-activated: #32CD32;
-	color: white;
-}
-.cancelTable {
-	background: #f4f5f8;
-	--background-activated: #32CD32;
-	color: black;
-}
-#addNewButton {
-	text-align: center;
-}
-
 //------------------calc-------------------
 .openCalc {}
 .closeCalc {
@@ -340,7 +209,7 @@ ion-card > ion-toolbar{
 	--inner-padding-end:0px;
 	--background-activated:#32CD32;
 	--min-height:15vw;
-	width: 25vw;
+	width: 24vw;
 	margin: 0px;
 	padding:0px;	
 	font-size: 20px;
@@ -355,7 +224,6 @@ ion-card > ion-toolbar{
 	text-align: center;	
 }
 //#num_backButton{	font-size: 23px;	}
-
 
 .select{
 	--border-color:#32CD32;

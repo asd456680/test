@@ -28,10 +28,10 @@ export class OrderListPage implements OnInit {
 
   orderBy(prop) {
     var item = Object.values(prop).sort(function (one, two) {
-      if (one['other']['time'] == two['other']['time']) {
+      if (one['time'] == two['time']) {
         return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
       }
-      return one['other']['time'] > two['other']['time'] ? 1 : -1;
+      return one['time'] > two['time'] ? 1 : -1;
     });
     return item;
   }
@@ -111,7 +111,7 @@ export class OrderListPage implements OnInit {
                         Object.values(date__).forEach(key => {
                           if (key[this.status]) {
                             Object.values(key[this.status]).forEach(id => {
-                              var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+                              var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
                               if (this.status == '已取消') {
                                 this.afDB.list(DBorderDay + '/已取消').remove().then(e => {
                                 });
@@ -138,14 +138,19 @@ export class OrderListPage implements OnInit {
     });
     await alert.present();
   }
-
   async changeStatusTo(id, newStatus) {
+    var message = '';
     if (newStatus == '已取消') { var headerMsg = '取消訂單？'; }
-    else if (newStatus == '製作中') { var headerMsg = '開始製作？'; }
+    else if (newStatus == '製作中') {
+      var headerMsg = '開始製作？';
+      message = '你已詳細閱讀 使用條款，客戶可能棄單的風險';
+    }
     else if (newStatus == '已完成') { var headerMsg = '全部完成？'; }
     else { var headerMsg = '例外狀況！！！！！！請截圖'; }
+
     const alert = await this.alertController.create({
       header: headerMsg,
+      message: message,
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
@@ -154,10 +159,14 @@ export class OrderListPage implements OnInit {
             console.log(id, newStatus);
             var oldStatus = id['other']['status'];
             id['other']['status'] = newStatus;
-            var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+            var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
             this.afDB.list(DBorderDay + '/' + oldStatus + '/' + id['key']).remove().then(e => {
               this.afDB.list(DBorderDay + '/' + newStatus).set(id['key'], id);
             });
+            if (id['identity'] != 'store') {
+              this.afDB.list(id['identity'] + '/orderList/' + id['key'] + '/other').set('status', newStatus);
+              console.log(id['identity'] + '/orderList/' + id['key'] + '/other');
+            }
           }
         }
       ]
@@ -166,7 +175,7 @@ export class OrderListPage implements OnInit {
   }
 
   changeReserve(id) {
-    var DBorderDay = this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'];
+    var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
     this.afDB.list(DBorderDay + '/新訂單/' + id['key'] + '/other').set('reserve', '已預約');
   }
 
@@ -255,7 +264,7 @@ export class OrderListPage implements OnInit {
   }
   selectTable() {
     var id = this.table;
-    this.afDB.list(this.userId + '/orderList/' + id['other']['date'] + '/' + id['date'] + '/新訂單/' + id['key'] + '/other').set('table', this.chooseItem);
+    this.afDB.list(this.userId + '/orderList/' + id['date'] + '/' + id['date_'] + '/新訂單/' + id['key'] + '/other').set('table', this.chooseItem);
     this.presentTable(false);
   }
 

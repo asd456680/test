@@ -60,7 +60,8 @@
         "rxjs": "6.2.2",
         "rxjs-compat": "^6.3.3",
         "storage": "0.2.0",
-        "zone.js": "^0.8.26"
+        "zone.js": "^0.8.26",
+        "cordova-plugin-calendar": "~5.1.4"
     },
     "devDependencies": {
         "@angular-devkit/architect": "~0.8.5",
@@ -102,7 +103,8 @@
                 "PHOTO_LIBRARY_USAGE_DESCRIPTION": " "
             },
             "cordova-plugin-crop": {},
-            "cordova-plugin-file": {}
+            "cordova-plugin-file": {},
+            "cordova-plugin-calendar": {}
         },
         "platforms": [
             "ios"

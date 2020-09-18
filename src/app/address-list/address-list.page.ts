@@ -113,19 +113,18 @@ export class AddressListPage implements OnInit {
   chooseAddess(itemDetail) {
     if (itemDetail) {
       this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', itemDetail);
-      this.router.navigateByUrl('/checkOut/' + this.userId);
     } else {
       this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove();
-      this.router.navigateByUrl('/checkOut/' + this.userId);
     }
+    this.router.navigateByUrl('/tabs/(menu:menu)');
   }
   editCust(itemDetail) {
     console.log(itemDetail);
     this.router.navigateByUrl('/addCustAddress/' + itemDetail);
   }
   goBack() {
-    if (this.pageName == 'checkOutPage') {
-      this.router.navigateByUrl('/checkOut/' + this.userId);
+    if (this.pageName == 'menuPage') {
+      this.router.navigateByUrl('/tabs/(menu:menu)');
     } else {
       this.router.navigateByUrl('/tabs/(store:store)');
     }

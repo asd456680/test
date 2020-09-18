@@ -46,7 +46,21 @@
 	display:inline-block;
 }
 //=============================================
-
+#addNew{
+	background: white;
+	border: 1px solid #ffd306;
+	border-radius: 10px;
+	height:50px;
+	width: 60px;
+    margin-left: 10px;
+}
+#addNew >ion-icon{
+	font-size: 35px;
+    margin-bottom: -10px;
+}
+#addNew >div{
+	font-size: 12px;
+}
 //----------------header-------------------
 #title{
 	--padding-start:0px;
