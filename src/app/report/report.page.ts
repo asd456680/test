@@ -131,14 +131,14 @@ export class ReportPage implements OnInit {
         this.showRevenue = income - expense;
       });
     });
-
   }
-
-  async presentToast(message) {
+  
+ async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

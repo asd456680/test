@@ -109,10 +109,10 @@ export class AddCustAddressPage implements OnInit {
         }
         this.router.navigateByUrl('/addressList');
       } else {
-        this.presentToast('未輸入姓名', 'middle');
+        this.presentToast('未輸入姓名');
       }
     } else {
-      this.presentToast('未輸入電話', 'middle');
+      this.presentToast('未輸入電話');
     }
   }
 
@@ -228,16 +228,13 @@ export class AddCustAddressPage implements OnInit {
     this.taxID = '';
   }
 
-
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 2000,
-      //  color:'danger'
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }
-
 }

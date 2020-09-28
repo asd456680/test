@@ -1,0 +1,58 @@
+
+//----------------header-------------------
+ion-header{
+    background: white;
+}
+#title {
+	--border-style: none;
+	--padding-start: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+}
+#title >ion-note > ion-button {
+	font-size: 18px;
+	color: black;
+	--color-activated:black;
+}
+#title > ion-label {
+	font-weight: bold;
+	font-size: 18px;
+	margin-right: 0px;
+}
+
+#logo{
+    margin: 8vw;
+	margin-top: 3vw;
+	margin-bottom: 3vw;
+    text-align: center;    
+}
+img {
+    width:30vw;
+}
+
+//================================================
+
+#registerData{
+	padding:16vw;
+	padding-top:0px;
+	padding-bottom: 3vw;
+}
+#registerData> ion-item{
+	--padding-start: 0px;
+	--inner-padding-end:0px;
+	margin-bottom: 10px;
+}
+ion-icon{
+	margin-right: 3vw;
+}
+
+ion-input{
+	--placeholder-color:#f04141;
+}
+#registerButton{
+	text-align: center;
+}
+#registerButton >ion-button{
+	--border-radius:30px;
+	--width:70vw;	
+}

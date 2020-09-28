@@ -251,6 +251,11 @@ export class StoreDetailPage implements OnInit {
       this.afDB.list(this.userId + '/setting/fee/serviceFee').set('fee', this.serviceFee);
       this.afDB.list(this.userId + '/setting/fee/deliveryFee').set('fee', this.deliveryFee);
       this.afDB.list(this.userId + '/setting/fee/freeShipping').set('fee', this.freeShipping);
+      if (this.freeShipping == 0) {
+        this.afDB.list(this.userId + '/setting/fee/freeShipping').set('feeNameCN', '滿額免運');
+      } else {
+        this.afDB.list(this.userId + '/setting/fee/freeShipping').set('feeNameCN', '滿' + this.freeShipping + '免運');
+      }
       this.afDB.list(this.userId + '/setting/fee/deliveryArea').set('fee', this.deliveryArea);
     } else { }
     this.presentToast('已保存！！！！');
@@ -597,10 +602,10 @@ export class StoreDetailPage implements OnInit {
 
   async presentToast(message) {
     const toast = await this.toastController.create({
-      position: 'middle',  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 2000,
-      cssClass: '--colorRed'
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

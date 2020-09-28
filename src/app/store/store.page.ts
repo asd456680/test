@@ -124,12 +124,12 @@ export class StorePage implements OnInit {
     this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'storePage');
     this.router.navigateByUrl('/addressList');
   }
-  async presentToast(message) {
+ async presentToast(message) {
     const toast = await this.toastController.create({
-      position: 'middle',  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 2000,
-      //  color:'danger'
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

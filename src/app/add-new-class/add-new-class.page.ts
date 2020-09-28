@@ -73,13 +73,12 @@ export class AddNewClassPage implements OnInit {
   }
 
 
-
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+ async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

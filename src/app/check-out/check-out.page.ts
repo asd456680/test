@@ -60,6 +60,7 @@ export class CheckOutPage implements OnInit {
 
   serviceFeeChecked = false;
   deliveryFeeChecked = false;
+  freeShippingChecked = false;
   serviceFee;
   deliveryFee;
   freeShipping;
@@ -73,7 +74,16 @@ export class CheckOutPage implements OnInit {
   mealStyle;
   dateTime;
   custAddress;
+
+  //============table==============
+
+  tableCard = false;
   table;
+  chooseItem;
+  tableClassList;
+  nameList;
+  tableUpdate = false;
+  //===============================
 
   accounType;
 
@@ -96,12 +106,13 @@ export class CheckOutPage implements OnInit {
       this.cartAddress = this.afDB.list(this.userId + '/cart/' + this.storeId).valueChanges();
       this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       this.getCart();
-      //this.getFee();
+      this.getFee();
       //this.showAccounType();
       this.updateDatetime();
     });
     console.log('ngOnInit');
   }
+
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
     this.ngOnInit();
@@ -114,11 +125,23 @@ export class CheckOutPage implements OnInit {
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
+  getFee() {
+    var item;
+    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
+      item = snapshot.val(); //console.log('fee', item);
+    }).then(e => {
+      if (item) {
+        this.deliveryFee = item['deliveryFee']['fee'];
+        this.serviceFee = item['serviceFee']['fee'];
+        this.freeShipping = item['freeShipping']['fee'];
+      } else { }
+    });
+  }
 
   getCart() {
     var that = this;
     var cartId;
-    var cartTotal = 0;
+    var subtotal = 0;
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
       var item = snapshot.val();
@@ -126,57 +149,46 @@ export class CheckOutPage implements OnInit {
       that.mealStyle = item['other']['mealStyle'];
       that.dateTime = item['date'];
       that.custAddress = item['address'];
-      that.table = item['other']['table'];
+      if (item['other']['table']) { that.table = item['other']['table']; } else { that.table = '選擇桌號或排位'; }
       cartId = item['itemId'];
-
-      
       Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
-        if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['quan']; }
+        if (itemId['price'] > 0) { subtotal += itemId['price'] * itemId['quan']; }
       });
     }).then(e => {
-      this.sumUpTotal(cartTotal);
+      this.cartTotal = subtotal;
+      this.income = this.cartTotal; console.log(this.cartTotal);
     });
   }
 
-  sumUpTotal(cartTotal) {
-    var fee = {}; var that = this;
-    if (this.deliveryFeeChecked) { fee['deliveryFeeChecked'] = true; } else { fee['deliveryFeeChecked'] = false; }
-    if (this.serviceFeeChecked) { fee['serviceFeeChecked'] = true; } else { fee['serviceFeeChecked'] = false; }
+  sumUpTotal(feeName) {
     var feeTotal = 0;
-    this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log('fee', item);
-      if (item) {
-        Object.keys(item).forEach(feeName => { //console.log(feeName,fee);
-          if (feeName == 'deliveryFee') { that.deliveryFee = item[feeName]['fee']; }
-          if (feeName == 'serviceFee') { that.serviceFee = item[feeName]['fee']; }
-          if (feeName == 'freeShipping') { that.freeShipping = item[feeName]['fee']; }
-          if (item[feeName] && fee[feeName + 'Checked']) { feeTotal += parseInt(item[feeName]['fee']); }
-        });
-      } else { }
-    }).then(e => {
-      this.cartTotal = cartTotal + feeTotal;
-      this.income = this.cartTotal; console.log(this.cartTotal, feeTotal);
-    });
-
-  }
-  /*
-    getFee() {
-      var item; //var fee = 0;
-      this.afDB.database.ref(this.userId + '/setting/fee').once('value', function (snapshot) {
-        item = snapshot.val(); console.log('fee', item);
-      }).then(e => {
-        if (item) {
-          Object.keys(item).forEach(feeName => {
-            if (feeName == 'deliveryFee') { this.deliveryFee = item[feeName]['fee']; }
-            if (feeName == 'serviceFee') { this.serviceFee = item[feeName]['fee']; }
-            console.log(feeName, item[feeName]);
-            //if (item[feeName]) { fee += item[feeName]; }
-          });
-        } else { }
-      });
-      //return fee;
+    if (feeName == 'serviceFee') {
+      if (this.serviceFeeChecked) {
+        feeTotal += parseInt(this.serviceFee);
+      } else {
+        feeTotal -= parseInt(this.serviceFee);
+      }
     }
-  */
+    if (feeName == 'deliveryFee') {
+      if (this.deliveryFeeChecked) {
+        feeTotal += parseInt(this.deliveryFee);
+      } else {
+        this.freeShippingChecked = false;
+        feeTotal -= parseInt(this.deliveryFee);
+      }
+    }
+    if (feeName == 'freeShipping') {
+      if (this.freeShippingChecked) {
+        feeTotal -= parseInt(this.deliveryFee);
+        this.deliveryFeeChecked = true;
+      } else {
+        feeTotal += parseInt(this.deliveryFee);
+      }
+    }
+    this.cartTotal = this.cartTotal + feeTotal;
+    this.income = this.cartTotal;
+  }
+
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
       this.money = '定額';
@@ -219,31 +231,43 @@ export class CheckOutPage implements OnInit {
     });
   }
 
-
   changeMeal(mealStyle) {
-    /*  if (mealStyle == '排隊') {
-        this.ShowGoToPay = '保存菜單';
-      } else {
-        this.ShowGoToPay = '結帳';
-    }*/
     this.mealStyle = mealStyle;
   }
-  checkAddress() {
-    this.getCart();
-    console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
-    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
-      this.updateDatetime();
+
+  checkMeal() {
+    console.log(this.table);
+    if (this.mealStyle == '內用') {
+      if (this.table && this.table != '選擇桌號或排位') {
+        this.checkPayment();
+      } else {
+        this.presentToast('選擇桌號或排位');
+      }
+    } else {
+      if (this.table && this.table != '選擇桌號或排位') {
+        this.afDB.list(this.userId + '/cart/' + this.storeId + '/other/table').remove();
+      }
+      this.checkPayment();
+    }
+  }
+
+  checkPayment() {
+    if (this.payment) {
       if (this.invote == 'electronic') {
         if (this.electronicNumber) {
           this.sendOutAnOrder();
+          this.updateDatetime();
+          this.getCart();
         } else {
           this.presentToast('請輸入載具號碼');
         }
       } else {
         this.sendOutAnOrder();
+        this.updateDatetime();
+        this.getCart();
       }
     } else {
-      this.presentToast('請輸入客戶資訊');
+      this.presentToast('付款方式');
     }
   }
 
@@ -267,7 +291,13 @@ export class CheckOutPage implements OnInit {
             stores['other']['orderRemarks'] = this.orderRemarks;
             stores['other']['status'] = '新訂單';
             stores['other']['createOrderTime'] = createTime;
-            if (this.mealStyle == '外送' && this.deliveryFeeChecked) { stores['other']['deliveryFee'] = this.deliveryFee; }
+            if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
+              stores['other']['deliveryFee'] = this.deliveryFee;
+              if (this.freeShippingChecked) {
+                stores['other']['freeShipping'] = this.freeShipping;
+              }
+            }
+
             if (this.mealStyle == '內用' && this.serviceFeeChecked) { stores['other']['serviceFee'] = this.serviceFee; }
             if (stores['address']) { } else { stores['address'] = {}; }
 
@@ -275,9 +305,10 @@ export class CheckOutPage implements OnInit {
               address: stores['address'],
               itemId: stores['itemId'],
               other: stores['other'],
-              date: stores['date'],
+              date: stores['other']['date'],
+              date_: stores['date'],
               time: stores['time'],
-              identity: 'store'
+              identity: this.storeId
             }).key;
             this.afDB.list(DBorderList + '/新訂單/' + key).set('key', key);
             this.setNumberPlate(DBorderList, key);
@@ -328,6 +359,128 @@ export class CheckOutPage implements OnInit {
     this.afDB.list(DBorderList + '/新訂單/' + key + '/other').set('numberPlate', plate);
     return true;
   }
+
+  //============================table===============================
+
+  presentTable() {
+    if (this.tableCard) {
+      this.tableCard = false;
+      console.log('關掉card');
+    } else {
+      if (!this.chooseItem) { this.chooseItem = '排位'; }
+      this.tableCard = true;
+      this.getTable();
+      console.log('打開card');
+    }
+  }
+
+  getTable() {
+    var item;
+    var table = this.afDB.database.ref(this.userId + '/setting/table');
+    table.once('value', function (snapshot) {
+      item = snapshot.val();// console.log('/setting/table', item);
+    }).then(e => {
+      if (item) {
+        this.tableClassList = item['tableClass']; //console.log('tableClass', item['tableClass']);
+        this.nameList = Object.keys(item['tableClass']); //console.log('nameList', this.nameList);
+      } else {
+        this.tableClassList = false;
+        this.nameList = [];
+      }
+    });
+  }
+
+  chooseTable(item) {
+    this.chooseItem = item;
+    console.log(item);
+  }
+  selectTable() {
+    this.table = this.chooseItem;
+    var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
+    this.afDB.list(DBcart_store).set('table', this.table);
+    this.presentTable();
+  }
+
+  async deleteTable(oldTableClass) {
+    console.log(oldTableClass);
+    const alert = await this.alertController.create({
+      header: '確定刪除「' + oldTableClass + '」區域？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
+            this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
+            this.tableUpdate = true;
+            this.ngOnInit();
+            console.log('deleteTable', this.tableUpdate);
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  async addTable() {
+    const alert = await this.alertController.create({
+      header: '桌號名稱',
+      message: '輸入起始編號 及 結束編號',
+      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
+      //inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名', value: 'a' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號', value: '1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號', value: '3' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.getTable();
+            if (!data.tableClass || !data.endNumber || !data.startNumber) {
+              if (!data.tableClass) { this.presentToast('區域未命名'); }
+              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
+              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
+              this.afDB.list('').set(data.tableClass, undefined);
+            } else {
+              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
+              console.log('validaTable', validaTable, 'nameList', this.nameList);
+              if (validaTable) {
+                this.presentToast('區域名稱已存在');
+                this.afDB.list('').set(data.tableClass, undefined);
+              } else {
+                var startNumber = parseInt(data.startNumber);
+                var endNumber = parseInt(data.endNumber);
+                if (startNumber > endNumber) {
+                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
+                } else {
+                  var tableList = {};
+                  var createTime = moment().format('YYYYMMDDHHmmss');
+                  for (var i = startNumber; i <= endNumber; i++) {
+                    var time = parseInt(createTime) + i;
+                    var tableNumber = data.tableClass + i; console.log(tableNumber);
+                    tableList[tableNumber] = {
+                      'tableClass': data.tableClass,
+                      'table': tableNumber,
+                      'createTime': time
+                    };
+                  }
+                  this.afDB.list(this.userId + '/setting/table/tableClass').update(data.tableClass, {
+                    'tableList': tableList,
+                    'className': data.tableClass,
+                    'createTime': parseInt(createTime)
+                  });
+                  this.tableUpdate = true;
+                  this.ngOnInit(); console.log('addTable');
+                }
+              }
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  //================================================================
+
+
+
   //============================datetime====================================
 
   async datetimePicker() {
@@ -456,17 +609,11 @@ export class CheckOutPage implements OnInit {
       position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
       duration: 2000,
-      cssClass: 'toasText'
+      cssClass: 'toastBlack'
     });
     toast.present();
   }
 
-  checkPayment() {
-    if (this.payment) { } else {
-      this.presentToast('請選擇付款方式');
-    }
-    console.log('checkPayment');
-  }
   /*
     ionBackdropTap(e) {
       this.payCard = false;
@@ -478,7 +625,7 @@ export class CheckOutPage implements OnInit {
   }
 
   goToAddressList() {
-    this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'checkOutPage');
+    this.afDB.list(this.userId).set('upperLayer', 'checkOutPage');
     this.router.navigateByUrl('/addressList');
   }
   goToMenu() {

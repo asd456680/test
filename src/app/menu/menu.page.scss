@@ -4,7 +4,9 @@
 --background:#32CD32;
 --background-activated: #32CD32;
 }
-
+.redColor{
+	color:#f04141;
+}
 .greenIcon{
 	color:#32CD32;
 }
@@ -355,16 +357,22 @@ ion-card > ion-toolbar{
 }
 #bagConfirmButton{    
     border-radius: 10px;
-    border: 1px solid #32CD32;
-    background: #32CD32;
-    color: white;
     text-align: center;
     margin-left: 20vw;
 	width: 30vw;
     height: 5vh;
     padding: 1vw;
 }
-
+.readyConfirm{
+    border: 1px solid #32CD32;
+    background: #32CD32;
+    color: white;
+}
+.unReadyConfirm{
+    border: 1px solid #d7d8da;
+    background: #d7d8da;
+    color: black; 
+}
 //====================spec======================
 .classList {
 	border-bottom: 1px solid #f4f5f8;

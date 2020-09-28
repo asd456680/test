@@ -198,7 +198,7 @@ export class AddNewExpensePage implements OnInit {
               var DBcategory = this.userId + '/report/category/' + this.categoryType;
               this.afDB.list(DBcategory).set(data.category, data.category);
             } else {
-              this.presentToast('兩個字以內', 'middle');
+              this.presentToast('兩個字以內');
               this.afDB.list(DBcategory).set('', false);
             }
             console.log(cateLength, data.category);
@@ -225,7 +225,7 @@ export class AddNewExpensePage implements OnInit {
               this.afDB.list(DBcategory + '/' + category).remove();
               this.afDB.list(DBcategory).set(data.category, data.category);
             } else {
-              this.presentToast('兩個字以內', 'middle');
+              this.presentToast('兩個字以內');
               this.afDB.list(DBcategory).set('', false);
             }
             console.log(cateLength, category, data.category);
@@ -242,21 +242,22 @@ export class AddNewExpensePage implements OnInit {
     await alert.present();
   }
 
-  async presentToast(message, position) {
+ async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,
+      position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }
 
   checkField() {
     if (!this.showAmount) {
-      this.presentToast('請輸入金額', 'middle');
+      this.presentToast('請輸入金額');
     } else {
       if (!this.showAccount) {
-        this.presentToast('請選擇帳戶', 'middle');
+        this.presentToast('請選擇帳戶');
       } else {
         if (this.pageType == 'addPage') {
           this.saveRecord();

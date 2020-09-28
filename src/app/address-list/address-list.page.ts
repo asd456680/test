@@ -116,35 +116,46 @@ export class AddressListPage implements OnInit {
     } else {
       this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove();
     }
-    this.router.navigateByUrl('/tabs/(menu:menu)');
+    this.goBack();
   }
   editCust(itemDetail) {
     console.log(itemDetail);
     this.router.navigateByUrl('/addCustAddress/' + itemDetail);
   }
   goBack() {
-    if (this.pageName == 'menuPage') {
-      this.router.navigateByUrl('/tabs/(menu:menu)');
-    } else {
-      this.router.navigateByUrl('/tabs/(store:store)');
-    }
+    var upperLayer;
+    this.afDB.database.ref(this.userId + '/upperLayer').once('value', function (snapshot) {
+      upperLayer = snapshot.val(); console.log(upperLayer);
+    }).then(e => {
+      if (upperLayer) {
+        if (upperLayer == 'menuPage') {
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+        } else if (upperLayer == 'storePage') {
+          this.router.navigateByUrl('/tabs/(store:store)');
+        } else if (upperLayer == 'checkOutPage') {
+          this.router.navigateByUrl('/checkOut');
+        } else {
+          this.router.navigateByUrl('/tabs/(menu:menu)');
+        }
+      } else { }
+    });
+
   }
 
   doRefresh(event) {
     this.getCustList();
     this.searchPhone = '';
     setTimeout(() => {
-      this.presentToast('更新完成', 'middle');
+      this.presentToast('更新完成');
       event.target.complete();
     }, 2000);
   }
-
-  async presentToast(message, position) {
-    if (position) { } else { position = 'bottom'; }
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

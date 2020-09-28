@@ -13,7 +13,7 @@ const routes: Routes = [
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
   { path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'addCustAddress/:key', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
-  { path: 'checkOut/:userId', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
+  { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
   { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
   { path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
@@ -22,7 +22,8 @@ const routes: Routes = [
   { path: 'addBank/:categoryType/:pageName', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
   { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' },
   { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
-  { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' }
+  { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' },
+  { path: 'register/:userKey', loadChildren: './register/register.module#RegisterPageModule' }
 
 ];
 @NgModule({

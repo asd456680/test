@@ -78,25 +78,6 @@
     <ion-item>
       <ion-label>上傳身分證</ion-label>
     </ion-item>
-    <ion-item-divider>配送資訊</ion-item-divider>
-    <ion-item>
-      <ion-label [ngClass]="!deliveryArea ?'fieldUnfilled' :'fieldReady'">配送範圍</ion-label>
-      <ion-input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')" [(ngModel)]="deliveryArea"></ion-input>km
-    </ion-item>
-
-    <ion-item>
-      <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
-      <ion-input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="!deliveryFee ?'fieldUnfilled' :'fieldReady'">外送費</ion-label>
-      <ion-input id="field" type="tel" placeholder="60" [(ngModel)]="deliveryFee"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="!freeShipping ?'fieldUnfilled' :'fieldReady'">店舖優惠活動</ion-label>
-      <ion-input id="field" placeholder="滿200免運，買五送一" [(ngModel)]="freeShipping"></ion-input>
-    </ion-item>
-
 
     <ion-item *ngFor="let feeItem of fee | async" detail>
       <ion-label *ngIf="feeItem.feeNameCN; else feeName;">{{feeItem.feeNameCN}}</ion-label>
@@ -125,7 +106,26 @@
         <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
         <ion-label>外送</ion-label>
       </ion-item>
+      <ion-list>
+        <ion-item>
+          <ion-label [ngClass]="!deliveryArea ?'fieldUnfilled' :'fieldReady'">配送範圍</ion-label>
+          <ion-input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')" [(ngModel)]="deliveryArea"></ion-input>km
+        </ion-item>
+        <ion-item>
+          <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
+          <ion-input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label [ngClass]="!deliveryFee ?'fieldUnfilled' :'fieldReady'">外送費</ion-label>
+          <ion-input id="field" type="tel" placeholder="60" [(ngModel)]="deliveryFee"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label [ngClass]="!freeShipping ?'fieldUnfilled' :'fieldReady'">免運額度</ion-label>
+          <ion-input id="field" type="tel" placeholder="滿200免運" [(ngModel)]="freeShipping"></ion-input>
+        </ion-item>
+      </ion-list>
     </ion-list>
+
     <ion-list>
       <ion-item-divider>線上接單二維碼</ion-item-divider>
     </ion-list>

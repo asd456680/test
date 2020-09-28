@@ -24,16 +24,6 @@ import * as firebase from 'firebase/app';
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage implements OnInit {
-  userId;
-  userEmail;
-  userPwd;
-  surePwd;
-
-  verifyEmail = true;
-  verifyPsw = true;
-  verifyCkPsw = true;
-
-  page = 'login';
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
@@ -42,6 +32,12 @@ export class LoginPage implements OnInit {
     public actionSheetController: ActionSheetController
   ) { }
 
+  userId;
+  userEmail;
+  userPwd;
+
+  verifyEmail = true;
+  verifyPsw = true;
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -100,7 +96,7 @@ export class LoginPage implements OnInit {
             } else if (errorCode == 'auth/user-disabled') {
               that.presentToast('用戶狀態被禁用，請聯繫客服');
             } else if (errorCode == 'auth/user-not-found') {
-              that.presentToast('用戶未註冊');
+              that.goToRegister();
             } else {
               that.presentToast('信箱錯誤');
             }
@@ -127,42 +123,27 @@ export class LoginPage implements OnInit {
     this.afAuth.auth.signOut();
   }
 
-  register() {
-    if (this.page == 'register') {
-      if ((this.userPwd != null) && (this.surePwd != null) && (this.userPwd == this.surePwd)) {
-        var that = this;
-        this.afAuth.auth
-          .createUserWithEmailAndPassword(this.userEmail, this.surePwd)
-          .then(() => {
-            this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.surePwd);
-            var addressNumber = this.userEmail.indexOf('@');
-            var storeId = this.userEmail.substring(0, addressNumber);
-            this.afDB.list(storeId).set('storeId', storeId).then(e => {
-              this.router.navigateByUrl('/tabs/(menu:menu)')
-            });
-          }).catch(function (error) {
-            console.log(error);
-            var errorCode = error.code;//var errorMessage = error.message;
-            if (errorCode === 'auth/email-already-in-use') {
-              that.presentToast('此用戶已被註冊');
-              that.verifyEmail = false;
-            } else if (errorCode == 'auth/invalid-email') {
-              that.presentToast('信箱格式錯誤');
-              that.verifyEmail = false;
-            } else if (errorCode == 'auth/weak-password') {
-              that.presentToast('密碼必須使用英數字混合，包含至少5個字元');
-              that.verifyPsw = false;
-            } else { }
-          });
-      } else {
-        this.presentToast('密碼不一致');
-        this.verifyPsw = false;
-        this.verifyCkPsw = false;
-      }
-    } else {
-      this.page = 'register';
-    }
+  async goToRegister() {
+    const alert = await this.alertController.create({
+      header: '帳號未註冊，註冊新帳戶？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '註冊', handler: data => {
+            var userKey = this.afDB.list('/register').push({
+              userEmail: this.userEmail,
+              userPwd: this.userPwd
+            }).key;
+            this.router.navigateByUrl('/register/' + userKey);
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
+
+
 
   sendValidation() {
     var actionCodeSettings = {
@@ -190,10 +171,10 @@ export class LoginPage implements OnInit {
 
   async presentToast(message) {
     const toast = await this.toastController.create({
-      position: 'middle',  //default:"bottom" | "middle" | "top"
+      position: 'middle',
       message: message,
-      duration: 2000,
-      //  color:'danger'
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

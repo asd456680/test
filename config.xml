@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="foodsss22" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>自由點_商家</name>
-    <description>自由點</description>
+    <description>自由點_商家</description>
     <author email="asd456680@gmail.com" href="http://ionicframework.com/" />
     <content src="index.html" />
     <access origin="*" />

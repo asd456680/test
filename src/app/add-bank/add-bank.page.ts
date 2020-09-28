@@ -117,7 +117,7 @@ export class AddBankPage implements OnInit {
           text: '刪除', handler: data => {
             this.afDB.list(this.userId + '/setting/accounType/' + oldAccounType).remove();
             this.afDB.list(this.userId + '/setting/accountList/' + oldAccounType).remove().then(v => {
-              this.presentToast('已刪除此交易方式', 'middle');
+              this.presentToast('已刪除此交易方式');
             });
           }
         }, {
@@ -167,7 +167,7 @@ export class AddBankPage implements OnInit {
               this.afDB.list(DBReport_AccountList).set("createTime", parseInt(createTime));
               this.afDB.list(DBReport_AccountList).set("account", data.account);
             } else {
-              this.presentToast('未輸入名稱', 'middle');
+              this.presentToast('未輸入名稱');
               this.afDB.list(DBReport_AccountList).set('', false);
             }
           }
@@ -186,7 +186,7 @@ export class AddBankPage implements OnInit {
         {
           text: '刪除', handler: data => {
             this.afDB.list(DBReport_AccountList + oldAccount['account']).remove().then(e => {
-              this.presentToast('已刪除此帳戶', 'middle');
+              this.presentToast('已刪除此帳戶');
             });
           }
         }, {
@@ -194,7 +194,7 @@ export class AddBankPage implements OnInit {
             console.log(data.account, Boolean(data.account));
             if (data.account == oldAccount) { }
             else if (data.account == '') {
-              this.presentToast('未輸入名稱', 'middle');
+              this.presentToast('未輸入名稱');
             } else {
               this.afDB.list(DBReport_AccountList + oldAccount['account']).remove();
               this.afDB.list(DBReport_AccountList).set(
@@ -216,11 +216,12 @@ export class AddBankPage implements OnInit {
     this.navCtrl.goBack();
   }
 
-  async presentToast(message, position) {
+  async presentToast(message) {
     const toast = await this.toastController.create({
-      position: position,
+      position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

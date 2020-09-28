@@ -218,6 +218,9 @@ ion-item-divider{
 #itemDetail>.labelEnd{
 	width: 15vw;
 }
+#itemDetail>.labelStart>div{
+display: inline-block;
+}
 //--------------------prepare---------------------
 #itemDetail_prepare{
 	--border-style: none;
@@ -269,7 +272,6 @@ ion-checkbox{
 */
 
 
-
 //====================card======================
 ion-card > ion-toolbar{
 --padding-bottom:0px;
@@ -281,23 +283,27 @@ ion-card > ion-toolbar{
 //====================tableCard======================
 #tableCard{
 	margin:0px;
-	height:75vh;
-	margin-left: 5vw;
-	margin-right: 5vw;
+	height:74vh;
+	margin-left: 3vw;
+	margin-right: 3vw;
 }
+#tableButton{
+	font-size: 16px;
+	--background:#32CD32;
+	--background-activated:#32CD32;
+	--color:white;
+}
+//===================================================
+
 #cardTitle{	
-	--min-height:8vh;
+	--min-height:7vh;
 	background:#32CD32;//F5F5F5; //DCDCDC;	
 	color:white;
 	font-size: 20px;	
 	font-weight: bold;
 	text-align: center;
 }
-#cardTitle>.labelMiddle{
-}
-#cardTitle>.labelend{
-}
-#cardTitle>div>ion-button > ion-icon {
+#cardTitleIcon {
 	font-size: 35px;
 	color:white;
 }
@@ -306,7 +312,7 @@ ion-card > ion-toolbar{
 	overflow: scroll;
 }
 #cardFooter{
-	background:#DCDCDC;//#32CD32;//#F5F5F5; 
+	background:#f4f5f8;//#32CD32;//#F5F5F5; 
 	border-top:1px solid  #f4f5f8;
 	--min-height:8vh;
 }
@@ -320,43 +326,37 @@ ion-card > ion-toolbar{
 	width:40vw;
 	text-align: left;
 }
-#cardFooter>div>ion-button{
-	font-size: 16px;
-	--background:#32CD32;
-	--background-activated:#32CD32;
-	--color:white;
-}
-
 //====================spec======================
-.speClassList {
+.classList {
 	border-bottom: 1px solid #f4f5f8;
 	padding:4vw;
 	padding-top:0px;
 }
 #divSpeClass {
-	padding-left: 3%;
-	width:80vw;
+	padding-left: 5vw;
+	width:86vw;
 }
 .specButton{
 	border: 1px solid #f4f5f8;
 	border-radius: 10px;
 	margin-right:2vw;
 	margin-bottom: 2vw;
-	padding: 3vw;
+	padding: 2vw;
 	width:24vw;
 	min-height: 12vw;
 	text-align: center;
 	vertical-align: top;
 	display: inline-block;
+	font-size: 16px;
 }
 .selectTable {
 	background: #32CD32;
-	--background-activated: #32CD32;
+    --background-activated: #32CD32;
 	color: white;
 }
 .cancelTable {
-	background: #f4f5f8;
-	--background-activated: #32CD32;
+    background: #f4f5f8;
+    --background-activated: #32CD32;
 	color: black;
 }
 

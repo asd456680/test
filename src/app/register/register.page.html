@@ -1,0 +1,39 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <ion-note slot="start">
+          <ion-button fill="clear" (click)="goBack()">
+            <ion-icon name="ios-arrow-back"></ion-icon>修改密碼
+          </ion-button>
+        </ion-note>
+      </ion-item>
+    </div>
+  </div>
+  <div id="logo">
+    <img src="assets/images/logo.jpg">
+  </div>
+  <div id="registerData">
+    <ion-item>
+      <ion-icon name="ios-mail"></ion-icon>
+      <ion-label>{{userEmail}}</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-icon name="ios-unlock"></ion-icon>
+      <ion-label>{{userPwd}}</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-icon name="ios-home"></ion-icon>
+      <ion-input type="text" placeholder="輸入店名" [(ngModel)]="shopName"></ion-input>
+    </ion-item>
+  </div>
+  <div id="registerButton">
+    <ion-button size="large" (click)="register()">
+      <ion-label>開始使用自由點</ion-label>
+    </ion-button>
+  </div>
+</ion-header>
+
+<ion-content scrollY="false">
+
+</ion-content>

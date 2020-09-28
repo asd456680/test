@@ -51,12 +51,26 @@ export class OrderListPage implements OnInit {
     return spec;
   }
 
+  dateToMonDate(prop) {
+    //format('YYYY-MM-DDTHH:mm:ss');
+    var year = prop.substring(0, 4);
+    var mon = prop.substring(5, 7);
+    var day = prop.substring(8);
+    //    console.log(year, mon, date);
+    var date = {};
+    date['year'] = year;
+    date['mon'] = mon;
+    date['day'] = day;
+    //  console.log(format['year'], format['mon'], format['date']);
+    return date;
+  }
+
   userId: string;
   storeId;
   orderList: Observable<any[]>;
   status = '新訂單';
 
-  today = moment().format('YYYY/MM/DD');
+  today = moment().format('YYYY-MM-DD');
   order_Success;
 
   constructor(public navCtrl: NavController,
@@ -163,7 +177,7 @@ export class OrderListPage implements OnInit {
             this.afDB.list(DBorderDay + '/' + oldStatus + '/' + id['key']).remove().then(e => {
               this.afDB.list(DBorderDay + '/' + newStatus).set(id['key'], id);
             });
-            if (id['identity'] != 'store') {
+            if (id['identity'] != this.storeId) {
               this.afDB.list(id['identity'] + '/orderList/' + id['key'] + '/other').set('status', newStatus);
               console.log(id['identity'] + '/orderList/' + id['key'] + '/other');
             }
@@ -184,9 +198,9 @@ export class OrderListPage implements OnInit {
     this.status = status;
     if (this.openDetail) { this.openDetail = false; }
     if (status == '已完成') {
-      var today__ = moment().format('YYYY-MM-DD');
+      var today__ = moment().format('YYYY/MM/DD');
       var order_Success;
-      this.afDB.database.ref(this.userId + '/orderList/' + this.today + '/' + today__ + '/已完成').once('value', function (snapshot) {
+      this.afDB.database.ref(this.userId + '/orderList/' + today__ + '/' + this.today + '/已完成').once('value', function (snapshot) {
         order_Success = snapshot.val(); console.log('order_Success', order_Success);
       }).then(e => {
         this.order_Success = order_Success;
@@ -355,7 +369,7 @@ export class OrderListPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             console.log(id, nowStatus);
-            var format = this.dateFormat(id['other']['date']);
+            var format = this.dateFormat(id['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
             if (id['other']['mealStyle'] == '外送' && nowStatus == '製作中') {
               this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'transit');
@@ -390,12 +404,12 @@ export class OrderListPage implements OnInit {
     var format = this.dateFormat(id.other.date);
     this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
   }
-
   async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,
-      duration: 1500
+      duration: 1500,
+      cssClass: 'toastBlack'
     });
     toast.present();
   }

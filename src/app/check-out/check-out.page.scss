@@ -91,6 +91,7 @@ ion-content{
 }
 
 //==================custData==================
+/*
 #custData{
 	--border-style:none;
 }
@@ -101,7 +102,48 @@ ion-content{
 }
 #custDataAddress>ion-label{
 	margin:0px;
+}*/
+
+
+#custData{
+	--border-style:none;
 }
+#custData>div>ion-item{
+	--padding-start:0px;	
+	--border-style:none;
+	width: 80vw;	
+}
+#custAddress{
+	--min-height:1px;
+	--padding-start:0px;	
+	--border-style:none;
+	width:75vw;
+}
+/*
+#custAddress>div{
+	color:gray; 
+	font-size:12px;
+}*/
+#mealStyle{
+	margin:0px;
+}
+#mealStyle>ion-img {
+	margin-right:2vw; 	
+	display: inline-block;
+	//padding-top:2vw;
+	height: 30px;
+	width: 30px;
+}
+#mealStyle>ion-icon {
+	margin-right:2vw; 
+	display: inline-block;	
+	//padding-top:2vw;
+	font-size: 30px;
+	//width: inherit;
+	color:black;
+}
+
+
 //==================訂單明細==================
 #subtitle {
 	padding-top: 5px;
@@ -289,3 +331,94 @@ ion-checkbox {
 	width: 35vw;
 }
 //==============================================
+
+//====================card======================
+ion-card > ion-toolbar{
+--padding-bottom:0px;
+--padding-end:0px;
+--padding-start:0px;
+--padding-top:0px;
+--min-height:1px;
+}
+//====================tableCard======================
+#tableCard{
+	margin:0px;
+	height:74vh;
+	margin-left: 3vw;
+	margin-right: 3vw;
+}
+//===================================================
+
+#cardTitle{	
+	--min-height:7vh;
+	background:#32CD32;//F5F5F5; //DCDCDC;	
+	color:white;
+	font-size: 20px;	
+	font-weight: bold;
+	text-align: center;
+}
+#cardTitleIcon {
+	font-size: 35px;
+	color:white;
+}
+#cardContent{
+	height:59vh;
+	overflow: scroll;
+}
+#cardFooter{
+	background:#f4f5f8;//#32CD32;//#F5F5F5; 
+	border-top:1px solid  #f4f5f8;
+	--min-height:8vh;
+}
+#cardFooter>.labelStart{
+	width:50vw;
+}
+#cardFooter>.labelMiddle{
+	width:10vw;
+}
+#cardFooter>.labelEnd{
+	width:40vw;
+	text-align: left;
+}
+
+//==============================================
+
+#tableButton{
+	font-size: 16px;
+	--background:#32CD32;
+	--background-activated:#32CD32;
+	--color:white;
+}
+//====================spec======================
+.classList {
+	border-bottom: 1px solid #f4f5f8;
+	padding:4vw;
+	padding-top:0px;
+}
+#divSpeClass {
+	padding-left: 5vw;
+	width:86vw;
+}
+.specButton{
+	border: 1px solid #f4f5f8;
+	border-radius: 10px;
+	margin-right:2vw;
+	margin-bottom: 2vw;
+	padding: 2vw;
+	width:24vw;
+	min-height: 12vw;
+	text-align: center;
+	vertical-align: top;
+	display: inline-block;
+	font-size: 16px;
+}
+.selectTable {
+	background: #32CD32;
+    --background-activated: #32CD32;
+	color: white;
+}
+.cancelTable {
+    background: #f4f5f8;
+    --background-activated: #32CD32;
+	color: black;
+}

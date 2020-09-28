@@ -12,6 +12,17 @@
 
 
 
-.--colorRed{
-	--color:#f04141;
+.toastBlack{
+	--background: #222422;
+	--color:white;
+	width:50vw;
+	margin-left:25vw;
+	text-align: center;
+}
+
+.has-focus{
+border: none;
+}
+ion-input {
+	--highlight-color-focused: none;
 }
