@@ -47,7 +47,7 @@
 	width:30px;
 	height:30px;
 	border-radius: 100%;
-	padding:5px;
+	padding:4px;
 	border: 1px solid #F5F5F5;
 	//background: #F5F5F5;
 }
@@ -135,10 +135,11 @@
 	min-width: 40vw;
 }
 #mealDetail>ion-img{
-	width: 30px;
+	width: 20px;
+	height:20px;
 }
 #mealDetail>ion-label{
-margin-left: 5px;
+	margin-left: 5px;
 }
 
 /*
@@ -406,6 +407,13 @@ ion-card > ion-toolbar{
     --background-activated: #32CD32;
 	color: black;
 }
+.stopSellingSpec{
+	opacity: 0.3;
+	background: #f4f5f8;
+    --background-activated: #32CD32;
+	color: black;
+}
+
 //====================cart======================
 #cart {
 	margin: 0px;

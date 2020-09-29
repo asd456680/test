@@ -36,27 +36,18 @@
   </!-->
   <div id="mealStyleOption">
     <div class="equalParts">
-      <ion-item id="mealDetailBar">
+      <ion-item id="mealDetailBar" detail  (click)="goToAddressList()">
         <ng-container *ngFor="let userDB of DB | async;">
           <ng-container *ngIf="userDB['storeId']==storeId">
             <ng-container *ngIf="mealStyle=='內用'; then showTable; else showTime;"> </ng-container>
-            <ion-item id="mealDetail" (click)="goToAddressList()" detail>
-              <ion-icon name="ios-pin"></ion-icon>
-              <ion-label>
-                <div *ngIf="userDB.hasOwnProperty('cart') && userDB.cart[storeId].hasOwnProperty('address'); else noName">{{userDB.cart[storeId].address.phone}} {{userDB.cart[storeId].address.name}}</div>
-                <ng-template #noName>
-                  <div class="fieldRed">輸入訂餐資訊</div>
-                </ng-template>
-              </ion-label>
-            </ion-item>
             <ng-template #showTable>
-              <ion-item style="margin-right:20px;" id="mealDetail" detail detailIcon="ios-arrow-down" (click)='presentTable()'>
+              <ion-item style="margin-right:20px;" id="mealDetail">
                 <ion-img src="assets/images/desk.png"></ion-img>
                 <ion-label>{{table}}</ion-label>
               </ion-item>
             </ng-template>
             <ng-template #showTime>
-              <ion-item style="margin-right:20px;" id="mealDetail" detail detailIcon="ios-arrow-down" (click)="datetimePicker()">
+              <ion-item style="margin-right:20px;" id="mealDetail">
                 <ion-icon name="ios-timer"></ion-icon>
                 <ng-container *ngIf="userDB.hasOwnProperty('cart')">
                   <ion-label *ngIf="userDB.cart[storeId].date == today_">立即出餐</ion-label>
@@ -67,36 +58,19 @@
                 </ng-container>
               </ion-item>
             </ng-template>
+            <ion-item id="mealDetail">
+              <ion-icon name="ios-pin"></ion-icon>
+              <ion-label>
+                <div *ngIf="userDB.hasOwnProperty('cart') && userDB.cart[storeId].hasOwnProperty('address'); else noName">{{userDB.cart[storeId].address.phone}} {{userDB.cart[storeId].address.name}}</div>
+                <ng-template #noName>
+                  <div class="fieldRed">輸入訂餐資訊</div>
+                </ng-template>
+              </ion-label>
+            </ion-item>
           </ng-container>
         </ng-container>
       </ion-item>
     </div>
-    <!--=====================================自取/外送===========================================-->
-    <!-->
-    <ng-template #other>
-      <div class="equalParts">
-        <ion-item id="mealDetailBar" (click)="goToAddressList()">
-          <ng-container *ngFor="let userDB of DB | async;">
-            <ng-container *ngIf="userDB['storeId']==storeId">
-              <ng-container *ngIf="userDB.hasOwnProperty('cart'); else noName;">
-                <ng-container *ngIf="userDB.cart[storeId].hasOwnProperty('address'); else noName;">
-                  <ion-item style="margin-right:20px;" id="mealDetail" (click)="datetimePicker()" detail detailIcon="ios-arrow-down">
-                    <ion-icon name="ios-timer"></ion-icon>
-                    <ion-label *ngIf="userDB.cartDetail.date_ == today_">立即出餐</ion-label>
-                    <ion-label *ngIf="userDB.cart[storeId].date_ != today_">{{showMonDate(userDB.cart[storeId].date)}}, {{userDB.cart[storeId].time}}</ion-label>
-                  </ion-item>
-                  <ion-item id="mealDetail">
-                    <ion-icon name="ios-pin"></ion-icon>
-                    <ion-label>{{userDB.cart[storeId].address.phone}} {{userDB.cart[storeId].address.name}}</ion-label>
-                  </ion-item>
-                </ng-container>
-              </ng-container>
-            </ng-container>
-          </ng-container>
-        </ion-item>
-      </div>
-    </ng-template>
-    </!-->
     <div class="graybg"></div>
   </div>
   <div id="menu">
@@ -193,11 +167,21 @@
         <span class="redColor">必選</span>
       </ion-label>
       <div id="divSpeClass" *ngIf="itemSpecNameList">
-        <div class="specButton" *ngFor="let itemSpec of orderByTime(itemSpecNameList['規格'])" [ngClass]="bag['規格']==itemSpec ?'select' :'cancel'"
-          (click)="addToBag(itemSpec)">
-          <div style="font-size:18px;">{{itemSpec.specName}}</div>
-          <div>${{itemSpec.price}}</div>
-        </div>
+        <ng-container *ngFor="let itemSpec of orderByTime(itemSpecNameList['規格'])">
+          <ng-container *ngIf="itemSpec.stopSelling; then stopSellingSpec0; else sellingSpec0;"></ng-container>
+          <ng-template #sellingSpec0>
+            <div class="specButton" [ngClass]="bag['規格']==itemSpec ?'select' :'cancel'" (click)="addToBag(itemSpec)">
+              <div style="font-size:18px;">{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
+            </div>
+          </ng-template>
+          <ng-template #stopSellingSpec0>
+            <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
+              <div style="font-size:18px;">{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
+            </div>
+          </ng-template>
+        </ng-container>
       </div>
     </div>
     <ng-container *ngIf="itemSpeClassList">
@@ -206,11 +190,21 @@
           <span [ngClass]="speClass.specType=='必選' ?'redColor':''">{{speClass.specType}}</span>
         </ion-label>
         <div id="divSpeClass" *ngIf="itemSpecNameList[speClass.className]">
-          <div class="specButton" *ngFor="let itemSpec of orderByTime(itemSpecNameList[speClass.className])" [ngClass]="bag[speClass.className]==itemSpec ?'select' :'cancel'"
-            (click)="addToBag(itemSpec)">
-            <div style="font-size:18px;">{{itemSpec.specName}}</div>
-            <div>${{itemSpec.price}}</div>
-          </div>
+          <ng-container *ngFor="let itemSpec of orderByTime(itemSpecNameList[speClass.className])">
+            <ng-container *ngIf="itemSpec.stopSelling; then stopSellingSpec1; else sellingSpec1;"></ng-container>
+            <ng-template #sellingSpec1>
+              <div class="specButton" [ngClass]="bag[speClass.className]==itemSpec ?'select' :'cancel'" (click)="addToBag(itemSpec)">
+                <div style="font-size:18px;">{{itemSpec.specName}}</div>
+                <div>${{itemSpec.price}}</div>
+              </div>
+            </ng-template>
+            <ng-template #stopSellingSpec1>
+              <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
+                <div style="font-size:18px;">{{itemSpec.specName}}</div>
+                <div>${{itemSpec.price}}</div>
+              </div>
+            </ng-template>
+          </ng-container>
         </div>
       </div>
     </ng-container>

@@ -196,7 +196,7 @@ ion-card > ion-toolbar{
 //====================syncCard======================
 #syncCard{
 	margin:0px;
-	//height:74vh;
+	height:74vh;
 	margin-left: 3vw;
 	margin-right: 3vw;
 }
@@ -213,7 +213,7 @@ ion-card > ion-toolbar{
 	color:black;
 }
 #cardContent{
-	height:59vh;
+	height:67vh;
 	overflow: scroll;
 }
 #cardButton{
@@ -278,4 +278,8 @@ ion-card > ion-toolbar{
 	--color: white;
 	font-size: 20px;
 	margin-right:20px; 
+}
+
+.stopSelling{
+	opacity: 0.3;
 }

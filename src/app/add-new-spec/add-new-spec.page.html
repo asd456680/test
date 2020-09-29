@@ -72,11 +72,12 @@
     <div id="divSpeClass">
       <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async">
         <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
-          <div id="editSpecButton" class="specButton" (click)="editSpec(itemSpec)" *ngIf="itemSpec.speClass=='規格'">
-            <!--<div>{{itemSpec.specName+' $'+itemSpec.price}}</div>-->
-            <div>{{itemSpec.specName}}</div>
-            <div>${{itemSpec.price}}</div>
-          </div>
+          <ng-container *ngIf="itemSpec.speClass=='規格'">
+            <div id="editSpecButton" [ngClass]="itemSpec.stopSelling ?'stopSelling':''" class="specButton" (click)="editSpec(itemSpec)">
+              <div>{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
+            </div>
+          </ng-container>
         </ng-container>
       </ng-container>
       <div (click)="clickAddSpecButton('規格')" class="specButton" id="editSpecButton">
@@ -92,15 +93,17 @@
       <ion-icon name="md-create"></ion-icon>
     </ion-label>
     <div id="divSpeClass">
-      <div id="specButton" *ngFor="let spec of itemSpecNameList | async">
-        <div id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
-          <div id="editSpecButton" class="specButton" (click)="editSpec(itemSpec)" *ngIf="itemSpec.speClass==speClass.className">
-            <!--<div>{{itemSpec.specName+' $'+itemSpec.price}}</div>-->
-            <div>{{itemSpec.specName}}</div>
-            <div>${{itemSpec.price}}</div>
-          </div>
-        </div>
-      </div>
+      <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async">
+        <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
+          <ng-container *ngIf="itemSpec.speClass==speClass.className">
+            <div id="editSpecButton" [ngClass]="itemSpec.stopSelling ?'stopSelling':''" class="specButton" (click)="editSpec(itemSpec)">
+              <!--<div>{{itemSpec.specName+' $'+itemSpec.price}}</div>-->
+              <div>{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </ng-container>
       <div (click)="addSpec(speClass.className)" class="specButton" id="editSpecButton">
         <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
       </div>
@@ -185,30 +188,50 @@
   <div class="equalParts">
     <ion-item id="cardTitle" lines="none">
       <div class="labelStart"></div>
-      <div class="labelMiddle">選擇要複製的規格</div>
+      <div class="labelMiddle">複製現有規格</div>
       <div class="labelEnd" (click)="presentSyncCard()">
         <ion-button fill="clear">
-          <ion-icon name="ios-close"></ion-icon>
+          <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
         </ion-button>
       </div>
     </ion-item>
   </div>
-  <!-->
   <div id="cardContent" *ngIf="itemList">
     <ion-item *ngFor="let prodName of itemList">
       <ion-checkbox [(ngModel)]="checkList[prodName]" color="success" (ionChange)="changeProd(prodName)"></ion-checkbox>
       <ion-label>{{prodName}}</ion-label>
     </ion-item>
-    </!-->
-    <div id="cardContent" *ngIf="itemList">
-      <ion-item *ngFor="let prodName of itemList">
-        <ion-checkbox [(ngModel)]="checkList[prodName]" color="success" (ionChange)="changeProd(prodName)"></ion-checkbox>
-        <ion-label>{{prodName}}</ion-label>
+    <div id="cardButton">
+      <ion-button (click)="syncSpec()">確定複製</ion-button>
+    </div>
+    <!-->
+    <div id="cardContent" *ngIf="specList">
+      <ion-item-divider>
+        <ion-label>新增規格</ion-label>
+      </ion-item-divider>
+      <ion-item>
+        <ion-input placeholder="大杯" type="text"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input placeholder="60" type="tel"></ion-input>
       </ion-item>
       <div id="cardButton">
-        <ion-button (click)="syncSpec()">確定同步</ion-button>
+        <ion-button>確定新增</ion-button>
+      </div>
+
+      <ion-item-divider>
+        <ion-label>複製現有規格</ion-label>
+      </ion-item-divider>
+      <ion-item *ngFor="let spec of orderByPrice(specList)">
+        <ion-checkbox color="success" (ionChange)="changeProd(spec)"></ion-checkbox>
+        <ion-label>{{spec.specName}} ${{spec.price}}</ion-label>
+      </ion-item>
+      <div id="cardButton">
+        <ion-button (click)="syncSpec()">確定複製</ion-button>
       </div>
     </div>
+    </!-->
+  </div>
 </ion-card>
 
 <ion-footer *ngIf="(!addSpeCard)&&(!syncCard)">

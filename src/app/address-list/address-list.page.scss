@@ -1,5 +1,11 @@
 
 
+
+.divBlock{
+	background:#f5f5f5;
+	height:25px;
+}
+
 //====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
@@ -23,71 +29,182 @@
 	//background:salmon;
 }
 
-
 //----------------header-------------------
 #title {
 	--border-style: none;
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
-    padding-top:14px;
+	padding-top: 10px;
 }
-#title > .labelStart {
-	width: 20vw;
-	//background: yellow;
+#title > .labelStart{
+	width:20vw;    
+	//background:yellow;
 }
-#title > .labelMiddle {
-	width: 60vw;
+#title > .labelMiddle{
+	width:60vw;
+	font-weight:bold;
 	text-align: center;
-	//background: skyblue;
+    //background:skyblue;
 }
-#title > .labelMiddle > ion-label {
-	padding: 0px;
-	width: 60vw;
-	font-size: 18px;
-	font-weight: bold;
-	text-align: center;
+#title > .labelMiddle>ion-label{
+	margin-right:0px;
 }
-#title > .labelEnd {
-	width: 20vw;
-	//background: salmon;
+#title > .labelEnd{
+	width:20vw;
+	//background:salmon;
 }
 #title > div > ion-button {
-	font-size: 16px;
-	width: 20vw;
-}
-
-.greenHeader{
-	background: #32CD32;
-}
-.greenHeader>div>#title{
-	color: white;
-}
-.greenHeader>div>#title > div > ion-button {
-	color: white;
-	--color-activated:white;
-}
-.yellowHeader{
-	background: #ffd306;
-}
-.yellowHeader>div>#title > div > ion-button {
+    font-size: 16px;
 	color: black;
-	--color-activated:black;	
+    --color-activated:black;
+	//width: 20vw;
 }
-
-
+#title > .labelEnd > ion-button {
+	color:white;
+    --color-activated:white;
+    --background-activated:#32CD32;
+    --background:#32CD32;
+}
+#header{
+	background: white;
+	border-bottom: 1px solid #d7d8da;
+}
+/*
+ion-content{
+	--background: #f5f5f5;
+}
+ion-content >div{
+	background: white;
+}
+ion-content >ion-item{
+	--background: white;
+}*/
 //==============================================
 
+#multipleCartAddress{
+	color:gray;
+	text-align: center;	
+}
+
+ion-item{
+	--min-height:8vh;
+}
+ion-item >ion-icon{
+	margin-right: 5px;
+}
+ion-img{
+	height:28px;	
+	width:28px;
+	margin-right: 5px;
+}
+#cust{
+    width:100%;
+}
 #cust{
     width:100%;
 }
 //================================================
 
-
 #addCustAddrButton{
-text-align: center;
+	text-align: center;
 }
 #address{
     color: #444444;
     font-size: 10px;
+}
+
+//====================card======================
+ion-card > ion-toolbar{
+--padding-bottom:0px;
+--padding-end:0px;
+--padding-start:0px;
+--padding-top:0px;
+--min-height:1px;
+}
+//====================tableCard======================
+#tableCard{
+	margin:0px;
+	height:74vh;
+	margin-left: 3vw;
+	margin-right: 3vw;
+}
+//===================================================
+
+#cardTitle{	
+	--min-height:7vh;
+	background:#32CD32;//F5F5F5; //DCDCDC;	
+	color:white;
+	font-size: 20px;	
+	font-weight: bold;
+	text-align: center;
+}
+#cardTitleIcon {
+	font-size: 35px;
+	color:white;
+}
+#cardContent{
+	height:59vh;
+	overflow: scroll;
+}
+#cardFooter{
+	background:#f4f5f8;//#32CD32;//#F5F5F5; 
+	border-top:1px solid  #f4f5f8;
+	--min-height:8vh;
+}
+#cardFooter>.labelStart{
+	width:50vw;
+}
+#cardFooter>.labelMiddle{
+	width:10vw;
+}
+#cardFooter>.labelEnd{
+	width:40vw;
+	text-align: left;
+}
+
+//==============================================
+
+#tableButton{
+	font-size: 16px;
+	--background:#32CD32;
+	--background-activated:#32CD32;
+	--color:white;
+}
+
+#addNewButton{
+	text-align: center;
+}	
+//====================spec======================
+.classList {
+	border-bottom: 1px solid #f4f5f8;
+	padding:4vw;
+	padding-top:0px;
+}
+#divSpeClass {
+	padding-left: 5vw;
+	width:86vw;
+}
+.specButton{
+	border: 1px solid #f4f5f8;
+	border-radius: 10px;
+	margin-right:2vw;
+	margin-bottom: 2vw;
+	padding: 2vw;
+	width:24vw;
+	min-height: 12vw;
+	text-align: center;
+	vertical-align: top;
+	display: inline-block;
+	font-size: 16px;
+}
+.selectTable {
+	background: #32CD32;
+    --background-activated: #32CD32;
+	color: white;
+}
+.cancelTable {
+    background: #f4f5f8;
+    --background-activated: #32CD32;
+	color: black;
 }

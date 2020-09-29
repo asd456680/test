@@ -206,7 +206,7 @@ export class OrderListPage implements OnInit {
         this.order_Success = order_Success;
       });
     }
-    // this.ngOnInit();
+    this.ngOnInit();
   }
   openDetail;
   openItemDetail(id) {//console.log(id);

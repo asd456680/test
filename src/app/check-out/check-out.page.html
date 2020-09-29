@@ -46,12 +46,12 @@
         <div>無客戶資訊</div>
       </ng-template>
       <ion-item id="custAddress">
-        <div *ngIf="custAddress && custAddress.address; else noAddress;" style="color:gray; font-size:12px;">
+        <div class="addressData" *ngIf="custAddress && custAddress.address; else noAddress;">
           {{custAddress.address.city}}{{custAddress.address.dist}}{{custAddress.address.road}}
         </div>
         <ng-template #noAddress>
           <div class="dangerData" *ngIf="mealStyle=='外送'">事先確認外送地址！！！</div>
-          <div class="dangerData" *ngIf="mealStyle!='外送'">無資料</div>
+          <div class="addressData" *ngIf="mealStyle!='外送'">無地址</div>
         </ng-template>
       </ion-item>
     </ng-template>

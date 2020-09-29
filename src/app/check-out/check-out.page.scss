@@ -119,11 +119,15 @@ ion-content{
 	--border-style:none;
 	width:75vw;
 }
-/*
-#custAddress>div{
+.addressData{
 	color:gray; 
 	font-size:12px;
-}*/
+}
+.dangerData{
+	color:#f04141; 
+	font-size:12px;
+}
+
 #mealStyle{
 	margin:0px;
 }

@@ -46,6 +46,12 @@ export class AddNewSpecPage implements OnInit {
     });
     return spec;
   }
+  orderByPrice(prop: string) {
+    var spec = Object.values(prop).sort(function (one, two) {
+      return one['price'] < two['price'] ? 1 : -1;
+    });
+    return spec;
+  }
   userId;
   storeId;
   className: string;
@@ -182,14 +188,19 @@ export class AddNewSpecPage implements OnInit {
             if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
             var createTime = moment().format('YYYYMMDDHHmmss');
             if (this.page == 'addProd') {
-              var prod = { 'name': this.itemName, 'descript': this.descript, 'createTime': parseInt(createTime) };
+              var prod = {
+                name: this.itemName,
+                descript: this.descript,
+                createTime: parseInt(createTime),
+                className: this.className
+              };
               this.afDB.list(itemDBAddress).update(this.itemName, prod);
             } else { }
             var newSpec = {
-              'speClass': itemSpeClass,
-              'specName': data.specName,
-              'price': parseInt(data.price),
-              'createTime': parseInt(createTime)
+              speClass: itemSpeClass,
+              specName: data.specName,
+              price: parseInt(data.price),
+              createTime: parseInt(createTime)
             };
             this.afDB.list(itemDBAddress + '/' + this.itemName + '/specify/' + itemSpeClass).update(data.specName, newSpec);
             //console.log('newProd', this.newProd); console.log('newSpecify', this.newSpecify);
@@ -214,10 +225,10 @@ export class AddNewSpecPage implements OnInit {
             var itemDBAddress = this.validaSpecName(data, oldSpec);
             if (!data.price) { if (oldSpec['speClass'] == '規格') { data.price = 1; } else { data.price = 0; } }
             var newSpec = {
-              'speClass': oldSpec['speClass'],
-              'specName': data.specName,
-              'price': parseInt(data.price),
-              'createTime': oldSpec['createTime']
+              speClass: oldSpec['speClass'],
+              specName: data.specName,
+              price: parseInt(data.price),
+              createTime: oldSpec['createTime']
             };
             this.afDB.list(itemDBAddress).update(data.specName, newSpec);
           }
@@ -229,6 +240,27 @@ export class AddNewSpecPage implements OnInit {
               var oldSpecAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/' + oldSpec['speClass'] + '/' + oldSpec['specName'];
               this.afDB.list(oldSpecAddress).remove().then(e => { oldSpecAddress = ''; console.log(e, 'remove', oldSpecAddress); });
             }//console.log(Object.values(this.newSpecify['規格']).length);
+          }
+        }, {
+          text: '售完/開賣', handler: data => {
+            var that = this;
+            this.afDB.database.ref(this.userId + '/menuList').once('value', function (snapshot) {
+              var item = snapshot.val(); console.log('menuList', item);
+              Object.values(item).forEach(classList => {
+                Object.values(classList).forEach(prod => {
+                  Object.values(prod['specify']).forEach(spec => {
+                    if (spec[data.specName]) {
+                      var DBAddress = that.userId + '/menuList/' + prod['className'] + '/' + prod['name'] + '/specify/' + oldSpec['speClass'] + '/' + oldSpec['specName'];
+                      if (oldSpec['stopSelling']) {
+                        that.afDB.list(DBAddress + '/stopSelling').remove();
+                      } else {
+                        that.afDB.list(DBAddress).set('stopSelling', true);
+                      }
+                    }
+                  });
+                });
+              });
+            }).then(e => { });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
       ]
@@ -283,6 +315,7 @@ export class AddNewSpecPage implements OnInit {
     } else {
       this.speCardTitle = '新增分類';
       this.speCardButton = '確定新增';
+      this.speClass = '';
     }
     if (this.addSpeCard) {
       this.addSpeCard = false;
@@ -344,11 +377,9 @@ export class AddNewSpecPage implements OnInit {
   }
   editSpeClass() {
     this.getItemDetail();
-    console.log(this.oldSpeClass);
-    var oldSpeClass = this.oldSpeClass;
+    var oldSpeClass = this.oldSpeClass; console.log(this.oldSpeClass);
     var oldClassName = this.oldSpeClass['className'];
-    var itemDBAddress = this.validaSpeClass(oldSpeClass);
-    console.log(itemDBAddress);
+    var itemDBAddress = this.validaSpeClass(oldSpeClass); console.log(itemDBAddress);
     if (oldClassName == this.speClass) { } else {
       this.afDB.list(itemDBAddress + '/speClass/' + oldClassName).remove();
     }
@@ -366,7 +397,8 @@ export class AddNewSpecPage implements OnInit {
       });
       if (oldClassName == this.speClass) { } else {
         this.afDB.list(itemDBAddress + '/specify').update(this.speClass, oldSpec).then(e => {
-          this.afDB.list(itemDBAddress + '/specify/' + oldClassName).remove()
+          this.afDB.list(itemDBAddress + '/specify/' + oldClassName)
+            .remove()
             .then(e => { oldSpeClass = false; itemDBAddress = ''; });
         });
       }
@@ -389,7 +421,10 @@ export class AddNewSpecPage implements OnInit {
 
   //=================================================================
   checkList = {};
-  presentSyncCard() {
+
+  specList;
+  presentSyncCard(speClass) {
+    console.log('speClass', speClass);
     if (this.itemName) {
       if (this.syncCard) {
         this.syncCard = false;
@@ -397,8 +432,14 @@ export class AddNewSpecPage implements OnInit {
       } else {
         this.syncCard = true;
         console.log('打開card');
+        var that = this;
+        var itemDBAddress = this.userId + '/specList';
+        this.afDB.database.ref(itemDBAddress).once('value', function (snapshot) {
+          that.specList = snapshot.val();
+        }).then(e => {
 
-        
+        });
+
         this.itemList.forEach(prod => {
           this.checkList[prod] = false;
         });

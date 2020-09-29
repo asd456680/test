@@ -28,8 +28,15 @@ import { Tabs, Tab } from '@ionic/angular';
   styleUrls: ['./menu.page.scss'],
 })
 
-
 export class MenuPage implements OnInit {
+
+  constructor(public navCtrl: NavController,
+    public toastController: ToastController, public alertController: AlertController,
+    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    private route: ActivatedRoute, private router: Router,
+    public actionSheetController: ActionSheetController, private picker: PickerController
+  ) { }
+
   objectValues = Object.values;
   objectKeys = Object.keys;
 
@@ -105,13 +112,6 @@ export class MenuPage implements OnInit {
 
   //==========================
 
-
-  constructor(public navCtrl: NavController,
-    public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController, private picker: PickerController
-  ) { }
 
 
   ngOnInit() {
@@ -250,20 +250,6 @@ export class MenuPage implements OnInit {
       }
     }
   }
-
-  presentTable() {
-    if (this.tableCard) {
-      this.tableCard = false;
-      console.log('關掉card');
-    } else {
-      if (!this.chooseItem) { this.chooseItem = '排位'; }
-      if (this.addToCart) { this.addToCart = false; }
-      this.tableCard = true;
-      this.getTable();
-      console.log('打開card');
-    }
-  }
-
   presentAddToCart(itemName) {
     if (itemName) {
       if (this.addToCart) {
@@ -627,6 +613,19 @@ export class MenuPage implements OnInit {
 
   //============================table===============================
 
+  presentTable() {
+    if (this.tableCard) {
+      this.tableCard = false;
+      console.log('關掉card');
+    } else {
+      if (!this.chooseItem) { this.chooseItem = '排位'; }
+      if (this.addToCart) { this.addToCart = false; }
+      this.tableCard = true;
+      this.getTable();
+      console.log('打開card');
+    }
+  }
+
   getTable() {
     var item;
     var table = this.afDB.database.ref(this.userId + '/setting/table');
@@ -874,6 +873,8 @@ export class MenuPage implements OnInit {
   }
 
   goToAddressList() {
+    var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
+    this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
     this.afDB.list(this.userId).set('upperLayer', 'menuPage');
     this.router.navigateByUrl('/addressList');
   }
