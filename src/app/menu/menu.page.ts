@@ -121,21 +121,43 @@ export class MenuPage implements OnInit {
       } else {
         var addressNumber = data['email'].indexOf('@');
         this.userId = data['email'].substring(0, addressNumber);
-        this.storeId = this.userId; console.log(this.userId);
-        this.menuClass = this.afDB.list(this.userId + '/menuClass', ref => ref.orderByChild('createTime')).valueChanges();
-        this.menuClass.forEach(className => { this.showList(className[0]['className']); });
-        this.cart_itemId = this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').valueChanges();
-        this.cart_itemId.forEach(item => { this.cart_length = item.length; });
-        this.DB = this.afDB.list('/').valueChanges();
-
-        this.sumUpTotal();
-        this.getShopInfo();
-        this.getTable();
-        if (this.tableUpdate) { this.getTable(); }
-        this.updateDatetime();
+        var userVersion, newVersion;
+        this.afDB.database.ref(this.userId + '/version').once('value', function (snapshot) {
+          userVersion = snapshot.val(); console.log('userVersion', userVersion);
+        }).then(e => {
+          this.afDB.database.ref('/version').once('value', function (snapshot) {
+            newVersion = snapshot.val(); console.log('newVersion', newVersion);
+          }).then(e => {
+            if (userVersion == newVersion) {
+              this.storeId = this.userId; console.log(this.userId);
+              this.menuClass = this.afDB.list(this.userId + '/menuClass', ref => ref.orderByChild('createTime')).valueChanges();
+              this.menuClass.forEach(className => { this.showList(className[0]['className']); });
+              this.cart_itemId = this.afDB.list(this.userId + '/cart/' + this.storeId + '/itemId').valueChanges();
+              this.cart_itemId.forEach(item => { this.cart_length = item.length; });
+              this.DB = this.afDB.list('/').valueChanges();
+              
+              this.sumUpTotal();
+              this.getShopInfo();
+              this.getTable();
+              if (this.tableUpdate) { this.getTable(); }
+              this.updateDatetime();
+            } else {
+              this.updateApp();
+            }
+          });
+        });
       }
     });
     console.log('ngOnInit');
+  }
+
+
+  async updateApp() {
+    const alert = await this.alertController.create({
+      header: '有新版本請更新',
+      backdropDismiss:false
+    });
+    await alert.present();
   }
 
 

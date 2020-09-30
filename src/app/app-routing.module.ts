@@ -23,7 +23,8 @@ const routes: Routes = [
   { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' },
   { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
   { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' },
-  { path: 'register/:userKey', loadChildren: './register/register.module#RegisterPageModule' }
+  { path: 'register/:userKey', loadChildren: './register/register.module#RegisterPageModule' },
+  { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' }
 
 ];
 @NgModule({
