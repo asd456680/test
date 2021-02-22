@@ -1,0 +1,55 @@
+<ion-header>
+  <div class="equalParts" id="header">
+    <ion-item id="title">
+      <ion-note>
+        <ion-button fill="clear" color="dark" (click)="goBack()">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </ion-note>
+      <ion-label>Notification</ion-label>
+    </ion-item>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-item>
+    <ion-label>WiFi 名稱</ion-label>
+    <ion-input></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label>WiFi 密碼</ion-label>
+    <ion-input type="password"></ion-input>
+  </ion-item>
+  <ion-button (click)="setWifi()">get wirless</ion-button>
+  <ion-button (click)="setWifi_2()">post do_cmd</ion-button>
+  <ion-button (click)="setWifi_3()">get select</ion-button>
+  <ion-button (click)="setWifi_4()">post sta</ion-button>
+  <ion-button (click)="setWifi_5()">post restart</ion-button>
+  <ion-button (click)="showStatus()">showStatus</ion-button>
+
+  <ion-item> </ion-item>
+
+  <ion-button (click)="printOrder()">printOrder</ion-button>
+
+  <ion-item-divider>bluetoothList</ion-item-divider>
+  <ng-container *ngIf="bluetoothList">
+    <ion-item *ngFor="let bt of objectValues(bluetoothList)" (click)="connectBlueT(bt.id)">
+      <ng-container *ngIf="bt.name">
+        <div> {{bt.name}}/{{bt.id}}/{{toString(bt)}}</div>
+      </ng-container>
+    </ion-item>
+  </ng-container>
+
+  <!--  
+  <ion-button expand="full" color="limegreen" (click)="single_notification()">
+    Single Notification
+  </ion-button>
+  <ion-button expand="full" color="limegreen" (click)="multi_notification()">
+    Multi Notifcations
+  </ion-button>
+  <ion-button expand="full" color="limegreen" (click)="delayed_notification()">
+    Delayed Notification
+  </ion-button>
+  <ion-item>{{notification}}</ion-item>
+  -->
+</ion-content>

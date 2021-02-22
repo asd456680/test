@@ -5,12 +5,12 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { IonicModule } from '@ionic/angular';
 
-import { AddNewClassPage } from './add-new-class.page';
+import { EditSpecPage } from './edit-spec.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: AddNewClassPage
+    component: EditSpecPage
   }
 ];
 
@@ -21,6 +21,6 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [AddNewClassPage]
+  declarations: [EditSpecPage]
 })
-export class AddNewClassPageModule {}
+export class EditSpecPageModule {}

@@ -25,13 +25,24 @@ import * as moment from 'moment';
 export class PayDetailPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
-
-  orderByTime(prop: string) {
-    var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] - two['createTime'];
+  orderBy(prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      if (one['time'] == two['time']) {
+        return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
+      }
+      return one['time'] > two['time'] ? 1 : -1;
     });
-    return spec;
+    return item;
   }
+  orderByDay(prop) {
+    //console.log(prop);
+    var item = Object.values(prop).sort(function (one, two) {
+      //console.log(Boolean(Object.keys(one)< Object.keys(two)));
+      return Object.keys(one) < Object.keys(two) ? 1 : -1;
+    });
+    return item;
+  }
+
   percent(one, two) {
     var percent = Math.round((one / two) * 1000) / 10;
     return percent;
@@ -63,8 +74,8 @@ export class PayDetailPage implements OnInit {
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
-      this.pay = this.route.snapshot.paramMap.get('pay');
       this.categoryType = this.route.snapshot.paramMap.get('categoryType');
+      this.pay = this.route.snapshot.paramMap.get('pay');
       var item;
       var DBpayDetail = this.afDB.database.ref(this.userId + '/payDetail');
       DBpayDetail.once('value', function (snapshot) {
@@ -78,7 +89,33 @@ export class PayDetailPage implements OnInit {
     });
   }
 
-
+  goToDetail(key) {
+    console.log(key);
+    var date = moment(key['date']).format('YYYYMMDD');
+    if (key['source'] == 'order') {//orderDetail/20201105/-MLM-q2LSr3YAAhtSB_3
+      this.router.navigateByUrl('/orderDetail/' + date + '/' + key['key']);
+      /*
+      account: "未收"
+      amount: 30
+      date: "2020/11/05"
+      key: "-ML0nA5cNF7JujHHZGKj"
+      remark: "已完成"
+      showName: "001自取"
+      source: "order"
+      */
+    } else {    //addNewExpense/20201128/-MNCEKg4YyeCY0ewEQg7
+      /*
+      account: "收銀台A"
+      amount: "1500"
+      date: "2020/11/03"
+      key: "-MLBAShq7r4pyr6GdcsQ"
+      remark: ""
+      showName: "柳丁"
+      source: "report"
+      */
+      this.router.navigateByUrl('/addNewExpense/' + date + '/' + key['key']);
+    }
+  }
 
 
 

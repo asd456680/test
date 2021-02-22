@@ -1,0 +1,42 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <ion-note slot="start" color="dark" (click)="goBack()">
+          <ion-icon name="ios-arrow-back" id="dateIcon"></ion-icon>
+        </ion-note>
+        <ion-label>
+          <div id="titleDate">{{showYear}} {{showMon}}月 新訂單</div>
+        </ion-label>
+      </ion-item>
+    </div>
+    <div id="weeks">
+      <div *ngFor="let week of weekdays;" id="week">
+        <div>{{week}}</div>
+      </div>
+    </div>
+  </div>
+  <div id="calendar" *ngIf="canlen" (swipe)="swipe($event)">
+    <div class="days" [ngClass]="days.day==showDay && days.thismon ?'today' :''" *ngFor="let days of objectValues(canlen)" (tap)="tapDay(days)">
+      <div [ngClass]="days.hasData && days.thismon  ?'thisDayHasData' :'thisDayNoData'">
+        <div [ngClass]="days.thismon ?'' :'lastNextMon '">{{days.day}}</div>
+      </div>
+    </div>
+  </div>
+  <div class="graybg"></div>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+    <div *ngFor="let id of showOrder | async">
+      <ion-item button (click)="goToOrderDetail(id)" id="orderItem" *ngIf="id.other.status=='新訂單'">
+        <ion-label>{{id.other.numberPlate}} {{id.other.mealStyle}}
+          <div id="remark">取餐時間:{{id.time}}</div>
+        </ion-label>
+        <ion-note slot="end">+ {{id.other.subtotal}}
+          <div id="account">{{id.other.payment}}</div>
+        </ion-note>
+      </ion-item>
+    </div>
+  </ion-list>
+</ion-content>

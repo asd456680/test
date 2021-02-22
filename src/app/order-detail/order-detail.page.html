@@ -172,7 +172,7 @@
           <ion-button [ngClass]="payment==accType.accounType ?'select' :'cancel'" size="small" (click)="changePay(accType.accounType)"
             *ngFor="let accType of accounType | async">{{accType.accounType}}
           </ion-button>
-          <ion-button [ngClass]="payment=='餐後' ?'select' :'cancel'" size="small" (click)="changePay('餐後')">餐後</ion-button>
+          <ion-button [ngClass]="payment=='未收' ?'select' :'cancel'" size="small" (click)="changePay('未收')">未收</ion-button>
         </div>
       </div>
     </ion-item>
@@ -271,7 +271,7 @@
 </ion-card>
 <!--========================================-->
 <ion-footer *ngIf="orderItem">
-  <ng-container *ngIf="orderItem.other.status=='已完成';else cancelButton;">
+  <ng-container *ngIf="orderItem.other.status=='已完成';else otherStatus;">
     <ion-item lines="none" id="footer" *ngIf='!payCard; else sendButton;'>
       <div class="labelStart">
         <ion-label></ion-label>
@@ -279,7 +279,7 @@
       <div class="labelMiddle">
         <ion-label> </ion-label>
       </div>
-      <div class="labelEnd" *ngIf="orderItem.other.payment!='餐後'; else receivable;">
+      <div class="labelEnd" *ngIf="orderItem.other.payment!='未收'; else receivable;">
         <div>已結帳</div>
       </div>
       <ng-template #receivable>
@@ -294,17 +294,50 @@
       </ion-item>
     </ng-template>
   </ng-container>
-  <ng-template #cancelButton>
-    <ion-item lines="none" id="footer" *ngIf='!payCard; else sendButton;'>
-      <div class="labelStart">
-        <ion-label></ion-label>
-      </div>
-      <div class="labelMiddle">
-        <ion-label> </ion-label>
-      </div>
-      <div class="labelEnd" (click)="deleteOrder()">
-        <div>刪除訂單</div>
-      </div>
-    </ion-item>
+
+  <ng-template #otherStatus>
+    <ng-container *ngIf="orderItem.other.status=='新訂單'; then newOrder; else cancelStatus;"> </ng-container>
+    <ng-template #newOrder>
+      <ng-container *ngIf="orderItem.date==today;  else noToday;">
+        <ion-item lines="none" id="footer">
+          <div class="labelStart">
+            <ion-label>退單</ion-label>
+          </div>
+          <div class="labelMiddle">
+            <ion-label> </ion-label>
+          </div>
+          <div class="labelEnd">
+            <div></div>
+          </div>
+        </ion-item>
+      </ng-container>
+      <ng-template #noToday>
+        <ion-item lines="none" id="footer">
+          <div class="labelStart">
+            <ion-label>退單</ion-label>
+          </div>
+          <div class="labelMiddle">
+            <ion-label> </ion-label>
+          </div>
+          <div class="labelEnd">
+            <div>預約</div>
+          </div>
+        </ion-item>
+      </ng-template>
+    </ng-template>
+    <ng-template #cancelStatus>
+      <ion-item lines="none" id="footer">
+        <div class="labelStart">
+          <ion-label></ion-label>
+        </div>
+        <div class="labelMiddle">
+          <ion-label> </ion-label>
+        </div>
+        <div class="labelEnd" (click)="deleteOrder()">
+          <div>刪除訂單</div>
+        </div>
+      </ion-item>
+    </ng-template>
   </ng-template>
+
 </ion-footer>

@@ -4,18 +4,14 @@
       <ion-item id="title">
         <div class="labelStart"> </div>
         <div class="labelMiddle">
-          <ion-button [ngClass]="categoryType=='expense' ?'select' :'cancel'" (click)="changeType('expense')">支出</ion-button>
-          <ion-button [ngClass]="categoryType=='income' ?'select' :'cancel'" (click)="changeType('income')">收入</ion-button>
-          <ion-button [ngClass]="categoryType=='transfer' ?'select' :'cancel'" (click)="changeType('transfer')">代付</ion-button>
+          <ion-button [ngClass]="categoryType=='expense' ?'selectCate' :'cancelCate'" (click)="changeType('expense')">支出</ion-button>
+          <ion-button [ngClass]="categoryType=='income' ?'selectCate' :'cancelCate'" (click)="changeType('income')">收入</ion-button>
+          <ion-button [ngClass]="categoryType=='transfer' ?'selectCate' :'cancelCate'" (click)="changeType('transfer')">提領</ion-button>
         </div>
         <div class="labelEnd" (tap)="goToReport()">
-          <!-->
-          <ion-button fill="clear">
-            </!-->
-            <ion-icon name="ios-close"></ion-icon>
-            <!-->
-          </ion-button>
-          </!-->
+          <!--<ion-button fill="clear">-->
+          <ion-icon name="ios-close"></ion-icon>
+          <!--</ion-button>-->
         </div>
       </ion-item>
     </div>
@@ -24,70 +20,160 @@
 
 
 <ion-content>
-  <!-->
-  <div class="equalParts">
-    <ion-item id="mealDetail">
-      <div class="labelStart">
-        <ion-label>帳本:</ion-label>
-      </div>
-      <div class="labelMiddle">本店</div>
-      <div class="labelEnd">
-        <ion-icon name="ios-add"></ion-icon>
-      </div>
-    </ion-item>
-  </div>
-  </!-->
-  <div class="equalParts">
-    <ion-item id="mealDetail">
-      <div class="labelStart">
-        <ion-label>金額:</ion-label>
-      </div>
-      <div class="labelMiddle">
-        <ion-input placeholder="輸入金額" [(ngModel)]="showAmount" type="tel"></ion-input>
-      </div>
-      <div class="labelEnd">
-        <ion-icon name="ios-arrow-down"></ion-icon>
-      </div>
-    </ion-item>
-  </div>
-  <div class="equalParts">
-    <ion-item id="mealDetail">
-      <div class="labelStart">
-        <ion-label>日期:</ion-label>
-      </div>
-      <div class="labelMiddle">
-        <ion-datetime displayFormat="YYYY/MM/DD" [(ngModel)]="pickerDate" yearValues="{{pickerYear}}"></ion-datetime>
-      </div>
-      <div class="labelEnd">
-        <ion-icon name="ios-arrow-down"></ion-icon>
-      </div>
-    </ion-item>
-  </div>
-  <div class="equalParts">
-    <ion-item id="mealDetail" (click)="goToAddBank()">
-      <div class="labelStart">
-        <ion-label>付款:</ion-label>
-      </div>
-      <div class="labelMiddle" *ngIf="showAccount; else noAccount;">{{showAccount}}</div>
-      <ng-template #noAccount>
-        <div class="labelMiddle"> 請選擇帳戶 </div>
-      </ng-template>
-      <div class="labelEnd">
-        <ion-icon name="ios-arrow-forward"></ion-icon>
-      </div>
-    </ion-item>
-  </div>
+  <ion-item detail detailIcon="ios-arrow-down">
+    <ion-label>金額:</ion-label>
+    <ion-note slot="end" color="dark">
+      <ion-input style="text-align: right; color:black;" placeholder="輸入金額" [(ngModel)]="showAmount" type="tel"></ion-input>
+    </ion-note>
+  </ion-item>
+  <ion-item detail lines="none">
+    <ion-label>日期:</ion-label>
+    <ion-note slot="end" color="dark">
+      <ion-datetime displayFormat="YYYY/MM/DD" [(ngModel)]="pickerDate" yearValues="{{pickerYear}}"></ion-datetime>
+    </ion-note>
+  </ion-item>
 
   <div class="graybg"></div>
-  <div id="category">
-    <div *ngFor="let category of categoryList | async" [ngClass]="category==showCategory ?'selectCategory categoryButton' :'cancelCategory categoryButton'"
-      (tap)="selectCategory(category)" (press)="editCategory(category)">{{category}}
-    </div>
-    <div (tap)="addCategory()" class="cancelCategory categoryButton">
-      <div>＋</div>
+  <!--========================================================================-->
+  <ion-item lines="none">
+    <ion-label *ngIf="categoryType!='transfer'">類別:</ion-label>
+    <ion-label *ngIf="categoryType=='transfer'">提領:</ion-label>
+  </ion-item>
+  <div padding class='accounTypeList'>
+    <div padding class='accounTypeList'>
+      <div id="divAccounType">
+        <ion-button *ngFor="let category of categoryList | async" [ngClass]="category==showCategory ?'selectCategoryB' :'cancelCategoryB'"
+          (tap)="selectCategory(category)" (press)="editCategory(category)">{{category}}
+        </ion-button>
+        <ion-button *ngIf="categoryType!='transfer'" (tap)="addCategory()" class="cancelCategoryB">
+          <div>＋</div>
+        </ion-button>
+      </div>
     </div>
   </div>
-  <div class="graybg1px"></div>
+  <div class="graybg"></div>
+  <!--========================================================================-->
+  <ion-item lines="none">
+    <ion-label *ngIf="categoryType=='expense'">付款方式:(單選)</ion-label>
+    <ion-label *ngIf="categoryType=='income'">收款方式:(單選)</ion-label>
+    <ion-label *ngIf="categoryType=='transfer'">提領帳戶:(單選)</ion-label>
+  </ion-item>
+  <div padding class='accounTypeList'>
+    <ng-container *ngIf="categoryType!='income'; else income;">
+      <ng-container *ngIf="categoryType=='expense'">
+        <div padding class='accounTypeList'>
+          <ion-label>未付</ion-label>
+          <div id="divAccounType">
+            <ng-container *ngFor="let accType of accountList | async">
+              <ng-container *ngFor="let account of orderByTime(accType)">
+                <ng-container *ngIf="(categoryType=='transfer'&&(account.account)=='未付貨款'); else showButton;"></ng-container>
+                <ng-template #showButton>
+                  <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='支付方式'" (click)="selectAccount(account.account)"
+                    (press)="editAccount(account)"> {{account.account}}
+                  </ion-button>
+                </ng-template>
+              </ng-container>
+            </ng-container>
+            <ion-button class="cancel" (click)="addAccount('支付方式')">
+              <ion-icon name="ios-add"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+    <ng-template #income>
+      <div padding class='accounTypeList'>
+        <div id="divAccounType">
+          <ng-container *ngFor="let accType of accountList | async">
+            <ng-container *ngFor="let account of orderByTime(accType)">
+              <ng-container *ngIf="(categoryType=='income'&&(account.account)=='餐後'); else showButton;"></ng-container>
+              <ng-template #showButton>
+                <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='收款方式'" (click)="selectAccount(account.account)"
+                  (press)="editAccount(account)"> {{account.account}}
+                </ion-button>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+          <ion-button class="cancel" (click)="addAccount('收款方式')">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ng-template>
+    <!--========================================================================================-->
+    <ng-container *ngFor="let type of accounType | async">
+      <div padding class='accounTypeList'>
+        <ion-label (press)="editAccounType(type.accounType)">
+          {{type.showAccounTypeName}}
+          <ion-icon name="md-create" (click)="editAccounType(type.accounType)"></ion-icon>
+        </ion-label>
+        <div id="divAccounType">
+          <ng-container *ngFor="let accType of accountList | async">
+            <ng-container *ngFor="let account of orderByTime(accType)">
+              <ng-container *ngIf="categoryType!='transfer';">
+                <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType==type.accounType&&(account.categoryType==categoryType||account.categoryType=='share')"
+                  (click)="selectAccount(account.account)" (press)="editAccount(account)">
+                  {{account.account}}
+                </ion-button>
+              </ng-container>
+              <ng-container *ngIf="categoryType=='transfer'">
+                <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType==type.accounType"
+                  (click)="selectAccount(account.account)" (press)="editAccount(account)">
+                  {{account.account}}
+                </ion-button>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+          <ion-button class="cancel" (click)="addAccount(type.accounType)">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="categoryType=='expense';">
+      <div padding class='accounTypeList'>
+        <ion-label>代付</ion-label>
+        <div id="divAccounType">
+          <ng-container *ngFor="let accType of accountList | async">
+            <ng-container *ngFor="let account of orderByTime(accType)">
+              <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='員工代付'" (click)="selectAccount(account.account)"
+                (press)="editAccount(account)"> {{account.account}}
+              </ion-button>
+            </ng-container>
+          </ng-container>
+          <ion-button class="cancel" (click)="addAccount('員工代付')">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!--========================================================================-->
+  <ng-container *ngIf="categoryType=='transfer'">
+    <div class="graybg"></div>
+    <ion-item lines="none">
+      <ion-label>人員:</ion-label>
+    </ion-item>
+    <div padding class='accounTypeList'>
+      <div padding class='accounTypeList'>
+        <div id="divAccounType">
+          <ng-container *ngFor="let accType of accountList | async">
+            <ng-container *ngFor="let account of orderByTime(accType)">
+              <ion-button [ngClass]="showEmployee==account.account ?'selectYellow' :'cancel'" *ngIf="account.accounType=='員工代付'" (click)="selectEmployee(account.account)"
+                (press)="editAccount(account)"> {{account.account}}
+              </ion-button>
+            </ng-container>
+          </ng-container>
+          <ion-button class="cancel" (click)="addAccount('員工代付')">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  <!--========================================================================-->
+  <div class="graybg"></div>
   <ion-item id="remark">
     <ion-label>備註:</ion-label>
     <ion-input placeholder="輸入備註" [(ngModel)]="showRemark"></ion-input>
@@ -99,11 +185,11 @@
     確認
   </ion-button>
   <ng-template #editButton>
-   <div id="button" (click)='deleteExpense()'>
-    <ion-label>刪除</ion-label>
-  </div>
-  <div id="button" (click)='checkField()'>
-    <ion-label>完成編輯</ion-label>
-  </div>
+    <div id="button" (click)='deleteExpense()'>
+      <ion-label>刪除</ion-label>
+    </div>
+    <div id="button" (click)='checkField()'>
+      <ion-label>完成編輯</ion-label>
+    </div>
   </ng-template>
 </ion-footer>

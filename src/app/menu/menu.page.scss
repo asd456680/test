@@ -74,6 +74,20 @@
 
 //===============mealStyleBar====================
 #mealStyleBar {
+
+}
+
+#mealStyleBar >ion-button{
+	--height:30px;
+	margin-right:10px;
+	
+}
+#mealStyleBar >ion-button >ion-img{
+	height:20px;
+	width: 20px;
+}
+/*
+#mealStyleBar {
 	padding-left: 0.5vw;
 	padding-right: 0.5vw; 
 	height: 20vw;
@@ -106,15 +120,17 @@
 	margin-top: -3%;
 	color: black;
 }
+*/
 .selectMealStyle {
 	display: inline-block;
 	//color: white;
-	background: #32CD32;
+	--background: #32CD32;
 }
 .cancelMealStyle {
 	display: inline-block;
 	//color: #32CD32;
-	background: #f4f5f8;
+	--color:black;
+	--background: #f4f5f8;
 }
 #mealStyleOption{
 	padding-left:20px;	
@@ -315,7 +331,7 @@ ion-card > ion-toolbar{
 	--min-height:7vh;
 	background:#32CD32;//F5F5F5; //DCDCDC;	
 	color:white;
-	font-size: 20px;	
+	//font-size: 20px;	
 	font-weight: bold;
 	text-align: center;
 }

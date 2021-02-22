@@ -3,7 +3,7 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" (click)="checkSpec('backButton')">
+          <ion-button fill="clear" (click)="checkMinPrice(itemName)">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
@@ -11,16 +11,31 @@
           <ion-label *ngIf="page=='addProd'">新增{{className}}商品</ion-label>
           <ion-label *ngIf="page=='edit'">編輯商品</ion-label>
         </div>
+
       </ion-item>
     </div>
   </div>
 </ion-header>
 
 <ion-content>
-
+  <!--  
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles"></ion-refresher-content>
-  </ion-refresher>
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher> -->
+  <div *ngIf="page=='addProd'; else hasItemName;">
+    <ion-item>
+      <ion-label id="itemName">品名</ion-label>
+      <ion-input id="itemName" placeholder="輸入商品名稱" [(ngModel)]="itemName" (ionBlur)="checkItemName(itemName)">
+      </ion-input>
+    </ion-item>
+  </div>
+  <ng-template #hasItemName>
+    <ion-item>
+      <ion-label id="itemName">品名 {{itemName}}</ion-label>
+    </ion-item>
+  </ng-template>
+
   <div id="photo" *ngIf="showImageSrc; else addNewImages;">
     <ion-thumbnail id="prodImg">
       <ion-img [src]="showImageSrc"></ion-img>
@@ -30,81 +45,88 @@
   <ng-template #addNewImages>
     <div id="photo" (click)="pickerImages()">
       <div id="addNewImages">
-        <ion-label>新增菜單圖片</ion-label>
+        <ion-label>選擇圖片</ion-label>
         <ion-icon name="ios-images"></ion-icon>
       </div>
     </div>
   </ng-template>
-  <!--=================================================-->
-  <div *ngIf="page=='addProd'; else hasItemName;">
+  <!--  <div class="graybg"></div>
+=================================================
+  <div *ngIf="; else hasDesc;">
     <ion-item>
-      <ion-label>商品名稱</ion-label>
-      <ion-input placeholder="輸入名稱" [(ngModel)]="itemName" (ionBlur)="checkItemName(itemName)"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label>商品描述</ion-label>
-      <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
+      <ion-label>描述</ion-label>
+      <ion-input placeholder="說明、建議" [(ngModel)]="descript"></ion-input>
     </ion-item>
   </div>
-  <ng-template #hasItemName>
+
+  <ng-template #hasDesc> </ng-template>
+
+  <ion-item *ngIf="editField=='desc'||page=='addProd'; else showDesc">
+    <ion-label>描述</ion-label>
+    <ion-input placeholder="說明、建議" [(ngModel)]="descript"></ion-input>
+  </ion-item>
+  <ng-template #showDesc>
     <ion-item>
-      <ion-label>商品名稱 {{itemName}}</ion-label>
+      <ion-label>描述 {{descript}}</ion-label>
+      <ion-button fill="clear" (click)="editDesc()">
+        <ion-icon name="md-create"></ion-icon>
+      </ion-button>
     </ion-item>
-    <ion-item *ngIf="editField=='desc'; else showDesc">
-      <ion-label>商品描述</ion-label>
-      <ion-input placeholder="描述、建議" [(ngModel)]="descript"></ion-input>
-    </ion-item>
-    <ng-template #showDesc>
-      <ion-item lines="none">
-        <ion-label>商品描述 {{descript}}</ion-label>
-        <ion-button fill="clear" (click)="editDesc()">
-          <ion-icon name="md-create"></ion-icon>
-        </ion-button>
-      </ion-item>
-    </ng-template>
   </ng-template>
-  <div class="graybg"></div>
-  <!--=================================================-->
+
+-->
+
+  <div id="descLabel">描述</div>
+  <div id="desc">
+    <div>
+      <ion-input placeholder="說明、建議" [(ngModel)]="descript"></ion-input>
+    </div>
+  </div>
+  <!-- 
+=================================================-->
   <div class='speClassList'>
-    <ion-label>規格
-      <span class="redColor">必選</span>
+    <ion-label (click)="goToEditSpec('規格')">規格
+      <span class="redColor">必選</span>(至少輸入一組)
     </ion-label>
     <div id="divSpeClass">
       <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async">
         <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
           <ng-container *ngIf="itemSpec.speClass=='規格'">
-            <div id="editSpecButton" [ngClass]="itemSpec.stopSelling ?'stopSelling':''" class="specButton" (click)="editSpec(itemSpec)">
-              <div>{{itemSpec.specName}}</div>
-              <div>${{itemSpec.price}}</div>
+            <div id="editSpecButton"
+              [ngClass]="(specifyList[itemSpec.specName]).hasOwnProperty('stopSelling') ?'stopSelling':''"
+              class="specButton" (click)="editSpec(itemSpec)">
+              <div>{{specifyList[itemSpec.specName]['specName']}}</div>
+              <div>${{specifyList[itemSpec.specName]['price']}}</div>
             </div>
           </ng-container>
         </ng-container>
       </ng-container>
-      <div (click)="clickAddSpecButton('規格')" class="specButton" id="editSpecButton">
+      <div (click)="goToEditSpec('規格')" class="specButton" id="editSpecButton">
         <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
       </div>
     </div>
   </div>
   <!--==================================-->
   <div class='speClassList' *ngFor="let speClass of itemSpeClassList | async">
-    <ion-label (click)="presentAddSpeCard(speClass)">
+    <ion-label (click)="goToEditSpec(speClass.className)">
       {{speClass.className}}
       <span [ngClass]="speClass.specType=='必選' ?'redColor':''">{{speClass.specType}}</span>
-      <ion-icon name="md-create"></ion-icon>
+      <ion-icon name="ios-trash"></ion-icon>
     </ion-label>
     <div id="divSpeClass">
-      <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async">
+      <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async;">
         <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
           <ng-container *ngIf="itemSpec.speClass==speClass.className">
-            <div id="editSpecButton" [ngClass]="itemSpec.stopSelling ?'stopSelling':''" class="specButton" (click)="editSpec(itemSpec)">
-              <!--<div>{{itemSpec.specName+' $'+itemSpec.price}}</div>-->
-              <div>{{itemSpec.specName}}</div>
-              <div>${{itemSpec.price}}</div>
+            <div id="editSpecButton"
+              [ngClass]="(specifyList[itemSpec.specName]).hasOwnProperty('stopSelling')  ?'stopSelling':''"
+              class="specButton" (click)="editSpec(itemSpec)">
+              <div>{{specifyList[itemSpec.specName]['specName']}}</div>
+              <div>${{specifyList[itemSpec.specName]['price']}}</div>
             </div>
           </ng-container>
         </ng-container>
       </ng-container>
-      <div (click)="addSpec(speClass.className)" class="specButton" id="editSpecButton">
+      <div (click)="goToEditSpec(speClass.className)" class="specButton" id="editSpecButton">
         <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
       </div>
     </div>
@@ -112,9 +134,6 @@
   <div id="iconAddOtherSpec">
     <ion-button (click)="checkSpec('addOtherSpec')">
       <ion-icon name="ios-add"></ion-icon>新增類別
-    </ion-button>
-    <ion-button (click)="presentSyncCard()">
-      <ion-icon name="ios-browsers"></ion-icon>同步規格
     </ion-button>
   </div>
 </ion-content>
@@ -133,113 +152,22 @@
   </div>
   <div id="cardContent">
     <ion-item>
+      <ion-label>新增分類名稱</ion-label>
       <ion-input placeholder="甜度/溫度/辣度/加料" [(ngModel)]="speClass"></ion-input>
     </ion-item>
     <ion-item>
-      <ion-checkbox [(ngModel)]="required" color="success" (ionChange)="selectSpecType('required')"></ion-checkbox>
-      <ion-label>必選</ion-label>
+      <ion-item lines="none">
+        <ion-checkbox [(ngModel)]="required" color="success" (ionChange)="selectSpecType('required')"></ion-checkbox>
+        <ion-label>必選</ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-checkbox [(ngModel)]="optional" color="success" (ionChange)="selectSpecType('optional')"></ion-checkbox>
+        <ion-label>選填</ion-label>
+      </ion-item>
     </ion-item>
-    <ion-item>
-      <ion-checkbox [(ngModel)]="optional" color="success" (ionChange)="selectSpecType('optional')"></ion-checkbox>
-      <ion-label>選填</ion-label>
-    </ion-item>
+
     <div id="cardButton">
-      <ion-button *ngIf="speCardButton=='確定新增'" (click)="addSpeClass()">{{speCardButton}}</ion-button>
-      <ion-button *ngIf="speCardButton=='編輯完成'" (click)="deleteSpeClass()">刪除分類</ion-button>
-      <ion-button *ngIf="speCardButton=='編輯完成'" (click)="editSpeClass()">{{speCardButton}}</ion-button>
+      <ion-button (click)="addSpeClass()">{{speCardButton}}</ion-button>
     </div>
   </div>
 </ion-card>
-<!--============================editSpeCard==================================-->
-
-<ion-card *ngIf='editSpeCard' id="editSpeCard">
-  <div class="equalParts">
-    <ion-item id="cardTitle" lines="none">
-      <div class="labelStart"></div>
-      <div class="labelMiddle">編輯分類</div>
-      <div class="labelEnd" (click)="presentEditSpeCard()">
-        <ion-button fill="clear">
-          <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
-        </ion-button>
-      </div>
-    </ion-item>
-  </div>
-  <div id="cardContent">
-    <ion-item>
-      <ion-input placeholder="甜度/溫度/辣度/加料" [(ngModel)]="speClass"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-checkbox [(ngModel)]="required" color="success" (ionChange)="selectSpecType('required')"></ion-checkbox>
-      <ion-label>必選</ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-checkbox [(ngModel)]="optional" color="success" (ionChange)="selectSpecType('optional')"></ion-checkbox>
-      <ion-label>選填</ion-label>
-    </ion-item>
-    <div id="cardButton">
-      <ion-button (click)="addSpeClass()">確定新增</ion-button>
-    </div>
-  </div>
-</ion-card>
-
-<!--==============================syncCard================================-->
-
-<ion-card *ngIf='syncCard' id="syncCard">
-  <div class="equalParts">
-    <ion-item id="cardTitle" lines="none">
-      <div class="labelStart"></div>
-      <div class="labelMiddle">複製現有規格</div>
-      <div class="labelEnd" (click)="presentSyncCard()">
-        <ion-button fill="clear">
-          <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
-        </ion-button>
-      </div>
-    </ion-item>
-  </div>
-  <div id="cardContent" *ngIf="itemList">
-    <ion-item *ngFor="let prodName of itemList">
-      <ion-checkbox [(ngModel)]="checkList[prodName]" color="success" (ionChange)="changeProd(prodName)"></ion-checkbox>
-      <ion-label>{{prodName}}</ion-label>
-    </ion-item>
-    <div id="cardButton">
-      <ion-button (click)="syncSpec()">確定複製</ion-button>
-    </div>
-    <!-->
-    <div id="cardContent" *ngIf="specList">
-      <ion-item-divider>
-        <ion-label>新增規格</ion-label>
-      </ion-item-divider>
-      <ion-item>
-        <ion-input placeholder="大杯" type="text"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input placeholder="60" type="tel"></ion-input>
-      </ion-item>
-      <div id="cardButton">
-        <ion-button>確定新增</ion-button>
-      </div>
-
-      <ion-item-divider>
-        <ion-label>複製現有規格</ion-label>
-      </ion-item-divider>
-      <ion-item *ngFor="let spec of orderByPrice(specList)">
-        <ion-checkbox color="success" (ionChange)="changeProd(spec)"></ion-checkbox>
-        <ion-label>{{spec.specName}} ${{spec.price}}</ion-label>
-      </ion-item>
-      <div id="cardButton">
-        <ion-button (click)="syncSpec()">確定複製</ion-button>
-      </div>
-    </div>
-    </!-->
-  </div>
-</ion-card>
-
-<ion-footer *ngIf="(!addSpeCard)&&(!syncCard)">
-  <div id="toolbar">
-    <div id="toolbar">
-      <div id="saveProduct" (click)="checkSpec('saveProduct')">
-        <ion-label>保存</ion-label>
-      </div>
-    </div>
-  </div>
-</ion-footer>

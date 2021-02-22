@@ -62,14 +62,14 @@
 #header{
 	background: #ffd306;
 }
-.select{
+.selectCate{
 	font-size: 5vw;	
 	--background: white;
 	--background-activated:white;
 	--color:#222428;
 	--color-activated:#222428;
 }
-.cancel{
+.cancelCate{
 	font-size: 5vw;	
 	--background: #ffd306;;
 	--background-activated:#ffd306;
@@ -78,19 +78,6 @@
 }
 
 //================mealDetail===================
-
-#mealDetail>.labelMiddle{
-   text-align: right;
-}
-#mealDetail>.labelStart>ion-label {
-	margin-right:0px;  
-}
-#mealDetail>.labelEnd>ion-icon {
-	font-size: 25px;
-}
-ion-datetime{
-	padding:0px;
-}
 
 #remark{
 	margin-top:2vw;
@@ -109,6 +96,42 @@ ion-datetime{
 	--padding-end:0px;
 	--padding-start	:0px;
 	--padding-top:0px;
+}
+
+//======================accountList========================
+.accounTypeList {
+	border-bottom: 1px solid #f4f5f8;
+	padding-top: 0px;
+	padding-bottom: 0px;
+}
+#divAccounType {
+	padding-left: 3%;
+	width:90vw;
+}
+#accountButton{	
+	display: inline-block;
+}
+#iconAddOtherAccount{
+	text-align: center;
+}
+
+.selectGreen{
+	--background: #32CD32;;
+	--background-activated:#32CD32;
+	--color:white;
+	--color-activated:white;
+}
+.selectYellow{
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancel{
+	--background: #f4f5f8;
+	--background-activated:#f4f5f8;
+	--color:#222428;
+	--color-activated:#222428;
 }
 
 
@@ -144,6 +167,21 @@ ion-datetime{
 .cancelCategory{
 	background: #F5F5F5;
 }
+.selectCategoryB{
+	//background: #ffd306;
+	--background: #ffd306;;
+	--background-activated:#ffd306;
+	--color:#222428;
+	--color-activated:#222428;
+}
+.cancelCategoryB{
+	//background: #F5F5F5;
+	--background: #F5F5F5;;
+	--background-activated:#F5F5F5;
+	--color:#222428;
+	--color-activated:#222428;
+}
+
 
 //======================footer========================
 ion-footer{

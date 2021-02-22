@@ -60,6 +60,7 @@ export class ReportPage implements OnInit {
 
   showOrder;
   showRecord;
+  showWorkShift;
 
   showIncome = 0;
   showExpense = 0;
@@ -90,6 +91,7 @@ export class ReportPage implements OnInit {
     this.showOrder = this.afDB.list(this.userId + '/orderList/' + orderDate).valueChanges();
     this.showRecord = this.afDB.list(this.userId + '/report/record/' + recordDate).valueChanges();
     this.showRecord.forEach(id => { this.calcRevenue(); });
+    this.showWorkShift = this.afDB.list(this.userId + '/workShift/record/' + recordDate).valueChanges();
     // this.calcRevenue();
   }
   calcRevenue() {
@@ -132,8 +134,8 @@ export class ReportPage implements OnInit {
       });
     });
   }
-  
- async presentToast(message) {
+
+  async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,
@@ -235,7 +237,6 @@ export class ReportPage implements OnInit {
     } else { }
   }
 
-
   goToAddNewExpense() {
     var date = this.showYear + this.showMon + this.showDay;
     this.router.navigateByUrl('/addNewExpense/' + date);
@@ -250,7 +251,13 @@ export class ReportPage implements OnInit {
     var date = this.showYear + this.showMon + this.showDay;
     this.router.navigateByUrl('/orderDetail/' + date + '/' + id.key);
   }
-
+  goToWorkShift() {
+    this.router.navigateByUrl('/workShift');
+  }
+  goToEditWorkShift(id) {
+    var date = this.showYear + this.showMon + this.showDay;
+    this.router.navigateByUrl('/workShift/' + date + '/' + id.key);
+  }
   goToAnalysis() {
     this.router.navigateByUrl('/analysis');
   }

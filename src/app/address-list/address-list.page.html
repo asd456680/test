@@ -19,12 +19,48 @@
 
 
 <ion-content>
+  <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles"></ion-refresher-content>
   </ion-refresher>
-  <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
 
+  <div class="divBlock"> </div>
+  <div id="addNewCust">
+    <ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down" *ngIf="mealStyle!='內用'; else stayIn;">
+      <div>時間</div>
+      <ion-label>{{showDate}}</ion-label>
+    </ion-item>
+    <ng-template #stayIn>
+      <ion-item id="field" (click)='presentTable()' detail detailIcon="ios-arrow-down">
+        <div>桌號</div>
+        <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label>
+      </ion-item>
+    </ng-template>
+    <ion-item id="field">
+      <ion-label>電話</ion-label>
+      <ion-input type="tel" placeholder="如電話無效 商家將保留製作權利" [(ngModel)]="phone" (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)"></ion-input>
+    </ion-item>
+    <ion-item id="field">
+      <ion-label>姓名</ion-label>
+      <ion-input placeholder="徐大名" [(ngModel)]="name"></ion-input>
+    </ion-item>
+
+    <ion-item id="field" lines="none">
+      <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
+        <div *ngIf="!city">縣/市</div>
+        <div>{{city}}</div>
+      </ion-item>
+      <ion-item lines="none" (click)="chooseDist()" button detailIcon="ios-arrow-down">
+        <div *ngIf="!dist">鄉/鎮/區</div>
+        <div>{{dist}}</div>
+      </ion-item>
+      <ion-input placeholder="輸入詳細地址 (選填)" [(ngModel)]="road"></ion-input>
+    </ion-item>
+  </div>
+  <div class="divBlock"> </div>
   <!-->
+  <div class="divBlock"> </div>
+  <div class="divBlock"> </div>
   <ion-label id="multipleCartAddress">取餐時間</ion-label>
   </!-->
   <!-->
@@ -33,84 +69,40 @@
   </div>
   <ion-label id="multipleCartAddress">客戶列表</ion-label>
   </!-->
-  <div class="divBlock"> </div>
 
-  <ion-item lines="none" (click)="datetimePicker()" button detailIcon="ios-arrow-down" *ngIf="mealStyle!='內用'; else stayIn;">
-    <ion-icon name="ios-timer"></ion-icon>
-    <ion-label id="mealDetail">{{showDate}}</ion-label>
-  </ion-item>
-  <ng-template #stayIn>
-    <!-->
-    <ion-item lines="none">
-      <ion-label id="mealDetail">立即取號內用</ion-label>
-    </ion-item>
-    </!-->
-    <ion-item lines="none" (click)='presentTable()' detail detailIcon="ios-arrow-down">
-      <ion-img src="assets/images/desk.png"></ion-img>
-      <ion-label>{{table}}</ion-label>
-    </ion-item>
-  </ng-template>
-  <div class="divBlock"> </div>
 
   <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone" placeholder="搜尋電話"
     type="tel"></ion-searchbar>
-
-  <ion-item (click)="goToAddCustAddess()" button>
-    <ion-icon name="ios-home"> </ion-icon>
-    <ion-label>新增客戶</ion-label>
-  </ion-item>
-  <ion-item (click)="chooseAddess('')">
+  <ion-item (click)="editCust(false)">
     <div>無</div>
   </ion-item>
-
   <div *ngIf="custDetail">
     <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
-      <div id='cust' (click)="chooseAddess(itemDetail)">
+      <div id='cust' (click)="editCust(itemDetail)">
         <div> {{itemDetail.name}} {{itemDetail.phone}}</div>
         <div id="address" *ngIf="itemDetail.address; else noAddress;"> {{itemDetail.address.city}}{{itemDetail.address.dist}}{{itemDetail.address.road}} </div>
         <ng-template #noAddress>
           <div id="address"> 新增地址 </div>
         </ng-template>
       </div>
-      <ion-note slot="end" (click)="editCust(itemDetail.key)">
+      <ion-note slot="end" (click)="chooseCustAction(itemDetail)">
         <ion-button fill="clear" color="dark">
           <ion-icon name="ios-more"></ion-icon>
         </ion-button>
       </ion-note>
     </ion-item>
   </div>
-  <!-->
-  <ion-item id="custDetail">
-    <div class="labelStart">
-      <div> {{itemDetail.name}} </div>
-      <div id="address"> {{itemDetail.address.city}}{{itemDetail.address.dist}} </div>
-    </div>
-    <div class="labelMiddle">
-      <div>{{itemDetail.phone}}</div>
-      <div id="address"> {{itemDetail.address.road}}</div>
-    </div>
-    <div class="labelEnd">
-      <ion-button fill="clear" color="dark">
-        <ion-icon name="ios-more"></ion-icon>
-      </ion-button>
-    </div>
-  </ion-item>
-
-  <div id="addCustAddrButton">
-    <ion-button href="/addCustAddress" color="danger">
-      <ion-icon name="ios-add"></ion-icon>新增客戶
-    </ion-button>
-  </div>
-  </!-->
 </ion-content>
 
-
+<ion-footer *ngIf="(!tableCard)" (click)="saveAddress()">
+    <ion-label>新增 / 選擇訂餐資訊</ion-label>
+</ion-footer>
 <!--======================================tableCard========================================-->
 <ion-card *ngIf='tableCard' id="tableCard">
   <div class="equalParts">
     <ion-item id="cardTitle">
       <div class="labelStart"></div>
-      <div class="labelMiddle">選擇桌號或排位</div>
+      <div class="labelMiddle">選擇桌號 / 排位取號</div>
       <div class="labelEnd" (click)="presentTable()">
         <ion-button fill="clear">
           <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
@@ -122,7 +114,7 @@
     <div class='classList'>
       <ion-label>內用排位</ion-label>
       <div id="divSpeClass">
-        <div class="specButton" [ngClass]="chooseItem=='排位' ?'selectTable' :'cancelTable'" (click)="chooseTable('排位')">排位</div>
+        <div class="specButton" [ngClass]="chooseItem=='排位取號' ?'selectTable' :'cancelTable'" (click)="chooseTable('排位取號')">排位取號</div>
       </div>
     </div>
     <ng-container *ngIf="tableClassList">
@@ -131,7 +123,8 @@
           <ion-icon name="md-create"></ion-icon>
         </ion-label>
         <div id="divSpeClass">
-          <div class="specButton" [ngClass]="chooseItem==item.table ?'selectTable' :'cancelTable'" (click)="chooseTable(item.table)" *ngFor="let item of orderByTime(detail.tableList)">
+          <div class="specButton" [ngClass]="chooseItem==item.table ?'selectTable' :'cancelTable'" (click)="chooseTable(item.table)"
+            *ngFor="let item of orderByTime(detail.tableList)">
             <div>{{item.table}}</div>
           </div>
         </div>

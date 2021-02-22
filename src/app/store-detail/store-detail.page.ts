@@ -259,6 +259,7 @@ export class StoreDetailPage implements OnInit {
       this.afDB.list(this.userId + '/setting/fee/deliveryArea').set('fee', this.deliveryArea);
     } else { }
     this.presentToast('已保存！！！！');
+    this.goBack();
   }
 
   //==============================店舖上線================================
@@ -543,8 +544,8 @@ export class StoreDetailPage implements OnInit {
 
   async addPrintArea() {
     const alert = await this.alertController.create({
-      header: '請輸入印表機名稱',
-      inputs: [{ name: 'printName', type: 'text' }],
+      header: '添加設備',
+      inputs: [{ name: 'printName', type: 'text',placeholder:'印表機名稱' }],
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }

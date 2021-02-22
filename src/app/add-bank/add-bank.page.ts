@@ -64,6 +64,7 @@ export class AddBankPage implements OnInit {
       if (this.pageName == 'checkOut') {
 
       } else { }
+
       /* this.key = this.route.snapshot.paramMap.get('key');
        if (this.key) {
          this.pageType = 'editPage';
@@ -78,13 +79,26 @@ export class AddBankPage implements OnInit {
   selectBank() {
     this.afDB.list(this.userId + '/report/selectBank').set('selectBank', this.showAccount)
       .then(e => {
-        this.goToAddExpense();
+        this.goBack();
       });
   }
 
-  selectAccount(account) {
-    this.showAccount = account;
-    console.log(this.showAccount);
+  async selectAccount(account) {
+    console.log(account);
+    var checkOut, buttonName, buttonIcon;
+    if (account['checkOut']) { checkOut = false; buttonName = '隱藏'; buttonIcon = 'ios-eye-off'; } else { checkOut = true; buttonName = '顯示'; buttonIcon = 'ios-eye' }
+
+    const actionSheet = await this.actionSheetController.create({
+      header: '顯示/隱藏收款方式',
+      buttons: [
+        {
+          text: buttonName, icon: buttonIcon, handler: () => {
+            this.afDB.list(this.userId + '/setting/accountList/' + account['accounType'] + '/' + account['account']).set('checkOut', checkOut);
+          }
+        }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', account); } }
+      ]
+    });
+    await actionSheet.present();
   }
 
   async addAccounType() {
@@ -100,49 +114,8 @@ export class AddBankPage implements OnInit {
             var DBReport_AccounType = this.userId + '/setting/accounType/' + data.account;
             this.afDB.list(DBReport_AccounType).set("createTime", parseInt(createTime));
             this.afDB.list(DBReport_AccounType).set("accounType", data.account);
+            this.afDB.list(DBReport_AccounType).set("category", this.categoryType);
             console.log(data.account);
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-
-  async editAccounType(oldAccounType) {
-    const alert = await this.alertController.create({
-      header: '編輯交易方式',
-      inputs: [{ name: 'accounType', value: oldAccounType, type: 'text' }],
-      buttons: [
-        {
-          text: '刪除', handler: data => {
-            this.afDB.list(this.userId + '/setting/accounType/' + oldAccounType).remove();
-            this.afDB.list(this.userId + '/setting/accountList/' + oldAccounType).remove().then(v => {
-              this.presentToast('已刪除此交易方式');
-            });
-          }
-        }, {
-          text: '確定', handler: data => {
-            console.log(data.accounType, Boolean(data.accounType));
-            if (data.accounType == oldAccounType || data.accounType == '') {
-            } else {
-              var DBReport_AccounType = this.userId + '/setting/accounType/';
-              var createTime = moment().format('YYYYMMDDHHmmss');
-              this.afDB.list(DBReport_AccounType + oldAccounType).remove();
-              this.afDB.list(DBReport_AccounType + data.accounType).set("createTime", parseInt(createTime));
-              this.afDB.list(DBReport_AccounType + data.accounType).set("accounType", data.accounType);
-              //==============================================
-              //console.log('oldAccounType', oldAccounType);
-              var DBReport_AccountList = this.userId + '/setting/accountList/';
-              var item;
-              this.afDB.database.ref(DBReport_AccountList + oldAccounType).once('value', function (snapshot) {
-                item = snapshot.val(); //console.log(item);//if (item) {  } else { }
-                Object.values(item).forEach(item => { item['accounType'] = data.accounType; });
-              }).then(e => {
-                this.afDB.list(DBReport_AccountList).set(data.accounType, item).then(e => {
-                  this.afDB.list(DBReport_AccountList + oldAccounType).remove();
-                });
-              });
-            }
           }
         }
       ]
@@ -177,42 +150,11 @@ export class AddBankPage implements OnInit {
     await alert.present();
   }
 
-  async editAccount(oldAccount) {
-    var DBReport_AccountList = this.userId + '/setting/accountList/' + oldAccount['accounType'] + '/';
-    const alert = await this.alertController.create({
-      header: '編輯帳戶',
-      inputs: [{ name: 'account', value: oldAccount['account'], type: 'text' }],
-      buttons: [
-        {
-          text: '刪除', handler: data => {
-            this.afDB.list(DBReport_AccountList + oldAccount['account']).remove().then(e => {
-              this.presentToast('已刪除此帳戶');
-            });
-          }
-        }, {
-          text: '確定', handler: data => {
-            console.log(data.account, Boolean(data.account));
-            if (data.account == oldAccount) { }
-            else if (data.account == '') {
-              this.presentToast('未輸入名稱');
-            } else {
-              this.afDB.list(DBReport_AccountList + oldAccount['account']).remove();
-              this.afDB.list(DBReport_AccountList).set(
-                data.account, {
-                  "accounType": oldAccount['accounType'],
-                  "createTime": oldAccount['createTime'],
-                  "account": data.account
-                });
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
+  goToAddNewExpense() {
+    this.router.navigateByUrl('/addNewExpense');
   }
 
-
-  goToAddExpense() {
+  goBack() {
     this.navCtrl.goBack();
   }
 

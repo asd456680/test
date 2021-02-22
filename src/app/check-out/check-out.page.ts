@@ -52,7 +52,8 @@ export class CheckOutPage implements OnInit {
 
 
   //payCard = false;
-  payment = '現金';
+  payment;
+  paymenType = '現金';
   income;
   money = "定額";
   change;
@@ -86,7 +87,7 @@ export class CheckOutPage implements OnInit {
   //===============================
 
   accounType;
-
+  accountList = [];
   //adults;
   //kids;
 
@@ -97,33 +98,54 @@ export class CheckOutPage implements OnInit {
     public actionSheetController: ActionSheetController, private picker: PickerController
   ) { }
 
-  ngOnInit() {
+  ngOnInit() { console.log('ngOnInit'); }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() { console.log('ngOnDestroy'); }
+
+  ionViewWillEnter() {
+    console.log('ionViewWillEnter');
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');
       this.userId = data['email'].substring(0, addressNumber);
       this.storeId = this.userId;
       this.cartAddress = this.afDB.list(this.userId + '/cart/' + this.storeId).valueChanges();
-      this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
+      //this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
+      //this.accountList = this.afDB.list(this.userId + '/setting/accountList/收款方式', ref => ref.orderByChild('createTime')).valueChanges();
+      this.getAccount();
       this.getCart();
       this.getFee();
       //this.showAccounType();
       this.updateDatetime();
     });
-    console.log('ngOnInit');
   }
 
-  ionViewWillEnter() {
-    console.log('ionViewWillEnter');
-    this.ngOnInit();
-  }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
-  ionViewWillLeave() {
-    console.log('ionViewWillLeave');
+
+  getAccount() {
+    var that = this;
+    var accounType, account;
+    this.accountList = [];
+    this.afDB.database.ref(this.userId + '/setting/accounType').once('value', function (snapshot) {
+      accounType = snapshot.val(); //console.log('accounType', accounType);
+      that.afDB.database.ref(that.userId + '/setting/accountList/收款方式').once('value', function (snapshot) {
+        account = snapshot.val(); //console.log('收款方式', account);
+      }).then(e => {
+        Object.values(account).forEach(account => { that.accountList.push(account); });
+      });
+    }).then(e => {
+      Object.keys(accounType).forEach(accounType => {
+        this.afDB.database.ref(this.userId + '/setting/accountList/' + accounType).once('value', function (snapshot) {
+          var account = snapshot.val(); //console.log(accounType, account);
+          Object.values(account).forEach(account => {
+            if (account['categoryType'] != 'expense') { /*console.log(account['categoryType'], account);*/ that.accountList.push(account); }
+          });
+        }).then(e => { });
+      });
+    });
   }
-  ionViewDidLeave() { console.log('ionViewDidLeave'); }
-  ngOnDestroy() { console.log('ngOnDestroy'); }
 
   getFee() {
     var item;
@@ -142,22 +164,22 @@ export class CheckOutPage implements OnInit {
     var that = this;
     var cartId;
     var subtotal = 0;
-    var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
-    cart.once('value', function (snapshot) {
-      var item = snapshot.val();
-      that.cart = item;
-      that.mealStyle = item['other']['mealStyle'];
-      that.dateTime = item['date'];
-      that.custAddress = item['address'];
-      if (item['other']['table']) { that.table = item['other']['table']; } else { that.table = '選擇桌號或排位'; }
-      cartId = item['itemId'];
-      Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
-        if (itemId['price'] > 0) { subtotal += itemId['price'] * itemId['quan']; }
+    this.afDB.database.ref(this.userId + '/cart/' + this.storeId)
+      .once('value', function (snapshot) {
+        var item = snapshot.val();
+        that.cart = item;
+        that.mealStyle = item['other']['mealStyle'];
+        that.dateTime = item['date'];
+        that.custAddress = item['address'];
+        if (item['other']['table']) { that.table = item['other']['table']; } else { that.table = '選擇桌號 / 排位取號'; }
+        cartId = item['itemId'];
+        Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
+          if (itemId['price'] > 0) { subtotal += itemId['price'] * itemId['quan']; }
+        });
+      }).then(e => {
+        this.cartTotal = subtotal;
+        this.income = this.cartTotal; console.log(this.cartTotal);
       });
-    }).then(e => {
-      this.cartTotal = subtotal;
-      this.income = this.cartTotal; console.log(this.cartTotal);
-    });
   }
 
   sumUpTotal(feeName) {
@@ -210,9 +232,10 @@ export class CheckOutPage implements OnInit {
     this.change = parseInt(this.income) - this.cartTotal;
   }
 
-  changePay(payment) {
-    this.payment = payment;
-    if (payment == '現金') {
+  changePay(acc) {
+    this.payment = acc['account'];
+    this.paymenType = acc['accounType'];
+    if (this.paymenType == '現金') {
       this.change = 0;
     }
   }
@@ -238,13 +261,13 @@ export class CheckOutPage implements OnInit {
   checkMeal() {
     console.log(this.table);
     if (this.mealStyle == '內用') {
-      if (this.table && this.table != '選擇桌號或排位') {
+      if (this.table && this.table != '選擇桌號 / 排位取號') {
         this.checkPayment();
       } else {
-        this.presentToast('選擇桌號或排位');
+        this.presentToast('選擇桌號 / 排位取號');
       }
     } else {
-      if (this.table && this.table != '選擇桌號或排位') {
+      if (this.table && this.table != '選擇桌號 / 排位取號') {
         this.afDB.list(this.userId + '/cart/' + this.storeId + '/other/table').remove();
       }
       this.checkPayment();
@@ -323,24 +346,116 @@ export class CheckOutPage implements OnInit {
     await alert.present();
   }
 
+  printOrder(numberPlate, id) {
+    console.log('printOrder', id);
+    var http = require('http');
+    var qs = require('querystring');
+    var crypto = require('crypto');
+
+    var USER = "asd456680@gmail.com";//必填，飞鹅云 www.feieyun.cn后台注册的账号名
+    var UKEY = "qa5xND2j3afQJ45X";//必填，飞鹅云后台注册账号后生成的UKEY
+    var HOST = "api.feieyun.cn";     //域名
+    var PORT = "80";		         //端口
+    var PATH = "/Api/Open/";         //接口路径
+    var sn1 = '930553237';
+    var key1 = 'hnjnsx9w';
+    var remark1 = 'new';
+    var carnum1 = '';
+
+
+    if (id['address']) {
+      var custDetail = id['address']['name'] + " " + id['address']['phone'] + "<BR>";
+      var custAddress = id['address']['address']['city'] + id['address']['address']['dist'] + id['address']['address']['road'] + "<BR>";
+    } else {
+      var custDetail = " " + "<BR>";
+      var custAddress = id['other']['status'] + "<BR>";
+    }
+    var itemDetail = "";
+    Object.values(id['itemId']).forEach(item => {
+      itemDetail += " " + item['itemName'] + " x" + item['quan'] + " $" + item['price'] + "(" + item['specName'] + ")<BR>";
+    });
+    if (id['other']['serviceFee']) { var serviceFee: string = id['other']['serviceFee']; } else { var serviceFee = "0"; }
+    if (id['other']['deliveryFee']) { var deliveryFee: string = id['other']['deliveryFee']; } else { var deliveryFee = "0"; }
+
+    if (id['other']['invote'] == 'paper') {
+      var invote = "已開立紙本電子發票" + "<BR>";
+    } else {
+      var invote = "載具 /" + id['other']['electronicNumber'] + "<BR>";
+    }
+
+
+    var snlist = sn1 + '#' + key1 + '#' + remark1 + '#' + carnum1;
+    var sn = sn1;
+    var orderInfo;
+    orderInfo = "<CB>" + numberPlate + id['other']['mealStyle'] + "</CB><BR>";
+    orderInfo += "-------------------------------<BR>";
+    orderInfo += "訂單狀態：" + id['other']['status'] + "<BR>";
+    orderInfo += "出餐時間：" + id['date_'] + " " + id['time'] + "<BR>";
+    orderInfo += "客戶資訊：" + custDetail;
+    orderInfo += "收餐地址：" + custAddress;
+    orderInfo += "訂單明細：<BR>";
+    orderInfo += itemDetail;
+    orderInfo += "服務費  $" + serviceFee + "<BR>";
+    orderInfo += "外送費  $" + deliveryFee + "<BR>";
+    orderInfo += "小計    $" + id['other']['subtotal'] + "<BR>";
+    orderInfo += "________________________________<BR>";
+    orderInfo += "訂單訊息：" + id['other']['orderRemarks'] + "<BR>";
+    orderInfo += "付款方式：" + id['other']['payment'] + "<BR>";
+    orderInfo += "發票開立：" + invote;
+    orderInfo += "<QR>http://www.freeshops.co/tabs/(shopList:shopList)</QR>";//把二维码字符串用标签套上即可自动生成二维码
+    var STIME = Math.floor(new Date().getTime() / 1000);//请求时间,当前时间的秒数
+    var post_data = {
+      user: USER,//账号
+      stime: STIME,//当前时间的秒数，请求时间
+      sig: signature(STIME),//签名
+      apiname: "Open_printMsg",//不需要修改
+      sn: sn,//打印机编号
+      content: orderInfo,//打印内容
+      times: "1",//打印联数,默认为1
+      debug: 1
+    };
+    console.log(STIME, signature(STIME));
+
+    var content = qs.stringify(post_data);
+    var options = {
+      hostname: HOST,
+      port: 80,
+      path: PATH,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+      }
+    };
+    var req = http.request(options, function (res) {
+      res.setEncoding('utf-8');
+      res.on('data', function (response) { alert(response); })
+    });
+    req.on('error', function (e) { alert(e); });
+    req.write(content);
+    req.end();
+
+    function signature(STIME) {
+      return crypto.createHash('sha1').update(USER + UKEY + STIME).digest('hex');//获取签名
+    }
+  }
+
   setNumberPlate(DBorderList, key) {
-    var numberPlate: number = 0;
-    var cart = this.afDB.database.ref(DBorderList);
-    cart.once('value', function (snapshot) {
-      var order = snapshot.val(); console.log('order', order);
+    var numberPlate: number = 0; var order;
+    this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
+      order = snapshot.val(); console.log('order', order);
       if (order) {
         if (order['新訂單']) { numberPlate += Object.keys(order['新訂單']).length; }
-        if (order['製作中']) { numberPlate += Object.keys(order['製作中']).length; }
+        if (order['準備中']) { numberPlate += Object.keys(order['準備中']).length; }
         if (order['已完成']) { numberPlate += Object.keys(order['已完成']).length; }
         if (order['已取消']) { numberPlate += Object.keys(order['已取消']).length; }
       } else { numberPlate = 1; }
       //numberPlate = Object.keys(order).length;//console.log(Object.keys(order).length);
     }).then(v => {
-      var already = this.formatNumberPlate(DBorderList, key, numberPlate);//console.log(already);
+      this.formatNumberPlate(DBorderList, key, numberPlate, order);//console.log(already);
     });
   }
 
-  formatNumberPlate(DBorderList, key, numberPlate) {
+  formatNumberPlate(DBorderList, key, numberPlate, order) {
     var plate: string;
     console.log('numberPlate', numberPlate);
     if (numberPlate.toString().length == 1) {
@@ -356,7 +471,11 @@ export class CheckOutPage implements OnInit {
       else if (n1.length == 3) { plate = n1; }
       else { }
     } else { console.log('other'); }
-    this.afDB.list(DBorderList + '/新訂單/' + key + '/other').set('numberPlate', plate);
+    this.afDB.list(DBorderList + '/新訂單/' + key + '/other')
+      .set('numberPlate', plate)
+      .then(e => {
+        //this.printOrder(plate, order['新訂單'][key]);
+      });
     return true;
   }
 
@@ -367,7 +486,7 @@ export class CheckOutPage implements OnInit {
       this.tableCard = false;
       console.log('關掉card');
     } else {
-      if (!this.chooseItem) { this.chooseItem = '排位'; }
+      if (!this.chooseItem) { this.chooseItem = '排位取號'; }
       this.tableCard = true;
       this.getTable();
       console.log('打開card');

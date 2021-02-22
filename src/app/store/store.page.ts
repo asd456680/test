@@ -124,7 +124,12 @@ export class StorePage implements OnInit {
     this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'storePage');
     this.router.navigateByUrl('/addressList');
   }
- async presentToast(message) {
+  goToPrinterDetail() {
+    this.router.navigateByUrl('/printerDetail');
+  }
+
+
+  async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,

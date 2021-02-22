@@ -19,6 +19,12 @@
 	background: white;
 	margin:5px;
 }
+ion-content{
+	--background: #d7d8da;
+}
+ion-toggle{
+	zoom: 0.7;
+}
 //====================三均等====================
 
 .equalParts > ion-item{
@@ -85,11 +91,6 @@
 	background: white;
 	border-bottom: 1px solid #d7d8da;
 }
-//============================================
-ion-content{
-	--background: #f5f5f5;
-}
-
 //==================custData==================
 /*
 #custData{
@@ -357,7 +358,7 @@ ion-card > ion-toolbar{
 	--min-height:7vh;
 	background:#32CD32;//F5F5F5; //DCDCDC;	
 	color:white;
-	font-size: 20px;	
+	//font-size: 20px;	
 	font-weight: bold;
 	text-align: center;
 }

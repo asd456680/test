@@ -5,12 +5,12 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { IonicModule } from '@ionic/angular';
 
-import { UpdateAppPage } from './update-app.page';
+import { SetNetworkPage } from './set-network.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: UpdateAppPage
+    component: SetNetworkPage
   }
 ];
 
@@ -21,6 +21,6 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [UpdateAppPage]
+  declarations: [SetNetworkPage]
 })
-export class UpdateAppPageModule {}
+export class SetNetworkPageModule {}

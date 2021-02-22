@@ -84,7 +84,8 @@
       <ng-template #feeName>
         <ion-label>{{feeItem.feeName}}</ion-label>
       </ng-template>
-      <ion-input id="field" *ngIf="feeItem.feeNameCN; else feeName;" placeholder="60" (ionBlur)="checkInputField('fee')" [(ngModel)]="feeItem.fee"></ion-input>
+      <ion-input id="field" *ngIf="feeItem.feeNameCN; else feeName;" placeholder="60" (ionBlur)="checkInputField('fee')"
+        [(ngModel)]="feeItem.fee"></ion-input>
       <!-->
       <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
       </!-->
@@ -104,12 +105,13 @@
       </ion-item>
       <ion-item>
         <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
-        <ion-label>外送</ion-label>
+        <ion-label>外送<span style="margin-left:10px; color:gray;">店家自行配送</span></ion-label>
       </ion-item>
       <ion-list>
         <ion-item>
           <ion-label [ngClass]="!deliveryArea ?'fieldUnfilled' :'fieldReady'">配送範圍</ion-label>
-          <ion-input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')" [(ngModel)]="deliveryArea"></ion-input>km
+          <ion-input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')"
+            [(ngModel)]="deliveryArea"></ion-input>km
         </ion-item>
         <ion-item>
           <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
@@ -179,26 +181,30 @@
   <!--=============================列印設定================================-->
   <ng-container *ngIf="pageName=='列印設定'">
 
-    <div id="blockCorner">
-      <ion-item>
-        <ion-toggle color="success"></ion-toggle>
-        <ion-label>自動出票</ion-label>
-      </ion-item>
-    </div>
+    <ion-item class="itemGrayTitle">列印區域</ion-item>
 
-    <div id="blockCorner">
+    <div class="whiteBlock">
       <ion-item *ngFor="let print of printArea | async" detail (click)="presentPrintCard(print)">
+        <ion-icon name="ios-settings"></ion-icon>
         <ion-label>{{print.name}}</ion-label>
-        <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>--></ion-item>
+        <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>-->
+      </ion-item>
       <div padding id="addNewButton">
         <ion-button class="yellowButton" (click)="addPrintArea()">
           <ion-icon name="ios-add"></ion-icon>新增列印區域
         </ion-button>
       </div>
     </div>
+    <ion-item lines="none"> </ion-item>
+    <div class="whiteBlock">
+      <ion-item lines="none">
+        <ion-toggle color="success"></ion-toggle>
+        <ion-label>自動出票</ion-label>
+      </ion-item>
+    </div>
   </ng-container>
   <!--=============================================================-->
-  <ion-button class="yellowButton" expand="full" (click)='checkField()'>
+  <ion-button *ngIf="pageName!='列印設定'" class="yellowButton" expand="full" (click)='checkField()'>
     <ion-label>保存</ion-label>
   </ion-button>
 </ion-content>
@@ -222,7 +228,8 @@
       <ion-label>選擇此印表機列印的分類</ion-label>
     </ion-item>
     <ion-item id="fee" *ngFor="let class of objectValues(print.classList)">
-      <ion-checkbox [(ngModel)]="class.status" color="success" (ionChange)="changePrintStatus(class.className,class.status)"></ion-checkbox>
+      <ion-checkbox [(ngModel)]="class.status" color="success"
+        (ionChange)="changePrintStatus(class.className,class.status)"></ion-checkbox>
       <ion-label>{{class.className}}</ion-label>
     </ion-item>
 

@@ -1,0 +1,144 @@
+
+//----------------分隔線--------------------
+.graybg {
+	border-bottom: 2px solid #d7d8da;
+}
+.graybg1px {
+	border-bottom: 1px solid #d7d8da;
+}
+.gray_padding_05px {
+	border-bottom: 0.5px solid #d7d8da;
+	margin-left:2.5vw;
+	margin-right:2.5vw;
+	width: 95vw;
+}
+.labelRed{
+	color:#f04141;
+}
+.labelGreen {
+	color: #32CD32;
+}
+//====================三均等====================
+
+.equalParts > ion-item{
+	//--border-style: none;
+	//--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+}
+.labelStart{ 
+	width:60px;
+	text-align: right;
+	//background:yellow;
+}
+.labelMiddle{
+    width:30px;
+	text-align:center;
+	//background:skyblue;
+}
+.labelEnd{
+    width:25vw;
+    text-align:right;
+	//background:salmon;
+}
+.labelMiddle>ion-label{
+	margin-right:0px;
+}
+
+//----------------header-------------------
+#title {
+	--border-style: none;
+	--padding-start: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+	padding-top: 10px;
+}
+#title > .labelStart {
+	width: 20vw;
+	//background: yellow;
+}
+#title > .labelMiddle {
+	width: 60vw;
+	font-weight:bold;
+	text-align: center;
+	color: #32CD32;
+	//background: skyblue;
+}
+#title > .labelEnd {
+	width: 20vw;
+	//background: salmon;
+}
+#title > div > ion-button {
+    font-size: 16px;
+	color: #32CD32;
+    --color-activated:#32CD32;
+	//width: 20vw;
+}
+#title > .labelEnd > ion-button {
+	color:white;
+    --color-activated:white;
+    --background-activated:#32CD32;
+    --background:#32CD32;
+}
+#header{
+	background: white;
+	border-bottom: 1px solid #d7d8da;
+}
+//============================================
+ion-content{
+	//--background: #f5f5f5;
+}
+
+#employeeList>div{
+	width:70vw;
+}
+
+//==============================================
+
+#button{
+    display: inline-block;
+    width:45vw;
+    margin: 2.5vw;
+    text-align: center;
+    background: #32CD32;
+    border-radius: 10px;
+    color: white;
+}
+
+
+.select{
+	--border-color:#32CD32;
+	--background: #32CD32;
+	--background-activated:#32CD32;
+	--color: #FFFFFF;
+	--color-activated: #FFFFFF;
+	--width: 25vw;
+    font-weight: bold;
+}
+.cancel{
+	--border-color:#f4f5f8;
+	--background: #f4f5f8;
+	--background-activated: #f4f5f8;
+	--color: #333333;
+	--color-activated: #333333;	
+	--width: 25vw;
+    font-weight: bold;
+}
+
+#money{
+	width:90vw;
+	margin-left:10vw;
+}
+#money>ion-item{
+	--min-height:1px;
+}
+
+#money>ion-item >ion-input{
+	--padding-top: 5px;
+	--padding-bottom: 5px;
+}
+
+#field{
+	text-align: right;
+}

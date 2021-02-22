@@ -28,9 +28,9 @@ export class OrderListPage implements OnInit {
 
   orderBy(prop) {
     var item = Object.values(prop).sort(function (one, two) {
-      if (one['time'] == two['time']) {
+      /*if (one['time'] == two['time']) {
         return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
-      }
+      }*/
       return one['time'] > two['time'] ? 1 : -1;
     });
     return item;
@@ -155,8 +155,8 @@ export class OrderListPage implements OnInit {
   async changeStatusTo(id, newStatus) {
     var message = '';
     if (newStatus == '已取消') { var headerMsg = '取消訂單？'; }
-    else if (newStatus == '製作中') {
-      var headerMsg = '開始製作？';
+    else if (newStatus == '準備中') {
+      var headerMsg = '開始準備？';
       message = '你已詳細閱讀 使用條款，客戶可能棄單的風險';
     }
     else if (newStatus == '已完成') { var headerMsg = '全部完成？'; }
@@ -223,7 +223,7 @@ export class OrderListPage implements OnInit {
   checkPageStatus(id) {
     if (this.status == '新訂單') {
       this.openItemDetail(id);
-    } else if (this.status == '製作中') {
+    } else if (this.status == '準備中') {
     } else if (this.status == '已完成') {
       this.goToDetail(id);
     } else if (this.status == '已取消') {
@@ -244,7 +244,7 @@ export class OrderListPage implements OnInit {
         this.tableCard = false;
         console.log('關掉card');
       } else {
-        if (!this.chooseItem) { this.chooseItem = '排位'; }
+        if (!this.chooseItem) { this.chooseItem = '排位取號'; }
         this.table = id;
         this.tableCard = true;
         this.getTable();
@@ -371,7 +371,7 @@ export class OrderListPage implements OnInit {
             console.log(id, nowStatus);
             var format = this.dateFormat(id['date']);
             var DBorderDay = this.userId + '/orderList/' + format['year'] + '/' + format['mon'] + '/' + format['day'];
-            if (id['other']['mealStyle'] == '外送' && nowStatus == '製作中') {
+            if (id['other']['mealStyle'] == '外送' && nowStatus == '準備中') {
               this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', 'transit');
             } else {
               this.afDB.list(DBorderDay + '/' + id['key'] + '/other').set('status', '已完成');
@@ -404,6 +404,11 @@ export class OrderListPage implements OnInit {
     var format = this.dateFormat(id.other.date);
     this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
   }
+  goToScheduleOrder() {
+    console.log('scheduleOrder');
+    this.router.navigateByUrl('/scheduleOrder');
+  }
+
   async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',

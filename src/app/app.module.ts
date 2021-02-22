@@ -3,7 +3,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
-import { HttpModule } from '@angular/http';
 import { FormsModule } from '@angular/forms';
 import { IonicStorageModule } from '@ionic/storage';
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
@@ -21,6 +20,10 @@ import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
+
+import { BLE } from '@ionic-native/ble/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
 
 
 
@@ -41,7 +44,6 @@ const firebaseConfig = {
     BrowserModule,
     IonicModule.forRoot(),
     AppRoutingModule,
-    HttpModule,
     AngularFireAuthModule,
     AngularFireDatabaseModule,
     AngularFireStorageModule,
@@ -51,10 +53,13 @@ const firebaseConfig = {
     NgxQRCodeModule
   ],
   providers: [
+    HTTP,
     StatusBar,
     SplashScreen,
     NativeStorage,
     ImagePicker, Crop, File,
+    LocalNotifications,
+    BLE,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

@@ -6,7 +6,8 @@ const routes: Routes = [
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'store', loadChildren: './store/store.module#StorePageModule' },
   { path: 'menu', loadChildren: './menu/menu.module#MenuPageModule' },
-  { path: 'addNewClass', loadChildren: './add-new-class/add-new-class.module#AddNewClassPageModule' },
+  { path: 'setNetwork/:className/:itemName', loadChildren: './set-network/set-network.module#SetNetworkPageModule' },
+  { path: 'setNetwork/:className', loadChildren: './set-network/set-network.module#SetNetworkPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
@@ -24,7 +25,11 @@ const routes: Routes = [
   { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
   { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' },
   { path: 'register/:userKey', loadChildren: './register/register.module#RegisterPageModule' },
-  { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' }
+  { path: 'printerDetail', loadChildren: './printer-detail/printer-detail.module#PrinterDetailPageModule' },
+  { path: 'workShift', loadChildren: './work-shift/work-shift.module#WorkShiftPageModule' },
+  { path: 'workShift/:date/:key', loadChildren: './work-shift/work-shift.module#WorkShiftPageModule' },
+  { path: 'scheduleOrder', loadChildren: './schedule-order/schedule-order.module#ScheduleOrderPageModule' },
+  { path: 'editSpec/:oldSpeClass', loadChildren: './edit-spec/edit-spec.module#EditSpecPageModule' }
 
 ];
 @NgModule({

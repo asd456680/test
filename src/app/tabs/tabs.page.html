@@ -3,12 +3,11 @@
 
 
 <ion-tabs #tabs>
-  <ion-tab label="菜單" icon="ios-book" href="/tabs/(menu:menu)" #menu (ionSelect)="selectTabPage(menu,tabs)">
-
-    <ion-router-outlet name="menu"></ion-router-outlet>
-  </ion-tab>
   <ion-tab label="訂單" icon="ios-paper" href="/tabs/(orderList:orderList)" #orderList (ionSelect)="selectTabPage(orderList,tabs)">
     <ion-router-outlet name="orderList"></ion-router-outlet>
+  </ion-tab>
+  <ion-tab label="菜單" icon="ios-book" href="/tabs/(menu:menu)" #menu (ionSelect)="selectTabPage(menu,tabs)">
+    <ion-router-outlet name="menu"></ion-router-outlet>
   </ion-tab>
   <ion-tab label="財報" icon="md-pie" href="/tabs/(report:report)" #report (ionSelect)="selectTabPage(report,tabs)">
     <ion-router-outlet name="report"></ion-router-outlet>

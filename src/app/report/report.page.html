@@ -14,6 +14,7 @@
         <div class="labelEnd">
           <ion-label>
             <ion-icon name="ios-add" (tap)="goToAddNewExpense()"></ion-icon>
+            <ion-icon name="ios-alarm" (tap)="goToWorkShift()"></ion-icon>
             <ion-icon name="ios-stats" (tap)="goToAnalysis()"></ion-icon>
             <!--<ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon>-->
           </ion-label>
@@ -49,9 +50,18 @@
       <div *ngIf="showRecord">
         <ion-item *ngFor="let id of objectValues(showRecord)" (tap)="goToEditExpense(id)">
           </!-->
+          <div *ngFor="let id of showWorkShift | async">
+            <ion-item button (click)="goToEditWorkShift(id)">
+              <ion-label><span style="color:red;">交班</span> {{id.employee}} {{id.lastShift}} - {{id.nowShift}}</ion-label>
+              <ion-note slot="end" color="dark">
+                <span *ngIf="id.shortage>0">+</span>{{id.shortage}}
+              </ion-note>
+            </ion-item>
+          </div>
+
           <div *ngFor="let id of showRecord | async">
             <ion-item button (click)="goToEditExpense(id)">
-              <ion-label>{{id.category}}
+              <ion-label>{{id.employee}} {{id.category}}
                 <div id="remark">{{id.remark}}</div>
               </ion-label>
               <ion-note slot="end" color="dark">
@@ -61,7 +71,10 @@
                 </!-->
                 <div *ngIf="id.categoryType=='income'">+ {{id.amount}}</div>
                 <div *ngIf="id.categoryType=='expense'">- {{id.amount}}</div>
-                <div *ngIf="id.categoryType=='transfer'">代付 {{id.amount}}</div>
+                <div *ngIf="id.categoryType=='transfer'">
+                  <span *ngIf="id.category=='取出零用金'">-</span>
+                  <span *ngIf="id.category=='存入零用金'">+</span> {{id.amount}}
+                </div>
                 <div id="account">{{id.account}}</div>
               </ion-note>
             </ion-item>

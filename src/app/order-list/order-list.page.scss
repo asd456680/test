@@ -2,7 +2,7 @@
 
 //----------------分隔線--------------------
 .graybg {
-	border-bottom: 2px solid #d7d8da;
+	border-bottom: 3px solid #d7d8da;
 }
 .graybg1px {
 	border-bottom: 1px solid #d7d8da;
@@ -11,13 +11,23 @@
 	border-bottom: 0.5px solid #d7d8da;
 	margin-left:2.5vw;
 	margin-right:2.5vw;
-	width: 95vw;
+	width: 91vw;
 }
 .greenIcon{
 	color:#32CD32;
 }
 .dangerData{
    color: #f04141;  
+}
+
+.blockCorner{
+	border: 1px solid white;
+	border-radius: 10px;
+	background: white;
+	margin:5px;
+}
+ion-content{
+	--background: #d7d8da;
 }
 //=============================================
 .select{
@@ -63,8 +73,9 @@
 	text-align: center;
     //background:skyblue;
 }
-#title > .labelEnd>ion-button{
+#title > div > ion-button{
 	--background:white;
+	--background-activated:white;
 	color: black;
 }
 #header{
@@ -114,11 +125,16 @@
 }
 
 //================================================
-ion-item-divider{
-	font-size: 12px;	
-	--background: #d7d8da;
+#dateBar{
+	font-size: 14px;	
+	background: white;
+	color:black;
+	padding-right: 10px;
+	--padding-start:10px;
+	--inner-padding-end:0px;
+	--min-height:30px;
+	--border-style: none;
 }
-
 //=======================mealBar=========================
 #mealBar{
 	--padding-start:0px;
@@ -138,15 +154,27 @@ ion-item-divider{
 	font-size: 14px;
 	padding-left:2vw;
 	width: 30vw;
+	height: 100%;
 }
 #mealBar>.labelMiddle>ion-label{
-	margin:0px;
+	//margin:0px;
 }
 #mealBar>.labelStart>div{
 	font-size: 12px;
 	color:gray;
 	//width:40vw;
 }
+
+.actionButton{
+	font-size: 14px;
+	vertical-align: bottom;
+}
+
+#phone{
+	padding-top:5px;
+}
+
+
 /*
 #mealBar>.labelMiddle>ion-label >ion-icon{
 	font-size: 20px;
@@ -299,7 +327,7 @@ ion-card > ion-toolbar{
 	--min-height:7vh;
 	background:#32CD32;//F5F5F5; //DCDCDC;	
 	color:white;
-	font-size: 20px;	
+	//font-size: 20px;	
 	font-weight: bold;
 	text-align: center;
 }
@@ -365,7 +393,7 @@ ion-card > ion-toolbar{
 #remind{
 	--padding-start:0px;
 	--inner-padding-end:0px;
-	background: white;
+	background: #d7d8da;
 }
 #remind >ion-label{
 	color:gray;

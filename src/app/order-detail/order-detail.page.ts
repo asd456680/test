@@ -60,7 +60,7 @@ export class OrderDetailPage implements OnInit {
   income;
   change;
   //openInvote: Boolean = true;
-
+  today = moment().format('YYYY/MM/DD');
 
   ngOnInit() {
     this.afAuth.authState.subscribe((data) => {
@@ -94,7 +94,20 @@ export class OrderDetailPage implements OnInit {
               this.income = item['other']['subtotal'];
               this.invote = item['other']['invote'];
               if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-            } else { }
+            } else {
+              var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/新訂單/' + this.key;
+              this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
+                item = snapshot.val(); console.log(item);
+              }).then(e => {
+                if (item) {
+                  this.orderItem = item; console.log(this.orderItem);
+                  this.total = item['other']['subtotal'];
+                  this.income = item['other']['subtotal'];
+                  this.invote = item['other']['invote'];
+                  if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
+                } else { }
+              });
+            }
           });
         }
       });
@@ -206,7 +219,7 @@ export class OrderDetailPage implements OnInit {
     console.log('checkPayment');
   }
 
- async presentToast(message) {
+  async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,

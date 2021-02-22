@@ -1,0 +1,164 @@
+
+//====================單獨=====================
+.graybg {
+	border: 2px solid #d7d8da;
+}
+//  <div class="graybg"></div>
+.graybg1px {
+	border: 0.5px solid #d7d8da;
+}
+//  <div class="graybg1px"></div>
+//====================三均等====================
+.equalParts > ion-item{
+	--border-style: none;
+	--min-height: 1px;
+}
+.equalParts > ion-item > div{
+    display: inline-block;
+    margin: 0px;     
+}
+.labelStart{   
+    width:25vw;
+	margin-right:1vw; 
+	//background:yellow;
+}
+.labelMiddle{ 
+    width:50vw;
+	text-align:center;
+	//background:skyblue;
+}
+.labelEnd{ 
+    width:25vw;
+    text-align:right;
+	//margin-right:1vw; 
+	//padding-right:1vw; 
+	//background:salmon;
+}
+//=============================================
+#addNew{
+	//background: white;
+	border: 1px solid black;
+	border-radius: 100%;
+	height:60px;
+	width: 60px;
+    margin-left: 10px;
+}
+#addNew >ion-icon{
+	font-size: 35px;
+    margin-top: 5px;
+}
+#addNew >div{
+    margin-top: -10px;
+	font-size: 12px;
+}
+//----------------header-------------------
+#title{
+	--padding-start:0px;
+	--inner-padding-end:0px;
+    --border-style: none;
+    padding-top:14px;
+}
+#title > .labelMiddle{
+	width:50vw;
+}
+#title > .labelEnd{
+    width:50vw;
+}
+#title > div > ion-label{
+	margin-right: 0px;
+	margin-bottom: 0px;	
+}
+#title > .labelStart >ion-label >ion-icon{	
+	font-size: 40px;	
+}
+#dateIcon{
+  	font-size: 25px;	
+	width:10vw; 
+}
+#title > .labelEnd > ion-label > ion-icon{
+	font-size: 30px;
+	width:12vw;
+}
+#titleDate{
+	display: inline-block;
+	font-weight:bold; 
+	font-size: 20px;
+	vertical-align:top;
+}
+
+#header{
+	background: #32CD32;
+}
+#weeks{
+	text-align: center;	
+	//background: #32CD32;
+	font-size:8px;
+}
+#week{	
+	display: inline-block;
+	width:14vw;
+}
+//-------------------calendar---------------------
+
+#calendar{
+	//overflow: hidden;
+	height:72vw;
+	//height:40vh;
+	text-align: center;
+	//border-bottom: 3px solid #d7d8da;
+}
+.days{
+	display: inline-block;
+	text-align: center;
+	padding:3vw;
+	width: 12vw;
+	height:12vw;
+	margin-left:1vw;
+	margin-right:1vw;
+}
+.today{
+	background: #32CD32;
+	border-radius: 100%;
+}
+.lastNextMon{
+	color:#d7d8da;
+}
+.thisDayNoData{
+	color: gray;
+}
+.thisDayHasData{
+	color: black;
+	font-weight: bold;	
+}
+
+//-------------------detail---------------------
+#statement{
+	--min-height:1px;
+	padding-top:1vw;
+	padding-bottom:1vw;
+	font-size:10px;
+	color: #555555;
+	background: #F5F5F5;
+}
+#statement>ion-label{
+	margin:0px;
+}
+#remark{
+	//display: inline-block;
+	font-size:14px;
+	color: #555555;
+}
+#account{
+	text-align: right;	
+	font-size:14px;
+	color: #555555;
+}
+#orderItem>ion-label{
+	color: #444444;
+}
+#orderItem>ion-note{
+	--color:#444444;
+}
+ion-note >div{
+text-align: right;
+}

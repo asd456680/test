@@ -69,15 +69,11 @@
     --border-style: none;
     padding-top:14px;
 }
-#title > .labelStart{
-	width:25vw;
-	text-align: center;
-}
 #title > .labelMiddle{
 	width:50vw;
 }
 #title > .labelEnd{
-    width:25vw;
+    width:50vw;
 }
 #title > div > ion-label{
 	margin-right: 0px;
@@ -173,4 +169,7 @@
 }
 #orderItem>ion-note{
 	--color:#444444;
+}
+ion-note >div{
+text-align: right;
 }
