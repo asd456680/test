@@ -130,6 +130,17 @@
 
     <ion-list>
       <ion-item-divider>線上接單二維碼</ion-item-divider>
+      <ion-item lines="none">
+        <ion-label>分享店舖</ion-label>
+      </ion-item>
+      <div id="QRBox">
+        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
+      </div>
+      <div id="shopUrl">
+        <ion-item>
+          <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
+        </ion-item>
+      </div>
     </ion-list>
   </ng-container>
 

@@ -25,6 +25,10 @@ ion-content{
 ion-toggle{
 	zoom: 0.7;
 }
+ion-item{
+	//height:6vh;
+}
+
 //====================三均等====================
 
 .equalParts > ion-item{
@@ -113,6 +117,8 @@ ion-toggle{
 	--padding-start:0px;	
 	--border-style:none;
 	width: 80vw;	
+	height: 6vh;
+
 }
 #custAddress{
 	--min-height:1px;
@@ -143,7 +149,7 @@ ion-toggle{
 	margin-right:2vw; 
 	display: inline-block;	
 	//padding-top:2vw;
-	font-size: 30px;
+	font-size: 40px;
 	//width: inherit;
 	color:black;
 }

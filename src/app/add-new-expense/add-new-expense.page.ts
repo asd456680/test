@@ -105,7 +105,7 @@ export class AddNewExpensePage implements OnInit {
   ionViewWillEnter() {
     this.categoryType = 'expense';
   }
-  
+
   changeType(type) {
     this.categoryType = type;
     /* 
@@ -201,7 +201,7 @@ export class AddNewExpensePage implements OnInit {
 
   async addCategory() {
     const alert = await this.alertController.create({
-      header: '新增類別', subHeader: '兩個字以內',
+      header: '新增類別', //subHeader: '兩個字以內',
       inputs: [{ name: 'category', type: 'text', placeholder: '薪資、其他' },],
       buttons: [
         {
@@ -212,16 +212,15 @@ export class AddNewExpensePage implements OnInit {
               var DBcategory = this.userId + '/report/category/' + this.categoryType;
               this.afDB.list(DBcategory).set(data.category, data.category);
             } else {
-              var cateLength = (data.category).length;
-              if (cateLength <= 2 && cateLength != 0) {
-                var DBcategory = this.userId + '/report/category/' + this.categoryType;
-                this.afDB.list(DBcategory).set(data.category, data.category);
-              } else {
-                this.presentToast('兩個字以內');
-                this.afDB.list(DBcategory).set('', false);
-              }
+              /* var cateLength = (data.category).length;
+              if (cateLength <= 2 && cateLength != 0) {*/
+              var DBcategory = this.userId + '/report/category/' + this.categoryType;
+              this.afDB.list(DBcategory).set(data.category, data.category);
+              /*  } else {
+                  this.presentToast('兩個字以內');
+                  this.afDB.list(DBcategory).set('', false);
+                } console.log(cateLength, data.category);*/
             }
-            console.log(cateLength, data.category);
           }
         }
       ]
@@ -233,22 +232,22 @@ export class AddNewExpensePage implements OnInit {
   async editCategory(category) {
     var DBcategory = this.userId + '/report/category/' + this.categoryType;
     const alert = await this.alertController.create({
-      header: '編輯類別', subHeader: '兩個字以內',
+      header: '編輯類別', //subHeader: '兩個字以內',
       inputs: [
         { name: 'category', type: 'text', value: category },
       ],
       buttons: [
         {
           text: '確定', handler: data => {
-            var cateLength = (data.category).length;
-            if (cateLength <= 2 && cateLength != 0) {
-              this.afDB.list(DBcategory + '/' + category).remove();
-              this.afDB.list(DBcategory).set(data.category, data.category);
-            } else {
-              this.presentToast('兩個字以內');
-              this.afDB.list(DBcategory).set('', false);
-            }
-            console.log(cateLength, category, data.category);
+            /* var cateLength = (data.category).length;
+             if (cateLength <= 2 && cateLength != 0) {*/
+            this.afDB.list(DBcategory + '/' + category).remove();
+            this.afDB.list(DBcategory).set(data.category, data.category);
+            /* } else {
+               this.presentToast('兩個字以內');
+               this.afDB.list(DBcategory).set('', false);
+             }
+             console.log(cateLength, category, data.category);*/
           }
         }, {
           text: '刪除', handler: () => {
@@ -279,7 +278,11 @@ export class AddNewExpensePage implements OnInit {
               var hasAccountName;
               this.afDB.database.ref(DBReport_AccountList).once('value', function (snapshot) {
                 var item = snapshot.val(); console.log('checkAccountName', item);
-                hasAccountName = Object.values(item).some(acc => { return acc['account'] == data.account; });
+                if (item) {
+                  hasAccountName = Object.values(item).some(acc => { return acc['account'] == data.account; });
+                } else {
+                  hasAccountName = false;
+                }
               }).then(e => {
                 if (hasAccountName) {
                   this.afDB.list(DBReport_AccountList + '/' + data.account).set('categoryType', 'share');
@@ -375,19 +378,22 @@ export class AddNewExpensePage implements OnInit {
     if (!this.showAmount) {
       this.presentToast('輸入金額');
     } else {
-      if (!this.showAccount) {
-        this.presentToast('選擇帳戶');
-      } else {
-        if (this.categoryType == 'transfer' && !this.showEmployee) {
-          this.presentToast('選擇人員');
+      if (this.categoryType) {
+        if (!this.showAccount) {
+          this.presentToast('選擇帳戶');
         } else {
-          if (this.pageType == 'addPage') {
-            this.saveRecord();
+          if (this.categoryType == 'transfer' && !this.showEmployee) {
+            this.presentToast('選擇人員');
           } else {
-            this.editRecoed();
+            if (this.pageType == 'addPage') {
+              this.saveRecord();
+            } else {
+              this.editRecoed();
+            }
           }
         }
-
+      } else {
+        this.presentToast('選擇類別');
       }
     }
   }

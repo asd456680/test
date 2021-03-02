@@ -65,6 +65,112 @@ export class RegisterPage implements OnInit {
           this.afDB.list(storeId).set('storeId', storeId);
           this.afDB.list(storeId + '/shopInfo').set('shopName', this.shopName);
           var currentTime = moment().format('YYYYMMDDmmss');
+
+          var accounType = {
+            現金: {
+              accounType: '現金',
+              createTime: currentTime,
+              showAccounTypeName: '現金'
+            },
+            刷卡: {
+              accounType: '刷卡',
+              createTime: currentTime,
+              showAccounTypeName: '刷卡'
+            },
+            線上: {
+              accounType: '線上',
+              createTime: currentTime,
+              showAccounTypeName: '線上'
+            }
+          };
+          var accountList = {
+            刷卡: {
+              linePay: {
+                accounType: '刷卡',
+                account: 'linePay',
+                categoryType: 'share',
+                createTime: currentTime
+              },
+              悠遊付: {
+                accounType: '刷卡',
+                account: '悠遊付',
+                categoryType: 'income',
+                createTime: currentTime
+              },
+              街口: {
+                accounType: '刷卡',
+                account: '街口',
+                categoryType: 'expense',
+                createTime: currentTime
+              }
+            },
+            員工代付: {
+              員工汪: {
+                accounType: '員工代付',
+                account: '員工汪',
+                categoryType: 'expense',
+                createTime: currentTime
+              },
+              員工邱: {
+                accounType: '員工代付',
+                account: '員工邱',
+                categoryType: 'expense',
+                createTime: currentTime
+              },
+              員工馬: {
+                accounType: '員工代付',
+                account: '員工馬',
+                categoryType: 'expense',
+                createTime: currentTime
+              }
+            },
+            支付方式: {
+              未付帳款: {
+                accounType: '支付方式',
+                account: '未付帳款',
+                categoryType: 'expense',
+                createTime: currentTime
+              }
+            },
+            收款方式: {
+              未收帳款: {
+                accounType: '收款方式',
+                account: '未收帳款',
+                categoryType: 'income',
+                createTime: currentTime,
+                checkOut: true
+              }
+            },
+            現金: {
+              收銀台A: {
+                accounType: '現金',
+                account: '收銀台A',
+                categoryType: 'share',
+                createTime: currentTime,
+                checkOut: true
+              }
+            },
+            線上: {
+              中信: {
+                accounType: '線上',
+                account: '中信',
+                categoryType: 'income',
+                createTime: currentTime
+              },
+              台新: {
+                accounType: '線上',
+                account: '台新',
+                categoryType: 'share',
+                createTime: currentTime
+              },
+              國泰: {
+                accounType: '線上',
+                account: '國泰',
+                categoryType: 'expense',
+                createTime: currentTime
+              }
+            }
+          };
           var fee = {
             'deliveryArea': { 'fee': 0 },
             deliveryFee: {
@@ -86,7 +192,22 @@ export class RegisterPage implements OnInit {
               feeName: 'freeShipping',
             }
           };
-          this.afDB.list(storeId + '/setting').set('fee', fee).then(e => {
+          this.afDB.list(storeId + '/report').set('category', {
+            expense: {
+              水電費: '水電費',
+              薪資: '薪資'
+            }, income: {
+              其他: '其他'
+            }, transfer: {
+              取出零用金: '取出零用金',
+              存入零用金: '存入零用金'
+            }
+          });
+          this.afDB.list(storeId).set('setting', {
+            accounType: accounType,
+            accountList: accountList,
+            fee: fee
+          }).then(e => {
             this.router.navigateByUrl('/storeDetail/shopInfo)');
           });
         }).catch(function (error) {

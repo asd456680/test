@@ -123,7 +123,7 @@ export class AddressListPage implements OnInit {
 
   editCust(cust) {
     console.log(cust);
-    if (cust) {
+    if (cust && cust != 'orderOnTheSpot') {
       this.cust = cust;
       this.key = cust['key'];
       this.phone = cust['phone'];
@@ -133,6 +133,15 @@ export class AddressListPage implements OnInit {
         this.dist = cust['address']['dist'];
         this.road = cust['address']['road'];
       }
+    } else if (cust && cust == 'orderOnTheSpot') {
+      this.cust = 'orderOnTheSpot';
+      this.name = '現場顧客';
+      this.phone = '';
+      this.city = '';
+      this.dist = '';
+      this.road = '';
+      this.key = false;
+      this.saveAddress();
     } else {
       this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove();
       this.cust = false;
@@ -217,10 +226,17 @@ export class AddressListPage implements OnInit {
         this.afDB.list(this.userId + '/cart/' + this.storeId).set('address', this.cust).then(e => {
           this.goBack();
         });
-      } else {//page add 無
-        this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove().then(e => {
-          this.goBack();
-        });
+      } else {
+        if (this.cust == 'orderOnTheSpot') {//現場顧客 orderOnTheSpot
+          this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').set('name', this.name).then(e => {
+            this.goBack();
+          });
+        } else {//page add 無 
+          this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').remove().then(e => {
+            this.goBack();
+          });
+        }
+
       }
     }
   }

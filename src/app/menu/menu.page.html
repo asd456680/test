@@ -18,6 +18,13 @@
             <div>外送</div>
           </ion-button>
         </div>
+        <div id="personIcon">
+          <ion-item detail lines="none" (click)="goToAddressList()">
+            <ion-icon name="ios-pin"></ion-icon>
+            <div style="font-size: 12px;">訂餐資訊</div>
+          </ion-item>
+        </div>
+
         <!--  
         <div id="mealStyleBar">
           <div [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('自取')">
@@ -45,7 +52,6 @@
   <a target="_blank" href="https://www.facebook.com/dailyfarmersnccu">
     <div id="ad"><img src="assets/images/S__30072840.jpg" alt=""></div>
   </a>
-  </!-->
   <div id="mealStyleOption">
     <div class="equalParts">
       <ion-item id="mealDetailBar" detail (click)="goToAddressList()">
@@ -85,7 +91,11 @@
           </ng-container>
         </ng-container>
       </ion-item>
-    </div>
+    </div>    
+    <div class="graybg"></div>
+  </div> 
+ </!-->
+  <div id="mealStyleOption">
     <div class="graybg"></div>
   </div>
   <div id="menu">
@@ -105,10 +115,13 @@
       <ng-container *ngFor="let item of menuList | async">
         <ion-item *ngIf="!item.stopSelling; else stopSelling;" class="listItem" button detail="false">
           <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
-            <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
-            <ng-template #showDefaultPhoto>
-              <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
-            </ng-template>
+            <div id="imgIcon">
+              <ion-icon name="md-create"></ion-icon>
+              <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+              <ng-template #showDefaultPhoto>
+                <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+              </ng-template>
+            </div>
           </ion-thumbnail>
           <div id="itemDetail" (click)="presentAddToCart(item.name)">
             <div id="itemName">{{item.name}}</div>
@@ -178,22 +191,24 @@
   </div>
   <div id="cardContent">
     <div class='classList'>
-      <ion-label>規格
+      <ion-label>價格
         <span class="redColor">必選</span>
       </ion-label>
       <div id="divSpeClass" *ngIf="itemSpecNameList">
         <ng-container *ngFor="let itemSpec of orderByTime(itemSpecNameList['規格'])">
-          <ng-container *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec0; else sellingSpec0;"></ng-container>
+          <ng-container
+            *ngIf="itemSpec['stopSelling']; then stopSellingSpec0; else sellingSpec0;">
+          </ng-container>
           <ng-template #sellingSpec0>
             <div class="specButton" [ngClass]="bag['規格']==itemSpec ?'select' :'cancel'" (click)="addToBag(itemSpec)">
-              <div style="font-size:18px;">{{specifyList[itemSpec.specName]['specName']}}</div>
-              <div>${{specifyList[itemSpec.specName]['price']}}</div>
+              <div style="font-size:18px;">{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
             </div>
           </ng-template>
           <ng-template #stopSellingSpec0>
             <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
-              <div style="font-size:18px;">{{specifyList[itemSpec.specName]['specName']}}</div>
-              <div>${{specifyList[itemSpec.specName]['price']}}</div>
+              <div style="font-size:18px;">{{itemSpec.specName}}</div>
+              <div>${{itemSpec.price}}</div>
             </div>
           </ng-template>
         </ng-container>
@@ -206,7 +221,9 @@
         </ion-label>
         <div id="divSpeClass" *ngIf="itemSpecNameList[speClass.className]">
           <ng-container *ngFor="let itemSpec of orderByTime(itemSpecNameList[speClass.className])">
-            <ng-container *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec1; else sellingSpec1;"></ng-container>
+            <ng-container
+              *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec1; else sellingSpec1;">
+            </ng-container>
             <ng-template #sellingSpec1>
               <div class="specButton" [ngClass]="bag[speClass.className]==itemSpec ?'select' :'cancel'"
                 (click)="addToBag(itemSpec)">

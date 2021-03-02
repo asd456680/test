@@ -79,10 +79,17 @@
                     </div>
                   </div>
                   <div class="labelMiddle" *ngIf="orderItem.address; else noCust;" (click)="checkPageStatus(orderItem)">
-                    <div id="phone">
-                      <a href="tel:{{orderItem.address.phone}}">{{orderItem.address.phone}}</a>
-                    </div>
-                    <div>{{orderItem.address.name}}</div>
+                    <ng-container *ngIf="orderItem.address.phone; else orderOnTheSpot">
+                      <div id="phone">
+                        <a href="tel:{{orderItem.address.phone}}">{{orderItem.address.phone}}</a>
+                      </div>
+                      <div>{{orderItem.address.name}}</div>
+                    </ng-container>
+                    <ng-template #orderOnTheSpot>
+                      <div>
+                        <ion-label>現場顧客</ion-label>
+                      </div>
+                    </ng-template>
                   </div>
                   <ng-template #noCust>
                     <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
@@ -114,7 +121,8 @@
                     </ng-template>
                   </ion-note>
                   <ion-note slot="end" *ngIf="status=='準備中'">
-                    <ion-button size="default" (click)="changeStatusTo(orderItem,'已完成')" class="cancel">全部完成</ion-button>
+                    <ion-button size="default" (click)="changeStatusTo(orderItem,'已完成')" class="cancel">全部完成
+                    </ion-button>
                   </ion-note>
                 </ion-item>
                 <!--===========================新訂單===============================-->
@@ -143,13 +151,19 @@
                           </div>
                           <ng-template #noAddress>
                             <div class="labelMiddle dangerData" *ngIf="orderItem.other.mealStyle=='外送'">
-                              請事先確認外送地址！！！
+                              請事先確認外送地址
                             </div>
-                            <div class="labelMiddle dangerData" *ngIf="orderItem.other.mealStyle!='外送'">無客戶資料</div>
+                            <div class="labelMiddle" *ngIf="orderItem.other.mealStyle!='外送'">無地址</div>
                           </ng-template>
                         </ng-template>
+
                         <ion-note slot="end">
-                          <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+                          <ng-container *ngIf="orderItem.address.address;">
+                            <a
+                              href="https://www.google.com.tw/maps/place/{{orderItem.address.address.city}}{{orderItem.address.address.dist}}{{orderItem.address.address.road}}">
+                              <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+                            </a>
+                          </ng-container>
                         </ion-note>
                       </ion-item>
                     </div>

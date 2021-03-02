@@ -365,7 +365,12 @@ export class MenuPage implements OnInit {
         } else {
           cartSpec += '_' + this.bag[bagItem].specName;
         }
-        cartPrice += parseInt(this.specifyList[this.bag[bagItem].specName].price);
+        if (this.bag[bagItem]['speClass'] == '規格') {
+          cartPrice += parseInt(this.bag[bagItem].price);
+        } else {
+          cartPrice += parseInt(this.specifyList[this.bag[bagItem].specName].price);
+
+        }
       });//console.log(cartSpec);
       var name_spec = this.itemName + '_' + cartSpec;
       var cartQuan = 0;

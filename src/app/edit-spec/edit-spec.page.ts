@@ -111,12 +111,8 @@ export class EditSpecPage implements OnInit {
 
   validaSpeClass() {
     if (this.bag) {
-      if (this.specType) {
-        var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify';
-      } else {
-        var itemDBAddress = '';
-        this.presentToast('必選、選填');
-      }
+      if (this.required) { this.specType = '必選'; } else { this.specType = '選填'; }
+      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify';
     } else {
       var itemDBAddress = '';
       this.presentToast('選擇規格 新增至分類下');
@@ -201,7 +197,7 @@ export class EditSpecPage implements OnInit {
     });
     await alert.present();
   }
-  
+
   deleteSpec(oldSpec) {
     this.afDB.list(this.userId + '/specifyList/' + oldSpec['specName']).remove();
     delete this.specifyList[oldSpec['specName']];
@@ -229,15 +225,15 @@ export class EditSpecPage implements OnInit {
 
 
   //=================================================================
-
-  selectSpecType(specType) {
-    console.log(specType, this.required, this.optional);
-    if (specType == 'required') {
-      if (this.required) { this.optional = false; this.specType = '必選'; }
-    } else {
-      if (this.optional) { this.required = false; this.specType = '選填'; }
-    }
-  }
+    selectSpecType(specType) {}
+  /*
+      console.log(specType, this.required, this.optional);
+      if (specType == 'required') {
+        if (this.required) { this.optional = false; this.specType = '必選'; }
+      } else {
+        if (this.optional) { this.required = false; this.specType = '選填'; }
+      }
+    }*/
 
   addToClass(itemSpec) {
     if (this.bag[itemSpec.specName]) {

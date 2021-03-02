@@ -148,51 +148,95 @@ export class AddNewSpecPage implements OnInit {
 
   //======================================================================================
   async addSpec(itemSpeClass) {
-    const alert = await this.alertController.create({
-      header: '新增細項',
-      inputs: [
-        { name: 'specName', type: 'text', placeholder: '大杯' },
-        { name: 'price', type: 'tel', placeholder: '價格' },
-      ],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
-        }, {
-          text: '確定', handler: data => {
-            var itemDBAddress = this.userId + '/specifyList'; //this.validaSpecName(data, false);
-            if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
-            var createTime = moment().format('YYYYMMDDHHmmss');
-
-            var newSpec = {
-              specName: data.specName,
-              price: parseInt(data.price),
-              createTime: parseInt(createTime)
-            };
-            this.afDB.list(itemDBAddress).update(data.specName, newSpec);
-            this.specifyList[data.specName] = newSpec;
-            //console.log('newProd', this.newProd); console.log('newSpecify', this.newSpecify);
+    console.log(this.itemName);
+    if (this.itemName) {
+      const alert = await this.alertController.create({
+        header: '新增細項',
+        inputs: [
+          { name: 'specName', type: 'text', placeholder: '大杯' },
+          { name: 'price', type: 'tel', placeholder: '價格' },
+        ],
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
+          }, {
+            text: '確定', handler: data => {
+              var itemDBAddress = this.userId + '/specifyList'; //this.validaSpecName(data, false);
+              if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
+              var createTime = moment().format('YYYYMMDDHHmmss');
+              /*var newSpec = {
+                              specName: data.specName,
+                              price: parseInt(data.price),
+                              createTime: parseInt(createTime)
+                            };*/
+              var newSpec = {};
+              if (itemSpeClass == '規格') {
+                newSpec = {
+                  specName: data.specName,
+                  price: parseInt(data.price),
+                  createTime: parseInt(createTime),
+                  speClass: '規格'
+                };
+                this.afDB.list(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/規格').set(data.specName, newSpec);
+              } else {
+                newSpec = {
+                  specName: data.specName,
+                  price: parseInt(data.price),
+                  createTime: parseInt(createTime)
+                };
+                this.specifyList[data.specName] = newSpec;
+                this.afDB.list(itemDBAddress).set(data.specName, newSpec);
+              }
+              //console.log('newProd', this.newProd); console.log('newSpecify', this.newSpecify);
+            }
           }
-        }
-      ]
-    });
-    await alert.present();
+        ]
+      });
+      await alert.present();
+    } else {
+      this.presentToast('輸入品名');
+    }
+
   }
 
+  specAddress(speClass, specName) {
+    if (speClass == '規格') {
+      var spec_Address = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify/規格/' + specName;
+    } else {
+      var spec_Address = this.userId + '/specifyList/' + specName;
+    }
+    return spec_Address;
+  }
 
   async editSpec(oldSpec) {
     console.log(oldSpec);
     var specName = oldSpec['specName'];
+    var spec_Address = this.specAddress(oldSpec['speClass'], specName);
+    if (oldSpec['speClass'] == '規格') {
+      var spec = oldSpec;
+    } else {
+      var spec = this.specifyList[specName];
+    }
     const alert = await this.alertController.create({
       header: specName,
       inputs: [
-        { name: 'price', type: 'tel', placeholder: '價格', value: this.specifyList[specName]['price'] },
+        { name: 'price', type: 'tel', placeholder: '價格', value: spec['price'] },
       ],
       buttons: [
         {
           text: '確定', cssClass: 'secondary', handler: data => {
-            var itemDBAddress = this.userId + '/specifyList';
-            this.specifyList[specName]['price'] = parseInt(data.price);
-            this.afDB.list(itemDBAddress + '/' + specName).set('price', parseInt(data.price));
+            spec['price'] = parseInt(data.price);
+            var newSpec = {
+              specName: oldSpec['specName'],
+              price: spec['price'],
+              createTime: oldSpec['createTime'],
+              speClass: oldSpec['speClass']
+            };
+            if (oldSpec['speClass'] == '規格') {
+              this.afDB.list(spec_Address).set('price', spec['price']);
+            } else {
+              this.afDB.list(spec_Address).set('price', spec['price']);
+            }
           }
         }, {
           text: '刪除', handler: data => {
@@ -201,11 +245,11 @@ export class AddNewSpecPage implements OnInit {
           }
         }, {
           text: '售完/開賣', handler: data => {
-            var DBAddress = this.userId + '/specifyList/' + specName;
-            if (this.specifyList[specName]['stopSelling']) {
-              this.afDB.list(DBAddress + '/stopSelling').remove();
+            var spec_Address = this.specAddress(oldSpec['speClass'], specName);
+            if (spec['stopSelling']) {
+              this.afDB.list(spec_Address + '/stopSelling').remove();
             } else {
-              this.afDB.list(DBAddress).set('stopSelling', true);
+              this.afDB.list(spec_Address).set('stopSelling', true);
             }
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
@@ -215,8 +259,13 @@ export class AddNewSpecPage implements OnInit {
   }
 
   deleteSpec(oldSpec) {
-    this.afDB.list(this.userId + '/specifyList/' + oldSpec['specName']).remove();
-    delete this.specifyList[oldSpec['specName']];
+    console.log(oldSpec);
+    if (oldSpec['speClass'] == '規格') {
+      
+    } else {
+      this.afDB.list(this.userId + '/specifyList/' + oldSpec['specName']).remove();
+      delete this.specifyList[oldSpec['specName']];
+    }
     if (this.bag[oldSpec['specName']]) { delete this.bag[oldSpec['specName']]; }
     var menuList;
     this.afDB.database.ref(this.userId + '/menuList').once('value', function (snapshot) {
@@ -262,6 +311,7 @@ export class AddNewSpecPage implements OnInit {
     var itemDBAddress = this.validaSpeClass();
     console.log('itemDBAddress', itemDBAddress);
     var createTime = moment().format('YYYYMMDDHHmmss');
+
     this.afDB.list(itemDBAddress).update(this.speClass, {
       className: this.speClass,
       createTime: parseInt(createTime),
@@ -274,27 +324,23 @@ export class AddNewSpecPage implements OnInit {
         createTime: parseInt(createTime),
         specType: this.specType
       };
-      // this.presentAddSpeCard(false);
+      this.presentAddSpeCard();
     });
   }
   validaSpeClass() {
     if (this.speClass) {
-      if (this.specType) {
-        console.log(this.speClassList);
-        if (this.speClassList) { //加過  確認重複
-          var validaSpeClass = Object.values(this.speClassList).some(item => { return item == this.speClass; });
-          if (validaSpeClass && this.speClass != '規格') {
-            var itemDBAddress = ''; console.log(Boolean(itemDBAddress));
-            this.presentToast('重複的分類名稱');
-          } else {
-            var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass';
-          }
-        } else {//沒加過
+      if (this.required) { this.specType = '必選'; } else { this.specType = '選填'; }
+      console.log(this.speClassList);
+      if (this.speClassList) { //加過  確認重複
+        var validaSpeClass = Object.values(this.speClassList).some(item => { return item == this.speClass; });
+        if (validaSpeClass && this.speClass != '規格') {
+          var itemDBAddress = ''; console.log(Boolean(itemDBAddress));
+          this.presentToast('重複的分類名稱');
+        } else {
           var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass';
         }
-      } else {
-        var itemDBAddress = '';
-        this.presentToast('必選、選填');
+      } else {//沒加過
+        var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass';
       }
     } else {
       var itemDBAddress = '';
@@ -303,8 +349,36 @@ export class AddNewSpecPage implements OnInit {
     return itemDBAddress;
   }
 
+  async deleteSpeClass(speClassName) {
+    const alert = await this.alertController.create({
+      header: '確定刪除「' + speClassName + '」？',
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel'); } },
+        {
+          text: '確定', cssClass: 'secondary', handler: data => {
+            var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
+            this.afDB.list(itemDBAddress + '/speClass/' + speClassName).remove();
+            this.afDB.list(itemDBAddress + '/specify/' + speClassName).remove().then(v => {
+              itemDBAddress = '';
+              this.presentToast('已刪除');
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
 
   //=================================================================
+  presentAddSpeCard() {
+    if (this.addSpeCard) {
+      this.addSpeCard = false;
+      console.log('關閉SpeCard');
+    } else {
+      this.addSpeCard = true;
+      console.log('打開SpeCard');
+    }
+  }
 
   //======================================================================================
 
@@ -329,6 +403,7 @@ export class AddNewSpecPage implements OnInit {
           'className': this.className,
           'descript': this.descript
         });
+        this.getProdDetail();
       }
     }
   }
@@ -348,12 +423,7 @@ export class AddNewSpecPage implements OnInit {
         var minPrice;
         if (spec) {
           Object.values(spec).forEach(spec => {
-            console.log('checkMinPrice', spec);
-            specList.push(spec['specName']);
-          });
-          console.log(specList);
-          specList.forEach(spec => {
-            var now = this.specifyList[spec]['price'];
+            var now = spec['price'];
             if (!minPrice) { minPrice = now; }
             if (now < minPrice) { minPrice = now; }
             console.log(now, minPrice);
@@ -403,6 +473,7 @@ export class AddNewSpecPage implements OnInit {
           }
         } else if (type == 'addOtherSpec') {
           if (spec && spec['規格']) {
+            this.presentAddSpeCard();
           } else {
             this.presentToast('需先輸入一組規格');
           }
@@ -419,15 +490,20 @@ export class AddNewSpecPage implements OnInit {
 
 
   pickerImages() {
-    var options = { maximumImagesCount: 1, quality: 50 };
-    this.imagePicker.getPictures(options).then(
-      results => {
-        for (var i = 0; i < results.length; i++) {
-          this.cropImage(results[i]);
-        }
-      },
-      err => { console.log(err); });
+    if (this.itemName) {
+      var options = { maximumImagesCount: 1, quality: 50 };
+      this.imagePicker.getPictures(options).then(
+        results => {
+          for (var i = 0; i < results.length; i++) {
+            this.cropImage(results[i]);
+          }
+        },
+        err => { console.log(err); });
+    } else {
+      this.presentToast('輸入品名');
+    }
   }
+
   cropImage(imgPath) {
     this.crop.crop(imgPath, { quality: 10 }).then(
       newPath => { this.showCroppedImage(newPath.split('?')[0]) },
@@ -442,7 +518,7 @@ export class AddNewSpecPage implements OnInit {
     this.file.readAsDataURL(filePath, imageName).then(
       base64 => {
         this.showImageSrc = base64;
-        //this.uploadImage(base64);
+        this.uploadImage(base64);
       },
       error => { alert('Error in showing image' + error); });
   }
@@ -477,7 +553,7 @@ export class AddNewSpecPage implements OnInit {
     this.afStorage.ref(itemDBAddress)
       .getDownloadURL().forEach(url => {
         console.log('url: ', url);
-        this.afDB.list(itemDBAddress).set('photo',url);
+        this.afDB.list(itemDBAddress).set('photo', url);
         this.showImageSrc = url;
       }).catch(err => {
         console.log(err);

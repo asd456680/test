@@ -67,6 +67,9 @@ export class StoreDetailPage implements OnInit {
   openStayIn;
   openTakeOut;
   openDelivery;
+
+  shopUrl;
+  inputShopUrl;
   //===========fee==============
   deliveryArea;
 
@@ -103,6 +106,8 @@ export class StoreDetailPage implements OnInit {
 
   ) { }
 
+
+  
   ngOnInit() { console.log('ngOnInit'); }
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
@@ -120,6 +125,8 @@ export class StoreDetailPage implements OnInit {
 
         if (pageType == 'shopInfo') {
           this.pageName = '線上接單與店舖驗證';
+          this.shopUrl = 'http://www.freeshops.co/menu/' + this.storeId;
+          this.inputShopUrl = this.shopUrl;
         } else if (pageType == 'invoicePayflow') {
           this.pageName = '發票與金流作業';
         } else if (pageType == 'bonus') {
@@ -375,6 +382,7 @@ export class StoreDetailPage implements OnInit {
     };
     img.src = imageUri;
   }
+
   //===========================================================================================
 
   checkInputField(type) {
@@ -545,7 +553,7 @@ export class StoreDetailPage implements OnInit {
   async addPrintArea() {
     const alert = await this.alertController.create({
       header: '添加設備',
-      inputs: [{ name: 'printName', type: 'text',placeholder:'印表機名稱' }],
+      inputs: [{ name: 'printName', type: 'text', placeholder: '印表機名稱' }],
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }

@@ -7,6 +7,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 
 import { StoreDetailPage } from './store-detail.page';
+import { NgxQRCodeModule } from 'ngx-qrcode2';  //import this
 
 const routes: Routes = [
   {
@@ -19,7 +20,7 @@ const routes: Routes = [
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule,
+    IonicModule,NgxQRCodeModule,
     RouterModule.forChild(routes)
   ],
   declarations: [StoreDetailPage]

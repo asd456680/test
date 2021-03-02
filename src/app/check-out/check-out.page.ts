@@ -131,7 +131,7 @@ export class CheckOutPage implements OnInit {
     this.afDB.database.ref(this.userId + '/setting/accounType').once('value', function (snapshot) {
       accounType = snapshot.val(); //console.log('accounType', accounType);
       that.afDB.database.ref(that.userId + '/setting/accountList/收款方式').once('value', function (snapshot) {
-        account = snapshot.val(); //console.log('收款方式', account);
+        account = snapshot.val(); console.log('收款方式', account);
       }).then(e => {
         Object.values(account).forEach(account => { that.accountList.push(account); });
       });
@@ -260,18 +260,23 @@ export class CheckOutPage implements OnInit {
 
   checkMeal() {
     console.log(this.table);
-    if (this.mealStyle == '內用') {
-      if (this.table && this.table != '選擇桌號 / 排位取號') {
-        this.checkPayment();
+    if (this.custAddress) {
+      if (this.mealStyle == '內用') {
+        if (this.table && this.table != '選擇桌號 / 排位取號') {
+          this.checkPayment();
+        } else {
+          this.presentToast('選擇桌號 / 排位取號');
+        }
       } else {
-        this.presentToast('選擇桌號 / 排位取號');
+        if (this.table && this.table != '選擇桌號 / 排位取號') {
+          this.afDB.list(this.userId + '/cart/' + this.storeId + '/other/table').remove();
+        }
+        this.checkPayment();
       }
     } else {
-      if (this.table && this.table != '選擇桌號 / 排位取號') {
-        this.afDB.list(this.userId + '/cart/' + this.storeId + '/other/table').remove();
-      }
-      this.checkPayment();
+      this.presentToast('選擇客戶資料');
     }
+
   }
 
   checkPayment() {
