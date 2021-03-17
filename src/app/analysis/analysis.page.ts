@@ -400,18 +400,18 @@ export class AnalysisPage implements OnInit {
     if (this.period == 'today') {
       this.start = today.format('YYYY/MM/DD');
       this.end = this.start;
-      this.duringTime(this.start); 
+      this.duringTime(this.start);
       this.presentLoading(500);
     } else if (this.period == 'thisMon') {
       var daysInMonth = today.daysInMonth();
       this.start = today.format('YYYY/MM/') + '01';
       this.end = today.format('YYYY/MM/') + daysInMonth;
-      this.duringTime(today.format('YYYY/MM')); 
+      this.duringTime(today.format('YYYY/MM'));
       this.presentLoading(500);
     } else if (this.period == 'thisYear') {
       this.start = today.format('YYYY') + '/01/01';
       this.end = today.format('YYYY') + '/12/31'
-      this.duringTime(today.format('YYYY')); 
+      this.duringTime(today.format('YYYY'));
       this.presentLoading(500);
     } else if (this.period == 'thisWeek') {
       var startDayWeekday = today.weekday();
@@ -786,8 +786,11 @@ export class AnalysisPage implements OnInit {
     var endMon = [];
     for (var i = 0; i < 12; i++) {
       if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
-      startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
-      endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      startMon[i] = { text: parseInt(d), value: d };//console.log(day[i]);
+      endMon[i] = { text: parseInt(d), value: d };//console.log(day[i]);
+
     }
     var endDay = [];
     var startDay = [];
@@ -796,28 +799,37 @@ export class AnalysisPage implements OnInit {
       startDay[i] = { text: d, value: d };//console.log(day[i]);
       endDay[i] = { text: d, value: d };//console.log(day[i]);
     }
+    var startYear = [];
+    var endYear = [];
+    var thisYear = parseInt(moment().format('YYYY'));
+    var years = 2020;
+    console.log('years', years);
+    for (let i = 0; i < 6; i++) {
+      startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+      endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+    }
+
 
     const picker = await this.picker.create({
       columns: [
-        //  { name: 'space1', options: [{ text: '', value: '' }] },
+        { name: 'startYear', options: startYear },
         { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
-        { name: 'space2', options: [{ text: '-', value: '-' }] },
+        //  { name: 'space2', options: [{ text: '-', value: '-' }] }, 
+        { name: 'endYear', options: endYear },
         { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
-        //  { name: 'space3', options: [{ text: '', value: '' }] }
+        // { name: 'space3', options: [{ text: '', value: '' }] }
       ],
       buttons: [{
         text: '取消', handler: () => { }
       }, {
         text: '確定', handler: data => {
           this.period = '';
-          var thisYear = moment().format('YYYY/');
           if (data.startMons.value <= data.endMons.value) {
-            this.start = thisYear + data.startMons.value + '/' + data.startDays.value;
-            this.end = thisYear + data.endMons.value + '/' + data.endDays.value;
+            this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+            this.end = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
           } else {
-            var nextYear = moment().add(1, 'years').format('YYYY/');
-            this.start = thisYear + data.endMons.value + '/' + data.endDays.value;
-            this.end = nextYear + data.startMons.value + '/' + data.startDays.value;
+            this.start = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+            this.end = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
           }
           //this.ngOnInit();
           //this.changeDuringTime('pickerDate');

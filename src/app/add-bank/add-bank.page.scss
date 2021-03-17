@@ -139,3 +139,13 @@
 	--color-activated:white;
 }
 //==============================================
+
+#remind {
+	--padding-start: 0px;
+	--inner-padding-end: 0px;
+	//background: #d7d8da;
+}
+#remind > ion-label {
+	color: gray;
+	text-align: center;
+}

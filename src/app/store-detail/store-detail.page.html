@@ -17,10 +17,14 @@
 
 <ion-content>
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <!--=============================線上接單與店舖驗證================================-->
-  <ng-container *ngIf="pageName=='線上接單與店舖驗證'">
-    <ion-item-divider>店舖資訊</ion-item-divider>
+  <!--=============================店舖資訊================================-->
+  <ng-container *ngIf="pageName=='店舖資訊'">
+    <ion-item-divider>店舖公告</ion-item-divider>
+    <ion-item>
+      <ion-input placeholder="營業狀況或特色商品..."></ion-input>
+    </ion-item>
     <!--===========================================-->
+    <ion-item-divider>店舖資訊</ion-item-divider>
     <div id="photo" *ngIf="showImageSrc; else addNewImages;">
       <ion-thumbnail id="prodImg">
         <ion-img [src]="showImageSrc"></ion-img>
@@ -59,6 +63,8 @@
     <ion-item>
       <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road"></ion-input>
     </ion-item>
+
+
     <ion-item button detailIcon="ios-arrow-down">
       <ion-label>開店時間</ion-label>
       <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours"></ion-datetime>
@@ -90,6 +96,11 @@
       <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
       </!-->
     </ion-item>
+  </ng-container>
+
+  <!--=============================接單管理================================-->
+  <ng-container *ngIf="pageName=='接單管理'">
+
     <ion-list>
       <ion-item-divider>線上接單</ion-item-divider>
       <ion-item lines="none">
@@ -187,6 +198,11 @@
       <ion-checkbox [(ngModel)]="storePage" (ionChange)="selectPage()"></ion-checkbox>
       <ion-label>帳戶</ion-label>
     </ion-item>
+    <ion-item-divider>
+      <ion-label>新增成員</ion-label>
+    </ion-item-divider>
+
+
   </ng-container>
 
   <!--=============================列印設定================================-->

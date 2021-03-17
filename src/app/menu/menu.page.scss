@@ -133,6 +133,7 @@
 .selectMealStyle {
 	display: inline-block;
 	//color: white;
+	--background-activated:#32cd32;
 	--background: #32cd32;
 }
 .cancelMealStyle {
@@ -262,7 +263,9 @@ ion-list {
 }
 #imgIcon > ion-icon {
 	position: absolute;
-	right: 50vw;
+	left: 0vw;
+	background: #f5f5f5;
+    opacity: 0.7;
 }
 
 #itemName {
@@ -444,9 +447,10 @@ ion-card > ion-toolbar {
 	color: black;
 }
 
-//====================cart======================
-#cart {
+//====================cartCard======================
+#cartCard {
 	margin: 0px;
+	background:white;
 }
 //------------------cartTitle-------------------
 #cartTitle > .labelMiddle {

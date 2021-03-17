@@ -28,9 +28,9 @@ export class OrderListPage implements OnInit {
 
   orderBy(prop) {
     var item = Object.values(prop).sort(function (one, two) {
-      /*if (one['time'] == two['time']) {
+      if (one['time'] == two['time']) {
         return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
-      }*/
+      }
       return one['time'] > two['time'] ? 1 : -1;
     });
     return item;
@@ -101,9 +101,9 @@ export class OrderListPage implements OnInit {
 
   async checkHistoryOrder() {
     if (this.status == '已取消') {
-      var msg = '刪除「已取消」的超時訂單？';
+      var msg = '刪除訂單？';
     } else if (this.status == '新訂單') {
-      var msg = '刪除「新訂單」的超時訂單？';
+      var msg = '刪除超時訂單？';
     } else { }
     const alert = await this.alertController.create({
       header: msg,//message: msg, subHeader: msg,

@@ -64,9 +64,9 @@ export class StoreDetailPage implements OnInit {
   openingHours = '00:00';
   closingTime = '00:00';
 
-  openStayIn;
-  openTakeOut;
-  openDelivery;
+  openStayIn = false;
+  openTakeOut = false;
+  openDelivery = false;
 
   shopUrl;
   inputShopUrl;
@@ -107,7 +107,7 @@ export class StoreDetailPage implements OnInit {
   ) { }
 
 
-  
+
   ngOnInit() { console.log('ngOnInit'); }
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
@@ -124,7 +124,9 @@ export class StoreDetailPage implements OnInit {
         this.pageType = pageType;
 
         if (pageType == 'shopInfo') {
-          this.pageName = '線上接單與店舖驗證';
+          this.pageName = '店舖資訊';
+        } else if (pageType == 'shopOnline') {
+          this.pageName = '接單管理';
           this.shopUrl = 'http://www.freeshops.co/menu/' + this.storeId;
           this.inputShopUrl = this.shopUrl;
         } else if (pageType == 'invoicePayflow') {
@@ -143,7 +145,6 @@ export class StoreDetailPage implements OnInit {
       if (this.pageType == 'shopInfo') {
         this.getInfo('shopInfo');
         this.getInfo('fee');
-        this.getInfo('shopOnline');
       } else {
         this.getInfo(this.pageType);
       }
@@ -179,9 +180,11 @@ export class StoreDetailPage implements OnInit {
           this.ownerName = item['ownerName'];
           this.showImageSrc = item['shopLogo']
         } else if (pageType == 'shopOnline') {
-          this.openStayIn = item['onlineMealstyle']['openStayIn'];
-          this.openTakeOut = item['onlineMealstyle']['openTakeOut'];
-          this.openDelivery = item['onlineMealstyle']['openDelivery'];
+          if (item['onlineMealstyle']) {
+            this.openStayIn = item['onlineMealstyle']['openStayIn'];
+            this.openTakeOut = item['onlineMealstyle']['openTakeOut'];
+            this.openDelivery = item['onlineMealstyle']['openDelivery'];
+          }
         } else if (pageType == 'fee') {
           if (item['deliveryArea']['fee']) { this.deliveryArea = item['deliveryArea']['fee']; } else { this.deliveryArea = 0; }
           if (item['serviceFee']['fee']) { this.serviceFee = item['serviceFee']['fee']; } else { this.serviceFee = 0; }
@@ -204,12 +207,14 @@ export class StoreDetailPage implements OnInit {
     if (pageType == 'shopInfo') {
       if (this.shopName && this.shopPhone && this.ownerID && this.ownerName && this.road && this.city && this.dist) {
         this.save('shopInfo');
-        this.save('fee');
         this.unfilled = false;
       } else {
         this.unfilled = true;
         this.presentToast('必填欄位未填');
       }
+    } else if (pageType == 'shopOnline') {
+      this.save('shopOnline');
+      this.save('fee');
     } else if (pageType == 'encrypt') {
       this.save(pageType);
     } else if (pageType == 'invoicePayflow') {
@@ -230,6 +235,7 @@ export class StoreDetailPage implements OnInit {
       this.afDB.list(this.userId + '/' + pageType).set('road', this.road);
       this.afDB.list(this.userId + '/' + pageType).set('openingHours', this.openingHours);
       this.afDB.list(this.userId + '/' + pageType).set('closingTime', this.closingTime);
+    } else if (pageType == 'shopOnline') {
       if (this.openStayIn || this.openTakeOut || this.openDelivery) {
         this.afDB.list(this.userId + '/shopOnline').set('online', true);
       } else {
@@ -265,7 +271,7 @@ export class StoreDetailPage implements OnInit {
       }
       this.afDB.list(this.userId + '/setting/fee/deliveryArea').set('fee', this.deliveryArea);
     } else { }
-    this.presentToast('已保存！！！！');
+    this.presentToast('保存成功');
     this.goBack();
   }
 

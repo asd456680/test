@@ -279,13 +279,10 @@ ion-card > ion-toolbar {
 	--color: black;
 	--color-activated: black;
 }
-
-#buttonAddSpec {
-	--background: white;
-	--background-activated: white;
+#editSpecButton>ion-label{
+	margin:0px;
 }
 #iconAddSpec {
-	font-size: 10vw;
 	color: #32cd32;
 }
 

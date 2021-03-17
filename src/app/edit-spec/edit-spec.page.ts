@@ -208,15 +208,17 @@ export class EditSpecPage implements OnInit {
     }).then(e => {
       Object.values(menuList).forEach(classList => {
         Object.values(classList).forEach(prod => {
-          Object.values(prod['specify']).forEach(spec => {
-            console.log('oldSpec', oldSpec);
-            var menu_spec = spec[oldSpec['specName']];
-            if (menu_spec) {
-              var DBAddress = this.userId + '/menuList/' + prod['className'] + '/' + prod['name'] + '/specify/' + menu_spec['speClass'] + '/' + menu_spec['specName'];
-              this.afDB.list(DBAddress).remove().then(e => {
-              });
-            }
-          });
+          if (prod['specify']) {
+            Object.values(prod['specify']).forEach(spec => {
+              console.log('oldSpec', oldSpec, 'spec', spec);
+              var menu_spec = spec[oldSpec['specName']];
+              if (menu_spec) {
+                var DBAddress = this.userId + '/menuList/' + prod['className'] + '/' + prod['name'] + '/specify/' + menu_spec['speClass'] + '/' + menu_spec['specName'];
+                this.afDB.list(DBAddress).remove().then(e => {
+                });
+              }
+            });
+          }
         });
       });
     });
@@ -225,7 +227,7 @@ export class EditSpecPage implements OnInit {
 
 
   //=================================================================
-    selectSpecType(specType) {}
+  selectSpecType(specType) { }
   /*
       console.log(specType, this.required, this.optional);
       if (specType == 'required') {

@@ -7,53 +7,53 @@
 }
 //  <div class="graybg1px"></div>
 .greenButton {
-	--background: #32CD32;
-	--background-activated: #32CD32;
+	--background: #32cd32;
+	--background-activated: #32cd32;
 }
 .greenIcon {
-	color: #32CD32;
+	color: #32cd32;
 }
-.blockCorner{
+.blockCorner {
 	border: 1px solid white;
 	border-radius: 10px;
 	background: white;
-	margin:5px;
+	margin: 5px;
 }
-ion-content{
+ion-content {
 	--background: #d7d8da;
 }
-ion-toggle{
+ion-toggle {
 	zoom: 0.7;
 }
-ion-item{
+ion-item {
 	//height:6vh;
 }
 
 //====================三均等====================
 
-.equalParts > ion-item{
+.equalParts > ion-item {
 	//--border-style: none;
 	//--min-height: 1px;
 }
-.equalParts > ion-item > div{
-    display: inline-block;
+.equalParts > ion-item > div {
+	display: inline-block;
 }
-.labelStart{ 
-    width:25vw;
+.labelStart {
+	width: 25vw;
 	//background:yellow;
 }
-.labelMiddle{
-    width:50vw;
-	text-align:center;
+.labelMiddle {
+	width: 50vw;
+	text-align: center;
 	//background:skyblue;
 }
-.labelEnd{
-    width:25vw;
-    text-align:right;
+.labelEnd {
+	width: 25vw;
+	text-align: right;
 	//background:salmon;
 }
-.labelMiddle>ion-label{
-	margin-right:0px;
+.labelMiddle > ion-label {
+	margin-right: 0px;
 }
 
 //----------------header-------------------
@@ -70,9 +70,9 @@ ion-item{
 }
 #title > .labelMiddle {
 	width: 60vw;
-	font-weight:bold;
+	font-weight: bold;
 	text-align: center;
-	color: #32CD32;
+	color: #32cd32;
 	//background: skyblue;
 }
 #title > .labelEnd {
@@ -80,22 +80,76 @@ ion-item{
 	//background: salmon;
 }
 #title > div > ion-button {
-    font-size: 16px;
-	color: #32CD32;
-    --color-activated:#32CD32;
+	font-size: 16px;
+	color: #32cd32;
+	--color-activated: #32cd32;
 	//width: 20vw;
 }
 #title > .labelEnd > ion-button {
-	color:white;
-    --color-activated:white;
-    --background-activated:#32CD32;
-    --background:#32CD32;
+	color: white;
+	--color-activated: white;
+	--background-activated: #32cd32;
+	--background: #32cd32;
 }
-#header{
+#header {
 	background: white;
-	border-bottom: 1px solid #d7d8da;
+
+	//border-bottom: 1px solid #d7d8da;
 }
+//==================mealStyle==================
+
+#mealStyleBar {
+	background: white;
+	padding-left: 10vw;
+	padding-right: 10vw;
+	display: flex;
+}
+#mealStyle {
+	display: inline-block;
+	text-align: center;
+	border-radius: 10px;
+	width: 28vw;
+	height: 16vw;
+	margin-right: 2vw;
+	margin-left: 2vw;
+	padding-top: 2vw;
+	//------ion-note-------
+	//margin:0px;
+}
+#mealStyle > ion-img {
+	display: inline-block;
+	margin-right: 2vw;
+	padding-left: 2vw;
+	height: 25px;
+	width: 25px;
+}
+#mealStyle > ion-icon {
+	display: inline-block;
+	margin-right: 2vw;
+	padding-left: 2vw;
+	font-size: 25px;
+	//width: inherit;
+	color: black;
+}
+#mealStyle > ion-label {
+	margin: 0px;
+	color: gray;
+}
+
+.selectMealStyle {
+	background: #32cd32;
+}
+.cancelMealStyle {
+	background: #f4f5f8;
+	color: gray;
+}
+
 //==================custData==================
+#custBar {
+	background: white;
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
 /*
 #custData{
 	--border-style:none;
@@ -109,188 +163,178 @@ ion-item{
 	margin:0px;
 }*/
 
+#custData {
+	--border-style: none;
+	background: #f4f5f8;
+	color: gray;
+	//border-radius: 10px;
+	margin-right: 10vw;
+	margin-left: 10vw;
+	font-size: 16px;
 
-#custData{
-	--border-style:none;
+	//height: 5vh;
 }
-#custData>div>ion-item{
-	--padding-start:0px;	
-	--border-style:none;
-	width: 80vw;	
-	height: 6vh;
-
+.custData_top {
+	border-top-left-radius: 10px;
+	border-top-right-radius: 10px;
 }
-#custAddress{
-	--min-height:1px;
-	--padding-start:0px;	
-	--border-style:none;
-	width:75vw;
+.custData_bottom {
+	border-bottom-left-radius: 10px;
+	border-bottom-right-radius: 10px;
 }
-.addressData{
-	color:gray; 
-	font-size:12px;
+#custAddress {
+	color: gray;
+	//--min-height: 1px;
+	//--padding-start: 0px;
+	//--border-style: none;
+	//margin:0px;
+	//width: 75vw;
 }
-.dangerData{
-	color:#f04141; 
-	font-size:12px;
+.addressData {
+	color: gray;
+	font-size: 12px;
 }
-
-#mealStyle{
-	margin:0px;
+.dangerData {
+	color: #f04141;
+	font-size: 12px;
 }
-#mealStyle>ion-img {
-	margin-right:2vw; 	
-	display: inline-block;
-	//padding-top:2vw;
-	height: 30px;
-	width: 30px;
-}
-#mealStyle>ion-icon {
-	margin-right:2vw; 
-	display: inline-block;	
-	//padding-top:2vw;
-	font-size: 40px;
-	//width: inherit;
-	color:black;
-}
-
-
 //==================訂單明細==================
 #subtitle {
 	padding-top: 5px;
 	--min-height: 10px;
 	--border-style: none;
 }
-#itemIndex{
+#itemIndex {
 	text-align: center;
 	width: 10vw;
 }
 ion-checkbox {
 	margin-right: 2px;
 }
-#fee>.labelStart {
+#fee > .labelStart {
 	width: 55vw;
 }
-#fee>.labelMiddle {
+#fee > .labelMiddle {
 	text-align: left;
 	width: 15vw;
 }
-#fee>.labelEnd {
+#fee > .labelEnd {
 	width: 20vw;
 	padding-right: 2vw;
 }
-#specName{
+#specName {
 	display: inline-block;
 	font-size: 12px;
 	color: #444444;
 }
-.selectFee{
-	color:black;
+.selectFee {
+	color: black;
 }
-.cancelFee{
-	color:#d7d8da;
+.cancelFee {
+	color: #d7d8da;
 }
-#freeShipping{
+#freeShipping {
 	font-size: 10px;
-	color:gray;
+	color: gray;
 	display: inline-block;
 }
 //====================小計====================
-#subTotal>.labelStart {
+#subTotal > .labelStart {
 	width: 65vw;
 }
-#subTotal>.labelMiddle {
+#subTotal > .labelMiddle {
 	text-align: left;
 	width: 15vw;
 }
-#subTotal>.labelEnd {
+#subTotal > .labelEnd {
 	width: 20vw;
 	padding-right: 2vw;
 }
-#remarks>ion-input{
+#remarks > ion-input {
 	text-align: right;
 }
 //====================payStyle====================
-#payStyle{
+#payStyle {
 	--border-style: none;
 }
-#payStyle>.labelStart {
+#payStyle > .labelStart {
 	width: 25vw;
 }
-#payStyle>.labelMiddle {
+#payStyle > .labelMiddle {
 	width: 65vw;
 	text-align: left;
 }
-#payStyle>.labelEnd {
+#payStyle > .labelEnd {
 	width: 10vw;
 }
-#electronic{
+#electronic {
 	--border-style: none;
 	//--inner-padding-end:0px;
 }
-#electronic>.labelStart {
+#electronic > .labelStart {
 	width: 25vw;
 }
-#electronic>.labelMiddle {
+#electronic > .labelMiddle {
 	width: 75vw;
 	text-align: left;
 }
-#electronicNumber{
+#electronicNumber {
 	display: inline-block;
 	vertical-align: middle;
 }
-#electronicNumber>ion-input{
-	--padding-end:0px; 
+#electronicNumber > ion-input {
+	--padding-end: 0px;
 	margin-left: 2vw;
-	width:33vw;
+	width: 33vw;
 }
 
 //------------------calc-------------------
-.openCalc {}
+.openCalc {
+}
 .closeCalc {
 	visibility: hidden;
 }
 #calc {
 	padding: 0px;
 }
-#calc>ion-list{
-	margin:0px;
+#calc > ion-list {
+	margin: 0px;
 }
 .num {
 	--border-style: none;
-	--inner-padding-start:0px;	
-	--inner-padding-end:0px;
-	--background-activated:#32CD32;
-	--min-height:15vw;
+	--inner-padding-start: 0px;
+	--inner-padding-end: 0px;
+	--background-activated: #32cd32;
+	--min-height: 15vw;
 	width: 24vw;
 	margin: 0px;
-	padding:0px;	
+	padding: 0px;
 	font-size: 20px;
 	border: 1px solid #d7d8da;
 	display: inline-block;
-	text-align: center;	
+	text-align: center;
 }
-.num >ion-label{
-	margin:0px;
-	display: inline-block;	
+.num > ion-label {
+	margin: 0px;
+	display: inline-block;
 	vertical-align: top;
-	text-align: center;	
+	text-align: center;
 }
 //#num_backButton{	font-size: 23px;	}
 
-.select{
-	--border-color:#32CD32;
-	--background: #32CD32;
-	--background-activated:#32CD32;
-	--color: #FFFFFF;
-	--color-activated: #FFFFFF;
+.select {
+	--border-color: #32cd32;
+	--background: #32cd32;
+	--background-activated: #32cd32;
+	--color: #ffffff;
+	--color-activated: #ffffff;
 }
-.cancel{
-	--border-color:#f4f5f8;
+.cancel {
+	--border-color: #f4f5f8;
 	--background: #f4f5f8;
 	--background-activated: #f4f5f8;
 	--color: #333333;
-	--color-activated: #333333;	
+	--color-activated: #333333;
 }
 .openInvote {
 }
@@ -299,42 +343,42 @@ ion-checkbox {
 }
 //-------------------footer----------------------
 
-#footer{
-	--min-height:7vh;
-	--padding-start:0px;
-	--inner-padding-end:0px;
+#footer {
+	--min-height: 7vh;
+	--padding-start: 0px;
+	--inner-padding-end: 0px;
 	background: white;
 	border-top: 1px solid #d7d8da;
 }
-#footer>.labelStart{
+#footer > .labelStart {
 	width: 25vw;
 	font-size: 14px;
 	padding-left: 2vw;
 }
-#footer>.labelStart>ion-label{
-	margin-right:0px;
+#footer > .labelStart > ion-label {
+	margin-right: 0px;
 }
-#footer>.labelMiddle{
+#footer > .labelMiddle {
 	width: 35vw;
-	font-size:30px;	
+	font-size: 30px;
 	font-weight: bold;
 	text-align: right;
-	color:#f04141;	
+	color: #f04141;
 }
-#money{
-	font-size: 14px;//6
+#money {
+	font-size: 14px; //6
 	display: inline-block;
 }
-#footer>.labelEnd{
+#footer > .labelEnd {
 	width: 40vw;
 	color: white;
-	text-align: right;	
+	text-align: right;
 	padding-right: 3vw;
 }
-#footer>.labelEnd>div{
+#footer > .labelEnd > div {
 	border-radius: 40px;
-	border:1px solid #32CD32;
-	background: #32CD32;
+	border: 1px solid #32cd32;
+	background: #32cd32;
 	display: inline-block;
 	text-align: center;
 	padding: 1.5vh;
@@ -344,92 +388,98 @@ ion-checkbox {
 //==============================================
 
 //====================card======================
-ion-card > ion-toolbar{
---padding-bottom:0px;
---padding-end:0px;
---padding-start:0px;
---padding-top:0px;
---min-height:1px;
+ion-card > ion-toolbar {
+	--padding-bottom: 0px;
+	--padding-end: 0px;
+	--padding-start: 0px;
+	--padding-top: 0px;
+	--min-height: 1px;
 }
 //====================tableCard======================
-#tableCard{
-	margin:0px;
-	height:74vh;
+#tableCard {
+	margin: 0px;
+	height: 74vh;
 	margin-left: 3vw;
 	margin-right: 3vw;
 }
+#tableCard > div > ion-item {
+	--border-style: none;
+}
+#members {
+	--padding-start: 0px;
+	--border-style: none;
+}
+#members > ion-item {
+	width: 25vw;
+	margin-bottom: 4vw;
+}
 //===================================================
 
-#cardTitle{	
-	--min-height:7vh;
-	background:#32CD32;//F5F5F5; //DCDCDC;	
-	color:white;
-	//font-size: 20px;	
+#cardTitle {
+	--min-height: 7vh;
+	background: #32cd32; //F5F5F5; //DCDCDC;
+	color: white;
+	//font-size: 20px;
 	font-weight: bold;
 	text-align: center;
 }
 #cardTitleIcon {
 	font-size: 35px;
-	color:white;
+	color: white;
 }
-#cardContent{
-	height:59vh;
+#cardContent {
+	height: 61vh;
 	overflow: scroll;
 }
-#cardFooter{
-	background:#f4f5f8;//#32CD32;//#F5F5F5; 
-	border-top:1px solid  #f4f5f8;
-	--min-height:8vh;
-}
-#cardFooter>.labelStart{
-	width:50vw;
-}
-#cardFooter>.labelMiddle{
-	width:10vw;
-}
-#cardFooter>.labelEnd{
-	width:40vw;
-	text-align: left;
+#cardFooter {
+	background: #f4f5f8; //#32CD32;//#F5F5F5;
+	border-top: 1px solid #f4f5f8;
+	--min-height: 6vh;
 }
 
 //==============================================
 
-#tableButton{
+#addNewButton {
+	text-align: center;
+	margin-bottom: 3vh;
+}
+#selectButton {
 	font-size: 16px;
-	--background:#32CD32;
-	--background-activated:#32CD32;
-	--color:white;
+	--background: #32cd32;
+	--background-activated: #32cd32;
+	--color: white;
 }
 //====================spec======================
 .classList {
 	border-bottom: 1px solid #f4f5f8;
-	padding:4vw;
-	padding-top:0px;
+	padding: 4vw;
+	padding-top: 0px;
 }
 #divSpeClass {
 	padding-left: 5vw;
-	width:86vw;
+	width: 86vw;
 }
-.specButton{
+.specButton {
 	border: 1px solid #f4f5f8;
 	border-radius: 10px;
-	margin-right:2vw;
+	margin-right: 2vw;
 	margin-bottom: 2vw;
 	padding: 2vw;
-	width:24vw;
-	min-height: 12vw;
+	width: 24vw;
+	min-height: 10vw;
 	text-align: center;
 	vertical-align: top;
 	display: inline-block;
 	font-size: 16px;
 }
 .selectTable {
-	background: #32CD32;
-    --background-activated: #32CD32;
+	background: #32cd32;
+	--background-activated: #32cd32;
 	color: white;
+	font-size: 16px;
 }
 .cancelTable {
-    background: #f4f5f8;
-    --background-activated: #32CD32;
+	background: #f4f5f8;
+	--background-activated: #32cd32;
 	color: black;
 }

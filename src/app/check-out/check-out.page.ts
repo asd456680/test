@@ -100,7 +100,9 @@ export class CheckOutPage implements OnInit {
 
   ngOnInit() { console.log('ngOnInit'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
-  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewWillLeave() { 
+    this.tableCard = false;
+    console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
@@ -256,6 +258,7 @@ export class CheckOutPage implements OnInit {
 
   changeMeal(mealStyle) {
     this.mealStyle = mealStyle;
+    this.afDB.list(this.userId + '/cart/' + this.storeId + '/other').set('mealStyle', this.mealStyle);
   }
 
   checkMeal() {
@@ -537,13 +540,14 @@ export class CheckOutPage implements OnInit {
             this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
             this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
             this.tableUpdate = true;
-            this.ngOnInit();
-            console.log('deleteTable', this.tableUpdate);
+            this.getTable();
+            this.ionViewWillEnter(); console.log('deleteTable', this.tableUpdate);
           }
         }
       ]
     });
     await alert.present();
+
   }
   async addTable() {
     const alert = await this.alertController.create({
@@ -591,7 +595,7 @@ export class CheckOutPage implements OnInit {
                     'createTime': parseInt(createTime)
                   });
                   this.tableUpdate = true;
-                  this.ngOnInit(); console.log('addTable');
+                  this.ionViewWillEnter(); console.log('addTable');
                 }
               }
             }
@@ -630,7 +634,7 @@ export class CheckOutPage implements OnInit {
     min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
     const picker = await this.picker.create({
       columns: [
-        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day }, { name: 'hours', options: hour },
+        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD'))-1 }, { name: 'hours', options: hour,  selectedIndex: parseInt(now.format('HH'))-8 },
         { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
       ], buttons: [{
         text: '取消', handler: () => {

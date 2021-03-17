@@ -97,9 +97,8 @@
       <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async">
         <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
           <ng-container *ngIf="itemSpec.speClass=='規格'">
-            <div id="editSpecButton"
-              [ngClass]="itemSpec.stopSelling  ?'stopSelling':''"
-              class="specButton" (click)="editSpec(itemSpec)">
+            <div id="editSpecButton" [ngClass]="itemSpec.stopSelling  ?'stopSelling':''" class="specButton"
+              (click)="editSpec(itemSpec)">
               <div>{{itemSpec.specName}}</div>
               <div>${{itemSpec.price}}</div>
             </div>
@@ -107,7 +106,8 @@
         </ng-container>
       </ng-container>
       <div (click)="addSpec('規格')" class="specButton" id="editSpecButton">
-        <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
+        <ion-icon name="ios-settings" id="iconAddSpec"></ion-icon>
+        <ion-label>選擇細項</ion-label>
       </div>
     </div>
   </div>
@@ -121,7 +121,7 @@
     <div id="divSpeClass">
       <ng-container id="specButton" *ngFor="let spec of itemSpecNameList | async;">
         <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(spec)">
-          <ng-container *ngIf="itemSpec.speClass==speClass.className">
+          <ng-container *ngIf="itemSpec.speClass==speClass.className && specifyList[itemSpec.specName]">
             <div id="editSpecButton"
               [ngClass]="(specifyList[itemSpec.specName]).hasOwnProperty('stopSelling')  ?'stopSelling':''"
               class="specButton" (click)="editSpec(itemSpec)">
@@ -132,13 +132,16 @@
         </ng-container>
       </ng-container>
       <div (click)="goToEditSpec(speClass.className)" class="specButton" id="editSpecButton">
-        <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
+        <ion-icon name="ios-settings" id="iconAddSpec"></ion-icon>
+        <ion-label>
+          選擇細項
+        </ion-label>
       </div>
     </div>
   </div>
   <div id="iconAddOtherSpec">
     <ion-button (click)="checkSpec('addOtherSpec')">
-      <ion-icon name="ios-add"></ion-icon>新增類別
+      <ion-icon name="ios-add"></ion-icon>客製化規格
     </ion-button>
   </div>
 </ion-content>

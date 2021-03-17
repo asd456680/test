@@ -85,6 +85,8 @@ export class MenuPage implements OnInit {
   today_ = moment().format("YYYY-MM-DD");
 
   //===========card===========
+  cartCard = false;
+
   cart;
   cart_itemId: Observable<any[]>;
   cart_length = 0;
@@ -144,7 +146,7 @@ export class MenuPage implements OnInit {
               });
               this.afDB.database.ref(this.userId + '/newOrder').on('value', function (snapshot) {
                 var newOrder = snapshot.val(); console.log('newOrder', newOrder);
-                that.showNotification();
+                //that.showNotification();
               });
               this.sumUpTotal();
               this.getShopInfo();
@@ -161,18 +163,18 @@ export class MenuPage implements OnInit {
     });
     console.log('ngOnInit');
   }
-
-
-  showNotification() {
-    this.localNotifications.schedule({
-      id: 1,
-      text: '新訂單',
-      sound: 'file://sound.mp3',
-      data: { secret: 'key_data' }
-    });
-  }
-
-
+  /*
+  
+    showNotification() {
+      this.localNotifications.schedule({
+        id: 1,
+        text: '新訂單',
+        sound: 'file://sound.mp3',
+        data: { secret: 'key_data' }
+      });
+    }
+  
+  */
   async updateApp() {
     const alert = await this.alertController.create({
       header: '有新版本請更新',
@@ -182,10 +184,13 @@ export class MenuPage implements OnInit {
   }
 
 
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+  ionViewWillEnter() {
+    this.cartCard = false;
+    console.log('ionViewWillEnter');
+  }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
 
-  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewWillLeave() { this.cartCard = false; console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
   getShopInfo() {
@@ -207,7 +212,7 @@ export class MenuPage implements OnInit {
     var cart = this.afDB.database.ref(this.userId + '/cart/' + this.storeId);
     cart.once('value', function (snapshot) {
       var item = snapshot.val();
-      that.cart = item;
+      that.cart = item; console.log('getCart_cart', that.cart);
       cartId = item['itemId'];
       Object.values(cartId).forEach(itemId => {//console.log('sumUpTotal', itemId);
         if (itemId['price'] > 0) { cartTotal += itemId['price'] * itemId['quan']; }
@@ -219,17 +224,24 @@ export class MenuPage implements OnInit {
 
   changeMeal(mealStyle) {
     this.mealStyle = mealStyle;
+    this.afDB.list(this.userId + '/cart/' + this.storeId + '/other').set('mealStyle', this.mealStyle);
   }
 
   checkAddress() {
-    this.getCart();
-    this.checkMealStyle();
-    console.log('checkAddress', Boolean(this.cart.hasOwnProperty('address')));
-    if (this.cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
-      this.updateDatetime();
-    } else {
-      this.presentToast('輸入客戶資訊');
-    }
+    var cart;
+    this.afDB.database.ref(this.userId + '/cart/' + this.storeId).once('value', function (snapshot) {
+      var item = snapshot.val();
+      cart = item; console.log('checkAddress_cart', cart);
+    }).then(e => {
+      this.cart = cart;
+      console.log('checkAddress', cart, 'this.cart', this.cart, Boolean(this.cart.hasOwnProperty('address')));
+      if (cart.hasOwnProperty('address') || this.mealStyle == '內用' || this.mealStyle == '自取') {
+        this.updateDatetime();
+      } else {
+        this.presentToast('輸入客戶資訊');
+      }
+      this.checkMealStyle();
+    });
   }
   checkMealStyle() {
     var DBcart_store = this.userId + '/cart/' + this.storeId + '/other';
@@ -257,7 +269,7 @@ export class MenuPage implements OnInit {
   }
 
   ionBackdropTap(e) {
-    this.cart = false;
+    this.cartCard = false;
     this.addToCart = false;
     this.tableCard = false;
     this.QRCard = false;
@@ -281,15 +293,15 @@ export class MenuPage implements OnInit {
     if (this.addToCart) {//這個開著就先關掉
       this.addToCart = false;
     } else {
-      if (this.cart) {
-        this.cart = false;
+      if (this.cartCard) {
+        this.cartCard = false;
         this.quan = 1;
         console.log('關掉cart');
       } else {
         if (this.cart_length == 0) {
           this.presentToast('購物車沒有商品');
         } else {
-          this.cart = true;
+          this.cartCard = true;
           console.log('打開cart');
         }
       }
@@ -314,7 +326,16 @@ export class MenuPage implements OnInit {
       this.quan = 1;
     }
   }
-
+  async deleteCartItem(slidingItem, item) {
+    var DBcart_store = this.userId + '/cart/' + this.storeId;
+    var spec = item['specName'];
+    var itemId = '/itemId/' + item['itemName'] + '_' + spec;
+    console.log(DBcart_store + itemId);
+    this.afDB.list(DBcart_store + itemId).remove().then(e => {
+      this.getCart();
+      slidingItem.close(); // <-- this is the important bit!
+    });
+  }
   getOnce() {
     this.requiredSpeClass = ['規格'];
     this.required = false;
@@ -401,20 +422,18 @@ export class MenuPage implements OnInit {
         this.addToCart = false;
         this.quan = 1;
       });
-    this.checkDBDateTime();
-
+    this.checkDBcrt();
   }
 
 
-  checkDBDateTime() {
-    var DBdate;
-    this.afDB.database.ref(this.userId + '/cart/' + this.storeId + '/date').once('value', function (snapshot) {
-      DBdate = snapshot.val(); console.log(DBdate, Boolean(DBdate));
+  checkDBcrt() {
+    var DBcart;
+    this.afDB.database.ref(this.userId + '/cart/' + this.storeId).once('value', function (snapshot) {
+      DBcart = snapshot.val(); console.log(DBcart, Boolean(DBcart));
     }).then(e => {
-      if (DBdate) {
-
-      } else {
-        this.updateDatetime();
+      if (DBcart['date']) { } else { this.updateDatetime(); }
+      if (DBcart['address']) { } else {
+        this.afDB.list(this.userId + '/cart/' + this.storeId + '/address').set('name', '現場顧客');
       }
     });
   }
@@ -823,7 +842,7 @@ export class MenuPage implements OnInit {
     min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
     const picker = await this.picker.create({
       columns: [
-        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day }, { name: 'hours', options: hour },
+        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
         { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
       ], buttons: [{
         text: '取消', handler: () => {
@@ -936,7 +955,7 @@ export class MenuPage implements OnInit {
 
   goToCheckOut() {
     this.router.navigateByUrl('/checkOut');
-    this.cart = false;
+    this.cartCard = false;
   }
 
   goToAddressList() {
@@ -988,18 +1007,12 @@ export class MenuPage implements OnInit {
       );
   }
   
-
-    ionViewDidEnter() {
-    console.log('DidEnter');
-  }
   ionViewWillEnter() {
     console.log('WillEnter');
     this.list = [];
-    //頁面即將進入並成為活動頁面時運行。
     //==========================================================
     
     this.navStorage.setItem('menus', {
-      menuClass: ['AAA', 'BBB', 'CCC', 'DDD'],
       menuList:
       {
         AAA: ['a11111111', 'a2222222222', 'a3333333333', 'a3333333333', 'a3333333333', 'a3333333333'],

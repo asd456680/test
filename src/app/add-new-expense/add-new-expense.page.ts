@@ -95,7 +95,7 @@ export class AddNewExpensePage implements OnInit {
         this.updateEditPage();
       } else { }
       this.showBank();
-      this.changeType(this.categoryType);
+      this.changeType('expense');
 
       this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
       this.accountList = this.afDB.list(this.userId + '/setting/accountList', ref => ref.orderByChild('createTime')).valueChanges();
@@ -104,6 +104,8 @@ export class AddNewExpensePage implements OnInit {
   }
   ionViewWillEnter() {
     this.categoryType = 'expense';
+    this.changeType('expense');
+
   }
 
   changeType(type) {
