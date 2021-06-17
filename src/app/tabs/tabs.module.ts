@@ -13,6 +13,8 @@ import { MenuPageModule } from '../menu/menu.module';
 import { ReportPageModule } from '../report/report.module';
 import { StorePageModule } from '../store/store.module';
 import { OrderListPageModule } from '../order-list/order-list.module';
+import { ShopListPageModule } from '../shop-list/shop-list.module';
+import { CartListPageModule } from '../cart-list/cart-list.module';
 
 
 
@@ -26,7 +28,9 @@ import { OrderListPageModule } from '../order-list/order-list.module';
     MenuPageModule, 
     ReportPageModule,
     StorePageModule,
-    OrderListPageModule
+    OrderListPageModule,
+    ShopListPageModule,
+    CartListPageModule
   ],
   declarations: [TabsPage]
 })

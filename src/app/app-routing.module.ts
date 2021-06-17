@@ -6,8 +6,8 @@ const routes: Routes = [
   { path: 'report', loadChildren: './report/report.module#ReportPageModule' },
   { path: 'store', loadChildren: './store/store.module#StorePageModule' },
   { path: 'menu', loadChildren: './menu/menu.module#MenuPageModule' },
-  { path: 'setNetwork/:className/:itemName', loadChildren: './set-network/set-network.module#SetNetworkPageModule' },
-  { path: 'setNetwork/:className', loadChildren: './set-network/set-network.module#SetNetworkPageModule' },
+  { path: 'menu/:storeId', loadChildren: './menu/menu.module#MenuPageModule' },
+  { path: 'clientLogin', loadChildren: './client-login/client-login.module#ClientLoginPageModule' },
   { path: 'addNewSpec/:className/:itemName', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
@@ -24,12 +24,15 @@ const routes: Routes = [
   { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' },
   { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
   { path: 'payDetail/:categoryType/:pay', loadChildren: './pay-detail/pay-detail.module#PayDetailPageModule' },
-  { path: 'register/:userKey', loadChildren: './register/register.module#RegisterPageModule' },
+  { path: 'register', loadChildren: './register/register.module#RegisterPageModule' },
   { path: 'printerDetail', loadChildren: './printer-detail/printer-detail.module#PrinterDetailPageModule' },
   { path: 'workShift', loadChildren: './work-shift/work-shift.module#WorkShiftPageModule' },
   { path: 'workShift/:date/:key', loadChildren: './work-shift/work-shift.module#WorkShiftPageModule' },
   { path: 'scheduleOrder', loadChildren: './schedule-order/schedule-order.module#ScheduleOrderPageModule' },
-  { path: 'editSpec/:oldSpeClass', loadChildren: './edit-spec/edit-spec.module#EditSpecPageModule' }
+  { path: 'editSpec/:oldSpeClass/:prodName', loadChildren: './edit-spec/edit-spec.module#EditSpecPageModule' },
+  { path: 'showMenu/:storeId', loadChildren: './show-menu/show-menu.module#ShowMenuPageModule' },
+  { path: 'shopList', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
+  { path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' }
 
 ];
 @NgModule({

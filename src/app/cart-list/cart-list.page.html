@@ -1,0 +1,104 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+        </div>
+        <div class="labelMiddle">
+          <ion-label>購物車</ion-label>
+        </div>
+        <div class="labelEnd">
+        </div>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ng-container *ngIf="cart">
+    <ng-container *ngFor="let shopItem of objectValues(cart)">
+      <ion-item class="twoListItemTop">
+        <!--[ngClass]="openDetail==shopItem.storeId ?'twoListItemTop':'listItem'">
+        <ion-checkbox (ionChange)="storeIdChecked(shopItem.storeId,shopItem.isChecked,shopItem.subtotal)"
+          [(ngModel)]="shopItem.isChecked"></ion-checkbox>-->
+        <ion-item id="shopItem" (click)="goToShowMenu(shopItem.storeId)">
+          <!--button detailIcon="ios-arrow-down" (click)="openCartDetail(shopItem.storeId)"-->
+          <ion-thumbnail id="prodImg">
+            <img *ngIf="shopItem.shopLogo; else showDefaultPhoto" [src]="shopItem.shopLogo">
+            <ng-template #showDefaultPhoto>
+              <img src='assets/images/logo.jpg'>
+            </ng-template>
+          </ion-thumbnail>
+          <div id="shopDetail">
+            <ion-label id="shopName">{{shopItem.shopName}}</ion-label>
+            <!--<ion-label id="amount">共<ng-container *ngIf="itemList[shopItem.storeId]">
+                {{objectValues(itemList[shopItem.storeId]).length}}</ng-container>件</ion-label>
+            <ion-label id="price">
+              <div id="money">$</div>{{shopItem.subtotal}}
+            </ion-label>-->
+          </div>
+        </ion-item>
+        <ion-note slot="end" (click)="clear(shopItem.storeId,shopItem.orderkey,shopItem.shopName)">
+          <ion-button>清空</ion-button>
+        </ion-note>
+      </ion-item>
+      <!--============================cartList=================================-->
+      <div class='twoListItemBottom' *ngIf="itemList[shopItem.storeId]">
+        <!--*ngIf="openDetail==shopItem.storeId"-->
+        <ion-item id="cartList" *ngFor="let item of objectValues(itemList[shopItem.storeId]); let i = index;">
+          <div class="labelStart">
+            <div>{{item.prodName}}</div>
+            <div id="cartSpec">({{item.specName}})</div>
+          </div>
+          <div class="labelMiddle">${{item.price}}</div>
+          <div class="labelEnd">
+            <div id="cartListIcon">
+              <ion-icon name="ios-remove-circle" class="greenIcon"
+                (click)="cartRmQuan(item,i,item.quan,shopItem.storeId,shopItem.subtotal)"></ion-icon>
+              <div>{{item.quan}}</div>
+              <ion-icon name="ios-add-circle" class="greenIcon"
+                (click)="cartAddQuan(item,i,item.quan,shopItem.storeId,shopItem.subtotal)"></ion-icon>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item id="cartList" lines="none">
+          <div class="labelStart">
+            <ion-label id="amount">共{{objectValues(itemList[shopItem.storeId]).length}}件</ion-label>
+          </div>
+          <div class="labelMiddle" id="price">
+            <div id="money">$</div>{{shopItem.subtotal}}
+          </div>
+          <div class="labelEnd">
+            <ion-button (click)="goToCheckOut()">去結算</ion-button>
+          </div>
+        </ion-item>
+      </div>
+      <!--=====================================================================-->
+    </ng-container>
+  </ng-container>
+</ion-content>
+
+<!--  
+<ion-footer id="remind">
+ <ion-label> ________ 外送最多同時配送兩間店 ________ </ion-label>
+
+  <ion-item lines="none" id="footer">
+    <div class="labelStart" id="income">
+
+      <ng-container *ngIf="payment=='現金'">
+        <div>實收：{{income}}</div>
+        <div>找零：{{change}}</div>
+      </ng-container>
+      購物車已有本店訂單， 是否 「繼續新增」或「清空購物車」
+      
+    </div>
+    <div class="labelMiddle">
+      <ion-label>
+        <div id="money">合計 $</div>{{subtotal}}
+      </ion-label>
+    </div>
+    <div class="labelEnd" (click)="goToCheckOut()">
+      <div>去結算</div>
+    </div>
+  </ion-item>
+</ion-footer>-->

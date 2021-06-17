@@ -1,19 +1,36 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+
 import { NavController } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+import { AlertController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
+
+import { ActionSheetController } from '@ionic/angular';
+import { PickerController } from '@ionic/angular';
+
+import * as moment from 'moment';
+
+import { Tabs, Tab } from '@ionic/angular';
+
+import { LoadingController } from '@ionic/angular';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/operator/map'
+import { ChangeDetectorRef } from '@angular/core'
+import { format, resolve } from 'url';
+import { rejects } from 'assert';
+
+
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireDatabase } from '@angular/fire/database';
 
-import { ToastController } from '@ionic/angular';
-import { AlertController } from '@ionic/angular';
 
-import { Router } from '@angular/router';
-import { ActivatedRoute } from '@angular/router';
-
-import { ActionSheetController } from '@ionic/angular';
-
-import * as moment from 'moment';
 
 @Component({
   selector: 'app-work-shift',
@@ -22,13 +39,17 @@ import * as moment from 'moment';
 })
 export class WorkShiftPage implements OnInit {
 
-  constructor(public navCtrl: NavController,
+  constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private router: Router, private route: ActivatedRoute,
-    public actionSheetController: ActionSheetController
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef
+    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
   ) { }
 
+  url = 'http://www.freeshops.co:3000';
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
@@ -47,7 +68,7 @@ export class WorkShiftPage implements OnInit {
   storeId;
 
 
-  employeeList;
+  employeeList = {};
   employee;
 
   nowDateTime = moment();
@@ -74,7 +95,7 @@ export class WorkShiftPage implements OnInit {
 
 
   pageType = 'add';
-  key;
+  workKey;
   days;
 
 
@@ -90,124 +111,195 @@ export class WorkShiftPage implements OnInit {
     this.nowTime = this.nowDateTime.format('HH:mm');
     this.nowDate = this.nowDateTime.format('YYYY-MM-DD');
 
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      this.storeId = this.userId;
-      this.key = this.route.snapshot.paramMap.get('key');
-      if (this.key) {
-        this.pageType = 'edit';
-        var date = this.route.snapshot.paramMap.get('date');
-        this.days = this.dateFormat(date);
-      } else {
-        this.pageType = 'add';
-      }
-      this.getEmployee();
-      this.getWorkShift();
-    });
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['nowUser'];
+        //============================================    this.workKey = this.route.snapshot.paramMap.get('key');
+        if (this.workKey) {
+          this.pageType = 'edit';
+          var date = this.route.snapshot.paramMap.get('date');
+          this.days = this.dateFormat(date);
+        } else {
+          this.pageType = 'add';
+        }
+        this.getEmployee().then(v => {
+          this.getWorkShift();
+        });
+        //============================================
+      }, error => {
+        console.log(error);
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
+      });
   }
 
   getEmployee() {
-    var employee;
-    this.afDB.database.ref(this.userId + '/setting/accountList/員工代付').once('value', snapshot => {
-      employee = snapshot.val();
-    }).then(e => {
-      this.employeeList = employee;
+    return new Promise<Object>((resolve, rejects) => {
+      var path = this.url + '/accountList/' + this.storeId;
+      this.http_client('get', path, {})
+        .then(res => {
+          for (const key in res) {
+            var account = res[key];
+            if (account['accounType'] == '員工代付') {
+              this.employeeList[account['account']] = account;
+            }
+          }
+          console.log('employeeList', this.employeeList);
+          resolve();
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
 
 
   getWorkShift() {
-    if (this.key) {
-      var DBworkShift = this.userId + '/workShift/record/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.key;
-      var workShift;
-      this.afDB.database.ref(DBworkShift).once('value', snapshot => { workShift = snapshot.val(); })
-        .then(e => {
-          if (workShift) {
-            this.employee = workShift['employee'];
-            this.nowDate = workShift['nowDate'];
-            this.nowTime = workShift['nowShift'];
-            this.lastShift = workShift['lastShift'];
-            this.lastDate = workShift['lastDate'];
-            this.deposit = workShift['deposit'];
-            this.withdraw = workShift['withdraw'];
-            this.showExpense = workShift['showExpense'];
-            this.nowCash = workShift['nowCash'];
-            this.shortage = workShift['shortage'];
-          }
-          this.calcRevenue();
-        });
-    } else {
-      var workShift;
-      this.afDB.database.ref(this.userId + '/workShift').once('value', snapshot => {
-        workShift = snapshot.val();
-      }).then(e => {
-        if (workShift) {
+    if (this.workKey) {//edit
+      this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'];
+
+      var path = this.url + '/workShiftRecord/' + this.storeId + '/' + this.workKey;
+      this.http_client('get', path, {})
+        .then(res => {
+          var workShift = res[0];
+          console.log(workShift);
+          this.employee = workShift['employee'];
+          this.nowDate = workShift['nowDate'];
+          this.nowTime = workShift['nowShift'];
           this.lastShift = workShift['lastShift'];
           this.lastDate = workShift['lastDate'];
-        }
-        this.calcRevenue();
-      });
+          this.deposit = workShift['deposit'];
+          this.withdraw = workShift['withdraw'];
+          this.showExpense = workShift['showExpense'];
+          this.nowCash = workShift['nowCash'];
+          this.shortage = workShift['shortage'];
+          this.calcRevenue();
+        }).catch(e => { console.log('httpClient_error', e); });
+
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          var workShift = data[0];
+          console.log(workShift);
+          this.employee = workShift['employee'];
+          this.nowDate = workShift['nowDate'];
+          this.nowTime = workShift['nowShift'];
+          this.lastShift = workShift['lastShift'];
+          this.lastDate = workShift['lastDate'];
+          this.deposit = workShift['deposit'];
+          this.withdraw = workShift['withdraw'];
+          this.showExpense = workShift['showExpense'];
+          this.nowCash = workShift['nowCash'];
+          this.shortage = workShift['shortage'];
+          this.calcRevenue();
+        }).catch(e => { });
+    } else {//add
+      var path = this.url + '/workShift/' + this.storeId;
+      this.http_client('get', path, {})
+        .then(res => {
+          var workShift = res[0];
+          console.log(workShift);
+          this.lastShift = workShift['lastShift'];
+          this.lastDate = workShift['lastDate'];
+          this.calcRevenue();
+        });
     }
+  }
+  setReportAccount() {
+    return new Promise<object>((resolve, rejects) => {
+      var report = {};
+      var path = this.url + '/accountList/' + this.storeId;
+      this.http_client('get', path, {})
+        .then(res => {
+          for (const key in res) {
+            var account = res[key];
+            if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+              report[account['account']] = account['account'];
+            } else {
+              report[account['account']] = account['accounType'];
+            }
+          }
+          resolve(report);
+          console.log('report', report);
+        }).catch(e => { console.log('httpClient_error', e); });
+
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var account = res[key];
+            if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+              report[account['account']] = account['account'];
+            } else {
+              report[account['account']] = account['accounType'];
+            }
+          }
+          resolve(report);
+          console.log('report', report);
+        }).catch(e => { });
+    });
   }
 
   calcRevenue() {
-    var report = {};
-    this.afDB.database.ref(this.userId + '/setting/accountList/現金').once('value', function (snapshot) {
-      var item = snapshot.val(); console.log('calcReportTotal', item);
-      if (item) {
-        Object.keys(item).forEach(item => { report[item] = '現金'; });
-      }
-    }).then(e => {
-      var that = this;
-      var lastDate = this.lastDate;
-      var recordDate = moment(lastDate).format('YYYY/MM/DD');
-      var orderDate = recordDate + '/' + lastDate + '/已完成';
-      var record;
+    this.setReportAccount().then(report => {
+      var recordDate = moment(this.lastDate).format('YYYY-MM-DD');
+      // var orderDate = recordDate + '/' + lastDate + '/已完成';
       var income = 0, expense = 0;
-      var showRecord = this.afDB.database.ref(this.userId + '/report/record/' + recordDate);
-      showRecord.once('value', function (snapshot) {
-        record = snapshot.val(); //console.log('showRecord', record);
-        if (record) {
-          Object.values(record).forEach(item => {
-            if ((that.lastShift < item['recordTime']) && (item['recordTime'] < that.nowTime)) {
-              var amount = parseInt(item['amount']);
-              if (item['categoryType'] == 'income' && report[item['account']] == '現金') {
+      var path = this.url + '/reportRecord/day/' + this.storeId + '/' + recordDate;
+      this.http_client('get', path, {})
+        .then(res => {
+          console.log(res);
+          for (const key in res) {
+            const record = res[key];
+            var recordTime = moment(record['createTime']).format('HH:mm');
+            if ((this.lastShift < recordTime) && (recordTime < this.nowTime)) {
+              var amount = parseInt(record['amount']);
+              if (record['categoryType'] == 'income' && report[record['payment']] == '現金') {
                 income += amount;
               } else {
                 expense += amount;
               }
             }
-          });
-        } else { }
-      }).then(e => {
-        this.showExpense = expense;
-        var order;
-        var showOrder = this.afDB.database.ref(this.userId + '/orderList/' + orderDate);
-        showOrder.once('value', function (snapshot) {
-          order = snapshot.val(); //console.log('showOrder', order);
-          if (order) {
-            Object.values(order).forEach(item => {
-              if ((that.lastShift < item['time']) && (item['time'] < that.nowTime)) {
-                if (report[item['other']['payment']] == '現金' && item['other']['status'] == '已完成') {
-                  var amount = item['other']['subtotal'];
-                  income += amount;
-                }
+          }
+        }).catch(e => { console.log('httpClient_error', e); });
+
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            const record = res[key];
+            var recordTime = moment(record['createTime']).format('HH:mm');
+            if ((this.lastShift < recordTime) && (recordTime < this.nowTime)) {
+              var amount = parseInt(record['amount']);
+              if (record['categoryType'] == 'income' && report[record['payment']] == '現金') {
+                income += amount;
+              } else {
+                expense += amount;
               }
-            });
-          } else { }
-        }).then(e => {
-          this.showIncome = income;
-          console.log('calcRevenue', this.showIncome, this.showExpense, parseInt(this.deposit), parseInt(this.withdraw), this.nowCash, this.shortage);
-          if (this.key) {
-            if (this.shortage != (this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash)) {
-              this.shortage = this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash;
-              this.afDB.list(this.userId + '/workShift/record/' + recordDate + '/' + this.key).set('shortage', this.shortage);
             }
           }
-        });
-      });
+        }).catch(e => { });
+
+      this.showExpense = expense;
+      var path = this.url + '/orderList/day/' + this.storeId + '/' + recordDate;
+      this.http_client('get', path, {})
+        .then(res => {
+          console.log(res);
+          for (const key in res) {
+            const record = res[key];
+            if ((this.lastShift < record['time']) && (record['time'] < this.nowTime)) {
+              if (report[record['payment']] == '現金' && record['status'] == '已完成') {
+                var amount = record['other']['subtotal'];
+                income += amount;
+              }
+            }
+          }
+          this.showIncome = income;
+          console.log('calcRevenue', this.showIncome, this.showExpense, parseInt(this.deposit), parseInt(this.withdraw), this.nowCash, this.shortage);
+          if (this.workKey) {
+            if (this.shortage != (this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash)) {
+              this.shortage = this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash;
+              this.afDB.list(this.userId + '/workShift/record/' + recordDate + '/' + this.workKey).set('shortage', this.shortage);
+            }
+          }
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
 
@@ -218,12 +310,17 @@ export class WorkShiftPage implements OnInit {
       this.nowDateTime = moment();
       this.nowTime = this.nowDateTime.format('HH:mm');
       this.nowDate = this.nowDateTime.format('YYYY-MM-DD');
-      var recordDate = this.nowDateTime.format('YYYY/MM/DD');
+      //var recordDate = this.nowDateTime.format('YYYY/MM/DD');
       this.shortage = this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash;
       console.log('shortage', this.shortage, this.showIncome, this.showExpense, parseInt(this.deposit), parseInt(this.withdraw), this.nowCash);
-      var key = this.afDB.list(this.userId + '/workShift/record/' + recordDate).push({
+      var workKey = this.nowDateTime.unix();
+
+      var path = this.url + '/workShiftRecord';
+      var body: Object = {
+        storeId: this.storeId,
+        workKey: workKey,
         lastShift: this.lastShift,
-        lastDate: this.lastDate,
+        lastDate: moment(this.lastDate).format('YYYY-MM-DD'),
         employee: this.employee,
         deposit: this.deposit,
         withdraw: this.withdraw,
@@ -233,21 +330,47 @@ export class WorkShiftPage implements OnInit {
         showIncome: this.showIncome,
         nowCash: this.nowCash,
         shortage: this.shortage
-      }).key;
-      this.afDB.list(this.userId + '/workShift/record/' + recordDate + '/' + key).set('key', key);
-      this.afDB.list(this.userId + '/workShift').set('lastShift', this.nowTime);
-      this.afDB.list(this.userId + '/workShift').set('lastDate', this.nowDate);
-      this.afDB.list(this.userId + '/workShift').set('lastKey', key).then(e => {
-        this.employee = false;
-        this.deposit = undefined;
-        this.withdraw = undefined;
-        this.nowTime = moment().format('HH:mm');
-        this.showExpense = 0;
-        this.nowCash = 0;
-        this.presentToast('交班完成');
-        var routeDate = this.nowDateTime.format('YYYYMMDD');
-        this.router.navigateByUrl('/workShift/' + routeDate + '/' + key);
-      });
+      };
+      console.log(body);
+      this.http_client('post', path, body)
+        .then(res => {
+          var path = this.url + '/workShift';
+          var body: Object = {
+            storeId: this.storeId,
+            lastDate: this.nowDate,
+            lastShift: this.nowTime,
+            lastKey: workKey
+          };
+          console.log(body);
+
+        }).catch(e => { console.log('httpClient_error', e); });
+
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      this.http.post(path, body, headers)
+        .then(res => {
+          var path = this.url + '/workShift';
+          var body: Object = {
+            storeId: this.storeId,
+            lastDate: this.nowDate,
+            lastShift: this.nowTime,
+            lastKey: workKey
+          };
+          this.http.post(path, body, headers)
+            .then(res => {
+              var data = Object.values(JSON.parse(res.data));
+            }).catch(e => { });
+        }).catch(e => { });
+
+      this.employee = false;
+      this.deposit = undefined;
+      this.withdraw = undefined;
+      this.workKey = workKey;
+      this.nowTime = moment().format('HH:mm');
+      this.showExpense = 0;
+      this.nowCash = 0;
+      this.presentToast('交班完成');
+      var routeDate = this.nowDateTime.format('YYYYMMDD');
+      this.router.navigateByUrl('/workShift/' + routeDate + '/' + workKey);
     } else {
       this.presentToast('選擇交班人員');
     }
@@ -296,6 +419,52 @@ export class WorkShiftPage implements OnInit {
       cssClass: 'toastBlack'
     });
     toast.present();
+  }
+
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
   }
 
 

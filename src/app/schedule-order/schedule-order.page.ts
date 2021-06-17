@@ -15,6 +15,8 @@ import { ActionSheetController } from '@ionic/angular';
 
 import * as moment from 'moment';
 import { Chart } from 'chart.js';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+
 
 @Component({
   selector: 'app-schedule-order',
@@ -28,7 +30,8 @@ export class ScheduleOrderPage implements OnInit {
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController
-  ) { moment.locale('zh-tw'); }
+    , private navStorage: NativeStorage
+    ) { moment.locale('zh-tw'); }
 
 
   objectValues = Object.values;
@@ -68,7 +71,8 @@ export class ScheduleOrderPage implements OnInit {
 
   userId;
   storeId;
-
+  status;
+  identity;
   showOrder;
 
   openDetail;
@@ -77,6 +81,20 @@ export class ScheduleOrderPage implements OnInit {
 
 
   ngOnInit() {
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['nowUser'];
+        this.status = data['status'];
+        this.identity = data['identity']
+        //============================================
+        this.showCanlen(this.showMoment);
+        this.userId =  this.storeId;
+          //============================================
+      }, error => {
+        console.log(error);
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
+      });
     this.afAuth.authState.subscribe((data) => {
       if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
       var addressNumber = data['email'].indexOf('@');

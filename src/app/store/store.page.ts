@@ -7,6 +7,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
+import { NavigationEnd } from '@angular/router';
 
 import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
@@ -14,6 +15,7 @@ import { ActionSheetController } from '@ionic/angular';
 
 //=====================================
 import { NgxQRCodeModule } from 'ngx-qrcode2';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
 //=====================================
 
@@ -27,6 +29,8 @@ export class StorePage implements OnInit {
 
   userId;
   storeId;
+  status;
+  identity;
   pageEncrypt: Boolean;
 
 
@@ -34,28 +38,100 @@ export class StorePage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute,
-    public actionSheetController: ActionSheetController
+    public actionSheetController: ActionSheetController, private navStorage: NativeStorage
+
   ) { }
 
-
-  ngOnInit() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber); this.storeId = this.userId;
-    });
+  subscription;
+  async ngOnInit() {
     console.log('ngOnInit');
+    await this.onEnter();
+    this.subscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd && event.url === '/tabs/(store:store)') {
+        this.onEnter();
+      }
+    });
+  }
+
+  async onEnter(): Promise<void> {
+    console.log('onEnter');
+
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['storeId'];
+        this.userId = data['nowUser'];
+        this.status = data['status'];
+        this.identity = data['identity'];
+        //============================================
+        //this.checkPageEncrypt();
+        //============================================
+      }, error => {
+        console.log(error);
+        this.storeId = 'store111';
+        this.userId = 'store111';
+        this.identity = 'store';
+        ///**/this.router.navigateByUrl('/clientLogin'); console.log('goToLogin');
+      });
   }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
-  ionViewWillEnter() {
-    console.log('ionViewWillEnter');
-    this.checkPageEncrypt();
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+
+  checkPage(type) {
+    this.showData(type);
   }
-  checkPageEncrypt() {
+
+  showData(type) {
+    console.log(type);
+    this.router.navigateByUrl('/storeDetail/' + type);
+  }
+
+  logout() {
+    this.navStorage.remove('nowUser');
+    if (this.identity == 'store') {
+      this.router.navigateByUrl('/login');
+    } else {
+      this.router.navigateByUrl('/clientLogin');
+    }
+    //this.afAuth.auth.signOut();
+  }
+  goToMenu() {
+    this.router.navigateByUrl('/tabs/(menu:menu)');
+  }
+  goToOrder() {
+    this.router.navigateByUrl('/tabs/(orderList:orderList)');
+  }
+  goToAddBank(){
+    this.router.navigateByUrl('/addBank/income/store');
+  }
+  goToAddressList() {
+    //this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'storePage');
+    this.router.navigateByUrl('/addressList');
+  }
+  goToPrinterDetail() {
+    this.router.navigateByUrl('/printerDetail');
+  }
+  goToClientLogin() {
+    this.router.navigateByUrl('/clientLogin');
+  }
+  goToShowMenu() {
+    this.router.navigateByUrl('/showMenu/' + this.storeId);
+  }
+
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',
+      message: message,
+      duration: 1500,
+      cssClass: 'toastBlack'
+    });
+    toast.present();
+  }
+}/*checkPageEncrypt() {
     console.log('checkPageEncrypt');
     var encrypt;
     this.afDB.database.ref(this.userId + '/setting/encrypt/storePage')
@@ -68,10 +144,10 @@ export class StorePage implements OnInit {
           this.pageEncrypt = false;
         }
       });
-  }
+  } 
   async checkPage(type) {
-    if (this.pageEncrypt) {
-      const alert = await this.alertController.create({
+    if (this.userId==this.storeId) {
+    const alert = await this.alertController.create({
         header: '此頁面已加密，請輸入密碼',
         inputs: [{ name: 'pagePsw', type: 'password' }],
         buttons: [
@@ -103,40 +179,5 @@ export class StorePage implements OnInit {
     } else {
       this.showData(type);
     }
-  }
-
-  showData(type) {
-    console.log(type);
-    this.router.navigateByUrl('/storeDetail/' + type);
-  }
-
-  logout() {
-    this.afAuth.auth.signOut();
-  }
-  goToMenu() {
-    this.router.navigateByUrl('/tabs/(menu:menu)');
-  }
-  goToOrder() {
-    this.router.navigateByUrl('/tabs/(orderList:orderList)');
-  }
-
-  goToAddressList() {
-    this.afDB.list(this.userId + '/setting').set('custUpperLayer', 'storePage');
-    this.router.navigateByUrl('/addressList');
-  }
-  goToPrinterDetail() {
-    this.router.navigateByUrl('/printerDetail');
-  }
-
-
-  async presentToast(message) {
-    const toast = await this.toastController.create({
-      position: 'middle',
-      message: message,
-      duration: 1500,
-      cssClass: 'toastBlack'
-    });
-    toast.present();
-  }
-}
+  }*/
 

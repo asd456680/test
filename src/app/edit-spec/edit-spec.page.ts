@@ -15,9 +15,14 @@ import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
 import * as moment from 'moment';
-import { ImagePicker } from '@ionic-native/image-picker/ngx';
-import { Crop } from '@ionic-native/crop/ngx';
-import { File } from '@ionic-native/file/ngx';
+
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+
+import 'rxjs/add/operator/map'
+import { stringify } from 'querystring';
+
 
 @Component({
   selector: 'app-edit-spec',
@@ -28,9 +33,12 @@ export class EditSpecPage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
-    private route: ActivatedRoute, private router: Router, public actionSheetController: ActionSheetController
-    , private imagePicker: ImagePicker, private crop: Crop, private file: File, public loadingController: LoadingController
+    private route: ActivatedRoute, private router: Router,
+    public actionSheetController: ActionSheetController, public loadingController: LoadingController,
+    private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient
+
+    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
+
   ) { }
   ngOnInit() {
   }
@@ -39,158 +47,286 @@ export class EditSpecPage implements OnInit {
   objectKeys = Object.keys;
 
   orderByTime(prop: string) {
+  //  console.log(prop);
     var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] - two['createTime'];
-    });
+      return one['createTime'] > two['createTime'] ? 1 : -1;
+    });  
     return spec;
+
   }
 
-  userId;
+  storeId;
+  status;
+  identity;
   className;
-  itemName;
-
-
-
+  prodName;
   speClass;
+
+
+  specifyList = {};
+  bag = {};
+  DB_bag = {};
+  url = 'http://www.freeshops.co:3000';
+
+
+
   specType;
   required;
   optional;
 
-  speClassList;
-  specifyList;
-
-  bag = {};
-
-
-
   ionViewWillEnter() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      this.speClass = this.route.snapshot.paramMap.get('oldSpeClass'); console.log(this.speClass);
-      var detail;
-      this.afDB.database.ref(this.userId + '/DBAddress').once('value', function (snapshot) {
-        detail = snapshot.val(); console.log(detail);
-      }).then(e => {
-        this.userId = detail['userId'];
-        this.itemName = detail['itemName'];
-        this.className = detail['className'];
-        this.getDetail();
+
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['nowUser'];
+        this.status = data['status'];
+        this.identity = data['identity'];
+        this.className = data['className'];
+        this.initData();
+      }, error => {
+        console.log(error);
+       /**/ this.storeId = 'store111';
+        this.initData();
+        //this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
-    });
     console.log('ionViewWillEnter');
   }
-  getDetail() {
-    var that = this;
-    this.afDB.database.ref(this.userId + '/specifyList').on('value', function (snapshot) {
-      that.specifyList = snapshot.val(); console.log(that.specifyList);
-    });
-    var speClassList;
-    this.afDB.database.ref(this.userId + '/menuList/' + this.className + '/' + this.itemName + '/speClass').once('value', function (snapshot) {
-      speClassList = snapshot.val();
-    }).then(e => {
-      this.speClassList = speClassList; console.log(speClassList);
-      if (this.speClass == '規格') { this.required = true; this.specType = '必選'; }
-      if (this.speClass == '規格' || speClassList[this.speClass]['specType'] == '必選') {
-        this.required = true; this.optional = false;
-      } else {
-        this.optional = true; this.required = false;
-      }
-    });
+  initData() {
+    this.speClass = this.route.snapshot.paramMap.get('oldSpeClass'); console.log(this.speClass);
+    this.prodName = this.route.snapshot.paramMap.get('prodName'); console.log(this.prodName);
+
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+    this.http.get(this.url + '/specifyList/' + this.storeId, {}, headers)
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        console.log('specifyList', data);
+        //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
+        //1: {specName: "a2", createTime: "2021-04-20T06:45:17.000Z", price: 200, stopSelling: 0}
+        data.forEach(spec => {
+          this.specifyList[spec['specName']] = spec;
+        });
+      }).catch(e => {
+        this.http_client('get', this.url + '/specifyList/' + this.storeId, {})
+          .then(res => {
+            console.log('specifyList', res);
+            //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
+            //1: {specName: "a2", createTime: "2021-04-20T06:45:17.000Z", price: 200, stopSelling: 0}
+            Object.values(res).forEach(spec => {
+              this.specifyList[spec['specName']] = spec;
+            });
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+
+    this.http.get(this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          const item = data[key];
+          if (this.speClass == item['speClass']) {
+            this.DB_bag[item['specName']] = item;
+            this.bag[item['specName']] = item;
+          }
+        }
+      }).catch(e => {
+        this.http_client('get', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {})
+          .then(res => {
+            console.log('prod_speClass', res);
+            //0: {specName: "a1", speClass: "aa11"}
+            for (const key in res) {
+              const item = res[key];
+              if (this.speClass == item['speClass']) {
+                this.DB_bag[item['specName']] = item;
+                this.bag[item['specName']] = item;
+              }
+              console.log(this.DB_bag, this.bag);
+            }
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
   }
 
   editSpeClass() {
-    var oldSpeClass = this.speClass; console.log(this.speClass);
-    var itemDBAddress = this.validaSpeClass(); console.log(itemDBAddress, this.bag);
-    this.afDB.list(itemDBAddress).set(this.speClass, this.bag).then(e => {
-      oldSpeClass = false; itemDBAddress = '';
-      this.goBack();
+    this.delete_oldSpeClass().then(v => {
+      for (let i = 0; i < Object.values(this.bag).length; i++) {
+        const item = Object.values(this.bag)[i];
+        var body: Object = {
+          'storeId': this.storeId,
+          'prodName': this.prodName,
+          'speClass': this.speClass,
+          'specName': item['specName']
+        };
+        console.log(body);
+        this.add_speClass(body).then(v => {
+          console.log(i, 'add_speClass'); i++;
+          if (i == Object.values(this.bag).length) {
+            this.updateData();
+            this.goBack();
+          }
+        }).catch(e => { console.log(i); });
+      }
+    }).catch(e => { console.log('catch', e); });
+  }
+
+  add_speClass(body) {
+    return new Promise<any>((resolve, rejects) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      var path = this.url + '/prod_speClass';
+      this.http.post(path, body, headers)
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          resolve();
+        }).catch(e => {
+          this.http_client('post', path, body)
+            .then(res => {
+              resolve();
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
     });
   }
 
-  validaSpeClass() {
-    if (this.bag) {
-      if (this.required) { this.specType = '必選'; } else { this.specType = '選填'; }
-      var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName + '/specify';
-    } else {
-      var itemDBAddress = '';
-      this.presentToast('選擇規格 新增至分類下');
-    }
-    return itemDBAddress;
-  }
-
-
-  deleteSpeClass() {
-    var itemDBAddress = this.userId + '/menuList/' + this.className + '/' + this.itemName;
-    this.afDB.list(itemDBAddress + '/speClass/' + this.speClass).remove();
-    this.afDB.list(itemDBAddress + '/specify/' + this.speClass).remove().then(v => {
-      itemDBAddress = '';
-      this.goBack();
-      this.presentToast('已刪除');
+  delete_oldSpeClass() {
+    return new Promise<any>((resolve, rejects) => {
+      if (Object.values(this.bag).length != 0) {
+        if (Object.values(this.DB_bag).length != 0) {
+          var path = this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + this.speClass;
+          var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+          this.http.delete(path, {}, headers)
+            .then(res => {
+              var data = Object.values(JSON.parse(res.data));
+              resolve();
+            }).catch(e => {
+              this.http_client('delete', path, {})
+                .then(res => {
+                  resolve();
+                }).catch(e => { console.log('httpClient_error', e); });
+            });
+        }
+        else {
+          resolve();
+        }
+      } else {
+        this.presentToast('未選擇！');
+        rejects();
+      }
     });
   }
-
   //======================================================================================
   async addSpec(itemSpeClass) {
-    const alert = await this.alertController.create({
-      header: '新增細項',
-      inputs: [
-        { name: 'specName', type: 'text', placeholder: '大杯' },
-        { name: 'price', type: 'tel', placeholder: '價格' },
-      ],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
-        }, {
-          text: '確定', handler: data => {
-            var itemDBAddress = this.userId + '/specifyList';
-            if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
-            var createTime = moment().format('YYYYMMDDHHmmss');
+    console.log(itemSpeClass, this.prodName);
+    if (this.prodName) {
+      const alert = await this.alertController.create({
+        header: '新增細項',
+        inputs: [
+          { name: 'specName', type: 'text', placeholder: '大杯' },
+          { name: 'price', type: 'tel', placeholder: '價格' },
+        ],
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
+          }, {
+            text: '確定', handler: data => {
+              var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
+              if (!data.price) { if (itemSpeClass == '規格') { data.price = 1 } else { data.price = 0; } }
 
-            var newSpec = {
-              specName: data.specName,
-              price: parseInt(data.price),
-              createTime: parseInt(createTime)
-            };
-            this.afDB.list(itemDBAddress).update(data.specName, newSpec);
-            this.specifyList[data.specName] = newSpec;
-            //console.log('newProd', this.newProd); console.log('newSpecify', this.newSpecify);
+              var path = this.url + '/specifyList';
+              var newSpec = {};
+              newSpec = {
+                'storeId': this.storeId,
+                'specName': data.specName,
+                'price': parseInt(data.price)
+              };
+              this.specifyList[data.specName] = newSpec;
+              this.specifyList[data.specName]['createTime'] = createTime;
+
+              var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+              this.http.post(path, newSpec, headers)
+                .then(res => {
+                  var data = Object.values(JSON.parse(res.data));
+                  this.updateData();
+                }).catch(e => {
+                  this.http_client('post', path, newSpec)
+                    .then(res => {
+                      console.log(path, res);
+                      this.updateData();
+                    }).catch(e => { console.log('httpClient_error', e); });
+                });
+            }
           }
-        }
-      ]
-    });
-    await alert.present();
+        ]
+      });
+      await alert.present();
+    } else {
+      this.presentToast('輸入品名');
+    }
   }
 
-  async editSpec(oldSpec) {
+  async editSpec(oldSpec: Object) {
     console.log(oldSpec);
     var specName = oldSpec['specName'];
+    var spec;
+    if (oldSpec.hasOwnProperty('speClass')) {
+      spec = this.specifyList[specName];
+    } else {
+      spec = oldSpec;
+    }
+    console.log('spec', spec);
     const alert = await this.alertController.create({
       header: specName,
       inputs: [
-        { name: 'price', type: 'tel', placeholder: '價格', value: this.specifyList[specName]['price'] },
+        { name: 'price', type: 'tel', placeholder: '價格', value: spec['price'] }
       ],
       buttons: [
         {
           text: '確定', cssClass: 'secondary', handler: data => {
-            var itemDBAddress = this.userId + '/specifyList';
-            this.specifyList[specName]['price'] = parseInt(data.price);
-            this.afDB.list(itemDBAddress + '/' + specName).set('price', parseInt(data.price));
+            spec['price'] = parseInt(data.price);
+
+            this.specifyList[specName]['price'] = spec['price'];
+            var path = this.url + '/specifyList/' + this.storeId + '/' + specName;
+
+            var body: Object = {
+              'price': spec['price']
+            }
+            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+            this.http.patch(path, body, headers)
+              .then(res => {
+                var data = Object.values(JSON.parse(res.data));
+                this.updateData();
+              }).catch(e => {
+                this.http_client('patch', path, body)
+                  .then(res => {
+                    console.log(path, res);
+                    this.updateData();
+                  }).catch(e => { console.log('httpClient_error', e); });
+              });
           }
         }, {
           text: '刪除', handler: data => {
-            console.log(oldSpec);
-            this.deleteSpec(oldSpec);
+            console.log(spec);
+            this.deleteSpec(spec);
           }
         }, {
           text: '售完/開賣', handler: data => {
-            var DBAddress = this.userId + '/specifyList/' + data.specName;
-            if (this.specifyList[data.specName]['stopSelling']) {
-              this.afDB.list(DBAddress + '/stopSelling').remove();
-            } else {
-              this.afDB.list(DBAddress).set('stopSelling', true);
+            console.log('spec', spec);
+            if (spec['stopSelling'] == 0) { spec['stopSelling'] = 1; } else { spec['stopSelling'] = 0; }
+
+            this.specifyList[specName]['stopSelling'] = spec['stopSelling'];
+            var path = this.url + '/specifyList/' + this.storeId + '/' + specName;
+
+            var body: Object = {
+              'stopSelling': spec['stopSelling']
             }
+            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+            this.http.patch(path, body, headers)
+              .then(res => {
+                var data = Object.values(JSON.parse(res.data));
+                this.updateData();
+              }).catch(e => {
+                this.http_client('patch', path, body)
+                  .then(res => {
+                    console.log(path, res);
+                    this.updateData();
+                  }).catch(e => { console.log('httpClient_error', e); });
+              });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
       ]
@@ -199,32 +335,25 @@ export class EditSpecPage implements OnInit {
   }
 
   deleteSpec(oldSpec) {
-    this.afDB.list(this.userId + '/specifyList/' + oldSpec['specName']).remove();
+    console.log(oldSpec);
+
     delete this.specifyList[oldSpec['specName']];
-    if (this.bag[oldSpec['specName']]) { delete this.bag[oldSpec['specName']]; }
-    var menuList;
-    this.afDB.database.ref(this.userId + '/menuList').once('value', function (snapshot) {
-      menuList = snapshot.val(); console.log('menuList', menuList);
-    }).then(e => {
-      Object.values(menuList).forEach(classList => {
-        Object.values(classList).forEach(prod => {
-          if (prod['specify']) {
-            Object.values(prod['specify']).forEach(spec => {
-              console.log('oldSpec', oldSpec, 'spec', spec);
-              var menu_spec = spec[oldSpec['specName']];
-              if (menu_spec) {
-                var DBAddress = this.userId + '/menuList/' + prod['className'] + '/' + prod['name'] + '/specify/' + menu_spec['speClass'] + '/' + menu_spec['specName'];
-                this.afDB.list(DBAddress).remove().then(e => {
-                });
-              }
-            });
-          }
-        });
+    var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
+
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+    this.http.delete(path, {}, headers)
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        this.updateData();
+      }).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            console.log(path, res);
+            this.updateData();
+          }).catch(e => { console.log('httpClient_error', e); });
       });
-    });
   }
-
-
+  //=================================================================
 
   //=================================================================
   selectSpecType(specType) { }
@@ -247,7 +376,32 @@ export class EditSpecPage implements OnInit {
       };
     }
   }
+  updateData() {
+    var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+    var body: Object = {
+      'updateField': 1
+    };
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+    this.http.patch(path, body, headers)
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+      }).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
 
+    this.navStorage.setItem('nowUser', {
+      storeId: this.storeId,
+      nowUser: this.storeId,
+      className:this.className,
+      lastPage: 'editSpec',
+      status: 'logged_in',
+      identity: 'store'
+    }).then(()=>{
+      this.presentToast('editSpec');
+    })
+  }
 
   async presentToast(message) {
     const toast = await this.toastController.create({
@@ -260,7 +414,54 @@ export class EditSpecPage implements OnInit {
   }
 
   goBack() {
-    //this.navCtrl.goBack();
-    this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.itemName);
+    this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.prodName);
   }
+
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
+  //======================================================================================
+
 }

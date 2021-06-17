@@ -15,8 +15,8 @@
     </!-->
     <div id="loginData">
       <ion-item>
-        <ion-icon name="ios-mail"></ion-icon>
-        <ion-input type="email" placeholder="email@Qpos.com" [(ngModel)]="userEmail"></ion-input>
+        <ion-icon name="ios-call"></ion-icon>
+        <ion-input placeholder="手機電話" [(ngModel)]="storeId"></ion-input>
         <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
       </ion-item>
       <ion-item>
@@ -25,22 +25,23 @@
         <ion-button fill='outline' (click)='forgetPwd()'>忘記密碼</ion-button>
       </ion-item>
     </div>
-    <ion-button class="loginButton" expand="full" (click)="login()">Email登入/註冊</ion-button>
+    <ion-button class="loginButton" expand="full" (click)="check_shopInfo()">登入/註冊</ion-button>
     <div id="loginRemarks">
       <ion-label>
         <div>登入即表示您已詳讀</div>
         <div>並同意「服務條款」及「隱私權政策」</div>
       </ion-label>
     </div>
-
+    
 </ion-header>
+  <!--    <ion-button class="loginButton" expand="full" (click)="goToClientLogin()" color="skyBlue">前往客戶端登入</ion-button>
 
 <ion-content>
-
-  <!-->
+{{respond_http}}
+{{respond_http_error}}
   </ng-template>
-  </!-->
 </ion-content>
+  </!-->
 
 
 <ion-footer>

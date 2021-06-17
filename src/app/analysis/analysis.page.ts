@@ -1,23 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+
 import { NavController } from '@ionic/angular';
-import { LoadingController } from '@ionic/angular';
-
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
-import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
-
+import { ToastController } from '@ionic/angular';
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 
 import { ActionSheetController } from '@ionic/angular';
 import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 
+import { Tabs, Tab } from '@ionic/angular';
+
+import { LoadingController } from '@ionic/angular';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/operator/map'
+import { ChangeDetectorRef } from '@angular/core'
+import { format, resolve } from 'url';
+import { rejects } from 'assert';
 
 @Component({
   selector: 'app-analysis',
@@ -26,12 +32,22 @@ import * as moment from 'moment';
 })
 
 export class AnalysisPage implements OnInit {
+
+  constructor(private localNotifications: LocalNotifications,
+    public alertController: AlertController, public toastController: ToastController,
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef
+  ) { }
+
   objectValues = Object.values;
   objectKeys = Object.keys;
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] - two['createTime'];
+      return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
     });
     return spec;
   }
@@ -44,15 +60,28 @@ export class AnalysisPage implements OnInit {
     var percent = Math.round((one / two) * 100) / 100;
     return percent;
   }
+  orderByDay(prop) {
+    //console.log(prop);
+    var item = Object.values(prop).sort(function (one, two) {
+      //console.log(Boolean(Object.keys(one)< Object.keys(two)));
+      return Object.keys(one) < Object.keys(two) ? 1 : -1;
+    });
+    return item;
+  }
 
-  userId;
+  url = 'http://www.freeshops.co:3000';
   storeId;
+  status;
+  identity;
   analysisType = 'sale';
 
   start = moment().format('YYYY/MM/DD');
   end;
   period = 'thisMon';
   //==========================
+  accounType = {};
+  accountList = {};
+
   income = 0;
   expense = 0;
   transfer = 0;
@@ -70,8 +99,8 @@ export class AnalysisPage implements OnInit {
   accountTakeOut;
   accountStayIn;
   //==========================
-  menuList;
-  menuClass;
+  menuList = {};
+  menuClass = {};
   className: string;
 
   quan: number = 0;
@@ -84,12 +113,6 @@ export class AnalysisPage implements OnInit {
   categoryList = {};
 
 
-  constructor(public navCtrl: NavController, public loadingController: LoadingController,
-    public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController, private picker: PickerController
-  ) { }
 
   ngOnInit() { console.log('ngOnInit'); }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
@@ -99,325 +122,443 @@ export class AnalysisPage implements OnInit {
 
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      this.storeId = this.userId;
-      this.checkPageEncrypt();
-      this.setReportAccount();
 
-    });
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['nowUser'];
+        this.status = data['status'];
+        this.identity = data['identity']
+        //============================================
+        this.checkPageEncrypt();
+        this.setReportAccount();
+        //============================================
+      }, error => {
+        console.log(error);
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
+      });
   }
 
   report = {};
   setReportAccount() {
-    var that = this;
-    this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-      var item = snapshot.val();// console.log('calcReportTotal', item);
-      if (item) {
-        Object.values(item).forEach(item => {
-          Object.values(item).forEach(item => {
-            if (item['accounType'] == '支付方式' || item['accounType'] == '收款方式' || item['accounType'] == '員工代付') {
-              that.report[item['account']] = item['account'];
-            } else {
-              that.report[item['account']] = item['accounType'];
-            }
-          });
+    var path = this.url + '/accountList/' + this.storeId;
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          var account = res[key];
+          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+            this.report[account['account']] = account['account'];
+          } else {
+            this.report[account['account']] = account['accounType'];
+          }
+        } console.log('report', this.report);
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            for (const key in res) {
+              var account = res[key];
+              if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+                this.report[account['account']] = account['account'];
+              } else {
+                this.report[account['account']] = account['accounType'];
+              }
+            } console.log('report', this.report);
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
+
+  //=====================================================================================================
+  getCategory() {
+    return new Promise<Object>((resolve, rejects) => {
+      var path = this.url + '/categoryList/' + this.storeId;
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (let i = 0; i < Object.values(data).length; i++) {
+            var cate = res[i];
+            this.categoryList[cate['category']] = {};
+            this.categoryList[cate['category']]['name'] = cate['category'];
+            this.categoryList[cate['category']]['total'] = 0;
+            resolve(this.categoryList);
+          }
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (let i = 0; i < Object.values(res).length; i++) {
+                var cate = res[i]; console.log(cate);
+                this.categoryList[cate['category']] = {};
+                this.categoryList[cate['category']]['name'] = cate['category'];
+                this.categoryList[cate['category']]['total'] = 0;
+              }
+              resolve(this.categoryList);
+            }).catch(e => { console.log('httpClient_error', e); });
         });
-      }
     });
   }
-  //=====================================================================================================
+  resetIncomeAccount() {
+    return new Promise<Object>((resolve, rejects) => {
+      console.log('resetIncomeAccount');
+      this.delivery = 0;
+      this.takeOut = 0;
+      this.stayIn = 0;
+      this.accountDelivery = {};
+      this.accountTakeOut = {};
+      this.accountStayIn = {};
+      for (const key in this.accounType) {//console.log(this.accounType);
+        var account = this.accounType[key];
+        console.log(account);
+        if (account['accounType'] == '支付方式' || account['accounType'] == '員工代付') { } else {
+          if (this.accountDelivery[account['accounType']]) { } else {
+            this.accountDelivery[account['accounType']] = {};
+            this.accountDelivery[account['accounType']]['showName'] = account['showName'];
+            this.accountDelivery[account['accounType']]['account'] = account['accounType'];
+            this.accountDelivery[account['accounType']]['total'] = 0;
+          }
+          if (this.accountTakeOut[account['accounType']]) { } else {
+            this.accountTakeOut[account['accounType']] = {};
+            this.accountTakeOut[account['accounType']]['showName'] = account['showName'];
+            this.accountTakeOut[account['accounType']]['account'] = account['accounType'];
+            this.accountTakeOut[account['accounType']]['total'] = 0;
+          }
+          if (this.accountStayIn[account['accounType']]) { } else {
+            this.accountStayIn[account['accounType']] = {};
+            this.accountStayIn[account['accounType']]['showName'] = account['showName'];
+            this.accountStayIn[account['accounType']]['account'] = account['accounType'];
+            this.accountStayIn[account['accounType']]['total'] = 0;
+          }
+        }
+      }
+      for (const key in this.accountList) {
+        var account = this.accountList[key];
+        this.accountList[account['account']] = account;
+        if (account['accounType'] == '收款方式') {
+          this.accountDelivery[account['account']] = {};
+          this.accountDelivery[account['account']]['account'] = account['account'];
+          this.accountDelivery[account['account']]['total'] = 0;
+          this.accountTakeOut[account['account']] = {};
+          this.accountTakeOut[account['account']]['account'] = account['account'];
+          this.accountTakeOut[account['account']]['total'] = 0;
+          this.accountStayIn[account['account']] = {};
+          this.accountStayIn[account['account']]['account'] = account['account'];
+          this.accountStayIn[account['account']]['total'] = 0;
+        }
+      }
+      resolve();
+      console.log(this.accountDelivery, this.accountTakeOut, this.accountStayIn);
+    });
+  }
+
   showCategory() {
     if (this.analysisType == 'expense') {
-      var that = this;
-      this.afDB.database.ref(this.userId + '/report/category/expense').once('value', function (snapshot) {
-        var category = snapshot.val();
-        Object.keys(category).forEach(cate => {
-          that.categoryList[cate] = {};
-          that.categoryList[cate]['name'] = cate;
-          that.categoryList[cate]['total'] = 0;
-        });
-      }).then(e => {
+      this.getCategory().then(categoryList => {
         this.resetTotal(this.period);
       });
     } else {
-      this.resetIncomeAccount();
+      this.resetIncomeAccount().then(v => {
+        this.resetTotal(this.period);
+
+      });
     }
   }
-
-  resetIncomeAccount() {
-    console.log('resetIncomeAccount');
-    var that = this;
-    var DBaccountList;
-    this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-      DBaccountList = snapshot.val();
-      that.delivery = 0;
-      that.takeOut = 0;
-      that.stayIn = 0;
-      that.accountDelivery = {};
-      that.accountTakeOut = {};
-      that.accountStayIn = {};
-      Object.values(DBaccountList['收款方式']).forEach(pay => {
-        that.accountDelivery[pay['account']] = {};
-        that.accountDelivery[pay['account']]['account'] = pay['account'];
-        that.accountDelivery[pay['account']]['total'] = 0;
-        that.accountTakeOut[pay['account']] = {};
-        that.accountTakeOut[pay['account']]['account'] = pay['account'];
-        that.accountTakeOut[pay['account']]['total'] = 0;
-        that.accountStayIn[pay['account']] = {};
-        that.accountStayIn[pay['account']]['account'] = pay['account'];
-        that.accountStayIn[pay['account']]['total'] = 0;
-      });
-      that.accountDelivery['現金'] = {};
-      that.accountDelivery['現金']['account'] = '現金';
-      that.accountDelivery['現金']['total'] = 0;
-      that.accountTakeOut['現金'] = {};
-      that.accountTakeOut['現金']['account'] = '現金';
-      that.accountTakeOut['現金']['total'] = 0;
-      that.accountStayIn['現金'] = {};
-      that.accountStayIn['現金']['account'] = '現金';
-      that.accountStayIn['現金']['total'] = 0;
-
-      that.accountDelivery['線上'] = {};
-      that.accountDelivery['線上']['account'] = '線上';
-      that.accountDelivery['線上']['total'] = 0;
-      that.accountTakeOut['線上'] = {};
-      that.accountTakeOut['線上']['account'] = '線上';
-      that.accountTakeOut['線上']['total'] = 0;
-      that.accountStayIn['線上'] = {};
-      that.accountStayIn['線上']['account'] = '線上';
-      that.accountStayIn['線上']['total'] = 0;
-    }).then(e => {
-      console.log(that.accountDelivery, that.accountTakeOut, that.accountStayIn);
+  resetAccount() {
+    console.log('resetAccount');
+    this.getAccount().then(v => {
       this.resetTotal(this.period);
     });
   }
-
-  //=====================================================================================================
-  resetAccount() {
-    console.log('resetAccount');
-    var that = this;
-    var DBaccountList;
-    this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-      DBaccountList = snapshot.val();
-      that.cash_surplus = 0;
-      that.income = 0;
-      that.expense = 0;
-      that.transfer = 0;
-      that.accountIncome = {};
-      that.accountExpense = {};
-      that.accountTransfer = {};
-      that.accountExpense['員工代付'] = {};
-      that.accountExpense['員工代付']['account'] = '員工代付';
-      that.accountExpense['員工代付']['total'] = 0;
-      Object.values(DBaccountList['支付方式']).forEach(pay => {
-        //{accounType: "支付方式", account: "收銀台A", categoryType: "expense", createTime: 20201007162659}
-        that.accountExpense[pay['account']] = {};
-        that.accountExpense[pay['account']]['account'] = pay['account'];
-        that.accountExpense[pay['account']]['total'] = 0;
-      });
-      Object.values(DBaccountList['收款方式']).forEach(pay => {
-        that.accountIncome[pay['account']] = {};
-        that.accountIncome[pay['account']]['account'] = pay['account'];
-        that.accountIncome[pay['account']]['total'] = 0;
-      });
-      Object.values(DBaccountList['員工代付']).forEach(pay => {
-        that.accountTransfer[pay['account']] = {};
-        that.accountTransfer[pay['account']]['account'] = pay['account'];
-        that.accountTransfer[pay['account']]['total'] = 0;
-      });
-    }).then(e => {
-      var DBaccounType;
-      that.afDB.database.ref(that.userId + '/setting/accounType').once('value', function (snapshot) {
-        DBaccounType = snapshot.val();
-        Object.values(DBaccounType).forEach(pay => {//          console.log(pay);
-          if (pay['accounType'] == '現金') { that.surplusName = pay['showAccounTypeName'] + '結餘'; }
-          that.accountIncome[pay['accounType']] = {};
-          that.accountIncome[pay['accounType']]['account'] = pay['showAccounTypeName'];
-          that.accountIncome[pay['accounType']]['total'] = 0;
-          that.accountExpense[pay['accounType']] = {};
-          that.accountExpense[pay['accounType']]['account'] = pay['showAccounTypeName'];
-          that.accountExpense[pay['accounType']]['total'] = 0;
+  //====================================getAccount=================================================================
+  getAccount() {
+    return new Promise<Object>((resolve, rejects) => {
+      var path = this.url + '/accounType/' + this.storeId;
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          this.cash_surplus = 0;
+          this.income = 0;
+          this.expense = 0;
+          this.transfer = 0;
+          this.accountIncome = {};
+          this.accountExpense = {};
+          this.accountTransfer = {};
+          this.accountExpense['員工代付'] = {};
+          this.accountExpense['員工代付']['account'] = '員工代付';
+          this.accountExpense['員工代付']['total'] = 0;
+          for (const key in data) {
+            var account = data[key];
+            this.accounType[account['accounType']] = account;
+            if (this.accountExpense[account['accounType']]) { } else {
+              this.accountExpense[account['accounType']] = {};
+              this.accountExpense[account['accounType']]['showName'] = account['showName'];
+              this.accountExpense[account['accounType']]['account'] = account['accounType'];
+              this.accountExpense[account['accounType']]['total'] = 0;
+            }
+            if (this.accountIncome[account['accounType']]) { } else {
+              this.accountIncome[account['accounType']] = {};
+              this.accountIncome[account['accounType']]['showName'] = account['showName'];
+              this.accountIncome[account['accounType']]['account'] = account['accounType'];
+              this.accountIncome[account['accounType']]['total'] = 0;
+            }
+          }
+          var path = this.url + '/accountList/' + this.storeId;
+          this.http.get(path, {}, {})
+            .then(res => {
+              var data = Object.values(JSON.parse(res.data));
+              for (const key in data) {
+                var account = data[key];
+                this.accountList[account['account']] = account;
+                if (account['accounType'] == '現金') { this.surplusName = account['account'] + '結餘'; }
+                if (account['accounType'] == '支付方式') {
+                  this.accountExpense[account['account']] = {};
+                  this.accountExpense[account['account']]['account'] = account['account'];
+                  this.accountExpense[account['account']]['total'] = 0;
+                }
+                if (account['accounType'] == '收款方式') {
+                  this.accountIncome[account['account']] = {};
+                  this.accountIncome[account['account']]['account'] = account['account'];
+                  this.accountIncome[account['account']]['total'] = 0;
+                }
+                if (account['accounType'] == '員工代付') {
+                  this.accountTransfer[account['account']] = {};
+                  this.accountTransfer[account['account']]['account'] = account['account'];
+                  this.accountTransfer[account['account']]['total'] = 0;
+                }
+              }
+              console.log('accountExpense', this.accountExpense);
+              console.log('accountIncome', this.accountIncome);
+              console.log('accountTransfer', this.accountTransfer);
+              resolve();
+            }).catch(e => { console.log('httpClient_error', e); });
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              this.cash_surplus = 0;
+              this.income = 0;
+              this.expense = 0;
+              this.transfer = 0;
+              this.accountIncome = {};
+              this.accountExpense = {};
+              this.accountTransfer = {};
+              this.accountExpense['員工代付'] = {};
+              this.accountExpense['員工代付']['account'] = '員工代付';
+              this.accountExpense['員工代付']['total'] = 0;
+              for (const key in res) {
+                var account = res[key];
+                this.accounType[account['accounType']] = account;
+                if (this.accountExpense[account['accounType']]) { } else {
+                  this.accountExpense[account['accounType']] = {};
+                  this.accountExpense[account['accounType']]['showName'] = account['showName'];
+                  this.accountExpense[account['accounType']]['account'] = account['accounType'];
+                  this.accountExpense[account['accounType']]['total'] = 0;
+                }
+                if (this.accountIncome[account['accounType']]) { } else {
+                  this.accountIncome[account['accounType']] = {};
+                  this.accountIncome[account['accounType']]['showName'] = account['showName'];
+                  this.accountIncome[account['accounType']]['account'] = account['accounType'];
+                  this.accountIncome[account['accounType']]['total'] = 0;
+                }
+              }
+              var path = this.url + '/accountList/' + this.storeId;
+              this.http_client('get', path, {})
+                .then(res => {
+                  for (const key in res) {
+                    var account = res[key];
+                    this.accountList[account['account']] = account;
+                    if (account['accounType'] == '現金') { this.surplusName = account['account'] + '結餘'; }
+                    if (account['accounType'] == '支付方式') {
+                      this.accountExpense[account['account']] = {};
+                      this.accountExpense[account['account']]['account'] = account['account'];
+                      this.accountExpense[account['account']]['total'] = 0;
+                    }
+                    if (account['accounType'] == '收款方式') {
+                      this.accountIncome[account['account']] = {};
+                      this.accountIncome[account['account']]['account'] = account['account'];
+                      this.accountIncome[account['account']]['total'] = 0;
+                    }
+                    if (account['accounType'] == '員工代付') {
+                      this.accountTransfer[account['account']] = {};
+                      this.accountTransfer[account['account']]['account'] = account['account'];
+                      this.accountTransfer[account['account']]['total'] = 0;
+                    }
+                  }
+                  console.log('accountExpense', this.accountExpense);
+                  console.log('accountIncome', this.accountIncome);
+                  console.log('accountTransfer', this.accountTransfer);
+                  resolve();
+                }).catch(e => { console.log('httpClient_error', e); });
+            }).catch(e => { console.log('httpClient_error', e); });
         });
-      }).then(e => {//console.log(that.accountIncome, that.accountExpense, that.accountTransfer);
-        this.resetTotal(this.period);
-      });
     });
   }
   //-----------------------------------------------------------------------------------------------------
   resetMenuClass() {//console.log('resetMenuClass');
-    var that = this; var classList = []; var orderItem;
-    var DBMenuClass = this.afDB.database.ref(this.userId + '/menuClass');
-    DBMenuClass.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log('menuClass', item);
-      that.menuClass = item;
-      Object.values(item).forEach(element => {//{className: "3", createTime: 20200213133333}
-        that.menuClass[element['className']]['quan'] = 0;
-        that.menuClass[element['className']]['quanPercent'] = 0;
-        that.menuClass[element['className']]['amount'] = 0;
-        that.menuClass[element['className']]['amountPercent'] = 0;
-      });
-      orderItem = Object.values(item).sort(function (one, two) {
-        return one['createTime'] - two['createTime'];
-      });
-    }).then(e => {
-      this.showList(orderItem[0]['className']);
-    });
-  }
-
-  showList(className) {//console.log('showList');
-    this.className = className; //console.log(this.className);
-    var that = this;
-    var DBMenuList = this.afDB.database.ref(this.userId + '/menuList/' + this.className);
-    DBMenuList.once('value', function (snapshot) {
-      var item = snapshot.val(); //console.log('menuList', item);
-      if (item) {
-        that.menuList = item;
-        Object.values(item).forEach(element => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
-          that.menuList[element['name']]['quan'] = 0;
-          that.menuList[element['name']]['quanPercent'] = 0;
-          that.menuList[element['name']]['amount'] = 0;
-          that.menuList[element['name']]['amountPercent'] = 0;
+    var classList = []; var orderItem;
+    var path = this.url + '/menuClass/' + this.storeId;
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+    this.http.get(path, {}, headers)
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          var item = data[key];
+          this.menuClass[item['className']] = item;
+          this.menuClass[item['className']]['quan'] = 0;
+          this.menuClass[item['className']]['quanPercent'] = 0;
+          this.menuClass[item['className']]['amount'] = 0;
+          this.menuClass[item['className']]['amountPercent'] = 0;
+        }
+        orderItem = Object.values(this.menuClass).sort(function (one, two) {
+          return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
         });
-      } else {
-        that.menuList = false;
-      }
-    }).then(e => {
-      this.resetTotal(this.period);
-    });
+        console.log('menuClass', this.menuClass, 'orderItem', orderItem);
+        this.showList(orderItem[0]['className']);
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            for (const key in res) {
+              var item = res[key];
+              this.menuClass[item['className']] = item;
+              this.menuClass[item['className']]['quan'] = 0;
+              this.menuClass[item['className']]['quanPercent'] = 0;
+              this.menuClass[item['className']]['amount'] = 0;
+              this.menuClass[item['className']]['amountPercent'] = 0;
+            }
+            orderItem = Object.values(this.menuClass).sort(function (one, two) {
+              return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+            });
+            console.log('menuClass', this.menuClass, 'orderItem', orderItem);
+            this.showList(orderItem[0]['className']);
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
   }
 
-  //=====================================================================================================
+  showList(className) {
+    console.log('showList', className);
+    this.className = className; //console.log(this.className);
+    var path = this.url + '/menuList/' + this.storeId;
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          var prod = data[key];
+          this.menuList[prod['prodName']] = prod;
+          this.menuList[prod['prodName']]['quan'] = 0;
+          this.menuList[prod['prodName']]['quanPercent'] = 0;
+          this.menuList[prod['prodName']]['amount'] = 0;
+          this.menuList[prod['prodName']]['amountPercent'] = 0;
+        }
+        console.log('menuList', this.menuList);
+        this.resetTotal(this.period);
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            for (const key in res) {
+              var prod = res[key];
+              this.menuList[prod['prodName']] = prod;
+              this.menuList[prod['prodName']]['quan'] = 0;
+              this.menuList[prod['prodName']]['quanPercent'] = 0;
+              this.menuList[prod['prodName']]['amount'] = 0;
+              this.menuList[prod['prodName']]['amountPercent'] = 0;
+            }
+            console.log('menuList', this.menuList);
+            this.resetTotal(this.period);
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
+
+  //=====================================resetTotal================================================================
+  wait_resetTotal() {
+    return new Promise<Object>((resolve, rejects) => {
+      if (this.analysisType == 'sale') {
+        this.cash_surplus = 0;
+        this.income = 0;
+        this.expense = 0;
+        this.transfer = 0;
+        this.accountExpense['員工代付']['total'] = 0;
+
+        Object.values(this.accountExpense).forEach(pay => {
+          this.accountExpense[pay['account']]['total'] = 0;
+        });
+        Object.values(this.accountIncome).forEach(pay => {
+          this.accountIncome[pay['account']]['total'] = 0;
+        });
+        Object.values(this.accountTransfer).forEach(pay => {
+          this.accountTransfer[pay['account']]['total'] = 0;
+        });
+        resolve();
+      } else if (this.analysisType == 'expense') {
+        this.expense = 0;
+        Object.keys(this.categoryList).forEach(cate => {//console.log(cate);
+          this.categoryList[cate]['total'] = 0;
+        });
+        resolve();
+      } else if (this.analysisType == 'income') {
+        this.quan = 0;
+        this.amount = 0;
+        this.orderQuan = 0;
+        this.delivery = 0;
+        this.takeOut = 0;
+        this.stayIn = 0;
+        console.log(this.accountIncome, this.accountDelivery);
+        Object.values(this.accountDelivery).forEach(pay => {
+          this.accountDelivery[pay['account']]['total'] = 0;
+          this.accountTakeOut[pay['account']]['total'] = 0;
+          this.accountStayIn[pay['account']]['total'] = 0;
+        });
+        resolve();
+      } else if (this.analysisType == 'payDetail') {
+        this.showPayDetail = {};
+      } else {
+        this.quan = 0;
+        this.amount = 0;
+        Object.values(this.menuClass).forEach(className => {//{className: "3", createTime: 20200213133333}
+          this.menuClass[className['className']]['quan'] = 0;
+          this.menuClass[className['className']]['quanPercent'] = 0;
+          this.menuClass[className['className']]['amount'] = 0;
+          this.menuClass[className['className']]['amountPercent'] = 0;
+        });
+        Object.values(this.menuList).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
+          this.menuList[itemName['prodName']]['quan'] = 0;
+          this.menuList[itemName['prodName']]['quanPercent'] = 0;
+          this.menuList[itemName['prodName']]['amount'] = 0;
+          this.menuList[itemName['prodName']]['amountPercent'] = 0;
+        });
+        resolve();
+      }
+    });
+  }
 
   resetTotal(period) {
     console.log('resetTotal');
     this.period = period;
-    if (this.analysisType == 'sale') {
-      var that = this;
-      var DBaccountList;
-      this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-        DBaccountList = snapshot.val();
-        that.cash_surplus = 0;
-        that.income = 0;
-        that.expense = 0;
-        that.transfer = 0;
-        that.accountExpense['員工代付']['total'] = 0;
-        Object.values(DBaccountList['支付方式']).forEach(pay => {
-          //{accounType: "支付方式", account: "收銀台A", categoryType: "expense", createTime: 20201007162659}
-          that.accountExpense[pay['account']]['total'] = 0;
-        });
-        Object.values(DBaccountList['收款方式']).forEach(pay => {
-          that.accountIncome[pay['account']]['total'] = 0;
-        });
-        Object.values(DBaccountList['員工代付']).forEach(pay => {
-          that.accountTransfer[pay['account']]['total'] = 0;
-        });
-      }).then(e => {
-        var DBaccounType;
-        that.afDB.database.ref(that.userId + '/setting/accounType').once('value', function (snapshot) {
-          DBaccounType = snapshot.val();
-          Object.keys(DBaccounType).forEach(pay => {
-            that.accountIncome[pay]['total'] = 0;
-            that.accountExpense[pay]['total'] = 0;
-          });
-        }).then(e => {
-          this.changeDuringTime();
-        });
-      });
-    } else if (this.analysisType == 'expense') {
-      this.expense = 0; var category
-      var that = this;
-      this.afDB.database.ref(this.userId + '/report/category/expense').once('value', function (snapshot) {
-        category = snapshot.val();
-        Object.keys(category).forEach(cate => {
-          that.categoryList[cate]['total'] = 0;
-        });
-      }).then(e => {
-        this.changeDuringTime();
-      });
-    } else if (this.analysisType == 'income') {
-      this.quan = 0;
-      this.amount = 0;
-      this.orderQuan = 0;
-      var that = this;
-      var DBaccountList;
-      this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-        DBaccountList = snapshot.val();
-        that.delivery = 0;
-        that.takeOut = 0;
-        that.stayIn = 0;
-        Object.values(DBaccountList['收款方式']).forEach(pay => {
-          that.accountDelivery[pay['account']]['total'] = 0;
-          that.accountTakeOut[pay['account']]['total'] = 0;
-          that.accountStayIn[pay['account']]['total'] = 0;
-        });
-        that.accountDelivery['現金']['total'] = 0;
-        that.accountTakeOut['現金']['total'] = 0;
-        that.accountStayIn['現金']['total'] = 0;
-        that.accountDelivery['線上']['total'] = 0;
-        that.accountTakeOut['線上']['total'] = 0;
-        that.accountStayIn['線上']['total'] = 0;
-      }).then(e => {
-        this.changeDuringTime();
-      });
-    } else {
-      this.quan = 0;
-      this.amount = 0;
-      var that = this;
-      var DBMenuClass = this.afDB.database.ref(this.userId + '/menuClass');
-      DBMenuClass.once('value', function (snapshot) {
-        var item = snapshot.val(); //console.log(item);
-        Object.values(item).forEach(className => {//{className: "3", createTime: 20200213133333}
-          that.menuClass[className['className']]['quan'] = 0;
-          that.menuClass[className['className']]['quanPercent'] = 0;
-          that.menuClass[className['className']]['amount'] = 0;
-          that.menuClass[className['className']]['amountPercent'] = 0;
-        });
-      }).then(e => {
-        var DBMenuList = this.afDB.database.ref(this.userId + '/menuList/' + this.className);
-        DBMenuList.once('value', function (snapshot) {
-          var item = snapshot.val(); //console.log(item);
-          if (item) {
-            Object.values(item).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
-              that.menuList[itemName['name']]['quan'] = 0;
-              that.menuList[itemName['name']]['quanPercent'] = 0;
-              that.menuList[itemName['name']]['amount'] = 0;
-              that.menuList[itemName['name']]['amountPercent'] = 0;
-            });
-          }
-        }).then(e => {
-          this.changeDuringTime();
-        });
-      });
-    }
+    this.wait_resetTotal().then(v => {
+      this.changeDuringTime();
+    });
   }
 
   changeDuringTime() {
     console.log('changeDuringTime');
-    var today = moment();//.format('YYYY/MM/DD');
+    var today = moment();
     if (this.period == 'today') {
-      this.start = today.format('YYYY/MM/DD');
+      this.start = today.format('YYYY-MM-DD');
       this.end = this.start;
       this.duringTime(this.start);
       this.presentLoading(500);
     } else if (this.period == 'thisMon') {
       var daysInMonth = today.daysInMonth();
-      this.start = today.format('YYYY/MM/') + '01';
-      this.end = today.format('YYYY/MM/') + daysInMonth;
-      this.duringTime(today.format('YYYY/MM'));
+      this.start = today.format('YYYY-MM-') + '01';
+      this.end = today.format('YYYY-MM-') + daysInMonth;
+      this.duringTime(today.format('YYYY-MM'));
       this.presentLoading(500);
     } else if (this.period == 'thisYear') {
-      this.start = today.format('YYYY') + '/01/01';
-      this.end = today.format('YYYY') + '/12/31'
+      this.start = today.format('YYYY') + '-01-01';
+      this.end = today.format('YYYY') + '-12-31'
       this.duringTime(today.format('YYYY'));
       this.presentLoading(500);
     } else if (this.period == 'thisWeek') {
       var startDayWeekday = today.weekday();
       var startDay = moment().subtract(startDayWeekday, 'day');
-      this.start = startDay.format('YYYY/MM/DD');
-      this.end = startDay.add(6, 'day').format('YYYY/MM/DD');
+      this.start = startDay.format('YYYY-MM-DD');
+      this.end = startDay.add(6, 'day').format('YYYY-MM-DD');
       this.calcDuringTime();
     } else if (this.period == 'custom') {
       this.datetimePicker();
@@ -428,255 +569,213 @@ export class AnalysisPage implements OnInit {
   duringTime(date) {
     console.log('duringTime', date, this.analysisType);
     this.payDetail = {};
-    var orderList;
     if (this.analysisType == 'product' || this.analysisType == 'sale' || this.analysisType == 'income') {
-      this.afDB.database.ref(this.userId + '/orderList/' + date)
-        .once('value', function (snapshot) { orderList = snapshot.val(); /*console.log(orderList); */ })
-        .then(e => {
-          if (orderList) {
-            if (this.period == 'thisYear') {
-              Object.values(orderList).forEach(item => {
-                Object.values(item).forEach(item => {
-                  Object.values(item).forEach(item => {
-                    if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
-                  });
-                });
-              });
-            } else if (this.period == 'thisMon') {//{27: {…}, 29: {…}, 30: {…}}
-              Object.values(orderList).forEach(item => {
-                Object.values(item).forEach(item => {
-                  if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
-                });
-              });
-            } else if (this.period == 'today') {
-              Object.values(orderList).forEach(item => {
-                if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
-              });
-            } else if (this.period == 'thisWeek') {
-              Object.values(orderList).forEach(item => {
-                if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
-              });
-            } else {
-              Object.values(orderList).forEach(item => {
-                if (item['已完成']) { this.calcOrderTotal(item['已完成']); }
-              });
-            }
-          } else { }
+      if (this.period == 'thisYear') {
+        var path = this.url + '/orderList/year/' + this.storeId + '/' + date;
+      } else if (this.period == 'thisMon') {
+        var path = this.url + '/orderList/mon/' + this.storeId + '/' + date;
+      } else if (this.period == 'today') {
+        var path = this.url + '/orderList/day/' + this.storeId + '/' + date;
+      } else if (this.period == 'thisWeek') {
+        var path = this.url + '/orderList/day/' + this.storeId + '/' + date;
+      } else {
+        var path = this.url + '/orderList/day/' + this.storeId + '/' + date;
+      }
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var orderItem = data[key];
+            if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
+          }
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (const key in res) {
+                var orderItem = res[key];//console.log(orderItem);
+                if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
+              }
+            }).catch(e => { console.log('httpClient_error', e); });
         });
     }
     if (this.analysisType == 'expense' || this.analysisType == 'sale') {
-      var report_record;
-      this.afDB.database.ref(this.userId + '/report/record/' + date)
-        .once('value', function (snapshot) { report_record = snapshot.val(); })
-        .then(e => {
-          if (report_record) {
-            if (this.period == 'thisYear') {
-              Object.values(report_record).forEach(item => {
-                Object.values(item).forEach(item => {
-                  this.calcReportTotal(item);
-                });
-              });
-            } else if (this.period == 'thisMon') {
-              Object.values(report_record).forEach(item => {
-                this.calcReportTotal(item);
-              });
-            } else if (this.period == 'today') {
-              this.calcReportTotal(report_record);
-            } else if (this.period == 'thisWeek') {
-              this.calcReportTotal(report_record);
-            } else {
-              this.calcReportTotal(report_record);
-            }
-          } else { }
+      if (this.period == 'thisYear') {
+        var path = this.url + '/reportRecord/year/' + this.storeId + '/' + date;
+      } else if (this.period == 'thisMon') {
+        var path = this.url + '/reportRecord/mon/' + this.storeId + '/' + date;
+      } else if (this.period == 'today') {
+        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+      } else if (this.period == 'thisWeek') {
+        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+      } else {
+        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+      }
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var reportItem = res[key];//console.log(reportItem);
+            this.calcReportTotal(reportItem);
+          }
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (const key in res) {
+                var reportItem = res[key];//console.log(reportItem);
+                this.calcReportTotal(reportItem);
+              }
+            }).catch(e => { console.log('httpClient_error', e); });
         });
     }
   }
 
-  calcOrderTotal(keyList) {//console.log('calcOrderTotal', keyList);
-    if (this.analysisType == 'sale') {
-      var report = {};
-      this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-        var item = snapshot.val();// console.log('calcReportTotal', item);
-        if (item) {
-          Object.values(item).forEach(item => {
-            Object.values(item).forEach(item => {
-              if (item['accounType'] == '支付方式' || item['accounType'] == '收款方式' || item['accounType'] == '員工代付') {
-                report[item['account']] = item['account'];
-              } else {
-                report[item['account']] = item['accounType'];
-              }
-            });
-          });
-        }
-      }).then(e => {//console.log('report', report);
-        Object.values(keyList).forEach(id => {//console.log('keyList', id);
-          var other = id['other']; //console.log('calcOrderTotal', other);
-          if (other['status'] == '已完成') {
-            this.income += other['subtotal']; //console.log(this.income);
-            this.accountIncome[report[other['payment']]]['total'] += other['subtotal'];//console.log(this.accountIncome);
-            if (report[other['payment']] == '現金') { this.cash_surplus += other['subtotal']; }// console.log('cash_surplus', this.cash_surplus); 
-            this.setPayDetail('order', 'income', report[other['payment']], id);
+  calcOrderTotal(keyList) {
+    console.log('calcOrderTotal', keyList);
+    if (this.analysisType == 'sale') {//console.log('report', this.report);
+      this.income += keyList['subtotal']; //console.log(this.income);
+      this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];//console.log(this.accountIncome);
+      if (this.report[keyList['payment']] == '現金') { this.cash_surplus += keyList['subtotal']; }// console.log('cash_surplus', this.cash_surplus); 
+      this.setPayDetail('order', 'income', this.report[keyList['payment']], keyList);
+    } else if (this.analysisType == 'income') {//console.log('report', this.report);//console.log('status_已完成', other);
+      if (keyList['mealStyle'] == '外送') {
+        this.delivery += keyList['subtotal'];
+        this.accountDelivery[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
+      } else if (keyList['mealStyle'] == '自取') {
+        this.takeOut += keyList['subtotal'];
+        this.accountTakeOut[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
+      } else {
+        this.stayIn += keyList['subtotal'];
+        this.accountStayIn[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
+      }
+
+      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderkey'];
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var itemList = res[key];//console.log(reportItem);
+            this.quan += itemList['quan'];
+            this.amount += itemList['quan'] * itemList['price'];
+            this.orderQuan++;
           }
-        });
-      });
-    } else if (this.analysisType == 'income') {
-      var report = {};
-      this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-        var item = snapshot.val();
-        if (item) {
-          Object.values(item).forEach(item => {
-            Object.values(item).forEach(item => {
-              if (item['accounType'] == '收款方式') {
-                report[item['account']] = item['account'];
-              } else {
-                report[item['account']] = item['accounType'];
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (const key in res) {
+                var itemList = res[key]; console.log('itemList', itemList);
+                this.quan += itemList['quan'];
+                this.amount += itemList['quan'] * itemList['price'];
+                this.orderQuan++;
               }
-            });
-          });
-        }
-      }).then(e => {
-        //console.log('report', report);
-        Object.values(keyList).forEach(id => {//console.log('calcOrderTotal_keyList', id);
-          var other = id['other'];
-          if (other['status'] == '已完成') {
-            //console.log('status_已完成', other);
-            if (other['mealStyle'] == '外送') {
-              this.delivery += other['subtotal'];
-              this.accountDelivery[report[other['payment']]]['total'] += other['subtotal'];
-            } else if (other['mealStyle'] == '自取') {
-              this.takeOut += other['subtotal'];
-              this.accountTakeOut[report[other['payment']]]['total'] += other['subtotal'];
-            } else {
-              this.stayIn += other['subtotal'];
-              this.accountStayIn[report[other['payment']]]['total'] += other['subtotal'];
-            }
-            Object.values(id['itemId']).forEach(key => {
-              //console.log(key);
-              this.quan += key['quan'];
-              this.amount += key['quan'] * key['price'];
-              this.orderQuan++;
-              //console.log(this.quan / this.orderQuan);
-            });
-          }
+            }).catch(e => { console.log('httpClient_error', e); });
         });
-      });
+
+      //console.log(this.quan / this.orderQuan);
     } else {
-      Object.values(keyList).forEach(id => {//console.log('orderList_itemId', id['itemId']);
-        if (id['other']['status'] == '已完成') {//console.log(Object.values(itemId));
-          Object.values(id['itemId']).forEach(key => {//console.log(key);
-            this.quan += key['quan'];
-            this.amount += key['quan'] * key['price'];
-            this.menuClass[key['className']]['quan'] += key['quan'];
-            this.menuClass[key['className']]['amount'] += key['quan'] * key['price'];
-            if (this.className == key['className']) {
-              this.menuList[key['itemName']]['quan'] += key['quan'];
-              this.menuList[key['itemName']]['amount'] += key['quan'] * key['price'];
+      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderkey'];
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var item = data[key];
+            this.quan += item['quan'];
+            this.amount += item['quan'] * item['price'];
+            this.menuClass[item['className']]['quan'] += item['quan'];
+            this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
+            if (this.className == item['className']) {
+              this.menuList[item['prodName']]['quan'] += item['quan'];
+              this.menuList[item['prodName']]['amount'] += item['quan'] * item['price'];
             }
-          });//console.log(this.amount, this.quan);
-        }
-      });
+          }
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (const key in res) {
+                var item = res[key];
+                this.quan += item['quan'];
+                this.amount += item['quan'] * item['price'];
+                this.menuClass[item['className']]['quan'] += item['quan'];
+                this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
+                if (this.className == item['className']) {
+                  this.menuList[item['prodName']]['quan'] += item['quan'];
+                  this.menuList[item['prodName']]['amount'] += item['quan'] * item['price'];
+                }
+              }
+              console.log(this.amount, this.quan);
+              /*var itemList = res[key]; console.log('itemList', itemList);
+                this.quan += itemList['quan'];
+                this.amount += itemList['quan'] * itemList['price'];
+                this.orderQuan++;
+              }*/
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
     }
   }
-
-
 
 
   calcReportTotal(keyList) {
-    //console.log('calcReportTotal', keyList);     console.log(this.analysisType, this.categoryList);
+    console.log('calcReportTotal', keyList);
+    //console.log(this.analysisType, this.categoryList);
     if (this.analysisType == 'expense') {
-      Object.values(keyList).forEach(id => {
-        var amount = parseInt(id['amount']);
-        if (id['categoryType'] == 'expense') {
-          this.expense += amount;
-        }
-        //console.log('true', id, this.categoryList, amount);
-        if (this.categoryList[id['category']]) {
-          this.categoryList[id['category']]['total'] += amount;
-        }
-        this.setPayDetail('report', 'category', id['category'], id);
-
-      });
+      var amount = parseInt(keyList['amount']);
+      if (keyList['categoryType'] == 'expense') {
+        this.expense += amount;
+      }
+      //console.log('true', keyList, this.categoryList, amount);
+      if (this.categoryList[keyList['category']]) {
+        this.categoryList[keyList['category']]['total'] += amount;
+      }
+      this.setPayDetail('report', 'category', keyList['category'], keyList);
     } else {
-      var report = {};
-      this.afDB.database.ref(this.userId + '/setting/accountList').once('value', function (snapshot) {
-        var item = snapshot.val();// console.log('calcReportTotal', item);
-        if (item) {
-          Object.values(item).forEach(item => {
-            Object.values(item).forEach(item => {
-              if (item['accounType'] == '支付方式' || item['accounType'] == '收款方式' || item['accounType'] == '員工代付') {
-                report[item['account']] = item['account'];
-              } else {
-                report[item['account']] = item['accounType'];
-              }
-            });
-          });
-        }
-      }).then(e => {
-        //console.log('report', report);
-        //console.log(this.accountExpense, this.accountTransfer, this.accountIncome);
-        Object.values(keyList).forEach(id => {
-          //console.log('id', id);
-          var amount = parseInt(id['amount']);
-          var account = id['account'];
-          if (id['categoryType'] == 'expense') {
-            if (this.accountExpense[report[account]]) {
-              this.expense += amount; //console.log('expense', report[account], account, this.accountExpense);
-              this.accountExpense[report[account]]['total'] += amount;
-              if (report[account] == '現金') { this.cash_surplus -= amount; }// console.log('report_expense', this.cash_surplus);
-              this.setPayDetail('report', 'expense', report[account], id);
-              //console.log('expense', this.accountExpense);
-            } else {
-              this.expense += amount; //console.log('expense', '員工代付', account, this.accountExpense);
-              this.accountExpense['員工代付']['total'] += amount;
-              this.setPayDetail('report', 'expense', '員工代付', id);
-              //console.log('expense', this.accountExpense);
+      var amount = parseInt(keyList['amount']);
+      var account = keyList['payment'];
+      if (keyList['categoryType'] == 'expense') {
+        if (this.accountExpense[this.report[account]]) {
+          this.expense += amount; //console.log('expense', this.report[account], account, this.accountExpense);
+          this.accountExpense[this.report[account]]['total'] += amount;
+          if (this.report[account] == '現金') { this.cash_surplus -= amount; }// console.log('report_expense', this.cash_surplus);
+          this.setPayDetail('report', 'expense', this.report[account], keyList);
+          //console.log('expense', this.accountExpense);
+        } else {
+          this.expense += amount; //console.log('expense', '員工代付', account, this.accountExpense);
+          this.accountExpense['員工代付']['total'] += amount;
+          this.setPayDetail('report', 'expense', '員工代付', keyList);
+          //console.log('expense', this.accountExpense);
 
-              this.transfer -= amount; //console.log('transfer', report[account], account, this.accountTransfer);
-              this.accountTransfer[report[account]]['total'] -= amount;
-              this.setPayDetail('report', 'transfer', report[account], id);
-              //console.log('transfer', this.accountTransfer);
-            }
-          } else if (id['categoryType'] == 'income') {
-            this.income += amount; //console.log('income', report[account], account, this.accountIncome);
-            this.accountIncome[report[account]]['total'] += amount;
-            if (report[account] == '現金') { this.cash_surplus += amount; } //console.log('report_income', this.cash_surplus);
-            this.setPayDetail('report', 'income', report[account], id);
-            //console.log('income', this.accountIncome);
-          } else if (id['categoryType'] == 'income') {
-            this.income += amount; //console.log('income', report[account], account, this.accountIncome);
-            this.accountIncome[report[account]]['total'] += amount;
-            if (report[account] == '現金') { this.cash_surplus += amount; } //console.log('report_income', this.cash_surplus);
-            this.setPayDetail('report', 'income', report[account], id);
-            //console.log('income', this.accountIncome);
-          } else {
-            var employee = id['employee'];
-            //console.log('transfer', report[employee], id, this.accountTransfer);
-            if (id['category'] == '取出零用金') {
-              if (report[account] == '現金') { this.cash_surplus -= amount; } //console.log('report_transfer', this.cash_surplus); 
-              this.transfer -= amount;
-              this.accountTransfer[report[employee]]['total'] -= amount;
-            } else {
-              if (report[account] == '現金') { this.cash_surplus += amount; } //console.log('report_transfer', this.cash_surplus); 
-              this.transfer += amount;
-              this.accountTransfer[report[employee]]['total'] += amount;
-            }
-            this.setPayDetail('report', 'transfer', report[employee], id);
-            //console.log('transfer', this.accountTransfer);
-          }
-        });
-      });
+          this.transfer -= amount; //console.log('transfer', this.report[account], account, this.accountTransfer);
+          this.accountTransfer[this.report[account]]['total'] -= amount;
+          this.setPayDetail('report', 'transfer', this.report[account], keyList);
+          //console.log('transfer', this.accountTransfer);
+        }
+      } else if (keyList['categoryType'] == 'income') {
+        this.income += amount; //console.log('income', this.report[account], account, this.accountIncome);
+        this.accountIncome[this.report[account]]['total'] += amount;
+        if (this.report[account] == '現金') { this.cash_surplus += amount; } //console.log('report_income', this.cash_surplus);
+        this.setPayDetail('report', 'income', this.report[account], keyList);
+        //console.log('income', this.accountIncome);
+      } else {
+        var employee = keyList['employee'];
+        //console.log('transfer', this.report[employee], keyList, this.accountTransfer);
+        if (keyList['category'] == '取出零用金') {
+          if (this.report[account] == '現金') { this.cash_surplus -= amount; } //console.log('report_transfer', this.cash_surplus); 
+          this.transfer -= amount;
+          this.accountTransfer[this.report[employee]]['total'] -= amount;
+        } else {
+          if (this.report[account] == '現金') { this.cash_surplus += amount; } //console.log('report_transfer', this.cash_surplus); 
+          this.transfer += amount;
+          this.accountTransfer[this.report[employee]]['total'] += amount;
+        }
+        this.setPayDetail('report', 'transfer', this.report[employee], keyList);
+        //console.log('transfer', this.accountTransfer);
+      }
     }
   }
 
 
   setPayDetail(type, categoryType, payType, id) {
     //console.log('setPayDetail', type, categoryType, payType, id);
-    if (type == 'order') {
-      var other = id['other'];
-      var date = this.dateFormat(other['date']);
-    } else {
-      var date = this.dateFormat(id['date']);
-    }
+    var date = this.dateFormat(id['date']);
+
     if (!this.payDetail[categoryType]) { this.payDetail[categoryType] = {}; }
     if (!this.payDetail[categoryType][payType]) { this.payDetail[categoryType][payType] = {}; }
     if (!this.payDetail[categoryType][payType][date['year']]) { this.payDetail[categoryType][payType][date['year']] = {}; }
@@ -684,37 +783,45 @@ export class AnalysisPage implements OnInit {
     if (!this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']]) { this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']] = {}; }
     if (!this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']]) { this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']] = {}; }
     if (type == 'order') {
-      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['key']] = {
-        showName: other['numberPlate'] + other['mealStyle'],
-        account: other['payment'],
-        amount: other['subtotal'],
-        remark: other['status'],
-        date: other['date'],
-        key: id['key'],
+      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['orderkey']] = {
+        showName: id['numberPlate'] + id['mealStyle'],
+        account: id['payment'],
+        amount: id['subtotal'],
+        remark: id['status'],
+        date: id['date'],
+        key: id['orderkey'],
         source: 'order'
       }
     } else {
-      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['key']] = {
+      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['reportKey']] = {
         showName: id['category'],
-        account: id['account'],
+        account: id['payment'],
         amount: id['amount'],
         remark: id['remark'],
         date: id['date'],
-        key: id['key'],
+        key: id['reportKey'],
         source: 'report'
       }
     }
+    console.log(this.payDetail);
   }
 
+  showPayDetail;
+  pay = '';
+  categoryType;
   goToPayDetail(pay, categoryType) {
-    //console.log(this.payDetail, categoryType, pay);
+    console.log(this.payDetail, categoryType, pay);
+    this.categoryType = categoryType;
     if (this.payDetail[categoryType][pay]) {
-      this.afDB.list(this.userId + '/payDetail/' + categoryType).set(pay, this.payDetail[categoryType][pay]);
-      this.afDB.list(this.userId + '/payDetail').set('startDate', this.start);
-      this.afDB.list(this.userId + '/payDetail').set('endDate', this.end);
+      /* this.afDB.list(this.storeId + '/payDetail/' + categoryType).set(pay, this.payDetail[categoryType][pay]);
+       this.afDB.list(this.storeId + '/payDetail').set('startDate', this.start);
+       this.afDB.list(this.storeId + '/payDetail').set('endDate', this.end);*/
+      this.analysisType = 'payDetail';
+      this.showPayDetail = this.payDetail[categoryType][pay];
+      this.pay = pay;
       //console.log(this.payDetail[categoryType][pay]);
       //console.log(this.start, this.end);
-      this.router.navigateByUrl('/payDetail/' + categoryType + '/' + pay);
+      //this.router.navigateByUrl('/payDetail/' + categoryType + '/' + pay);
     } else { this.presentToast('無資料'); }
   }
 
@@ -851,15 +958,40 @@ export class AnalysisPage implements OnInit {
       console.log(e.direction);
     }
   }
-
+  goToDetail(key) {
+    console.log(key);
+    var date = moment(key['date']).format('YYYYMMDD');
+    if (key['source'] == 'order') {//orderDetail/20201105/-MLM-q2LSr3YAAhtSB_3
+      this.router.navigateByUrl('/orderDetail/' + date + '/' + key['key']);
+      /*
+      account: "未收"
+      amount: 30
+      date: "2020/11/05"
+      key: "-ML0nA5cNF7JujHHZGKj"
+      remark: "已完成"
+      showName: "001自取"
+      source: "order"
+      */
+    } else {    //addNewExpense/20201128/-MNCEKg4YyeCY0ewEQg7
+      /*
+      account: "收銀台A"
+      amount: "1500"
+      date: "2020/11/03"
+      key: "-MLBAShq7r4pyr6GdcsQ"
+      remark: ""
+      showName: "柳丁"
+      source: "report"
+      */
+      this.router.navigateByUrl('/addNewExpense/' + date + '/' + key['key']);
+    }
+  }
 
   goBack() {
-    if (this.analysisType == 'expense' || this.analysisType == 'income') {
+    if (this.analysisType == 'expense' || this.analysisType == 'income' || this.analysisType == 'payDetail') {
       this.changeType('sale');
     } else {
       this.navCtrl.goBack();
     }
-
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   changeType(type) {
@@ -880,7 +1012,7 @@ export class AnalysisPage implements OnInit {
   }
   //this.presentLoading();
   async presentLoading(sec) {
-    const loading = await this.loadingController.create({
+    const loading = await this.loading.create({
       cssClass: 'my-custom-class',
       translucent: true,
       message: '計算中.....',
@@ -905,33 +1037,37 @@ export class AnalysisPage implements OnInit {
     //"2019/05/22";
     var year = nowDate.substring(0, 4);
     var mon = nowDate.substring(5, 7);
-    var date = nowDate.substring(8);
+    var date = nowDate.substring(8, 10);
+    var min = date.substring(11, 13);
+    var sec = date.substring(14);
+
     //console.log(year, mon, date);
     var format = {};
     format['year'] = year;
     format['mon'] = mon;
     format['date'] = date;
+    format['min'] = date;
+    format['sec'] = date;
     //console.log(format['year'], format['mon'], format['date']);
     return format;
   }
   checkPageEncrypt() {
-    var encrypt;
-    this.afDB.database.ref(this.userId + '/setting/encrypt/reportPage')
-      .once('value', function (snapshot) {
-        encrypt = snapshot.val(); console.log('encrypt', encrypt);
-      }).then(e => {
-        if (encrypt) {
-          this.checkPage();
-        } else {
-          if (this.analysisType == 'sale') {
-            this.resetAccount();
-          } else if (this.analysisType == 'expense') {
-            this.showCategory();
-          } else {
-            this.resetMenuClass();
-          }
-        }
-      });
+    /* var encrypt;
+       this.afDB.database.ref(this.userId + '/setting/encrypt/reportPage')
+         .once('value', function (snapshot) {
+           encrypt = snapshot.val(); console.log('encrypt', encrypt);
+         }).then(e => {
+           if (encrypt) {
+             this.checkPage();
+           } else {}      });*/
+    if (this.analysisType == 'sale') {
+      this.resetAccount();
+    } else if (this.analysisType == 'expense') {
+      this.showCategory();
+    } else {
+      this.resetMenuClass();
+    }
+
   }
 
   async checkPage() {
@@ -947,23 +1083,23 @@ export class AnalysisPage implements OnInit {
           }
         }, {
           text: '確定', handler: data => {
-            var pass;
-            this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
-              pass = snapshot.val(); console.log(pass);
-            }).then(e => {
-              if (data.pagePsw == pass) {
-                if (this.analysisType == 'sale') {
-                  this.resetAccount();
-                } else if (this.analysisType == 'expense') {
-                  this.showCategory();
-                } else {
-                  this.resetMenuClass();
+            /* var pass;
+             this.afDB.database.ref(this.userId + '/setting/encrypt/pagePassW').once('value', function (snapshot) {
+               pass = snapshot.val(); console.log(pass);
+             }).then(e => {
+               if (data.pagePsw == pass) {*/
+            if (this.analysisType == 'sale') {
+              this.resetAccount();
+            } else if (this.analysisType == 'expense') {
+              this.showCategory();
+            } else {
+              this.resetMenuClass();
+            }
+            /*    } else {
+                  this.presentToast('密碼錯誤，返回上頁');
+                  this.router.navigateByUrl('/tabs/(report:report)');
                 }
-              } else {
-                this.presentToast('密碼錯誤，返回上頁');
-                this.router.navigateByUrl('/tabs/(report:report)');
-              }
-            });
+              });*/
           }
         }
       ]
@@ -982,6 +1118,52 @@ export class AnalysisPage implements OnInit {
       console.log('Async operation has ended');
       event.target.complete();
     }, 2000);
+  }
+
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
   }
 
 }

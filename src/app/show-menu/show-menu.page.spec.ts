@@ -1,22 +1,22 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SetNetworkPage } from './set-network.page';
+import { ShowMenuPage } from './show-menu.page';
 
-describe('SetNetworkPage', () => {
-  let component: SetNetworkPage;
-  let fixture: ComponentFixture<SetNetworkPage>;
+describe('ShowMenuPage', () => {
+  let component: ShowMenuPage;
+  let fixture: ComponentFixture<ShowMenuPage>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SetNetworkPage ],
+      declarations: [ ShowMenuPage ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SetNetworkPage);
+    fixture = TestBed.createComponent(ShowMenuPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -8,8 +8,15 @@
           </ion-button>
         </div>
         <div class="labelMiddle" id="analysisType">
-          <ion-button [ngClass]="analysisType=='sale' ?'select' :'cancel'" (click)="changeType('sale')">營業</ion-button>
-          <ion-button [ngClass]="analysisType=='product' ?'select' :'cancel'" (click)="changeType('product')">產品</ion-button>
+          <ng-container *ngIf="analysisType!=payDetail; else divPayDetail;">
+            <ion-button [ngClass]="analysisType=='sale' ?'select' :'cancel'" (click)="changeType('sale')">營業
+            </ion-button>
+            <ion-button [ngClass]="analysisType=='product' ?'select' :'cancel'" (click)="changeType('product')">產品
+            </ion-button>
+          </ng-container>
+          <ng-template #divPayDetail>
+            <ion-label>{{pay}}</ion-label>
+          </ng-template>
         </div>
         <div class="labelEnd">
           <div>{{start}}</div>
@@ -17,7 +24,7 @@
         </div>
       </ion-item>
     </div>
-    <div id="duringTime">
+    <div id="duringTime" *ngIf="analysisType!='payDetail'">
       <div (click)="resetTotal('today')" [ngClass]="period=='today' ?'selectPeriod' :'cancelPeriod'">本日</div>
       <div (click)="resetTotal('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
       <div (click)="resetTotal('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
@@ -26,9 +33,44 @@
     </div>
   </div>
 </ion-header>
+<!--================================payDetail=====================================-->
+<ion-content *ngIf="analysisType=='payDetail'">
+  <ng-container *ngFor="let year of objectValues(showPayDetail)">
+    <ng-container *ngFor="let mon of objectValues(year)">
+      <ng-container *ngFor="let date of orderByDay(mon)">
+        <ng-container *ngFor="let thisDay of objectValues(date);">
+          <ion-item-divider>
+            <ion-label color="dark">{{objectKeys(date)}}</ion-label>
+          </ion-item-divider>
+          <ng-container *ngFor="let key of objectValues(thisDay);">
+            <ion-item (click)="goToDetail(key)">
+              <ion-label>#{{key.showName}}
+                <div id="remark">{{key.remark}}</div>
+              </ion-label>
+              <ion-note slot="end" color="dark">
+                <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
+                <div *ngIf="categoryType=='expense'||categoryType=='category'">- {{key.amount}}</div>
+                <div *ngIf="categoryType=='transfer'">
+                  <span *ngIf="category=='取出零用金'">-</span>
+                  <span *ngIf="category=='存入零用金'">+</span> {{key.amount}}
+                </div>
+                <!-->
+                  <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
+                  <div *ngIf="categoryType=='expense'">- {{key.amount}}</div>
+                  </!-->
+                <div id="account">{{key.account}}</div>
+              </ion-note>
+            </ion-item>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</ion-content>
 
 <!--================================產品=====================================-->
-<ion-content *ngIf="analysisType=='product';" scrollY="false"><!-- (swipe)="swipe($event)"-->
+<ion-content *ngIf="analysisType=='product';" scrollY="false">
+  <!-- (swipe)="swipe($event)"-->
   <div id="menu">
     <ion-list id='listClass' *ngIf="menuClass">
       <ion-item class="listItem">
@@ -41,8 +83,8 @@
           </div>
         </div>
       </ion-item>
-      <ion-item [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" button detail="false"
-        *ngFor="let classItem of orderByTime(menuClass)" (click)="showList(classItem.className)">
+      <ion-item [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" button
+        detail="false" *ngFor="let classItem of orderByTime(menuClass)" (click)="showList(classItem.className)">
         <div>
           <div>{{classItem.className}}</div>
           <div id="quan">{{classItem.quan}}件
@@ -61,21 +103,23 @@
       </ion-item>
     </ion-list>
     <ion-list id='listProd' *ngIf="menuList; else noMenuList;">
-      <ion-item class="listItem" *ngFor="let item of orderByTime(menuList)" button detail="false">
+      <ion-item class="listItem" *ngFor="let prod of orderByTime(menuList)" button detail="false">
         <ion-thumbnail id="prodImg">
           <img src="assets/images/breakfast.jpg">
         </ion-thumbnail>
         <ion-label>
           <!-->[ngClass]="item.deleted ?'':'deletedItem'"</!-->
-          <div id="itemName">{{item.name}}</div>
-          <div id="quan">{{item.quan}}件
-            <div id="percent" *ngIf="item.quan!=0; else item0;">{{percent(item.quan,menuClass[className]['quan'])}}%</div>
+          <div id="itemName">{{prod.prodName}}</div>
+          <div id="quan">{{prod.quan}}件
+            <div id="percent" *ngIf="prod.quan!=0; else item0;">{{percent(prod.quan,menuClass[className]['quan'])}}%
+            </div>
             <ng-template #item0>
               <div id="percent">0%</div>
             </ng-template>
           </div>
-          <div id="quan">${{item.amount}}
-            <div id="percent" *ngIf="item.amount!=0; else item0;">{{percent(item.amount,menuClass[className]['amount'])}}%</div>
+          <div id="quan">${{prod.amount}}
+            <div id="percent" *ngIf="prod.amount!=0; else item0;">
+              {{percent(prod.amount,menuClass[className]['amount'])}}%</div>
             <ng-template #item0>
               <div id="percent">0%</div>
             </ng-template>
@@ -93,7 +137,8 @@
   </div>
 </ion-content>
 <!--================================支出=====================================-->
-<ion-content *ngIf="analysisType=='expense';"><!-- (swipe)="swipe($event)"-->
+<ion-content *ngIf="analysisType=='expense';">
+  <!-- (swipe)="swipe($event)"-->
   <ion-item-divider>
     <ion-label color="dark">支出 {{expense}}</ion-label>
   </ion-item-divider>
@@ -115,18 +160,21 @@
   </ng-container>
 </ion-content>
 <!--==================================收入===================================-->
-<ion-content *ngIf="analysisType=='income';"><!-- (swipe)="swipe($event)"-->
+<ion-content *ngIf="analysisType=='income';">
+  <!-- (swipe)="swipe($event)"-->
   <ion-item lines="none" color="light" style="font-weight: bold; font-size:12px;">
     <ion-label color="dark">總單數
       <ng-container *ngIf="orderQuan!=0; else accountTotal0;">{{orderQuan}}</ng-container>
       <ng-template #accountTotal0>分析數不足</ng-template>
     </ion-label>
     <ion-label color="dark">均客單價
-      <ng-container *ngIf="(amount!=0)&&(orderQuan!=0); else accountTotal0;">{{secondDecimalPlace(amount,orderQuan)}}</ng-container>
+      <ng-container *ngIf="(amount!=0)&&(orderQuan!=0); else accountTotal0;">{{secondDecimalPlace(amount,orderQuan)}}
+      </ng-container>
       <ng-template #accountTotal0>分析數不足</ng-template>
     </ion-label>
     <ion-label color="dark">均客單數
-      <ng-container *ngIf="(quan!=0)&&(orderQuan!=0); else accountTotal0;">{{secondDecimalPlace(quan,orderQuan)}}</ng-container>
+      <ng-container *ngIf="(quan!=0)&&(orderQuan!=0); else accountTotal0;">{{secondDecimalPlace(quan,orderQuan)}}
+      </ng-container>
       <ng-template #accountTotal0>分析數不足</ng-template>
     </ion-label>
   </ion-item>
@@ -138,10 +186,14 @@
   <div *ngIf="accountDelivery">
     <div *ngFor="let account of objectValues(accountDelivery)">
       <ion-item>
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+          <ng-template #showAccountName>{{account.account}}</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
-          <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,delivery)}}%</ng-container>
+          <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,delivery)}}%
+          </ng-container>
           <ng-template #accountTotal0>0%</ng-template>
         </ion-label>
       </ion-item>
@@ -154,7 +206,10 @@
   <ng-container *ngIf="accountTakeOut">
     <ng-container *ngFor="let account of objectValues(accountTakeOut)">
       <ion-item>
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+          <ng-template #showAccountName>{{account.account}}</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
           <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,takeOut)}}%</ng-container>
@@ -170,7 +225,10 @@
   <ng-container *ngIf="accountStayIn">
     <ng-container *ngFor="let account of objectValues(accountStayIn)">
       <ion-item>
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+          <ng-template #showAccountName>{{account.account}}</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
           <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,stayIn)}}%</ng-container>
@@ -182,7 +240,8 @@
 
 </ion-content>
 <!--===================================營業==================================-->
-<ion-content *ngIf="analysisType=='sale';"><!-- (swipe)="swipe($event)"-->
+<ion-content *ngIf="analysisType=='sale';">
+  <!-- (swipe)="swipe($event)"-->
   <ion-item detail lines="none" color="light" style="font-weight: bold; font-size:20px;" (click)="changeType('income')">
     <ion-label color="dark">收入 {{income}}</ion-label>
     <ion-note slot="end" style="font-size:14px;">查看用餐方式</ion-note>
@@ -190,13 +249,19 @@
   <div *ngIf="accountIncome">
     <div *ngFor="let account of objectValues(accountIncome)">
       <ion-item *ngIf="account.total!=0; else accountTotal0;" detail (click)="goToPayDetail(account.account,'income')">
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+          <ng-template #showAccountName>{{account.account}}</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>{{percent(account.total,income)}}%</ion-label>
       </ion-item>
       <ng-template #accountTotal0>
         <ion-item (click)="presentToast('無資料')">
-          <ion-label>{{account.account}}</ion-label>
+          <ion-label>
+            <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+            <ng-template #showAccountName>{{account.account}}</ng-template>
+          </ion-label>
           <ion-label>{{account.total}}</ion-label>
           <ion-label>0%</ion-label>
         </ion-item>
@@ -204,20 +269,27 @@
     </div>
   </div>
 
-  <ion-item detail lines="none" color="light" style="font-weight: bold; font-size:20px;" (click)="changeType('expense')">
+  <ion-item detail lines="none" color="light" style="font-weight: bold; font-size:20px;"
+    (click)="changeType('expense')">
     <ion-label color="dark">支出 {{expense}}</ion-label>
     <ion-note slot="end" style="font-size:14px;">查看支出分類</ion-note>
   </ion-item>
   <ng-container *ngIf="accountExpense">
     <ng-container *ngFor="let account of objectValues(accountExpense)">
       <ion-item *ngIf="account.total!=0; else accountTotal0;" detail (click)="goToPayDetail(account.account,'expense')">
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+          <ng-template #showAccountName>{{account.account}}</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>{{percent(account.total,expense)}}%</ion-label>
       </ion-item>
       <ng-template #accountTotal0>
         <ion-item (click)="presentToast('無資料')">
-          <ion-label>{{account.account}}</ion-label>
+          <ion-label>
+            <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
+            <ng-template #showAccountName>{{account.account}}</ng-template>
+          </ion-label>
           <ion-label>{{account.total}}</ion-label>
           <ion-label>0%</ion-label>
         </ion-item>
@@ -231,7 +303,8 @@
   </ion-item-divider>
   <div *ngIf="accountTransfer">
     <div *ngFor="let account of objectValues(accountTransfer)">
-      <ion-item *ngIf="account.total!=0; else accountTotal0;" detail (click)="goToPayDetail(account.account,'transfer')">
+      <ion-item *ngIf="account.total!=0; else accountTotal0;" detail
+        (click)="goToPayDetail(account.account,'transfer')">
         <ion-label>{{account.account}}</ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label></ion-label>

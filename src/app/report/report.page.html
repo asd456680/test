@@ -28,7 +28,8 @@
     </div>
   </div>
   <div id="calendar" *ngIf="canlen" (swipe)="swipe($event)">
-    <div class="days" [ngClass]="days.day==showDay && days.thismon ?'today' :''" *ngFor="let days of objectValues(canlen)" (tap)="tapDay(days)">
+    <div class="days" [ngClass]="days.day==showDay && days.thismon ?'today' :''"
+      *ngFor="let days of objectValues(canlen)" (tap)="tapDay(days)">
       <div [ngClass]="days.hasData && days.thismon  ?'thisDayHasData' :'thisDayNoData'">
         <div [ngClass]="days.thismon ?'' :'lastNextMon '">{{days.day}}</div>
       </div>
@@ -50,54 +51,65 @@
       <div *ngIf="showRecord">
         <ion-item *ngFor="let id of objectValues(showRecord)" (tap)="goToEditExpense(id)">
           </!-->
-          <div *ngFor="let id of showWorkShift | async">
-            <ion-item button (click)="goToEditWorkShift(id)">
-              <ion-label><span style="color:red;">交班</span> {{id.employee}} {{id.lastShift}} - {{id.nowShift}}</ion-label>
-              <ion-note slot="end" color="dark">
-                <span *ngIf="id.shortage>0">+</span>{{id.shortage}}
-              </ion-note>
-            </ion-item>
-          </div>
-
-          <div *ngFor="let id of showRecord | async">
-            <ion-item button (click)="goToEditExpense(id)">
-              <ion-label>{{id.employee}} {{id.category}}
-                <div id="remark">{{id.remark}}</div>
-              </ion-label>
-              <ion-note slot="end" color="dark">
-                <!--
-                <div *ngIf="id.categoryType=='expense';else categoryIncome">- {{id.amount}}</div>
-                <ng-template #categoryIncome>+ {{id.amount}}</ng-template>
-                </!-->
-                <div *ngIf="id.categoryType=='income'">+ {{id.amount}}</div>
-                <div *ngIf="id.categoryType=='expense'">- {{id.amount}}</div>
-                <div *ngIf="id.categoryType=='transfer'">
-                  <span *ngIf="id.category=='取出零用金'">-</span>
-                  <span *ngIf="id.category=='存入零用金'">+</span> {{id.amount}}
-                </div>
-                <div id="account">{{id.account}}</div>
-              </ion-note>
-            </ion-item>
-          </div>
-          <!-->
-      </div>
-      <div *ngIf="showOrder">
-        <div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)">
-          </!-->
-          <div *ngFor="let id of showOrder | async">
-            <ion-item button (click)="goToOrderDetail(id)" id="orderItem" *ngIf="id.other.status!='cancel'">
-              <ion-label>{{id.other.numberPlate}} {{id.other.mealStyle}}
-                <div id="remark">{{id.other.status}}</div>
-              </ion-label>
-              <ion-note slot="end">+ {{id.other.subtotal}}
-                <div id="account">{{id.other.payment}}</div>
-              </ion-note>
-            </ion-item>
-          </div>
-          <!-->
+    <ng-container
+      *ngIf="objectValues(showWorkShift).length||objectValues(showRecord).length||objectValues(showOrder).length; then showList; else noData;">
+    </ng-container>
+    <ng-template #showList>
+      <ng-container *ngIf="objectValues(showWorkShift).length">
+        <div *ngFor="let workShift of objectValues(showWorkShift)">
+          <ion-item button (click)="goToEditWorkShift(workShift)">
+            <ion-label><span style="color:red;">交班</span> {{workShift.employee}} {{substringTime(workShift.lastShift)}}-
+              {{substringTime(workShift.nowShift)}}</ion-label>
+            <ion-note slot="end" color="dark">
+              <span *ngIf="workShift.shortage>0">+</span>{{workShift.shortage}}
+            </ion-note>
+          </ion-item>
         </div>
-      </div>
-      </!-->
+      </ng-container>
+      <ng-container *ngIf="objectValues(showRecord).length">
+        <div *ngFor="let recordItem of objectValues(showRecord)">
+          <ion-item button (click)="goToEditExpense(recordItem)">
+            <ion-label>{{recordItem.employee}} {{recordItem.category}}
+              <div id="remark">{{recordItem.remark}}</div>
+            </ion-label>
+            <ion-note slot="end" color="dark">
+              <!--
+            <div *ngIf="recordItem.categoryType=='expense';else categoryIncome">- {{recordItem.amount}}</div>
+            <ng-template #categoryIncome>+ {{recordItem.amount}}</ng-template>
+          </!-->
+              <div *ngIf="recordItem.categoryType=='income'">+ {{recordItem.amount}}</div>
+              <div *ngIf="recordItem.categoryType=='expense'">- {{recordItem.amount}}</div>
+              <div *ngIf="recordItem.categoryType=='transfer'">
+                <span *ngIf="recordItem.category=='取出零用金'">-</span>
+                <span *ngIf="recordItem.category=='存入零用金'">+</span> {{recordItem.amount}}
+              </div>
+              <div id="account">{{recordItem.account}}</div>
+            </ion-note>
+          </ion-item>
+        </div>
+      </ng-container>
+      <!--</div><div *ngIf="showOrder"><div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)"></!-->
+      <ng-container *ngIf="objectValues(showOrder).length">
+        <div *ngFor="let orderItem of objectValues(showOrder)">
+          <ng-container>
+            <ion-item button (click)="goToOrderDetail(orderItem)" id="orderItem" *ngIf="orderItem.status!='cancel'">
+              <ion-label>{{orderItem.numberPlate}} {{orderItem.mealStyle}}
+                <div id="remark">已完成</div>
+              </ion-label>
+              <ion-note slot="end">+ {{orderItem.subtotal}}
+                <div id="account">{{orderItem.payment}}</div>
+              </ion-note>
+            </ion-item>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-template>
+    <ng-template #noData>
+      <ion-item id="orderItem" style="text-align: center;">
+        <ion-label>______本日無資料______</ion-label>
+      </ion-item>
+    </ng-template>
+    <!--</div></div></!-->
   </ion-list>
 </ion-content>
 

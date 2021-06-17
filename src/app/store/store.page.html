@@ -14,42 +14,62 @@
 </ion-header>
 <ion-content>
 
-  <ion-item (click)="checkPage('shopInfo')" button>
-    <ion-label>店舖資訊</ion-label>
-  </ion-item>
-  <ion-item (click)="checkPage('shopOnline')" button>
-    <ion-label>接單管理</ion-label>
-  </ion-item>
-  <ion-item (click)="checkPage('invoicePayflow')" button>
-    <ion-label>發票與金流作業</ion-label>
-  </ion-item>
-  <ion-item (click)="checkPage('bonus')" button>
-    <ion-label>加值服務</ion-label>
-  </ion-item>
-  <ion-item (click)="checkPage('encrypt')" button>
-    <ion-label>權限管理</ion-label>
-  </ion-item>
-  <ion-item (click)="checkPage('printArea')" button>
-    <ion-label>列印設定</ion-label>
-  </ion-item>
-  <ion-item (click)="goToAddressList()" button>
-    <ion-label>會員管理</ion-label>
-  </ion-item>
-
-
+  <ng-container *ngIf="identity=='store'">
+    <ion-item (click)="checkPage('shopInfo')" button>
+      <ion-label>驗證商家資訊</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('shopOnline')" button>
+      <ion-label>QR掃描點餐</ion-label>
+    </ion-item>
+    <ion-item (click)="goToAddBank()" button>
+      <ion-label>收款帳戶設定</ion-label>
+    </ion-item>
+    <!--<ion-item (click)="checkPage('invoicePayflow')" button>
+      <ion-label>發票與金流作業</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('bonus')" button>
+      <ion-label>加值服務</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('encrypt')" button>
+      <ion-label>權限管理</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('printArea')" button>
+      <ion-label>列印設定</ion-label>
+    </ion-item>-->
+    <ion-item (click)="goToAddressList()" button>
+      <ion-label>會員管理</ion-label>
+    </ion-item>
+  </ng-container>
+  <ng-container *ngIf="identity=='client'">
+    <ion-item (click)="checkPage('clientInfo')" button>
+      <ion-label>個人資料</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('orderList')" button>
+      <ion-label>歷史訂單</ion-label>
+    </ion-item>
+    <ion-item (click)="goToAddressList()" button>
+      <ion-label>收貨地址</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('freeshop')" button>
+      <ion-label>關於自由點</ion-label>
+    </ion-item>
+    <ion-item (click)="checkPage('service')" button>
+      <ion-label>問題回報</ion-label>
+    </ion-item>
+  </ng-container>
 
   <ion-item (click)="logout()" button>
-    <ion-label>{{storeId}}登出</ion-label>
+    <ion-label>{{userId}}登出</ion-label>
   </ion-item>
 
+  <!--====================三均等====================-->
+  <!-->
   <ion-item>
     <ion-button href="/addNewClass">色碼錶</ion-button>
   </ion-item>
   <ion-item (click)="goToPrinterDetail()" button>
     <ion-label>PrinterDetail</ion-label>
   </ion-item>
-  <!--====================三均等====================-->
-  <!-->
   <div class="equalParts">
     <ion-item>
       <div class="labelStart">三均等</div>

@@ -7,6 +7,7 @@ import { AngularFireDatabase } from '@angular/fire/database';
 
 import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
+import { LoadingController } from '@ionic/angular';
 
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
@@ -16,6 +17,12 @@ import * as moment from 'moment';
 
 import * as firebase from 'firebase/app';
 
+
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/operator/map'
+import { stringify } from 'querystring';
 
 
 @Component({
@@ -29,90 +36,152 @@ export class LoginPage implements OnInit {
     public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController
+    public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
   ) { }
 
+
+  storeId;
   userId;
-  userEmail;
   userPwd;
 
   verifyEmail = true;
-  verifyPsw = true;
+
+  respond_http = '';
+  respond_http_error = '';
+
+  url = 'http://www.freeshops.co:3000';
 
   ngOnInit() {
-    this.afAuth.authState.subscribe((data) => {
-      if (data) {//console.log(data);console.log('goToLogin');
-        var addressNumber = data['email'].indexOf('@');
-        this.userId = data['email'].substring(0, addressNumber);
-        this.checkIdentity();
-      }
-      else {
-        this.userId = '未登入';
-      }
-    });
+    this.storeId = 'store111';
+    this.userPwd = this.storeId;
   }
 
 
-  checkIdentity() {
-    var userDB;
-    this.afDB.database.ref(this.userId).once('value', function (snapshot) {
-      userDB = snapshot.val(); console.log('userDB', userDB);
-    }).then(e => {
-      if (userDB['storeId']) {
-        if (userDB['storeId'] == this.userId) {
-          console.log('store');
-          this.router.navigateByUrl('/tabs/(menu:menu)');
+  check_shopInfo() {
+    var path = this.url + '/checkId/logins/' + this.storeId;
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        if (data[0]['count(*)'] == 1) {
+          this.login();
+        } else {
+          this.goToRegister();
         }
-      } else {
-        console.log('client');
-        this.presentToast('請從網頁客戶端登入');
-        this.logout();
-      }
-    });
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            console.log(res);
+            if (res[0]['count(*)'] == 1) {
+              this.login();
+            } else {
+              this.goToRegister();
+            }
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
+
+  checkIdentity(userDB) {
+    console.log(userDB);
+    userDB = userDB[0];
+
+    if (userDB['identity'] == 'store') {
+      console.log('store');
+      this.navStorage.setItem('nowUser', {
+        lastPage: 'login',
+        status: 'logged_in',
+        nowUser: this.storeId,
+        version: userDB['version'],
+        shopName: userDB['shopName'],
+        identity: userDB['identity'],
+        storeId: this.storeId
+      });
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    } else {
+      console.log('client');
+      this.navStorage.setItem('nowUser', {
+        lastPage: 'login',
+        status: 'logged_in',
+        nowUser: this.storeId,
+        version: userDB['version'],
+        identity: userDB['identity'],
+      });
+      this.presentToast('請從網頁客戶端登入');
+      this.router.navigateByUrl('/clientLogin');
+    }
   }
 
   login() {
-    if (this.userEmail) {
+    if (this.storeId) {
       if (this.userPwd) {
-        if (!this.verifyPsw) { this.verifyPsw = true; }
-        var that = this;
-        this.afAuth.auth.signInWithEmailAndPassword(this.userEmail, this.userPwd)
-          .then(() => {
-            this.checkIdentity();
-          })
-          .catch(function (error) {
-            console.log(error);
-            that.verifyEmail = false;
-            var errorCode = error.code;
-            var errorMessage = error.message;
-            if (errorCode === 'auth/wrong-password') {
-              that.presentToast('密碼錯誤');
-              that.verifyEmail = true;
-              that.verifyPsw = false;
-            } else if (errorCode == 'auth/invalid-email') {
-              that.presentToast('信箱格式錯誤');
-            } else if (errorCode == 'auth/argument-error') {
-              that.presentToast('信箱格式錯誤');
-            } else if (errorCode == 'auth/user-disabled') {
-              that.presentToast('用戶狀態被禁用，請聯繫客服');
-            } else if (errorCode == 'auth/user-not-found') {
-              that.goToRegister();
+
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+
+        var path = this.url + '/shopInfo/logins';
+        var body: Object = {
+          'storeId': this.storeId,
+          'password': this.userPwd
+        };
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        this.http.post(path, body, headers)
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+            if (data.length != 0) {
+              this.checkIdentity(data);
             } else {
-              that.presentToast('信箱錯誤');
+              this.presentToast('密碼錯誤');
+              this.userPwd = '';
             }
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                console.log(res, Boolean(res), Boolean([]));
+                if (Object.values(res).length != 0) {
+                  this.checkIdentity(res);
+                } else {
+                  this.presentToast('密碼錯誤');
+                  this.userPwd = '';
+                }
+              }).catch(e => { console.log('httpClient_error', e); });
           });
+
+        /*this.afAuth.auth.signInWithEmailAndPassword(userEmail, this.userPwd)
+         .then(() => {
+           this.checkIdentity();
+         })
+         .catch(function (error) {
+           console.log(error);
+           that.verifyEmail = false;
+           var errorCode = error.code;
+           var errorMessage = error.message;
+           if (errorCode === 'auth/wrong-password') {
+             that.presentToast('密碼錯誤');
+             that.verifyEmail = true;
+           } else if (errorCode == 'auth/invalid-email') {
+             that.presentToast('信箱格式錯誤');
+           } else if (errorCode == 'auth/argument-error') {
+             that.presentToast('信箱格式錯誤');
+           } else if (errorCode == 'auth/user-disabled') {
+             that.presentToast('用戶狀態被禁用，請聯繫客服');
+           } else if (errorCode == 'auth/user-not-found') {
+             that.goToRegister();
+           } else {
+             that.presentToast('信箱錯誤');
+           }
+         });*/
       } else {
-        this.verifyPsw = false;
         this.presentToast('請輸入密碼');
       }
     } else {
       this.verifyEmail = false;
-      this.presentToast('請輸入信箱');
+      this.presentToast('請輸入帳號');
     }
   }
 
   forgetPwd() {
-    this.afAuth.auth.sendPasswordResetEmail(this.userEmail);
+    var userEmail = this.storeId + '@gmail.com';
+    this.afAuth.auth.sendPasswordResetEmail(userEmail);
   }
 
   FBLogin() {
@@ -131,11 +200,11 @@ export class LoginPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '註冊', handler: data => {
-            var userKey = this.afDB.list('/register').push({
-              userEmail: this.userEmail,
-              userPwd: this.userPwd
-            }).key;
-            this.router.navigateByUrl('/register/' + userKey);
+            this.navStorage.setItem('register', {
+              storeId: this.storeId,
+              password: this.userPwd
+            });
+            this.router.navigateByUrl('/register');
           }
         }
       ]
@@ -168,7 +237,9 @@ export class LoginPage implements OnInit {
     this.navCtrl.goBack();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
-
+  goToClientLogin() {
+    this.router.navigateByUrl('/clientLogin)');
+  }
   async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
@@ -177,6 +248,52 @@ export class LoginPage implements OnInit {
       cssClass: 'toastBlack'
     });
     toast.present();
+  }
+
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
   }
 
 }

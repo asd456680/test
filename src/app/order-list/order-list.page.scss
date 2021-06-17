@@ -46,7 +46,7 @@ ion-content {
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
-	padding-top: 10px;
+	//padding-top: 10px;
 	text-align: center;
 }
 #title > ion-note > ion-label {
@@ -210,7 +210,7 @@ ion-content {
 	width: 65vw;
 }
 #custData > .labelEnd {
-	width: 10vw;
+	width: 5vw;
 }
 #custData > ion-note > ion-icon {
 	font-size: 20px;
@@ -396,4 +396,38 @@ ion-card > ion-toolbar {
 
 .mealRed {
 	color: red;
+}
+
+
+
+//================================================
+#orderItemBar{
+	--min-height:15vh;
+	background:white;	
+}
+//=======================logoBar=========================
+#logoBar{
+	--min-height:5vh;
+	margin-top:1vw; 
+}
+#logoBar>img{
+	width:9vw; 
+	margin-right:3vw;
+}
+//=======================mealBar=========================
+#mealBar{
+	--min-height:8vh;
+	--border-style: none;
+}
+#mealBar>ion-label{
+	padding-left:13vw;
+	font-weight: bold;
+	font-size: 30px;
+}
+#mealBar>ion-note{
+}
+//=======================buttonBar=========================
+#buttonBar>ion-label{
+	padding-left:13vw;
+	--min-height:2vh;
 }

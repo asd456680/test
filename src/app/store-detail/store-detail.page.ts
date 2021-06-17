@@ -1,28 +1,42 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+
 import { NavController } from '@ionic/angular';
-
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireStorage } from '@angular/fire/storage';
-
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
+import { NavigationEnd } from '@angular/router';
 
 import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
-import { LoadingController } from '@ionic/angular';
-
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 
 import { ActionSheetController } from '@ionic/angular';
 import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 
+import { LoadingController } from '@ionic/angular';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/observable/interval';
+import 'rxjs/add/operator/mergeMapTo';
+import 'rxjs/add/operator/map';
+
+import { format, resolve } from 'url';
+import { rejects } from 'assert';
+import { ChangeDetectorRef } from '@angular/core'
+
+
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
+import { AngularFireDatabase } from '@angular/fire/database';
+import { AngularFireAuth } from 'angularfire2/auth';
+import { AngularFireStorage } from '@angular/fire/storage';
+
+import { Content } from '@ionic/angular';
 
 
 @Component({
@@ -46,16 +60,20 @@ export class StoreDetailPage implements OnInit {
   }
 
   //==========================
-  userId: string;
-  storeId: string;
+  url = 'http://www.freeshops.co:3000';
 
+  storeId;
+  status;
+  identity;
   pageName;
   pageType;
   //===========shopInfo==========
   unfilled = false;
 
+  userForm;
   shopName: string;
   shopPhone: number;
+  email: string;
   ownerID: string;
   ownerName: string;
   city: string;
@@ -71,40 +89,42 @@ export class StoreDetailPage implements OnInit {
   shopUrl;
   inputShopUrl;
   //===========fee==============
-  deliveryArea;
-
-  fee;
-  serviceFee;
-  deliveryFee;
-  freeShipping;
+  deliveryArea = 1;
+  serviceFee = 0;
+  deliveryFee = 0;
+  freeShipping = 0;
+  freeShippingConditions = '';
   //===========encrypt============
 
   // menuPage = false;
   // orderListPage = false;
   reportPage = false;
   storePage = false;
-
   //===========invoicePayflow===========
-
   //===========bonus============
-
-
   //===========printArea==============
   printArea;
   printCard;
   print = {};
   printName;
 
-  //==========================
+  //============clientInfo==============
+  userId: string;
+  userName: string;
+  userPhone: number;
 
-  constructor(public navCtrl: NavController,
+  constructor(
     public alertController: AlertController, public toastController: ToastController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
-    private router: Router, private route: ActivatedRoute,
-    public actionSheetController: ActionSheetController, private picker: PickerController
-    , private imagePicker: ImagePicker, private crop: Crop, private file: File, public loadingController: LoadingController
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    , private imagePicker: ImagePicker, private crop: Crop, private file: File
+    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
 
   ) { }
+
 
 
 
@@ -112,65 +132,121 @@ export class StoreDetailPage implements OnInit {
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) {
-        this.router.navigateByUrl('/login'); console.log('goToLogin');
-      } else {//console.log(data);
-        var addressNumber = data['email'].indexOf('@');
-        this.userId = data['email'].substring(0, addressNumber);
-        this.storeId = this.userId;
-        /////////////////////////////////////////////////////////////////////
-        var pageType = this.route.snapshot.paramMap.get('type');
-        this.pageType = pageType;
 
-        if (pageType == 'shopInfo') {
-          this.pageName = '店舖資訊';
-        } else if (pageType == 'shopOnline') {
-          this.pageName = '接單管理';
-          this.shopUrl = 'http://www.freeshops.co/menu/' + this.storeId;
-          this.inputShopUrl = this.shopUrl;
-        } else if (pageType == 'invoicePayflow') {
-          this.pageName = '發票與金流作業';
-        } else if (pageType == 'bonus') {
-          this.pageName = '加值服務';
-        } else if (pageType == 'encrypt') {
-          this.pageName = '權限管理';
-        } else if (pageType == 'printArea') {
-          this.pageName = '列印設定';
-          this.printArea = this.afDB.list(this.userId + '/setting/printArea', ref => ref.orderByChild('createTime')).valueChanges();
-        } else {
-          this.pageName = '其他';
-        }
-      }
-      if (this.pageType == 'shopInfo') {
-        this.getInfo('shopInfo');
-        this.getInfo('fee');
-      } else {
-        this.getInfo(this.pageType);
-      }
-    });
-
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.userId = data['nowUser'];
+        this.storeId = data['storeId'];
+        this.status = data['status'];
+        this.identity = data['identity']
+        //============================================
+        this.initData();
+        //============================================
+      }, error => {
+        console.log(error);
+        this.storeId = 'store111';
+        this.userId = 'store111';
+        this.identity = 'store';
+        this.initData();
+        //this.router.navigateByUrl('/login'); console.log('goToLogin');
+      });
     console.log('ionViewDidEnter');
   }
+  nextf(input){
+    console.log(input);
+  }
+  @ViewChild('shopNameInput') shopNameInput;
 
+  initData() {
+    var pageType = this.route.snapshot.paramMap.get('type');
+    this.pageType = pageType;
+
+    if (pageType == 'shopInfo') {
+      this.pageName = '驗證商家資訊';
+    } else if (pageType == 'shopOnline') {
+      this.pageName = 'QR掃描點餐';
+      this.shopUrl = 'http://www.freeshops.co/showMenu/' + this.storeId;
+      this.inputShopUrl = this.shopUrl;
+    } else if (pageType == 'invoicePayflow') {
+      this.pageName = '發票與金流作業';
+    } else if (pageType == 'bonus') {
+      this.pageName = '加值服務';
+    } else if (pageType == 'encrypt') {
+      this.pageName = '權限管理';
+    } else if (pageType == 'printArea') {
+      this.pageName = '列印設定';
+    } else if (pageType == 'clientInfo') {
+      this.pageName = '個人資料';
+    } else if (pageType == 'freeshop') {
+      this.pageName = '關於自由點';
+    } else if (pageType == 'service') {
+      this.pageName = '問題回報';
+    } else {
+      this.pageName = '其他';
+    }
+    this.getInfo(this.pageType);
+  }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
-
+  getFee() {
+    var path = this.url + '/fee/' + this.storeId;
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          const item = res[key];
+          if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
+          if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
+          if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
+          if (item['feeKey'] == 'freeShipping') {
+            this.freeShipping = item['fee'];
+            this.freeShippingConditions = item['freeShippingConditions'];
+          }
+        }
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            console.log(res);
+            for (const key in res) {
+              const item = res[key];
+              if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
+              if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
+              if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
+              if (item['feeKey'] == 'freeShipping') {
+                this.freeShipping = item['fee'];
+                this.freeShippingConditions = item['freeShippingConditions'];
+              }
+            }
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
   getInfo(pageType) {
-    if (pageType == 'shopInfo' || pageType == 'shopOnline') {
-      var DBsetting = this.userId + '/';
+    if (pageType == 'shopInfo') {
+      var path = this.url + '/shopInfo/2/' + this.storeId; //資訊
+    } else if (pageType == 'shopOnline') {
+      var path = this.url + '/shopInfo/3/' + this.storeId; //點餐
+      this.getFee();
+    } else if (pageType == 'encrypt') {
+    } else if (pageType == 'invoicePayflow') {
+    } else if (pageType == 'bonus') {
+    } else if (pageType == 'printArea') {
+    } else if (pageType == 'clientInfo') {
+      var path = this.url + '/clientInfo/' + this.userId;
+    } else if (pageType == 'freeshop') {
+    } else if (pageType == 'service') {
     } else {
-      var DBsetting = this.userId + '/setting/';
     }
-    var item;
-    this.afDB.database.ref(DBsetting + pageType).once('value', function (snapshot) {
-      item = snapshot.val(); console.log(DBsetting, pageType, item);
-    }).then(e => {
-      if (item) {
+
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        var item = data[0];
         if (pageType == 'shopInfo') {
           this.shopName = item['shopName'];
           this.shopPhone = item['shopPhone'];
+          this.email = item['email'];
           this.city = item['city'];
           this.dist = item['dist'];
           this.road = item['road'];
@@ -180,26 +256,74 @@ export class StoreDetailPage implements OnInit {
           this.ownerName = item['ownerName'];
           this.showImageSrc = item['shopLogo']
         } else if (pageType == 'shopOnline') {
-          if (item['onlineMealstyle']) {
-            this.openStayIn = item['onlineMealstyle']['openStayIn'];
-            this.openTakeOut = item['onlineMealstyle']['openTakeOut'];
-            this.openDelivery = item['onlineMealstyle']['openDelivery'];
+          if (item['online']) {
+            this.openStayIn = item['openStayIn'];
+            this.openTakeOut = item['openTakeOut'];
+            this.openDelivery = item['openDelivery'];
           }
-        } else if (pageType == 'fee') {
-          if (item['deliveryArea']['fee']) { this.deliveryArea = item['deliveryArea']['fee']; } else { this.deliveryArea = 0; }
-          if (item['serviceFee']['fee']) { this.serviceFee = item['serviceFee']['fee']; } else { this.serviceFee = 0; }
-          if (item['deliveryFee']['fee']) { this.deliveryFee = item['deliveryFee']['fee']; } else { this.deliveryFee = 0; }
-          if (item['freeShipping']['fee']) { this.freeShipping = item['freeShipping']['fee']; } else { this.freeShipping = 0; }
         } else if (pageType == 'encrypt') {
           this.reportPage = item['reportPage'];
           this.storePage = item['storePage'];
         } else if (pageType == 'invoicePayflow') {
         } else if (pageType == 'bonus') {
         } else if (pageType == 'printArea') {
-
+        } else if (pageType == 'clientInfo') {
+          this.userId = item['userId'];
+          this.userName = item['userName'];
+          this.userPhone = item['userPhone'];
+          this.email = item['email'];
+          this.city = item['city'];
+          this.dist = item['dist'];
+          this.road = item['road'];
+        } else if (pageType == 'freeshop') {
+        } else if (pageType == 'service') {
         } else { }
-      } else { }
-    });
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            console.log(res);
+            var item = res[0];
+            if (pageType == 'shopInfo') {
+              this.shopName = item['shopName'];
+              this.shopPhone = item['shopPhone'];
+              this.email = item['email'];
+              this.city = item['city'];
+              this.dist = item['dist'];
+              this.road = item['road'];
+              if (item['openingHours']) { this.openingHours = item['openingHours']; }
+              if (item['closingTime']) { this.closingTime = item['closingTime']; }
+              this.ownerID = item['ownerID'];
+              this.ownerName = item['ownerName'];
+              this.showImageSrc = item['shopLogo']
+            } else if (pageType == 'shopOnline') {
+              if (item['online']) {
+                this.openStayIn = item['openStayIn'];
+                this.openTakeOut = item['openTakeOut'];
+                this.openDelivery = item['openDelivery'];
+              }
+            } else if (pageType == 'encrypt') {//} else if (pageType == 'fee') {
+              this.reportPage = item['reportPage'];
+              this.storePage = item['storePage'];
+            } else if (pageType == 'invoicePayflow') {
+            } else if (pageType == 'bonus') {
+            } else if (pageType == 'printArea') {
+            } else if (pageType == 'clientInfo') {
+              this.userId = item['userId'];
+              this.userName = item['userName'];
+              this.userPhone = item['userPhone'];
+              this.email = item['email'];
+              this.city = item['city'];
+              this.dist = item['dist'];
+              this.road = item['road'];
+            } else if (pageType == 'freeshop') {
+            } else if (pageType == 'service') {
+            } else { }
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
+
+  deleteClient() {
+    this.presentToast('未啟用');
   }
 
   checkField() {
@@ -220,59 +344,117 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
+    } else if (pageType == 'clientInfo') {
+      this.save(pageType);
+    } else if (pageType == 'freeshop') {
+    } else if (pageType == 'service') {
     } else { }
   }
 
   save(pageType) {
-    if (pageType == 'shopInfo') {
-      //if (this.showImageSrc) { this.uploadImage(this.showImageSrc); }
-      this.afDB.list(this.userId + '/' + pageType).set('shopName', this.shopName);
-      this.afDB.list(this.userId + '/' + pageType).set('shopPhone', this.shopPhone);
-      this.afDB.list(this.userId + '/' + pageType).set('ownerID', this.ownerID);
-      this.afDB.list(this.userId + '/' + pageType).set('ownerName', this.ownerName);
-      this.afDB.list(this.userId + '/' + pageType).set('city', this.city);
-      this.afDB.list(this.userId + '/' + pageType).set('dist', this.dist);
-      this.afDB.list(this.userId + '/' + pageType).set('road', this.road);
-      this.afDB.list(this.userId + '/' + pageType).set('openingHours', this.openingHours);
-      this.afDB.list(this.userId + '/' + pageType).set('closingTime', this.closingTime);
-    } else if (pageType == 'shopOnline') {
-      if (this.openStayIn || this.openTakeOut || this.openDelivery) {
-        this.afDB.list(this.userId + '/shopOnline').set('online', true);
-      } else {
-        this.afDB.list(this.userId + '/shopOnline').set('online', false);
+    if (pageType == 'fee') {
+      var feeList = ['serviceFee', 'deliveryFee', 'freeShipping', 'deliveryArea'];
+      for (const key in feeList) {
+        const feeKey = feeList[key];
+        var path = this.url + '/fee/' + this.storeId + '/' + feeKey;
+        if (feeKey == 'freeShipping') {
+          if (this.freeShipping == 0) {
+            var feeName = '滿額免運';
+          } else {
+            var feeName = '滿' + this.freeShipping + '免運';
+          }
+          var fee = this.freeShipping
+          var body: Object = {
+            storeId: this.storeId,
+            'fee': fee,
+            'feeName': feeName,
+            'freeShippingConditions': this.freeShippingConditions
+          };
+        } else {
+          if (feeKey == 'deliveryArea') {
+            var fee = this.deliveryArea
+          } else if (feeKey == 'serviceFee') {
+            var fee = this.serviceFee
+          } else if (feeKey == 'deliveryFee') {
+            var fee = this.deliveryFee
+          } else { }
+          var body: Object = {
+            storeId: this.storeId,
+            'fee': fee
+          };
+        }
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        this.http.patch(path, body, headers)
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+          });
       }
-      this.afDB.list(this.userId + '/shopOnline/onlineMealstyle').set('openStayIn', this.openStayIn);
-      this.afDB.list(this.userId + '/shopOnline/onlineMealstyle').set('openTakeOut', this.openTakeOut);
-      this.afDB.list(this.userId + '/shopOnline/onlineMealstyle').set('openDelivery', this.openDelivery);
-    } else if (pageType == 'encrypt') {
+    } else {
+      if (pageType == 'shopInfo') {
+        //if (this.showImageSrc) { this.uploadImage(this.showImageSrc); }
+        var path = this.url + '/shopInfo/' + this.storeId;
+        var body: Object = {
+          storeId: this.storeId,
+          'shopName': this.shopName,
+          'shopPhone': this.shopPhone,
+          'email': this.email,
+          'ownerID': this.ownerID,
+          'ownerName': this.ownerName,
+          'city': this.city,
+          'dist': this.dist,
+          'road': this.road,
+          'openingHours': this.openingHours,
+          'closingTime': this.closingTime
+        };
+      } else if (pageType == 'shopOnline') {
+        var path = this.url + '/shopInfo/' + this.storeId;
+        if (this.openStayIn || this.openTakeOut || this.openDelivery) {
+          var online = true;
+        } else { var online = false; }
+        var body: Object = {
+          storeId: this.storeId,
+          'openStayIn': this.openStayIn,
+          'openTakeOut': this.openTakeOut,
+          'openDelivery': this.openDelivery,
+          online: online
+        };
+      } else if (pageType == 'encrypt') {/*
       var DBsetting = this.userId + '/setting/encrypt';
       //this.afDB.list(DBsetting).set('menuPage', this.menuPage);
       //this.afDB.list(DBsetting).set('orderListPage', this.orderListPage);
       //this.afDB.list(DBsetting).set('personPage', this.personPage);
       this.afDB.list(DBsetting).set('reportPage', this.reportPage);
-      this.afDB.list(DBsetting).set('storePage', this.storePage);
-    } else if (pageType == 'invoicePayflow') {
-    } else if (pageType == 'bonus') {
-    } else if (pageType == 'printArea') {
-    } else if (pageType == 'fee') {
-      /*var currenTime = moment().format('YYYYMMDDHHmmss');
-        this.afDB.list(this.userId + '/setting/fee').set(data.feeName, {
-          feeName: data.feeName,
-          createTime: feeItem['createTime'],
-          fee: data.fee
-        });*/
-      this.afDB.list(this.userId + '/setting/fee/serviceFee').set('fee', this.serviceFee);
-      this.afDB.list(this.userId + '/setting/fee/deliveryFee').set('fee', this.deliveryFee);
-      this.afDB.list(this.userId + '/setting/fee/freeShipping').set('fee', this.freeShipping);
-      if (this.freeShipping == 0) {
-        this.afDB.list(this.userId + '/setting/fee/freeShipping').set('feeNameCN', '滿額免運');
-      } else {
-        this.afDB.list(this.userId + '/setting/fee/freeShipping').set('feeNameCN', '滿' + this.freeShipping + '免運');
-      }
-      this.afDB.list(this.userId + '/setting/fee/deliveryArea').set('fee', this.deliveryArea);
-    } else { }
+      this.afDB.list(DBsetting).set('storePage', this.storePage);*/
+      } else if (pageType == 'invoicePayflow') {
+      } else if (pageType == 'bonus') {
+      } else if (pageType == 'printArea') {
+      } else if (pageType == 'clientInfo') {
+        var path = this.url + '/clientInfo/' + this.userId;
+        var body: Object = {
+          'userName': this.userName,
+          'userPhone': this.userPhone,
+          'email': this.email,
+          'city': this.city,
+          'dist': this.dist,
+          'road': this.road
+        };
+      } else if (pageType == 'freeshop') {
+      } else if (pageType == 'service') {
+      } else { }
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      this.http.patch(path, body, headers)
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+        }).catch(e => {
+          this.http_client('patch', path, body)
+            .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+        });
+    }
     this.presentToast('保存成功');
-    this.goBack();
+    //this.goBack();
   }
 
   //==============================店舖上線================================
@@ -364,7 +546,7 @@ export class StoreDetailPage implements OnInit {
 
   //this.presentLoading();
   async presentLoading() {
-    const loading = await this.loadingController.create({
+    const loading = await this.loading.create({
       cssClass: 'my-custom-class',
       translucent: true,
       message: '上傳中.....',
@@ -408,7 +590,7 @@ export class StoreDetailPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             this.city = data['city'].value;
-            this.afDB.list(this.userId + '/shopInfo').set('city', this.city);
+            //  this.afDB.list(this.userId + '/shopInfo').set('city', this.city);
             this.ngOnInit();
           }
         }]
@@ -473,8 +655,7 @@ export class StoreDetailPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             this.dist = data['dist'].value; console.log(this.dist);
-            this.afDB.list(this.userId + '/shopInfo').set('dist', this.dist);
-
+            //this.afDB.list(this.userId + '/shopInfo').set('dist', this.dist);
             this.ngOnInit();
           }
         }]
@@ -486,8 +667,8 @@ export class StoreDetailPage implements OnInit {
 
   changePrintStatus(className, status) {
     console.log(className, status);
-    var DBPrintArea = this.userId + '/setting/printArea/' + this.printName + '/printClass'
-    this.afDB.list(DBPrintArea).set(className, status);
+    //  var DBPrintArea = this.userId + '/setting/printArea/' + this.printName + '/printClass'
+    //this.afDB.list(DBPrintArea).set(className, status);
   }
 
   ionBackdropTap(e) {
@@ -508,17 +689,17 @@ export class StoreDetailPage implements OnInit {
           text: '確定', handler: data => {
             var print;
             var oldPrintName = this.print['name'];
-            this.afDB.database.ref(this.userId + '/setting/printArea/' + oldPrintName)
-              .once('value', snapshot => {
-                print = snapshot.val();
-                console.log('oldPrint', print);
-              }).then(e => {
-                print['name'] = data.printName;
-                this.afDB.list(this.userId + '/setting/printArea/' + oldPrintName).remove();
-                this.afDB.list(this.userId + '/setting/printArea').set(data.printName, print);
-                this.print['name'] = data.printName;
-                this.printName = data.printName;
-              });
+            /*    this.afDB.database.ref(this.userId + '/setting/printArea/' + oldPrintName)
+                  .once('value', snapshot => {
+                    print = snapshot.val();
+                    console.log('oldPrint', print);
+                  }).then(e => {
+                    print['name'] = data.printName;
+                    this.afDB.list(this.userId + '/setting/printArea/' + oldPrintName).remove();
+                    this.afDB.list(this.userId + '/setting/printArea').set(data.printName, print);
+                    this.print['name'] = data.printName;
+                    this.printName = data.printName;
+                  });*/
           }
         }
       ]
@@ -536,7 +717,7 @@ export class StoreDetailPage implements OnInit {
         this.printCard = true;
         this.printName = print['name'];
         this.print = print;
-        var menuClass, printClass;
+        var menuClass, printClass;/*
         this.afDB.database.ref(this.userId + '/menuClass').orderByChild('createTime')
           .once('value', snapshot => { menuClass = snapshot.val(); }).then(e => {
             Object.values(menuClass).forEach(classItem => {
@@ -547,7 +728,7 @@ export class StoreDetailPage implements OnInit {
                   if (printClass) { this.print['classList'][className]['status'] = printClass[className]; }
                 });
             }); //console.log(this.print);
-          });
+          });*/
         console.log('打開printCard');
       }
     } else {
@@ -566,11 +747,11 @@ export class StoreDetailPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             var currenTime = moment().format('YYYYMMDDHHmmss');
-            this.afDB.list(this.userId + '/setting/printArea')
-              .set(data.printName, {
-                name: data.printName,
-                createTime: currenTime
-              });
+            /* this.afDB.list(this.userId + '/setting/printArea')
+               .set(data.printName, {
+                 name: data.printName,
+                 createTime: currenTime
+               });*/
           }
         }
       ]
@@ -593,7 +774,7 @@ export class StoreDetailPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            this.afDB.list(this.userId + '/setting/encrypt').set('pagePassW', data.newPsw);
+            //    this.afDB.list(this.userId + '/setting/encrypt').set('pagePassW', data.newPsw);
           }
         }
       ]
@@ -609,10 +790,21 @@ export class StoreDetailPage implements OnInit {
   }
   //======================================================================
 
+  @ViewChild(Content) content: Content;
+
+  logScrolling(event) {
+    this.scrollToPoint(0, event['detail']['currentY']);
+  }
+  logScrollEnd(event) {
+    console.log("logScrollEnd : When Scroll Ends", event);
+  }
+  scrollToPoint(X, Y) {
+    this.content.scrollToPoint(X, Y, 1500);
+  }
 
   goBack() {
-    this.navCtrl.goBack();
-    //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
+    //this.navCtrl.goBack();
+    this.router.navigateByUrl('/tabs/(store:store)');
   }
 
   async presentToast(message) {
@@ -625,4 +817,49 @@ export class StoreDetailPage implements OnInit {
     toast.present();
   }
 
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
 }

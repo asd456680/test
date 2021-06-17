@@ -45,7 +45,7 @@
 //----------------header-------------------
 #title {
 	--border-style: none;
-	--padding-start: 0px;
+	//--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
 	padding-top: 10px;
@@ -82,6 +82,9 @@
 #header {
 	background: white;
 	//border-bottom: 1px solid #d7d8da;
+}
+#backButton {
+	font-size: 30px;
 }
 
 //=====================photo=========================
@@ -130,16 +133,17 @@
 	font-size: 25px;
 	font-weight: bold;
 }
-
 .fieldLabel {
 	padding: 1vh;
 	margin-left: 1vh;
 }
 #desc {
-	height: 10vh;
+	height: 5vh;
 	padding: 1vh;
-	margin: 3vh;
+	margin: 2vh;
 	margin-top: 0px;
+}
+#desc > ion-input {
 	background: #f4f5f8;
 }
 
@@ -279,11 +283,12 @@ ion-card > ion-toolbar {
 	--color: black;
 	--color-activated: black;
 }
-#editSpecButton>ion-label{
-	margin:0px;
+#editSpecButton > ion-label {
+	margin: 0px;
 }
 #iconAddSpec {
 	color: #32cd32;
+	font-weight: bold;
 }
 
 #iconAddOtherSpec {

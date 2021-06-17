@@ -8,6 +8,8 @@ import { MenuPage } from '../menu/menu.page';
 import { ReportPage } from '../report/report.page';
 import { StorePage } from '../store/store.page';
 import { OrderListPage } from '../order-list/order-list.page';
+import { ShopListPage } from '../shop-list/shop-list.page';
+import { CartListPage } from '../cart-list/cart-list.page';
 
 
 const routes: Routes = [
@@ -40,12 +42,22 @@ const routes: Routes = [
         path: 'store',
         outlet: 'store', component: StorePage
         //,children: [{ path: '', loadChildren: './store/store.module#StorePageModule' }]
+      },
+      {
+        path: 'shopList',
+        outlet: 'shopList', component: ShopListPage
+        //,children: [{ path: '', loadChildren: './store/store.module#StorePageModule' }]
+      },
+      {
+        path: 'cartList',
+        outlet: 'cartList', component: CartListPage
+        //,children: [{ path: '', loadChildren: './store/store.module#StorePageModule' }]
       }
     ]
   },
   {
     path: '',
-    redirectTo: '/tabs/(menu:menu)',
+    redirectTo: '/login',
     pathMatch: 'full'
   }
 ];

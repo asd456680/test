@@ -1,11 +1,11 @@
 .divBlock {
 	background: #f5f5f5;
-	height: 25px;
+	height: 10px;
 }
 
 //====================三均等====================
 .equalParts > ion-item {
-	--border-style: none;
+	//--border-style: none;
 	//--min-height: 1px;
 }
 .equalParts > ion-item > div {
@@ -28,7 +28,7 @@
 
 //----------------header-------------------
 #title {
-	--border-style: none;
+	//--border-style: none;
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
@@ -70,6 +70,9 @@
 
 #addNewCust {
 	margin-top: 10px;
+}
+#fieldLabel {
+	width: 10vw;
 }
 
 #field {
@@ -114,12 +117,22 @@ ion-card > ion-toolbar {
 	--padding-top: 0px;
 	--min-height: 1px;
 }
+
 //====================tableCard======================
+.div_tableCard {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 #tableCard {
 	margin: 0px;
-	height: 74vh;
+	height: 76vh;
 	margin-left: 3vw;
 	margin-right: 3vw;
+	background: white;
 }
 #tableCard > div > ion-item {
 	--border-style: none;
@@ -147,7 +160,7 @@ ion-card > ion-toolbar {
 	color: white;
 }
 #cardContent {
-	height: 61vh;
+	height: 63vh;
 	overflow: scroll;
 }
 #cardFooter {

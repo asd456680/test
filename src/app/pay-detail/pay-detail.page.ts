@@ -15,6 +15,7 @@ import { ActionSheetController } from '@ionic/angular';
 import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
 
 
 @Component({
@@ -60,33 +61,43 @@ export class PayDetailPage implements OnInit {
   categoryType;
   payDetail;
 
+  identity;
+  status;
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private picker: PickerController
-  ) { }
-
+    , private navStorage: NativeStorage
+    ) { }
   ngOnInit() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);
-      this.storeId = this.userId;
-      this.categoryType = this.route.snapshot.paramMap.get('categoryType');
-      this.pay = this.route.snapshot.paramMap.get('pay');
-      var item;
-      var DBpayDetail = this.afDB.database.ref(this.userId + '/payDetail');
-      DBpayDetail.once('value', function (snapshot) {
-        item = snapshot.val();
-      }).then(e => {
-        this.start = item['startDate'];
-        this.end = item['endDate'];
-        this.payDetail = item[this.categoryType][this.pay];
-        console.log(item);
+
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        console.log(data);
+        this.storeId = data['nowUser'];
+        this.status = data['status'];
+        this.identity = data['identity']
+        this.userId = this.storeId;
+        //============================================
+        this.categoryType = this.route.snapshot.paramMap.get('categoryType');
+        this.pay = this.route.snapshot.paramMap.get('pay');
+        var item;
+        var DBpayDetail = this.afDB.database.ref(this.userId + '/payDetail');
+        DBpayDetail.once('value', function (snapshot) {
+          item = snapshot.val();
+        }).then(e => {
+          this.start = item['startDate'];
+          this.end = item['endDate'];
+          this.payDetail = item[this.categoryType][this.pay];
+          console.log(item);
+        });
+        //============================================
+      }, error => {
+        console.log(error);
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
-    });
   }
 
   goToDetail(key) {

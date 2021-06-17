@@ -41,7 +41,7 @@
     <ion-item lines="none">複選下列細項</ion-item>  
     <ng-container *ngIf="specifyList">
       <ng-container *ngFor="let itemSpec of orderByTime(specifyList)">
-        <ng-container *ngIf="itemSpec.stopSelling; then stopSellingSpec0; else sellingSpec0;"></ng-container>
+        <ng-container *ngIf="itemSpec.stopSelling==1; then stopSellingSpec0; else sellingSpec0;"></ng-container>
         <ng-template #sellingSpec0>
           <div class="specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'" (click)="addToClass(itemSpec)"
             (press)="editSpec(itemSpec)">

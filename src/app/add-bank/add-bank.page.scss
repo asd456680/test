@@ -112,6 +112,7 @@
 	--color:#222428;
 	--color-activated:#222428;
 }
+
 .cancel{
 	--background: #f4f5f8;
 	--background-activated:#f4f5f8;
@@ -148,4 +149,45 @@
 #remind > ion-label {
 	color: gray;
 	text-align: center;
+}
+
+
+//====================card======================
+ion-card > ion-toolbar {
+	--padding-bottom: 0px;
+	--padding-end: 0px;
+	--padding-start: 0px;
+	--padding-top: 0px;
+	--min-height: 1px;
+}
+
+//====================addSpeCard======================
+#addSpeCard {
+	margin: 0px;
+	height: 74vh;
+	margin-left: 3vw;
+	margin-right: 3vw;
+}
+
+//===================================================
+
+#cardTitle {
+	--min-height: 7vh;
+	//font-size: 20px;
+	font-weight: bold;
+	text-align: center;
+}
+#cardTitleIcon {
+	font-size: 35px;
+	color: black;
+}
+#cardContent {
+	height: 67vh;
+	overflow: scroll;
+}
+#cardButton {
+	text-align: center;
+}
+#cardButton > ion-button {
+	--width: 35vw;
 }

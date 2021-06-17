@@ -25,6 +25,7 @@ import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 
+import { HttpClientModule } from '@angular/common/http';
 
 
 
@@ -50,7 +51,8 @@ const firebaseConfig = {
     AngularFireModule.initializeApp(firebaseConfig),
     IonicStorageModule.forRoot(),
     FormsModule,
-    NgxQRCodeModule
+    NgxQRCodeModule,
+    HttpClientModule
   ],
   providers: [
     HTTP,

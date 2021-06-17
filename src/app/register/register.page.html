@@ -4,7 +4,7 @@
       <ion-item id="title">
         <ion-note slot="start">
           <ion-button fill="clear" (click)="goBack()">
-            <ion-icon name="ios-arrow-back"></ion-icon>修改密碼
+            <ion-icon name="ios-arrow-back"></ion-icon>我已有帳號
           </ion-button>
         </ion-note>
       </ion-item>
@@ -15,17 +15,22 @@
   </div>
   <div id="registerData">
     <ion-item>
-      <ion-icon name="ios-mail"></ion-icon>
-      <ion-label>{{userEmail}}</ion-label>
+      <ion-icon name="ios-call"></ion-icon>
+      <ion-input type="text" placeholder="手機電話" [(ngModel)]="storeId"></ion-input>
     </ion-item>
     <ion-item>
       <ion-icon name="ios-unlock"></ion-icon>
-      <ion-label>{{userPwd}}</ion-label>
+      <ion-input type="text" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
     </ion-item>
     <ion-item>
       <ion-icon name="ios-home"></ion-icon>
       <ion-input type="text" placeholder="輸入店名" [(ngModel)]="shopName"></ion-input>
     </ion-item>
+    <!--
+    <ion-item>
+      <ion-icon name="ios-call"></ion-icon>
+      <ion-input type="text" placeholder="輸入電話" [(ngModel)]="shopPhone"></ion-input>
+    </ion-item>-->
   </div>
   <div id="registerButton">
     <ion-button size="large" (click)="register()">
@@ -34,6 +39,11 @@
   </div>
 </ion-header>
 
-<ion-content scrollY="false">
-
-</ion-content>
+<!--<ion-content>
+ <div>
+    respond_fetch {{respond_fetch}}
+  </div>
+  <div>
+    respond_printOrder {{respond_printOrder}}
+  </div>
+</ion-content>-->

@@ -1,19 +1,30 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+
 import { NavController } from '@ionic/angular';
-
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-
-import { ToastController } from '@ionic/angular';
-import { AlertController } from '@ionic/angular';
-
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 
+import { AlertController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
+
 import { ActionSheetController } from '@ionic/angular';
+import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
+
+import { LoadingController } from '@ionic/angular';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/observable/interval';
+import 'rxjs/add/operator/mergeMapTo';
+import 'rxjs/add/operator/map';
+
+import { format, resolve } from 'url';
+import { rejects } from 'assert';
+import { ChangeDetectorRef } from '@angular/core'
 
 
 
@@ -24,11 +35,14 @@ import * as moment from 'moment';
 })
 export class OrderDetailPage implements OnInit {
 
-  constructor(public navCtrl: NavController,
-    public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
-    private route: ActivatedRoute, private router: Router,
-    public actionSheetController: ActionSheetController
+  constructor(private localNotifications: LocalNotifications,
+    public alertController: AlertController, public toastController: ToastController,
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+
   ) { }
 
   objectValues = Object.values;
@@ -41,16 +55,35 @@ export class OrderDetailPage implements OnInit {
     return item;
   }
 
+
+  orderByTime(prop: object) {
+    var spec: any[] = Object.values(prop).sort(function (one, two) {//return one['createTime'] - two['createTime'];
+      return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+    });
+    return spec;
+  }
+
+
+  url = 'http://www.freeshops.co:3000';
+  orderKey;
+  days;
   userId;
   storeId;
+  status;
+  identity;
+  //==========================
+  custDetail={};
+
   orderItem;
-  key;
-  days;
-
-
+  itemList = {};
+  //===========payCard========
   payCard = false;
+
   accounType;
+  accountList;
+
   payment;
+  paymenType;
   total;
   invote;
 
@@ -60,70 +93,188 @@ export class OrderDetailPage implements OnInit {
   income;
   change;
   //openInvote: Boolean = true;
-  today = moment().format('YYYY/MM/DD');
-
-  ngOnInit() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); }
-      var addressNumber = data['email'].indexOf('@');
-      this.userId = data['email'].substring(0, addressNumber);//console.log(this.userId);
-      this.storeId = this.userId;
-      this.key = this.route.snapshot.paramMap.get('key');
-      var date = this.route.snapshot.paramMap.get('date');
-      this.days = this.dateFormat(date);
-      var item;
-      var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已完成/' + this.key;
-      this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
-        item = snapshot.val(); console.log(item, Boolean(item));
-      }).then(e => {
-        console.log('then');
-        if (item) {
-          this.orderItem = item; console.log(this.orderItem);
-          this.total = item['other']['subtotal'];
-          this.income = item['other']['subtotal'];
-          this.invote = item['other']['invote'];
-          if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-        } else {
-          var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
-          this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
-            item = snapshot.val(); console.log(item);
-          }).then(e => {
-            if (item) {
-              this.orderItem = item; console.log(this.orderItem);
-              this.total = item['other']['subtotal'];
-              this.income = item['other']['subtotal'];
-              this.invote = item['other']['invote'];
-              if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-            } else {
-              var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/新訂單/' + this.key;
-              this.afDB.database.ref(DBorderList).once('value', function (snapshot) {
-                item = snapshot.val(); console.log(item);
-              }).then(e => {
-                if (item) {
-                  this.orderItem = item; console.log(this.orderItem);
-                  this.total = item['other']['subtotal'];
-                  this.income = item['other']['subtotal'];
-                  this.invote = item['other']['invote'];
-                  if (item['other']['electronicNumber']) { this.electronicNumber = item['other']['electronicNumber']; }
-                } else { }
-              });
-            }
-          });
-        }
-      });
-    });
+  today = moment().format('YYYY-MM-DD');
+  //==========================
+  statusCN = {
+    new: '新訂單',
+    prepare: '準備中',
+    success: '已完成',
+    cancel: '已取消'
   }
 
+  formatDate(date: string) {
+    //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
+    var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8);// + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
+    console.log(newDate);
+    return newDate;
+  }
+  ngOnInit() {
 
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        this.identity = data['identity'];
+        this.userId = data['nowUser'];
+        this.storeId = data['storeId'];
+        this.status = data['status'];
+        this.orderKey = this.route.snapshot.paramMap.get('key');
+        var date = this.route.snapshot.paramMap.get('date');
+        this.days = this.formatDate(date);
+        //============================================
+        this.initData();
+        //============================================
+      }, error => {
+        console.log(error);
+       this.userId = 'client111';
+        this.storeId = 'store111';
+        this.identity = 'client';
+        this.orderKey = this.route.snapshot.paramMap.get('key');
+        var date = this.route.snapshot.paramMap.get('date');
+        this.days = this.formatDate(date);
+        console.log(this.orderKey);
+        //============================================
+        this.initData();
+        //============================================
+        // /**/this.router.navigateByUrl('/login'); console.log('goToLogin');
+      });
+  }
+  initData() {
+    this.getCustDetail();
+    console.log(this.identity,)
+    if (this.identity == 'client') {
+      var path = this.url + '/orderList/client/' + this.userId;
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            const item = data[key]; 
+            if (this.orderKey == item['orderKey']) {
+              this.orderItem = item;
+            }
+          }
+          console.log(this.orderItem);
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {console.log(res);
+              for (const key in res) {
+                const item = res[key]; 
+                console.log(this.orderKey , item['orderKey'],this.orderKey == item['orderKey']);
+                if (this.orderKey == item['orderKey']) {
+                  this.orderItem = item;
+                }
+              } 
+              console.log(this.orderItem);
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+      this.getItemList(this.orderKey);
+    } else {
+      var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          Object.values(data).forEach(orderItem => {
+            console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
+            if (orderItem['orderKey'] == this.orderKey) {
+              this.orderItem = orderItem;
+              this.total = orderItem['subtotal'];
+              this.income = orderItem['subtotal'];
+              this.invote = orderItem['invote'];
+              if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+              this.getItemList(orderItem['orderKey']);
+            } else { }
+          });
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              Object.values(res).forEach(orderItem => {
+                console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
+                if (orderItem['orderKey'] == this.orderKey) {
+                  this.orderItem = orderItem;
+                  this.total = orderItem['subtotal'];
+                  this.income = orderItem['subtotal'];
+                  this.invote = orderItem['invote'];
+                  if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+                  this.getItemList(orderItem['orderKey']);
+                } else { }
+              });
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+    }
+  }
+
+  getItemList(orderKey) {
+    console.log(this.itemList, orderKey)
+
+    var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
+
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        this.itemList = data;
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            this.itemList = res;
+            console.log('itemList', res);
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+
+  }
   presentPayment() {
     if (this.payCard) {
       this.payCard = false;
       console.log('關掉card');
     } else {
       this.payCard = true;
-      this.accounType = this.afDB.list(this.userId + '/setting/accounType', ref => ref.orderByChild('createTime')).valueChanges();
+      this.getAccount();
       console.log('打開card');
     }
+  }
+
+  getCustDetail() {
+    var path = this.url + '/custDetail/' + this.userId;
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        for (const key in data) {
+          const custItem = data[key];
+          this.custDetail[custItem['custKey']] = custItem;
+        }
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            for (const key in res) {
+              const custItem = res[key];
+              this.custDetail[custItem['custKey']] = custItem;
+            }
+            console.log(this.custDetail);
+          }).catch(e => { console.log('httpClient_error', e); });
+      });
+  }
+
+  getAccount() {
+    if (this.accountList) {
+
+    } else {
+      this.accountList = [];
+      var path = this.url + '/accountList/' + this.storeId;
+      this.http.get(path, {}, {})
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+          for (const key in data) {
+            var account = res[key];
+            if (account['categoryType'] != 'expense') { this.accountList.push(account); }
+          }
+        }).catch(e => {
+          this.http_client('get', path, {})
+            .then(res => {
+              for (const key in res) {
+                var account = res[key];
+                if (account['categoryType'] != 'expense') { this.accountList.push(account); }
+              }
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+    }
+
   }
 
   Rmoney(m) {
@@ -149,9 +300,13 @@ export class OrderDetailPage implements OnInit {
     this.change = parseInt(this.income) - this.total;
   }
 
-  changePay(payment) {
-    this.payment = payment;
-    if (payment == '現金') {
+
+  changePay(acc) {
+
+    this.payment = acc['account'];
+    this.paymenType = acc['accounType'];
+    console.log(acc, this.paymenType);
+    if (this.paymenType == '現金') {
       this.change = 0;
     }
   }
@@ -160,32 +315,48 @@ export class OrderDetailPage implements OnInit {
     this.invote = invote;
   }
 
-  checkOut() {
-    var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已完成/' + this.key;
-    if (this.invote == 'electronic') {
-      if (this.electronicNumber) {
-        this.afDB.list(DBorderList).update('other', {
-          payment: this.payment,
-          invote: this.invote,
-          electronicNumber: this.electronicNumber
-        }).then(e => {
-          this.presentPayment();
-          this.goBack();
-        });
+  checkField() {
+    return new Promise<object>((resolve, rejects) => {
+      if (this.invote == 'electronic') {
+        if (this.electronicNumber) {
+          var body: Object = {
+            payment: this.payment,
+            invote: this.invote,
+            electronicNumber: this.electronicNumber
+          };
+          resolve(body);
+        } else {
+          this.presentToast('請輸入載具號碼');
+        }
       } else {
-        this.presentToast('請輸入載具號碼');
+        var body: Object = {
+          payment: this.payment,
+          invote: this.invote
+        };
+        resolve(body);
       }
-    } else {
-      this.afDB.list(DBorderList).update('other', {
-        payment: this.payment,
-        invote: this.invote,
-      }).then(e => {
-        this.afDB.list(DBorderList + '/other/electronicNumber').remove();
-        this.presentPayment();
-        this.goBack();
-      });
-    }
+    });
   }
+  checkOut() {
+    this.checkField().then(body => {
+      console.log(body);
+      var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
+
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      this.http.patch(path, body, headers)
+        .then(res => {
+          var data = Object.values(JSON.parse(res.data));
+        }).catch(e => {
+          this.http_client('patch', path, body)
+            .then(res => {
+              this.presentPayment();
+              this.goBack();
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+    });
+
+  }
+
 
   async deleteOrder() {
     var orderItem = this.orderItem;
@@ -196,14 +367,26 @@ export class OrderDetailPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            var DBorderList = this.userId + '/orderList/' + this.days['year'] + '/' + this.days['mon'] + '/' + this.days['day'] + '/' + this.days['year'] + '-' + this.days['mon'] + '-' + this.days['day'] + '/已取消/' + this.key;
-            this.afDB.list(DBorderList).remove()
-              .then(e => {
+
+            var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
+
+            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+            this.http.delete(path, {}, {})
+              .then(res => {
+                var data = Object.values(JSON.parse(res.data));
                 this.presentToast('成功刪除，返回訂單管理');
                 this.goBack();
               }).catch(e => {
-                this.presentToast('刪除失敗，返回訂單管理');
-                this.goBack();
+                this.http_client('delete', path, {})
+                  .then(res => {
+                    this.presentToast('成功刪除，返回訂單管理');
+                    this.goBack();
+                  }).catch(e => {
+                    this.presentToast('刪除失敗，返回訂單管理');
+                    this.goBack();
+                    console.log('httpClient_error', e);
+                  });
+
               });
           }
         }
@@ -238,6 +421,10 @@ export class OrderDetailPage implements OnInit {
     this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 
+  addBank() {
+    this.payCard = false;
+    this.router.navigateByUrl('/addBank/income/checkOut');
+  }
 
   dateFormat(orderDate) {
     //20190812
@@ -252,5 +439,53 @@ export class OrderDetailPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
+
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
+
+
 
 }
