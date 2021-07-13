@@ -87,6 +87,9 @@ export class OrderListPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
+  getlocalTime(prop: string) {
+    return moment(prop)/*.add(9, 'h')*/.format('YYYY-MM-DD HH:mm');
+  }
 
   url = 'http://www.freeshops.co:3000';
 
@@ -258,7 +261,7 @@ export class OrderListPage implements OnInit {
         });
     } else {
       this.http.get(this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {}, {})
-        .then(res => {   
+        .then(res => {
           var data = Object.values(JSON.parse(res.data));
           if (data[0]['count(*)']) {
             this.http.get(this.url + '/orderList/new/' + this.storeId + '/' + this.status, {}, {})

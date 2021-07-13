@@ -54,7 +54,9 @@ export class OrderDetailPage implements OnInit {
     });
     return item;
   }
-
+  Boolean(prop) {
+    return Boolean(prop);
+  }
 
   orderByTime(prop: object) {
     var spec: any[] = Object.values(prop).sort(function (one, two) {//return one['createTime'] - two['createTime'];
@@ -63,7 +65,7 @@ export class OrderDetailPage implements OnInit {
     return spec;
   }
 
-
+  nowUser = {};
   url = 'http://www.freeshops.co:3000';
   orderKey;
   days;
@@ -72,10 +74,10 @@ export class OrderDetailPage implements OnInit {
   status;
   identity;
   //==========================
-  custDetail={};
+  custDetail = {};
 
-  orderItem;
-  itemList = {};
+  orderItem = {};
+  itemList;
   //===========payCard========
   payCard = false;
 
@@ -108,114 +110,216 @@ export class OrderDetailPage implements OnInit {
     console.log(newDate);
     return newDate;
   }
-  ngOnInit() {
 
-    this.navStorage.getItem('nowUser').then(
-      data => {
-        this.identity = data['identity'];
-        this.userId = data['nowUser'];
-        this.storeId = data['storeId'];
-        this.status = data['status'];
-        this.orderKey = this.route.snapshot.paramMap.get('key');
-        var date = this.route.snapshot.paramMap.get('date');
-        this.days = this.formatDate(date);
-        //============================================
-        this.initData();
-        //============================================
-      }, error => {
-        console.log(error);
-       this.userId = 'client111';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.orderKey = this.route.snapshot.paramMap.get('key');
-        var date = this.route.snapshot.paramMap.get('date');
-        this.days = this.formatDate(date);
-        console.log(this.orderKey);
-        //============================================
-        this.initData();
-        //============================================
-        // /**/this.router.navigateByUrl('/login'); console.log('goToLogin');
-      });
-  }
-  initData() {
-    this.getCustDetail();
-    console.log(this.identity,)
-    if (this.identity == 'client') {
-      var path = this.url + '/orderList/client/' + this.userId;
-      this.http.get(path, {}, {})
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
-            const item = data[key]; 
-            if (this.orderKey == item['orderKey']) {
-              this.orderItem = item;
-            }
-          }
-          console.log(this.orderItem);
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {console.log(res);
-              for (const key in res) {
-                const item = res[key]; 
-                console.log(this.orderKey , item['orderKey'],this.orderKey == item['orderKey']);
-                if (this.orderKey == item['orderKey']) {
-                  this.orderItem = item;
-                }
-              } 
-              console.log(this.orderItem);
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+  refresh() {
+    this.initData().then(() => {
       this.getItemList(this.orderKey);
-    } else {
-      var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
-      this.http.get(path, {}, {})
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          Object.values(data).forEach(orderItem => {
-            console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
-            if (orderItem['orderKey'] == this.orderKey) {
-              this.orderItem = orderItem;
-              this.total = orderItem['subtotal'];
-              this.income = orderItem['subtotal'];
-              this.invote = orderItem['invote'];
-              if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-              this.getItemList(orderItem['orderKey']);
-            } else { }
+      this.getCustDetail();
+      this.changeRef.detectChanges();
+    });
+  }
+
+  ngOnInit() {
+    // this.checkLogin().then(data => {//已登入
+    this.navStorage.getItem('nowUser').then(data => {//已登入
+      this.nowUser = data;
+      this.identity = data['identity'];
+      this.userId = data['nowUser'];
+      this.storeId = data['storeId'];
+      this.status = data['status'];
+      this.orderKey = this.route.snapshot.paramMap.get('key');
+      var date = this.route.snapshot.paramMap.get('date');
+      this.days = this.formatDate(date);
+
+ this.navStorage.getItem('orderDetails').then(
+          data => {
+            //alert('orderDetail_' + JSON.stringify(data));
+            this.identity = 'client';
+            this.userId = data['identity'];//data['nowUser'];
+            this.storeId = data['storeId'];
+            //  this.getItemList(data['orderKey']);
+            this.orderItem = data;
+            this.presentToast('orderDetail_orderItem_' + JSON.stringify(this.orderItem));
+          }, error => { }).then(() => {
+            //this.presentToast('orderDetail_then_');
+            this.initData().then(() => {
+              //this.presentToast('initData_then_');
+              this.getItemList(this.orderKey);
+              // this.getCustDetail();
+            });
           });
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              Object.values(res).forEach(orderItem => {
-                console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
-                if (orderItem['orderKey'] == this.orderKey) {
-                  this.orderItem = orderItem;
-                  this.total = orderItem['subtotal'];
-                  this.income = orderItem['subtotal'];
-                  this.invote = orderItem['invote'];
-                  if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-                  this.getItemList(orderItem['orderKey']);
-                } else { }
-              });
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-    }
+        //============================================
+        this.navStorage.getItem('custAddress').then(
+          data => {
+            //alert('custAddress' + JSON.stringify(data));
+            this.custDetail[data['custKey']] = data;
+          }, error => { });
+      //this.status = 'logout';
+      //this.identity = 'client';
+      //alert(this.status + '__' + this.identity + '__');
+      //============================================
+      if (this.status == 'logged_in') {
+        //this.presentToast('nowUser已登入' + JSON.stringify(data));
+  //      this.initData().then(() => {
+    //      this.getItemList(this.orderKey);
+          this.getCustDetail();
+      //  });
+        //============================================
+      } else {//未登入
+        //this.presentToast('nowUser未登入');
+        //============================================
+       
+      }
+      //============================================
+      /*this.navStorage.getItem('itemList').then(
+        data => {
+          this.itemList = data;
+        });*/
+      /*  this.userId = 'client111';
+          this.storeId = 'store111';
+          this.identity = 'client';
+          console.log(this.orderKey);*/
+      //============================================
+      // /**/this.router.navigateByUrl('/login'); console.log('goToLogin');
+    }, error => {//無資料
+      alert('發生錯誤，請重新再試');
+      this.router.navigateByUrl('/showMenu/store111');
+    });
+  }
+
+  initData() {
+    return new Promise<Object>((resolve, reject) => {
+      if (this.identity == 'client') {
+        //alert('status== logged_in' + this.identity);
+        var path = this.url + '/orderList/client/' + this.userId;
+        this.http.get(path, {}, {})
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+            for (const key in data) {
+              const item = data[key];
+              if (this.orderKey == item['orderKey']) {
+                this.orderItem = item;
+                resolve();
+              }
+            }
+            console.log(this.orderItem);
+          }).catch(e => {
+            this.http_client('get', path, {})
+              .then(res => {
+                console.log(res);
+                for (const key in res) {
+                  const item = res[key];
+                  console.log(this.orderKey, item['orderKey'], this.orderKey == item['orderKey']);
+                  if (this.orderKey == item['orderKey']) {
+                    this.orderItem = item;
+                    resolve();
+                  }
+                }
+                console.log(this.orderItem);
+              }).catch(e => { console.log('httpClient_error', e); });
+          });
+        /* } else {
+           var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
+           this.http.get(path, {}, {})
+             .then(res => {
+               var data = Object.values(JSON.parse(res.data));
+               Object.values(data).forEach(orderItem => {
+                 console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
+                 if (orderItem['orderKey'] == this.orderKey) {
+                   this.orderItem = orderItem;
+                   this.total = orderItem['subtotal'];
+                   this.income = orderItem['subtotal'];
+                   this.invote = orderItem['invote'];
+                   if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+                   this.getItemList(orderItem['orderKey']);
+                 } else { }
+               });
+             }).catch(e => {
+               this.http_client('get', path, {})
+                 .then(res => {
+                   Object.values(res).forEach(orderItem => {
+                     console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
+                     if (orderItem['orderKey'] == this.orderKey) {
+                       this.orderItem = orderItem;
+                       this.total = orderItem['subtotal'];
+                       this.income = orderItem['subtotal'];
+                       this.invote = orderItem['invote'];
+                       if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+                       this.getItemList(orderItem['orderKey']);
+                     } else { }
+                   });
+                 }).catch(e => { console.log('httpClient_error', e); });
+             });
+         }*/
+      } else {
+        //alert(this.status + '__orderList/day/' + this.storeId + '/' + this.days);
+        var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
+        this.http.get(path, {}, {})
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+            ////alert('data' + JSON.stringify(data));
+            Object.values(data).forEach(orderItem => {
+              console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
+              //alert(orderItem['orderKey'] + this.orderKey + Boolean(orderItem['orderKey'] == this.orderKey));
+              if (orderItem['orderKey'] == this.orderKey) {
+                this.orderItem = orderItem;
+                this.total = orderItem['subtotal'];
+                this.income = orderItem['subtotal'];
+                this.invote = orderItem['invote'];
+                this.userId = orderItem['storeId'];
+                this.navStorage.setItem('orderDetail', this.orderItem);
+                if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+                //alert('orderItem' + JSON.stringify(this.orderItem));
+                resolve();
+              } else { }
+            });
+          }).catch(e => {
+            //alert(JSON.stringify(e));
+            this.http_client('get', path, {})
+              .then(res => {
+                Object.values(res).forEach(orderItem => {
+                  console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
+                  if (orderItem['orderKey'] == this.orderKey) {
+                    this.orderItem = orderItem;
+                    this.total = orderItem['subtotal'];
+                    this.income = orderItem['subtotal'];
+                    this.invote = orderItem['invote'];
+                    if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+                    resolve();
+                  } else { }
+                });
+              }).catch(e => { console.log('httpClient_error', e); });
+          });
+      }
+    });
+
   }
 
   getItemList(orderKey) {
+
     console.log(this.itemList, orderKey)
-
     var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
-
+    //alert('getItemList__path' + path);
     this.http.get(path, {}, {})
       .then(res => {
+        //alert('itemList' + JSON.stringify(JSON.parse(res.data)));
         var data = Object.values(JSON.parse(res.data));
         this.itemList = data;
+        //this.presentToast('getItemList'+ this.itemList);
+        //alert('itemList' + JSON.stringify(this.itemList));
+        //alert('this.orderItem__' + this.orderItem['identity'] + '___' + JSON.stringify(this.orderItem));
+        this.changeRef.detectChanges();
       }).catch(e => {
+        //this.presentToast('getItemList_ERROR_' + JSON.stringify(e));
         this.http_client('get', path, {})
           .then(res => {
             this.itemList = res;
+            this.changeRef.detectChanges();
             console.log('itemList', res);
-          }).catch(e => { console.log('httpClient_error', e); });
+          }).catch(e => {
+            //alert('getItemList__httpClient_error_' + e);
+            console.log('httpClient_error', e);
+          });
       });
 
   }
@@ -231,6 +335,7 @@ export class OrderDetailPage implements OnInit {
   }
 
   getCustDetail() {
+    //alert('this.custDetail' + this.userId);
     var path = this.url + '/custDetail/' + this.userId;
     this.http.get(path, {}, {})
       .then(res => {

@@ -53,8 +53,8 @@ export class LoginPage implements OnInit {
   url = 'http://www.freeshops.co:3000';
 
   ngOnInit() {
-    this.storeId = 'store111';
-    this.userPwd = this.storeId;
+
+    
   }
 
 

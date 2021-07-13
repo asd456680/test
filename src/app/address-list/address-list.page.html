@@ -9,7 +9,7 @@
         </div>
         <div class="labelMiddle">
           <ion-label>訂餐資訊</ion-label>
-        </div>{{userId}}
+        </div>
         <div class="labelEnd">
         </div>
       </ion-item>
@@ -23,7 +23,7 @@
         </ion-item>
       </ng-container>
       <ng-template #stayIn>
-        <ion-item id="field" (click)='presentTable()' detail detailIcon="ios-arrow-down">
+        <ion-item id="field" (click)='presentTable()' button detailIcon="ios-arrow-down">
           <!--<ion-icon name="ios-time"></ion-icon>-->
           <div id="fieldLabel">桌號</div>
           <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label>
@@ -58,8 +58,8 @@
         <ion-input placeholder="備註" [(ngModel)]="remark"></ion-input>
       </ion-item>
     </div>
-    <div style="background:white; padding:2vw;">
-      <ion-button expand="full" *ngIf="(!tableCard)" (click)="saveAddress(false)">{{showButton}}</ion-button>
+    <div *ngIf="(!tableCard)" style="background:white; padding:2vw;">
+      <ion-button expand="full" (click)="saveAddress(false)">{{showButton}}</ion-button>
     </div>
   </div>
 </ion-header>
@@ -118,7 +118,7 @@
 
 <!--======================================tableCard========================================-->
 <div *ngIf='tableCard' [ngClass]="tableCard ?'div_tableCard':''">
-  <ion-card  id="tableCard">
+  <ion-card id="tableCard">
     <div class="equalParts">
       <ion-item id="cardTitle">
         <div class="labelStart"></div>

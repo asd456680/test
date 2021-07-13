@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="foodsss33" version="0.0.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>自由點_商家33</name>
-    <description>自由點_商家</description>
+<widget id="freeshops" version="0.0.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>快速點單_v1</name>
+    <description>快速點單_v1</description>
     <author email="asd456680@gmail.com" href="http://ionicframework.com/" />
     <content src="index.html" />
     <access origin="*" />
@@ -111,6 +111,5 @@
         <variable name="BLUETOOTH_USAGE_DESCRIPTION" value=" " />
     </plugin>
     <plugin name="cordova-plugin-advanced-http" spec="^3.1.0" />
-    <engine name="ios" spec="^4.5.5" />
     <engine name="browser" spec="^5.0.4" />
 </widget>

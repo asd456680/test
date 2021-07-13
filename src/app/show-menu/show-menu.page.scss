@@ -481,6 +481,7 @@ ion-card > ion-toolbar {
 	--padding-start: 0px;
 	--inner-padding-end: 0px;
 	background: white;
+	min-height: 8vh;
 }
 
 #footer > .labelMiddle {
@@ -496,6 +497,9 @@ ion-card > ion-toolbar {
 	color: white;
 	background: #32cd32;
 	text-align: center;
+	display: flex;
+	align-items: center;
+	height: 8vh;
 }
 
 #footer > .labelEnd > div {
@@ -543,4 +547,6 @@ ion-fab-button {
 ion-fab-button > ion-icon {
 	font-size: 35px;
 }
+
+
 //==============================================

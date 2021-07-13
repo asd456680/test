@@ -83,13 +83,26 @@ export class TabsPage implements OnInit {
       data => {
         console.log(data);
         this.nowUser = data['nowUser'];
+        this.identity = 'store';
+        this.showLabel1 = '訂單';
+        this.showUrl1 = '/tabs/(orderList:orderList)';
+        this.showIcon1 = 'ios-paper';
+        this.showLabel2 = '菜單';
+        this.showUrl2 = '/tabs/(menu:menu)';
+        this.showIcon2 = 'ios-book';
+        this.showLabel3 = '財報';
+        this.showUrl3 = '/tabs/(report:report)';
+        this.showIcon3 = 'md-pie';
+        this.checkOrder();
+
+        /*
         //============================================
         var path = this.url + '/checkId/' + this.nowUser;
         console.log(path);
         this.http.get(path, {}, {})
           .then(res => {
             var data = Object.values(JSON.parse(res.data));
-            this.identity = data[0]['identity'];
+            this.identity = 'store';//data[0]['identity'];
             if (data[0]['identity'] == 'store') {
               this.showLabel1 = '訂單';
               this.showUrl1 = '/tabs/(orderList:orderList)';
@@ -140,10 +153,12 @@ export class TabsPage implements OnInit {
                 }
                 this.checkOrder();
               }).catch(e => { console.log('httpClient_error', e); });
-          });
+          });*/
         //============================================
       }, error => {
         console.log(error);
+        this.router.navigateByUrl('/login'); console.log('goToLogin');
+        /*
        this.nowUser = 'client111';
         var path = this.url + '/checkId/' + this.nowUser;
         console.log(path);
@@ -201,7 +216,7 @@ export class TabsPage implements OnInit {
                 }
                 this.checkOrder();
               }).catch(e => { console.log('httpClient_error', e); });
-          }); // /* */this.router.navigateByUrl('/clientLogin'); console.log('goToLogin');
+          }); //  */
       });
   }
   checkOrder() {

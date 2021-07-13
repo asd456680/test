@@ -830,14 +830,6 @@ export class MenuPage implements OnInit {
   changeMeal(mealStyle) {
     this.mealStyle = mealStyle;
   }
-
-
-  checkDetail() {
-    console.log('checkDetail');
-    this.getCart();
-    this.updateDatetime();
-  }
-
   addQuan() {
     var quan = this.quan;
     quan++;
@@ -1406,6 +1398,12 @@ export class MenuPage implements OnInit {
     await actionSheet.present();
   }
 
+  checkDetail() {
+    this.presentLoading(3000);
+    console.log('checkDetail');
+    this.getCart();
+    this.updateDatetime();
+  }
 
   //================================================================
   async datetimePicker() {
@@ -1461,8 +1459,11 @@ export class MenuPage implements OnInit {
     await picker.present();
   }
 
+
+
   updateDatetime() {
     console.log('updateDatetime', '＿cart＿', this.cart);
+   
     var cart = this.cart;
 
     if (cart && cart['date']) {
@@ -1506,7 +1507,7 @@ export class MenuPage implements OnInit {
         'mealStyle': this.mealStyle,
         'date': moment(dateTime).format('YYYY-MM-DD'),
         'date_': moment(dateTime).format('YYYY-MM-DD'),
-        'time': moment(dateTime).format('HH:mm'),
+        'time': moment(dateTime).format('HH:mm:ss'),
         'identity': this.storeId,
         'shopName': this.shopName
       };
@@ -1525,7 +1526,7 @@ export class MenuPage implements OnInit {
               }).catch(e => { console.log('httpClient_error', e); });
           });
       } else {
-        console.log(Boolean(this.cart), this.cart, 'else');
+        alert(Boolean(this.cart)+JSON.stringify(this.cart));
         var path = this.url + '/cart';
         var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
         this.http.post(path, body, headers)
@@ -1648,7 +1649,7 @@ export class MenuPage implements OnInit {
 
   goToCheckOut() {
     console.log('goToCheckOut');
-    this.router.navigateByUrl('/checkOut');
+    this.router.navigateByUrl('/checkOut_store');
     this.navStorage.setItem('nowUser', {
       storeId: this.storeId,
       nowUser: this.storeId,

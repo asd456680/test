@@ -143,6 +143,11 @@ ion-item {
 	background: #f4f5f8;
 	color: gray;
 }
+.disableMealStyle{
+	background: #f4f5f8;
+	color: gray;
+	opacity: 0.3;
+}
 
 //==================custData==================
 #custBar {
@@ -342,7 +347,9 @@ ion-checkbox {
 	--background: #d7d8da;
 }
 //-------------------footer----------------------
-
+ion-footer{
+	height: 8vh;
+}
 #footer {
 	--min-height: 7vh;
 	--padding-start: 0px;

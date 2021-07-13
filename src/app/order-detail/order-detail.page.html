@@ -1,5 +1,5 @@
 <ion-header>
-  <div id="header">
+  <div id="header" *ngIf="status=='logged_in'">
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
@@ -17,7 +17,9 @@
             </ion-label>
           </ng-template>
         </div>
-        <div class="labelEnd"> </div>
+        <div class="labelEnd">
+          <ion-button (click)="refresh()">重新整理</ion-button>
+        </div>
       </ion-item>
     </div>
   </div>
@@ -26,9 +28,19 @@
 <ion-content>
   <ion-backdrop *ngIf='payCard' (ionBackdropTap)='presentPayment()'></ion-backdrop>
   <div *ngIf="orderItem">
+    <div style="text-align: center;" *ngIf="status=='logout'">
+      <ion-label style="font-size: 30px;">
+        請截圖留存
+      </ion-label>
+      <ion-label style="font-size: 30px;">
+        取貨時出示此明細
+      </ion-label>
+    </div>
     <ion-item id="mealBar" (click)="checkPageStatus(orderItem)">
       <ion-label>
-        {{orderItem.numberPlate}} {{orderItem.mealStyle}}
+        <ion-button color="dark">
+          {{orderItem.numberPlate}} {{orderItem.mealStyle}}
+        </ion-button>
       </ion-label>
       <!--=============================icon receivable & more==============================-->
     </ion-item>
@@ -80,10 +92,10 @@
             <ng-container *ngIf="orderItem.custKey=='現場顧客';then noAddress; else hasAddress"> </ng-container>
             <ng-template #hasAddress>
               <div class="labelMiddle"
-                *ngIf="custDetail[orderItem.custKey] && custDetail[orderItem.custKey].address; else noAddress;">
+                *ngIf="custDetail[orderItem.custKey] && custDetail[orderItem.custKey].road; else noAddress;">
                 {{custDetail[orderItem.custKey].city}}{{custDetail[orderItem.custKey].dist}}{{custDetail[orderItem.custKey].road}}
               </div>
-              <a
+              <a target="_blank"
                 href="https://www.google.com.tw/maps/place/{{custDetail[orderItem.custKey].city}}{{custDetail[orderItem.custKey].dist}}{{custDetail[orderItem.custKey].road}}">
                 <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
               </a>

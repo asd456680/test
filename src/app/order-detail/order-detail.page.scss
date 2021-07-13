@@ -90,7 +90,10 @@
 #mealBar > ion-label {
 	text-align: center;
 	margin-right: 0px;
-	font-size: 24px;
+	//font-size: 24px;
+}
+#mealBar > ion-label >ion-button{
+	font-size: 30px;
 }
 #payment {
 	position: absolute;

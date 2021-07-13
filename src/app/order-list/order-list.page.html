@@ -65,14 +65,14 @@
           </ion-note>
         </ion-item>
         <ion-item id="buttonBar">
-          <ion-label>{{orderItem.date}} {{orderItem.time}}</ion-label>
+          <ion-label>{{orderItem.date}} {{(orderItem.time).substring(0,5)}}</ion-label>
           <ion-note slot="end">
             <ion-button fill="outline" (click)="changeStatusTo(orderItem,'已取消')"
               *ngIf="statusCN[orderItem.status]=='新訂單';else contactStore;">退單</ion-button>
             <ng-template #contactStore>
               <ion-button fill="outline">聯絡店家</ion-button>
             </ng-template>
-<!--
+            <!--
             <ion-button *ngIf="statusCN[orderItem.status]=='已完成';else stayIn;" (click)="presentToast('功能未開放')">再下一單
             </ion-button>
             <ng-template #stayIn>
@@ -103,7 +103,8 @@
                 {{orderItem.numberPlate}}{{orderItem.mealStyle}}
               </div>
               <div class="labelMiddle" *ngIf="custDetail[orderItem.custKey]; else noCust;">
-                <ng-container *ngIf="custDetail[orderItem.custKey].phone||custDetail[orderItem.custKey].name; else orderOnTheSpot">
+                <ng-container
+                  *ngIf="custDetail[orderItem.custKey].phone||custDetail[orderItem.custKey].name; else orderOnTheSpot">
                   <div id="phone">
                     <ion-label>
                       {{custDetail[orderItem.custKey].phone}}
@@ -235,7 +236,7 @@
                     <div class="labelStart">取餐時間:</div>
                     <div class="labelMiddle">
                       {{dateToMonDate(orderItem.date).mon}}/{{dateToMonDate(orderItem.date).day}}
-                      {{orderItem.time}}</div>
+                      {{(orderItem.time).substring(0,5)}}</div>
                     <div class="labelEnd"></div>
                   </ion-item>
                   <ion-item id="custData">
@@ -258,7 +259,7 @@
                     </ng-template>
                     <ion-note slot="end">
                       <ng-container *ngIf="custDetail[orderItem.custKey];">
-                        <a
+                        <a target="_blank"
                           href="https://www.google.com.tw/maps/place/{{custDetail[orderItem.custKey].city}}{{custDetail[orderItem.custKey].dist}}{{custDetail[orderItem.custKey].road}}">
                           <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
                         </a>
@@ -347,7 +348,7 @@
                   </ion-item>
                   <ion-item id="custData">
                     <div class="labelStart">下單時間:</div>
-                    <div class="labelMiddle">{{(orderItem.createOrderTime).substring(0,16)}}</div>
+                    <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
                     <div class="labelEnd"></div>
                   </ion-item>
                 </div>
