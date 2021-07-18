@@ -41,7 +41,7 @@ export class LoginPage implements OnInit {
   ) { }
 
 
-  storeId;
+  storeId='store111';
   userId;
   userPwd;
 

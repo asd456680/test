@@ -62,26 +62,25 @@
         <ion-item id="custData">
           <div class="labelStart">客戶資訊:</div>
           <div class="labelMiddle">
-            <ng-container *ngIf="orderItem.custKey; else noCust;">
+            <a href="tel:{{orderItem.phone}}">
               <ng-container *ngIf="orderItem.custKey!='現場顧客'; else orderOnTheSpot">
-                <ion-label>{{custDetail[orderItem.custKey].name}}</ion-label>
+                <ion-label>{{orderItem.name}} {{orderItem.phone}}</ion-label>
               </ng-container>
               <ng-template #orderOnTheSpot>
                 <ion-label>現場顧客</ion-label>
               </ng-template>
-            </ng-container>
-            <ng-template #noCust>
-              <div class="labelMiddle">
-                <ion-label>無資料</ion-label>
-              </div>
-            </ng-template>
+              <ng-template #noCust>
+                <div class="labelMiddle">
+                  <ion-label>無資料</ion-label>
+                </div>
+              </ng-template>
+            </a>
           </div>
           <ng-container *ngIf="orderItem.custKey!='現場顧客';">
-            <a href="tel:{{custDetail[orderItem.custKey].phone}}">
+            <a href="tel:{{orderItem.phone}}">
               <ion-icon name="ios-call"></ion-icon>
             </a>
           </ng-container>
-
         </ion-item>
       </div>
       <div class="equalParts">
@@ -90,17 +89,6 @@
           <div class="labelMiddle" *ngIf="orderItem.mealStyle=='內用';else showAddress;">{{orderItem.tableNo}}桌</div>
           <ng-template #showAddress>
             <ng-container *ngIf="orderItem.custKey=='現場顧客';then noAddress; else hasAddress"> </ng-container>
-            <ng-template #hasAddress>
-              <div class="labelMiddle"
-                *ngIf="custDetail[orderItem.custKey] && custDetail[orderItem.custKey].road; else noAddress;">
-                {{custDetail[orderItem.custKey].city}}{{custDetail[orderItem.custKey].dist}}{{custDetail[orderItem.custKey].road}}
-              </div>
-              <a target="_blank"
-                href="https://www.google.com.tw/maps/place/{{custDetail[orderItem.custKey].city}}{{custDetail[orderItem.custKey].dist}}{{custDetail[orderItem.custKey].road}}">
-                <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
-              </a>
-            </ng-template>
-
             <ng-template #noAddress>
               <div class="labelMiddle" *ngIf="orderItem.mealStyle=='外送'; else noAddressOtherMealStyle">
                 請事先確認外送地址！！！！
@@ -109,6 +97,18 @@
                 <div class="labelMiddle">無地址</div>
               </ng-template>
             </ng-template>
+            <ng-template #hasAddress>
+              <div class="labelMiddle" *ngIf="orderItem.road; else noAddress;">
+                <a target="_blank"
+                  href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                  {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}
+                </a>
+              </div>
+              <a href="tel:{{orderItem.phone}}">
+                <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+              </a>
+            </ng-template>
+
           </ng-template>
         </ion-item>
       </div>

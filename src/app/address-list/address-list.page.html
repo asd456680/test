@@ -78,8 +78,7 @@
   <ion-footer *ngIf="(!tableCard)" (click)="saveAddress(false)">
     <ion-label>{{showButton}}</ion-label>
   </ion-footer>-->
-  <ng-container *ngIf="status=='logged_in'">
-
+  <ng-container *ngIf="identity=='store'">
     <div class="divBlock"> </div>
     <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone"
       placeholder="搜尋電話" typse="tel"></ion-searchbar>

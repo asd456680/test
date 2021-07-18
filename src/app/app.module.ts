@@ -26,6 +26,7 @@ import { BLE } from '@ionic-native/ble/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 
 import { HttpClientModule } from '@angular/common/http';
+import { Clipboard } from '@ionic-native/clipboard/ngx';
 
 
 
@@ -62,6 +63,7 @@ const firebaseConfig = {
     ImagePicker, Crop, File,
     LocalNotifications,
     BLE,
+    Clipboard,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

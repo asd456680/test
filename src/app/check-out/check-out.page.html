@@ -11,7 +11,7 @@
           <ion-label>{{mealStyle}}</ion-label>
         </div>
         <div class="labelEnd">
-          <!--<ion-label><ion-toggle></ion-toggle><div style="font-size:10px;">開啟平台配送(5%手續費)</div></ion-label>-->
+         {{show_clipboard}} {{userId}}<!--<ion-label><ion-toggle></ion-toggle><div style="font-size:10px;">開啟平台配送(5%手續費)</div></ion-label>-->
         </div>
       </ion-item>
     </div>
@@ -225,6 +225,9 @@
         </div>
         <div class="labelMiddle">
           <ion-label>{{accountNo}}</ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-button (click)="copy()">複製</ion-button>
         </div>
       </ion-item>
       <ion-item id="payStyle">
