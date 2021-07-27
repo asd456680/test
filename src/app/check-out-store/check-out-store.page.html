@@ -9,7 +9,7 @@
         </div>
         <div class="labelMiddle">
           <ion-label>{{mealStyle}}</ion-label>
-        </div>{{userId}}
+        </div>
         <div class="labelEnd">
           <!--  <ion-label>
             <ion-toggle></ion-toggle>
@@ -156,7 +156,7 @@
         <div class="labelMiddle">
           <ng-container *ngIf="accountList">
             <ng-container *ngFor="let acc of orderByTime(accountList)">
-              <ion-button size="small" *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
+              <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
                 [ngClass]="payment==acc.account ?'select' :'cancel'">{{acc.account}}</ion-button>
             </ng-container>
           </ng-container>
@@ -165,7 +165,7 @@
           <ion-icon name="ios-arrow-forward"></ion-icon>
         </div>
       </ion-item>
-     <!-- <ion-item id="electronic">
+      <!-- <ion-item id="electronic">
         <div class="labelStart">
           <ion-label>發票：</ion-label>
         </div>
@@ -261,6 +261,10 @@
         <div class="labelMiddle">
           <ion-label>{{accountNo}}</ion-label>
         </div>
+        <div class="labelEnd">
+          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+          </ion-button>
+        </div>
       </ion-item>
       <ion-item id="payStyle">
         <div class="labelStart">
@@ -269,17 +273,23 @@
         <div class="labelMiddle">
           <ion-label>{{bankURL}}</ion-label>
         </div>
+        <div class="labelEnd">
+          <a target="_blank" href="{{bankURL}}"><ion-button>前往</ion-button></a>
+          <!--<ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1" (click)="copy1()">複製</ion-button>-->
+        </div>
       </ion-item>
-      <ion-item id="payStyle">
+      <!--<ion-item id="payStyle">
         <div class="labelStart">
           <ion-label>銀行QRcode</ion-label>
         </div>
         <div class="labelMiddle">
           <ion-label>{{bankQR}}</ion-label>
         </div>
-      </ion-item>
+      </ion-item>-->
     </div>
   </div>
+  <textarea id="target" class="target" readonly="true" value="{{accountNo}}"></textarea>
+  <textarea id="target1" class="target" readonly="true" value="{{bankURL}}"></textarea>
 </ion-content>
 <!--======================================tableCard========================================-->
 <ion-card *ngIf='tableCard' id="tableCard">

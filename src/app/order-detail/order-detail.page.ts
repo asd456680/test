@@ -74,10 +74,11 @@ export class OrderDetailPage implements OnInit {
   status;
   identity;
   //==========================
-  custDetail = {};
 
   orderItem = {};
   itemList;
+  shopPhone;
+
   //===========payCard========
   payCard = false;
 
@@ -103,6 +104,9 @@ export class OrderDetailPage implements OnInit {
     success: '已完成',
     cancel: '已取消'
   }
+  fee = {};
+
+
 
   formatDate(date: string) {
     //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
@@ -114,14 +118,41 @@ export class OrderDetailPage implements OnInit {
   refresh() {
     this.initData().then(() => {
       this.getItemList(this.orderKey);
-      this.getCustDetail();
       this.changeRef.detectChanges();
     });
   }
 
+  checkLogin() {
+    return new Promise<string>((resolve, reject) => {
+      this.navStorage.getItem('nowUser')
+        .then(nowUser => {
+          //alert(JSON.stringify(nowUser));
+          this.nowUser = nowUser;
+          if (nowUser['nowUser']) {
+            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              if (owerId[0]['identity'] == 'store') {
+                resolve(nowUser);
+              } else {
+                this.status = 'logged_in';
+                reject();
+              }
+            }).catch(e => {
+              this.status = 'logout';
+              reject();//alert('http checkId/logins _false');
+            });
+          } else {//alert('未註冊' + data[0]['count(*)']);
+            this.status = 'logout';//alert('false data[count0]');
+            reject();
+          }
+        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
+          this.status = 'logout';
+          reject();
+        });
+    });
+  }
+
   ngOnInit() {
-    // this.checkLogin().then(data => {//已登入
-    this.navStorage.getItem('nowUser').then(data => {//已登入
+    this.checkLogin().then(data => {
       this.nowUser = data;
       this.identity = data['identity'];
       this.userId = data['nowUser'];
@@ -130,199 +161,92 @@ export class OrderDetailPage implements OnInit {
       this.orderKey = this.route.snapshot.paramMap.get('key');
       var date = this.route.snapshot.paramMap.get('date');
       this.days = this.formatDate(date);
+      this.initData().then(data => {
+        //alert('initData' + JSON.stringify(data));
+        this.getShopInfo();
+        this.getItemList(this.orderKey);
+      }).catch(e => {//無資料
+        this.router.navigateByUrl('/showMenu/store111');
+        alert('請關閉視窗，重新下單');
+      });
+    }).catch(e => {//無資料
+      alert('無資料，請重新下單');
+      //this.router.navigateByUrl('/showMenu/store111');
+      this.orderKey = this.route.snapshot.paramMap.get('key');
+      var date = this.route.snapshot.paramMap.get('date');
+      this.days = this.formatDate(date);
 
- this.navStorage.getItem('orderDetails').then(
-          data => {
-            //alert('orderDetail_' + JSON.stringify(data));
-            this.identity = 'client';
-            this.userId = data['identity'];//data['nowUser'];
-            this.storeId = data['storeId'];
-            //  this.getItemList(data['orderKey']);
-            this.orderItem = data;
-            this.presentToast('orderDetail_orderItem_' + JSON.stringify(this.orderItem));
-          }, error => { }).then(() => {
-            //this.presentToast('orderDetail_then_');
-            this.initData().then(() => {
-              //this.presentToast('initData_then_');
-              this.getItemList(this.orderKey);
-              // this.getCustDetail();
-            });
-          });
-        //============================================
-        this.navStorage.getItem('custAddress').then(
-          data => {
-            //alert('custAddress' + JSON.stringify(data));
-            this.custDetail[data['custKey']] = data;
-          }, error => { });
-      //this.status = 'logout';
-      //this.identity = 'client';
-      //alert(this.status + '__' + this.identity + '__');
-      //============================================
-      if (this.status == 'logged_in') {
-        //this.presentToast('nowUser已登入' + JSON.stringify(data));
-  //      this.initData().then(() => {
-    //      this.getItemList(this.orderKey);
-          this.getCustDetail();
-      //  });
-        //============================================
-      } else {//未登入
-        //this.presentToast('nowUser未登入');
-        //============================================
-       
-      }
-      //============================================
-      /*this.navStorage.getItem('itemList').then(
-        data => {
-          this.itemList = data;
-        });*/
-      /*  this.userId = 'client111';
-          this.storeId = 'store111';
-          this.identity = 'client';
-          console.log(this.orderKey);*/
-      //============================================
-      // /**/this.router.navigateByUrl('/login'); console.log('goToLogin');
-    }, error => {//無資料
-      alert('發生錯誤，請重新再試');
-      this.router.navigateByUrl('/showMenu/store111');
+      this.identity = 'store';
+      this.userId = 'store111';
+      this.storeId = 'store111';
+      this.initData().then(data => {
+        this.getShopInfo();
+        this.getItemList(this.orderKey);
+      });
     });
+
   }
 
   initData() {
+    /*
     return new Promise<Object>((resolve, reject) => {
-      if (this.identity == 'client') {
-        //alert('status== logged_in' + this.identity);
-        var path = this.url + '/orderList/client/' + this.userId;
-        this.http.get(path, {}, {})
-          .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            for (const key in data) {
-              const item = data[key];
-              if (this.orderKey == item['orderKey']) {
-                this.orderItem = item;
-                resolve();
-              }
-            }
-            console.log(this.orderItem);
-          }).catch(e => {
-            this.http_client('get', path, {})
-              .then(res => {
-                console.log(res);
-                for (const key in res) {
-                  const item = res[key];
-                  console.log(this.orderKey, item['orderKey'], this.orderKey == item['orderKey']);
-                  if (this.orderKey == item['orderKey']) {
-                    this.orderItem = item;
-                    resolve();
-                  }
-                }
-                console.log(this.orderItem);
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
-        /* } else {
-           var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
-           this.http.get(path, {}, {})
-             .then(res => {
-               var data = Object.values(JSON.parse(res.data));
-               Object.values(data).forEach(orderItem => {
-                 console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
-                 if (orderItem['orderKey'] == this.orderKey) {
-                   this.orderItem = orderItem;
-                   this.total = orderItem['subtotal'];
-                   this.income = orderItem['subtotal'];
-                   this.invote = orderItem['invote'];
-                   if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-                   this.getItemList(orderItem['orderKey']);
-                 } else { }
-               });
-             }).catch(e => {
-               this.http_client('get', path, {})
-                 .then(res => {
-                   Object.values(res).forEach(orderItem => {
-                     console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
-                     if (orderItem['orderKey'] == this.orderKey) {
-                       this.orderItem = orderItem;
-                       this.total = orderItem['subtotal'];
-                       this.income = orderItem['subtotal'];
-                       this.invote = orderItem['invote'];
-                       if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-                       this.getItemList(orderItem['orderKey']);
-                     } else { }
-                   });
-                 }).catch(e => { console.log('httpClient_error', e); });
-             });
-         }*/
-      } else {
-        //alert(this.status + '__orderList/day/' + this.storeId + '/' + this.days);
-        var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
-        this.http.get(path, {}, {})
-          .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            ////alert('data' + JSON.stringify(data));
-            Object.values(data).forEach(orderItem => {
-              console.log(data, orderItem['date'] == this.days, orderItem['date'], this.days);
-              //alert(orderItem['orderKey'] + this.orderKey + Boolean(orderItem['orderKey'] == this.orderKey));
-              if (orderItem['orderKey'] == this.orderKey) {
-                this.orderItem = orderItem;
-                this.total = orderItem['subtotal'];
-                this.income = orderItem['subtotal'];
-                this.invote = orderItem['invote'];
-                this.userId = orderItem['storeId'];
-                this.navStorage.setItem('orderDetail', this.orderItem);
-                if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-                //alert('orderItem' + JSON.stringify(this.orderItem));
-                resolve();
-              } else { }
-            });
-          }).catch(e => {
-            //alert(JSON.stringify(e));
-            this.http_client('get', path, {})
-              .then(res => {
-                Object.values(res).forEach(orderItem => {
-                  console.log(res, orderItem['date'] == this.days, orderItem['date'], this.days);
-                  if (orderItem['orderKey'] == this.orderKey) {
-                    this.orderItem = orderItem;
-                    this.total = orderItem['subtotal'];
-                    this.income = orderItem['subtotal'];
-                    this.invote = orderItem['invote'];
-                    if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
-                    resolve();
-                  } else { }
-                });
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
-      }
-    });
+      var path = this.url + '/orderList/client/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          for (const key in data) {
+            const item = data[key];
+            alert(this.orderKey == item['orderKey']);
 
+            if (this.orderKey == item['orderKey']) {
+              this.orderItem = item;          
+              alert('orderItem' + JSON.stringify(data));
+              resolve(item);
+            }
+          }
+          alert(JSON.stringify(this.orderItem));
+        }).catch(e => { reject(); });
+    });*/
+    return new Promise<Object>((resolve, reject) => {
+      var path = this.url + '/orderList/day/' + this.storeId + '/' + this.days;
+      //alert(JSON.stringify(e));
+      this.fetchURL('get', path, {})
+        .then(data => {
+          //alert('data_' + JSON.stringify(data));
+          for (const key in data) {
+            const orderItem = data[key];
+            //alert(this.orderKey + this.orderKey == orderItem['orderKey'] + orderItem['orderKey'] + '-' + JSON.stringify(orderItem));
+            if (orderItem['orderKey'] == this.orderKey) {
+              this.orderItem = orderItem;
+              this.total = orderItem['subtotal'];
+              this.income = orderItem['subtotal'];
+              this.invote = orderItem['invote'];
+              this.userId = orderItem['storeId'];
+              if (orderItem['electronicNumber']) { this.electronicNumber = orderItem['electronicNumber']; }
+              resolve(orderItem);
+            } else { }
+          }
+        }).catch(e => { reject(); console.log('httpClient_error', e); });
+    });
   }
 
   getItemList(orderKey) {
-
     console.log(this.itemList, orderKey)
     var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
     //alert('getItemList__path' + path);
-    this.http.get(path, {}, {})
-      .then(res => {
-        //alert('itemList' + JSON.stringify(JSON.parse(res.data)));
-        var data = Object.values(JSON.parse(res.data));
+    this.fetchURL('get', path, {})
+      .then(data => {
+        //alert('itemList' + JSON.stringify(data));
         this.itemList = data;
         //this.presentToast('getItemList'+ this.itemList);
         //alert('itemList' + JSON.stringify(this.itemList));
         //alert('this.orderItem__' + this.orderItem['identity'] + '___' + JSON.stringify(this.orderItem));
         this.changeRef.detectChanges();
       }).catch(e => {
-        //this.presentToast('getItemList_ERROR_' + JSON.stringify(e));
-        this.http_client('get', path, {})
-          .then(res => {
-            this.itemList = res;
-            this.changeRef.detectChanges();
-            console.log('itemList', res);
-          }).catch(e => {
-            //alert('getItemList__httpClient_error_' + e);
-            console.log('httpClient_error', e);
-          });
+        // this.changeRef.detectChanges();
       });
 
   }
+
   presentPayment() {
     if (this.payCard) {
       this.payCard = false;
@@ -334,27 +258,35 @@ export class OrderDetailPage implements OnInit {
     }
   }
 
-  getCustDetail() {
-    //alert('this.custDetail' + this.userId);
-    var path = this.url + '/custDetail/' + this.userId;
-    this.http.get(path, {}, {})
+
+  getShopInfo() {// return new Promise<object>((resolve, reject) => {
+    var path = this.url + '/shopInfo/2/' + this.storeId;
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          const custItem = data[key];
-          this.custDetail[custItem['custKey']] = custItem;
-        }
+        var data = res[0];
+        this.shopPhone = data['shopPhone'];
+        //resolve(data);
       }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              const custItem = res[key];
-              this.custDetail[custItem['custKey']] = custItem;
-            }
-            console.log(this.custDetail);
-          }).catch(e => { console.log('httpClient_error', e); });
+        alert('get' + path);
+      });//});
+    this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
+      .then(data => {
+        Object.values(data).forEach(item => {
+          if (item['feeKey'] == 'deliveryFee') {
+            this.fee['deliveryFee'] = item['fee'];
+          }
+          if (item['feeKey'] == 'serviceFee') {
+            this.fee['serviceFee'] = item['fee'];
+          }
+          if (item['feeKey'] == 'freeShipping') {
+            this.fee['freeShipping'] = item['fee'];
+          }
+        });
+      }).catch(e => {
+        alert('get' + path);
       });
   }
+
 
   getAccount() {
     if (this.accountList) {
@@ -545,6 +477,53 @@ export class OrderDetailPage implements OnInit {
     return date;
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {

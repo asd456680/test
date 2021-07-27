@@ -20,6 +20,7 @@ import * as moment from 'moment';
 import { stringify } from 'querystring';
 import { Platform } from '@ionic/angular';
 import { Storage } from '@ionic/storage';
+import { CheckService } from '../check.service'
 
 
 
@@ -37,6 +38,7 @@ export class ShowMenuPage implements OnInit {
     , private http: HTTP, private httpClient: HttpClient, private navStorage: NativeStorage
     , private changeRef: ChangeDetectorRef, public loading: LoadingController
     , public platform: Platform// this.changeRef.detectChanges();
+    , public check: CheckService
   ) { }
 
   objectValues = Object.values;
@@ -56,7 +58,7 @@ export class ShowMenuPage implements OnInit {
   identity;
   shopName;
   showDate = '立即出餐';
-  mealStyle = '自取';
+  mealStyle = '外送';
 
   nowUser;
   //==========================
@@ -144,13 +146,12 @@ export class ShowMenuPage implements OnInit {
       this.storeRandom = this.storeId;
     }
     this.platform.ready().then(() => {
-      this.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
+      this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
         this.getCart();
         this.getDB_menu();
         this.getShopInfo().then(shopInfo => { });
-      }).catch(data => {
-        alert('checkLogin_error__' + data + '__');
+      }).catch(data => {//alert('checkLogin_error__' + data + '__');
         this.userId = data;
         this.navStorage.setItem('nowUser', {
           storeId: this.storeId,
@@ -159,13 +160,7 @@ export class ShowMenuPage implements OnInit {
           status: 'logged_in',
           identity: 'client',
           shopName: this.shopName
-        }).then(() => {
-          this.navStorage.getItem('nowUser').then(data => {
-            alert('setItem>getItem' + JSON.stringify(data));
-          });
-        }).catch(error => {
-          alert('setItem_error' + JSON.stringify(error));
-        })
+        });
         this.register();
         this.getCart();
         this.getDB_menu();
@@ -190,64 +185,12 @@ export class ShowMenuPage implements OnInit {
           'identity': 'client'
         };
         this.fetchURL('post', this.url + '/clientInfo', body)
-          .then(res => {
-            this.presentToast('註冊成功');
+          .then(res => {//this.presentToast('註冊成功');
           }).catch(e => { });
       }).catch(e => { });
   }
 
 
-  checkLogin() {
-    return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
-        .then(nowUser => {
-          alert(JSON.stringify(nowUser));
-          //this.nowUser = nowUser;
-          if (nowUser['nowUser']) {
-            var path = this.url + '/checkId/logins/' + nowUser['nowUser'];
-            this.fetchURL('get', path, {}).then(data => {
-              if (data[0]['count(*)'] == 1) { //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
-                if (data['identity'] == 'store') {
-                  this.navStorage.remove('nowUser');
-                  this.router.navigateByUrl('/showMenu/' + this.storeId);
-                  alert('已切換至顧客模式');
-                } else {
-                  this.status = 'logged_in';
-                  resolve(nowUser['nowUser']);
-                }
-              } else {//alert('未註冊' + data[0]['count(*)']);
-                this.status = 'logout'; alert('false data[count0]');
-                reject(userIDRandom());
-              }
-            }).catch(e => {
-              this.status = 'logout';
-              reject(userIDRandom()); alert('http checkId/logins _false');
-            });
-          } else {
-            alert('false nowUser[nowUser]');
-            this.status = 'logout';
-            reject(userIDRandom());
-          }
-        }, error => { //無資料
-          alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
-          this.status = 'logout';
-          reject(userIDRandom());
-        });
-    });
-    function userIDRandom() {
-      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
-      var passwordlength = 8
-      var password = ""
-      var n = 0
-      var randomnumber = 0
-      while (n < passwordlength) {
-        n++
-        randomnumber = Math.floor(characters.length * Math.random());
-        password += characters.substring(randomnumber, randomnumber + 1)
-      }//alert(password);
-      return password;
-    }
-  }
   //========================================================================================
 
   checkOrderkey() {
@@ -288,7 +231,8 @@ export class ShowMenuPage implements OnInit {
     console.log('getCart_', this.orderkey);
     var path = this.url + '/cart/count/' + this.userId;//alert('getCart_' + '/cart/count/' + this.userId);
     this.fetchURL('get', path, {})
-      .then(data => {alert('getCart' + JSON.stringify(data) + JSON.stringify((data[0]['count(*)'])));
+      .then(data => {
+        //alert('getCart/cart/count/' + this.userId + '__' + JSON.stringify(data));
         if (data[0]['count(*)'] == 0) {
           this.cart = undefined;
           this.cart_itemId = undefined;
@@ -388,9 +332,11 @@ export class ShowMenuPage implements OnInit {
           //check_alert('cart_itemId' + JSON.stringify(this.cart_itemId) + '__' + Boolean(this.cart_itemId.length));
           if (this.cart_itemId.length) {//[] true
             // if (this.cart_itemId.length) {// 0 false  [], [0, 1], undefined, this.cart_itemId.length
-            this.getCart();
+            // if (this.presentCartReady) {
             this.cartCard = true;
+            //this.getCart();
             console.log('打開cart');
+            // } else { this.presentToast('請嘗試重新整理'); }
             // }
           } else {
             this.presentToast('購物車沒有商品');
@@ -592,22 +538,23 @@ export class ShowMenuPage implements OnInit {
   }
 
   checkCart(name_spec) {
+    function hasitem(cart_itemId: any[]) {
+      return cart_itemId.some(item => {
+        return item['prodName'] + '_' + item['specName'] == name_spec;
+      });
+    }
     return new Promise<number>((resolve, reject) => {
-      if (this.cart_itemId) {
-        var hasitem = this.cart_itemId.some(item => {
-          return item['prodName'] + '_' + item['specName'] == name_spec;
-        });
-      } else {
-        var hasitem = false;
-      }
-      if (hasitem) {
-        for (let i = 0; i < this.cart_itemId.length; i++) {
-          var item = this.cart_itemId[i];
-          if ((item['prodName'] + '_' + item['specName']) == name_spec) {
-            resolve(i);
-          } else { resolve(0); }
-        }
+      if (this.cart_itemId.length) {//alert('hasitem' + JSON.stringify(hasitem(this.cart_itemId)));
+        if (hasitem(this.cart_itemId)) {
+          for (let i = 0; i < this.cart_itemId.length; i++) {
+            var item = this.cart_itemId[i];//alert(i + '_' + ((item['prodName'] + '_' + item['specName']) == name_spec));
+            if ((item['prodName'] + '_' + item['specName']) == name_spec) {
+              resolve(i);
+            }
+          }
+        } else { resolve(0); }
       } else { resolve(0); }
+
     });
   }
   bagConfirm() {
@@ -632,11 +579,14 @@ export class ShowMenuPage implements OnInit {
       var cartQuan = 0;
       this.checkCart(name_spec).then(num => {
         var cartHasSpec = num;
-        console.log(cartHasSpec, Boolean(cartHasSpec));
+        //this.presentToast(cartHasSpec);
         if (cartHasSpec) {
           var quan: number = this.cart_itemId[cartHasSpec]['quan'] + this.quan;
           this.cart_itemId[cartHasSpec]['quan'] = quan;
           this.setDB_itemQuan('patch', this.cart_itemId[cartHasSpec - 1]['itemKey'], quan, num)
+            .then(() => {
+              //this.presentToast('成功新增');
+            });
         } else {
           var quan: number = cartQuan + this.quan;
           var cartDetail = {
@@ -647,10 +597,12 @@ export class ShowMenuPage implements OnInit {
             'quan': quan
           };
           this.cart_itemId.push(cartDetail);
-          this.sentToCart();
+          this.sentToCart().then(() => {
+            //this.presentToast('成功加到購物車');
+          });
         }
-        this.sumUpTotal();
         this.presentAddToCart(false);
+        this.sumUpTotal();
       });      /*  */
     } else {
       this.presentToast('必選');
@@ -660,20 +612,29 @@ export class ShowMenuPage implements OnInit {
 
 
   setDB_itemQuan(method, itemKey, quan, i) {
-    console.log('setDB_itemQuan');
-    var path = this.url + '/itemList/' + this.storeId + '/' + itemKey;
-    if (method == 'patch') {
-      var body: Object = { 'quan': quan }
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.fetchURL('patch', path, body)
-        .then(data => { }).catch(e => { console.log('httpClient_error', e); });
-    } else {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.fetchURL('delete', path, {})
-        .then(data => { }).catch(e => { console.log('httpClient_error', e); });
-    }
+    return new Promise<object>((resolve, reject) => {
+      console.log('setDB_itemQuan');
+      var path = this.url + '/itemList/' + this.storeId + '/' + itemKey;
+      if (method == 'patch') {
+        var body: Object = { 'quan': quan }
+        this.fetchURL('patch', path, body)
+          .then(data => {
+            //this.presentCartReady = true;
+            resolve();
+          }).catch(e => { console.log('httpClient_error', e); });
+      } else {
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        this.fetchURL('delete', path, {})
+          .then(data => {
+            //this.presentCartReady = true;
+            this.presentToast('已刪除');
+          }).catch(e => { console.log('httpClient_error', e); });
+      }
+    });
+
   }
 
+  //presentCartReady = true;
   sentToCart() {
     function userIDRandom() {
       var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -688,49 +649,59 @@ export class ShowMenuPage implements OnInit {
       }//alert(password);
       return password;
     }//alert(JSON.stringify(this.cart_itemId));
-    var id: number = this.cart_itemId.length - 1;
-    var itemKey = userIDRandom();
-    this.cart_itemId[id]['itemKey'] = itemKey;
-    var item = this.cart_itemId[id];
-    this.checkOrderkey().then(orderkey => {
-      this.orderkey = orderkey;
-      var path = this.url + '/itemList';
-      var body: Object = {
-        'storeId': this.storeId,
-        'orderkey': orderkey,
-        'itemKey': itemKey,
-        'prodName': item['prodName'],
-        'className': item['className'],
-        'specName': item['specName'],
-        'quan': item['quan'],
-        'price': item['price'],
-        'identity': this.userId
-      };
-      alert(JSON.stringify(body));
-      this.fetchURL('post', path, body)
-        .then(data => {
-          this.fetchURL('get', this.url + '/cart/count/' + this.userId, {})
-            .then(res => {
-              var data = res[0];
-              var body: Object = {
-                'storeId': this.storeId,
-                'orderkey': orderkey,
-                'identity': this.userId,
-                'shopName': this.shopName,
-                'mealStyle': this.mealStyle
-              };
-              if (data['count(*)'] == 0) {
-                var path = this.url + '/cart';
-                this.fetchURL('post', path, body)
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              } else {
-                var path = this.url + '/cart/' + this.userId + '/' + this.oldKey;
-                this.fetchURL('patch', path, body)
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              }
-            }).catch(e => { });
-        });
+    return new Promise<object>((resolve, reject) => {
+      var id: number = this.cart_itemId.length - 1;
+      var itemKey = userIDRandom();
+      this.cart_itemId[id]['itemKey'] = itemKey;
+      var item = this.cart_itemId[id];
+      this.checkOrderkey().then(orderkey => {
+        //this.presentCartReady = false;
+        this.orderkey = orderkey;
+        var body: Object = {
+          'storeId': this.storeId,
+          'orderkey': orderkey,
+          'itemKey': itemKey,
+          'prodName': item['prodName'],
+          'className': item['className'],
+          'specName': item['specName'],
+          'quan': item['quan'],
+          'price': item['price'],
+          'identity': this.userId
+        };//alert(JSON.stringify(body));
+        this.fetchURL('post', this.url + '/itemList', body)
+          .then(data => {
+            this.fetchURL('get', this.url + '/cart/count/' + this.userId, {})
+              .then(res => {
+                var data = res[0];
+                var body: Object = {
+                  'storeId': this.storeId,
+                  'orderkey': orderkey,
+                  'identity': this.userId,
+                  'shopName': this.shopName,
+                  'mealStyle': this.mealStyle
+                };
+                if (data['count(*)'] == 0) {
+                  var path = this.url + '/cart';
+                  this.fetchURL('post', path, body)
+                    .then(res => {
+                      //this.presentCartReady = true;
+                      //alert(JSON.stringify(this.cart_itemId));
+                      resolve();
+                    }).catch(e => { console.log('httpClient_error', e); });
+                } else {
+                  var path = this.url + '/cart/' + this.userId + '/' + this.oldKey;
+                  this.fetchURL('patch', path, body)
+                    .then(res => {
+                      //this.presentCartReady = true;
+                      // alert(JSON.stringify(this.cart_itemId));
+                      resolve();
+                    }).catch(e => { console.log('httpClient_error', e); });
+                }
+              }).catch(e => { });
+          }).catch(e => { });
+      });
     });
+
   }
 
   //========================================================================================
@@ -846,11 +817,11 @@ export class ShowMenuPage implements OnInit {
     this.router.navigateByUrl('/tabs/(shopList:shopList)');
   }
   goToOrderList() {
-    this.router.navigateByUrl('/tabs/(orderList:orderList)');
+    this.router.navigateByUrl('/orderList');
   }
   goToMenu(storeId) {
     console.log('goToMenu', storeId);
-    this.router.navigateByUrl('/showMenu/' + storeId);
+    this.router.navigateByUrl('/cs/' + storeId);
   }
   goToCheckOut() {
     console.log('goToCheckOut');

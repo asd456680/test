@@ -188,6 +188,9 @@
     </ion-item>
   </div>
   <div id="cardContent">
+    <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center;">
+      <div>{{menuList[prodName]['descript']}}</div>
+    </ion-item>
     <div class='classList'>
       <ion-label>價格
         <span class="redColor">必選</span>
@@ -315,7 +318,7 @@
         <div id="money">合計 $</div>{{cartTotal}}
       </ion-label>
     </div>
-    <div class="labelEnd" (click)="checkDetail()">
+    <div class="labelEnd" (click)="presentCart()">
       <ion-label>去結算</ion-label>
     </div>
   </ion-item>

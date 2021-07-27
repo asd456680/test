@@ -26,10 +26,9 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { Platform } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { JsonPipe } from '@angular/common';
-import { Clipboard } from '@ionic-native/clipboard/ngx';
-
+//import { Clipboard } from '@ionic-native/clipboard/ngx';
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
+import { CheckService } from '../check.service'
 
 
 @Component({
@@ -93,9 +92,9 @@ export class CheckOutPage implements OnInit {
   deliveryFee;
   freeShipping;
 
-  //============table==============
+  //============invote==============
 
-  invote = "paper";
+  invote = "none";
   electronicNumber = '';
   openInvote: Boolean = true;
   orderRemarks = '';
@@ -111,6 +110,8 @@ export class CheckOutPage implements OnInit {
   adults = 0;
   kids = 0;
   //===============================
+  payCard = false;
+
 
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
@@ -119,7 +120,7 @@ export class CheckOutPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-    , public afAuth: AngularFireAuth, private clipboard: Clipboard
+    , public check: CheckService
   ) { }
 
   ngOnInit() { console.log('ngOnInit'); }
@@ -140,27 +141,22 @@ export class CheckOutPage implements OnInit {
         .then(nowUser => {
           this.nowUser = nowUser;
           if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
-            var path = this.url + '/checkId/logins/' + nowUser['nowUser'];
-            this.fetchURL('get', path, {}).then(data => {
-              if (data[0]['count(*)'] == 1) { //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
-                if (data['identity'] == 'store') {
-                  this.navStorage.remove('nowUser');
-                  this.router.navigateByUrl('/showMenu/' + this.storeId);
-                  alert('已切換至顧客模式');
-                } else {
-                  this.status = 'logged_in';
-                  resolve(nowUser);
-                }
-              } else {//alert('未註冊' + data[0]['count(*)']);
-                this.status = 'logout';//alert('false data[count0]');
-                reject();
+            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              if (owerId[0]['identity'] == 'store') {
+                //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
+                this.navStorage.remove('nowUser');
+                this.router.navigateByUrl('/cs/' + this.storeId);
+                alert('已切換至顧客模式');
+              } else {
+                this.status = 'logged_in';
+                resolve(nowUser);
               }
             }).catch(e => {
               this.status = 'logout';
               reject();//alert('http checkId/logins _false');
             });
-          } else {//alert('false nowUser[nowUser]');
-            this.status = 'logout';
+          } else {//alert('未註冊' + data[0]['count(*)']);
+            this.status = 'logout';//alert('false data[count0]');
             reject();
           }
         }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
@@ -200,7 +196,7 @@ export class CheckOutPage implements OnInit {
     }).catch(e => {//alert(''initData>getCart_catch');
       this.presentToast('無資料');
       this.goToMenu();
-      //this.router.navigateByUrl('/showMenu/store111'); //+ this.storeId); console.log('goToLogin');
+      //this.router.navigateByUrl('/cs/store111'); //+ this.storeId); console.log('goToLogin');
     });
   }
 
@@ -220,7 +216,7 @@ export class CheckOutPage implements OnInit {
 
   getCart() {
     return new Promise<Object>((resolve, reject) => {
-      console.log('getCart_', this.storeId, this.userId, this.orderkey, this.custAddress);
+      console.log('getCart_', this.storeId, this.userId, this.orderkey, this.custAddress);//alert('/cart/count/' + this.userId);
       var path = this.url + '/cart/count/' + this.userId;
       this.fetchURL('get', path, {})
         .then(res => {
@@ -229,10 +225,10 @@ export class CheckOutPage implements OnInit {
             reject();
           } else {
             this.fetchURL('get', this.url + '/cart/' + this.userId, {})
-              .then(res => {
+              .then(res => {//alert(JSON.stringify(res));
                 var data = res[0];
                 this.orderkey = data['orderkey'];
-                this.mealStyle = data['mealStyle'];
+                //this.mealStyle = data['mealStyle'];
                 this.table = data['tableNo'];
                 this.cart = data; console.log('cart', this.cart);
                 this.getCustAddress(data['custKey']);
@@ -268,7 +264,7 @@ export class CheckOutPage implements OnInit {
 
   getCustAddress(custKey) {
     this.navStorage.getItem('custAddress')
-      .then(data => {
+      .then(data => {//alert(JSON.stringify(data));
         this.custAddress = {
           custKey: data['custKey'],
           name: data['name'],
@@ -434,13 +430,6 @@ export class CheckOutPage implements OnInit {
     this.invote = invote;
   }
 
-  async deleteCartItem(slidingItem, item, i) {
-    delete this.cart_itemId[i];
-    this.navStorage.setItem('itemList', this.cart_itemId).then(() => {
-      slidingItem.close();
-    });
-  }
-
   checkMeal() {
     console.log(this.table);
     if (this.custAddress) {
@@ -457,7 +446,7 @@ export class CheckOutPage implements OnInit {
         this.checkPayment();
       }
     } else {
-      this.presentToast('選擇客戶資料');
+      this.presentToast('輸入外送地址');
     }
 
   }
@@ -465,7 +454,7 @@ export class CheckOutPage implements OnInit {
   checkPayment() {
     if (this.mealStyle) {
       if (this.payment) {
-        this.sendOutAnOrder();
+        this.presentPayCard();
       } else {
         this.presentToast('付款方式');
       }
@@ -565,6 +554,7 @@ export class CheckOutPage implements OnInit {
                   var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
                   this.fetchURL('delete', path, {})
                     .then(data => {
+                      this.presentPayCard();
                       console.log('removeCart');
                       this.router.navigateByUrl('/orderDetails/' + this.orderkey);
                     }).catch(e => {
@@ -851,29 +841,44 @@ export class CheckOutPage implements OnInit {
 
   }
 
-  show_clipboard;
+  presentPayCard() {
+    if (this.payCard) {
+      this.payCard = false;
+      console.log('關掉card');
+    } else {
+      this.payCard = true;
+      //this.getAccount();
+      console.log('打開card');
+    }
+  }
   //================================================================
   copy() {
-    this.clipboard.copy(this.accountNo).then(() => {
-      this.presentToast('已複製到剪貼簿');
-    });
+    var clipboard = new ClipboardJS('.btn');
+    /* clipboard.on('success', function (e) {
+     this.presentToast('已複製到剪貼簿');
+     });*/
 
-    this.clipboard.paste().then(
-      (resolve: string) => {
-        alert(resolve);
-        this.show_clipboard = resolve;
-      },
-      (reject: string) => {
-        alert('Error: ' + reject);
-      }
-    );
+    /*   this.clipboard.copy(this.accountNo).then(() => {
+        this.presentToast('已複製到剪貼簿');
+      });
+  
+      this.clipboard.paste().then(
+        (resolve: string) => {
+          alert(resolve);
+          this.show_clipboard = resolve;
+        },
+        (reject: string) => {
+          alert('Error: ' + reject);
+        }
+      ); */
+  }
+  copy1() {
+    var clipboard = new ClipboardJS('.btn1');
   }
 
-  /*
-    ionBackdropTap(e) {
-      this.payCard = false;
-    }
-  */
+  ionBackdropTap(e) {
+    this.payCard = false;
+  }
   addBank() {
     // this.payCard = false;
     this.router.navigateByUrl('/addBank/income/checkOut');
@@ -890,7 +895,7 @@ export class CheckOutPage implements OnInit {
 
   goToMenu() {
     console.log('goTo Menu');
-    this.router.navigateByUrl('/showMenu/' + this.storeId);
+    this.router.navigateByUrl('/cs/store111');// + this.storeId);
   }
   goBack() {
     this.navCtrl.goBack();
@@ -1106,6 +1111,13 @@ export class CheckOutPage implements OnInit {
   }
   /*
  
+  async deleteCartItem(slidingItem, item, i) {
+    delete this.cart_itemId[i];
+    this.navStorage.setItem('itemList', this.cart_itemId).then(() => {
+      slidingItem.close();
+    });
+  }
+
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
   }

@@ -21,9 +21,7 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import 'rxjs/add/operator/map'
 import { ChangeDetectorRef } from '@angular/core';
 
-
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
+import { CheckService } from '../check.service'
 
 @Component({
   selector: 'app-address-list',
@@ -40,7 +38,8 @@ export class AddressListPage implements OnInit {
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private changeRef: ChangeDetectorRef
+    private changeRef: ChangeDetectorRef, public check: CheckService
+
   ) { }
 
   objectValues = Object.values;
@@ -112,28 +111,21 @@ export class AddressListPage implements OnInit {
         .then(nowUser => {
           this.nowUser = nowUser;
           if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
-            var path = this.url + '/checkId/logins/' + nowUser['nowUser'];
-            this.fetchURL('get', path, {}).then(data => {
-              if (data[0]['count(*)'] == 1) { //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
-                if (data['identity'] == 'store') {
-                  this.navStorage.remove('nowUser');
-                  this.router.navigateByUrl('/showMenu/' + this.storeId);
-                  //alert('已切換至顧客模式');
-                  resolve(nowUser);
-                } else {
-                  this.status = 'logged_in';
-                  reject(nowUser);
-                }
-              } else {//alert('未註冊' + data[0]['count(*)']);
-                this.status = 'logout';//alert('false data[count0]');
-                alert('請關閉視窗重新再試');
+            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
+              if (owerId[0]['identity'] == 'store') {
+                //alert('已切換至顧客模式');
+                resolve(nowUser);
+              } else {
+                this.status = 'logged_in';
+                reject(nowUser);
               }
             }).catch(e => {//alert('http checkId/logins _false');
               this.status = 'logout';
               alert('請關閉視窗重新再試');
             });
-          } else {//alert('false nowUser[nowUser]');
-            this.status = 'logout';
+          } else {//alert('未註冊' + data[0]['count(*)']);
+            this.status = 'logout';//alert('false data[count0]');
             alert('請關閉視窗重新再試');
           }
         }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
@@ -159,7 +151,7 @@ export class AddressListPage implements OnInit {
         alert('請關閉視窗重新再試');
       });
       //============================================
-    }).catch(data => {//identity=client
+    }).catch(data => {//alert(JSON.stringify(data) + '__identity=client');
       this.userId = data['nowUser'];
       this.storeId = data['storeId'];
       this.status = data['status'];
@@ -329,15 +321,13 @@ export class AddressListPage implements OnInit {
           tableNo: this.table,
           custKey: this.custKey
         };
-      } else {// add & select
-        //alert('"add & select");
+      } else {// add & select//alert('"add & select");
         var custKey = moment().unix();
         var cartBody: Object = {
           tableNo: this.table,
           custKey: custKey
         };
-
-        this.checkLogin().then(setDB => {//identity==store
+        this.checkLogin().then(setDB => {//alert('identity==store');
           var body: Object = {
             storeId: this.userId,
             custKey: custKey,
@@ -362,20 +352,21 @@ export class AddressListPage implements OnInit {
                 }).catch(e => { console.log('httpClient_error', e); });
             });
         }).catch(setNav => {//identity==client
-          this.navStorage.setItem('custAddress', {
-            userId: this.userId,
-            storeId: this.storeId,
-            custKey: custKey,
-            phone: this.phone,
-            name: this.name,
-            city: this.city,
-            dist: this.dist,
-            road: this.road,
-            remark: this.remark
-          });
         });
         //  }
       }
+      this.navStorage.setItem('custAddress', {
+        userId: this.userId,
+        storeId: this.storeId,
+        custKey: custKey,
+        phone: this.phone,
+        name: this.name,
+        city: this.city,
+        dist: this.dist,
+        road: this.road,
+        remark: this.remark
+     // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
+      });
       var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       this.http.patch(path, cartBody, headers)
@@ -454,7 +445,7 @@ export class AddressListPage implements OnInit {
     await alert.present();
   }
 
-  showButton = '選擇此用戶';
+  showButton = '新增收件地址';
 
   async chooseCustAction(cust) {
     const actionSheet = await this.actionSheetController.create({
@@ -629,14 +620,14 @@ export class AddressListPage implements OnInit {
           this.router.navigateByUrl('/tabs/(menu:menu)');
         }
       } else { }
-    });*/
+    });
     this.navStorage.setItem('nowUser', {
       storeId: this.storeId,
       nowUser: this.userId,
       identity: this.identity,
       lastPage: 'addressList',
       status: 'logged_in'
-    });
+    });*/
     this.navCtrl.goBack();
   }
 
@@ -660,7 +651,7 @@ export class AddressListPage implements OnInit {
 
   goToMenu() {
     console.log('goTo Menu');
-    this.router.navigateByUrl('/showMenu/' + this.storeId);
+    this.router.navigateByUrl('/cs/' + this.storeId);
 
   }
   //============================table===============================
@@ -951,27 +942,27 @@ export class AddressListPage implements OnInit {
   setDateTime(nowDate) {
     console.log('setDateTime', nowDate);
     var dateTime = this.formatDate(nowDate);
-      var body: Object = {
-        'storeId': this.storeId,
-        'orderkey': this.orderkey,
-        'identity': this.userId,
-        'date': moment(dateTime).format('YYYY-MM-DD'),
-        'date_': moment(dateTime).format('YYYY-MM-DD'),
-        'time': moment(dateTime).format('HH:mm:ss'),
-        'mealStyle': this.mealStyle
-      };
-      console.log(body);
-      if (this.cart) {
-        var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.fetchURL('patch', path, body)
-          .then(res => { }).catch(e => { });
-      } else {
-        var path = this.url + '/cart';
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.fetchURL('post', path, body)
-          .then(res => { }).catch(e => { });
-      }
+    var body: Object = {
+      'storeId': this.storeId,
+      'orderkey': this.orderkey,
+      'identity': this.userId,
+      'date': moment(dateTime).format('YYYY-MM-DD'),
+      'date_': moment(dateTime).format('YYYY-MM-DD'),
+      'time': moment(dateTime).format('HH:mm:ss'),
+      'mealStyle': this.mealStyle
+    };
+    console.log(body);
+    if (this.cart) {
+      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      this.fetchURL('patch', path, body)
+        .then(res => { }).catch(e => { });
+    } else {
+      var path = this.url + '/cart';
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      this.fetchURL('post', path, body)
+        .then(res => { }).catch(e => { });
+    }
   }
 
   //====================================fetchURL====================================================

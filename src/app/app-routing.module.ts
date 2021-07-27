@@ -16,6 +16,7 @@ const routes: Routes = [
   //{ path: 'addCustAddress/:key', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
+
   { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
   //{ path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   //{ path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
@@ -30,9 +31,11 @@ const routes: Routes = [
   //{ path: 'workShift/:date/:key', loadChildren: './work-shift/work-shift.module#WorkShiftPageModule' },
   { path: 'scheduleOrder', loadChildren: './schedule-order/schedule-order.module#ScheduleOrderPageModule' },
   { path: 'editSpec/:oldSpeClass/:prodName', loadChildren: './edit-spec/edit-spec.module#EditSpecPageModule' },
-  { path: 'showMenu/:storeId', loadChildren: './show-menu/show-menu.module#ShowMenuPageModule' },
+  { path: 'cs/:storeId', loadChildren: './show-menu/show-menu.module#ShowMenuPageModule' },
   { path: 'checkOut_store', loadChildren: './check-out-store/check-out-store.module#CheckOutStorePageModule' },
   { path: 'orderDetails/:orderkey', loadChildren: './order-details/order-details.module#OrderDetailsPageModule' },
+  { path: 'orderDelivery', loadChildren: './order-delivery/order-delivery.module#OrderDeliveryPageModule' },
+  { path: 'order/:userId/:orderkey', loadChildren: './order/order.module#OrderPageModule' },
   //{ path: 'shopList', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
   //{ path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' }
 

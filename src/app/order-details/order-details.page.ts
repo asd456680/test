@@ -124,6 +124,7 @@ export class OrderDetailsPage implements OnInit {
     });
   }
 
+
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
       this.navStorage.getItem('nowUser')
@@ -392,7 +393,7 @@ export class OrderDetailsPage implements OnInit {
       }).catch(e => {
         alert('get' + path);
       });//});
-      this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
+    this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
       .then(data => {
         Object.values(data).forEach(item => {
           if (item['feeKey'] == 'deliveryFee') {

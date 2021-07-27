@@ -129,7 +129,7 @@
   <div id="cardContent">
     <ion-item>
       <ion-label>帳戶名稱</ion-label>
-      <ion-input placeholder="國泰/郵局" [(ngModel)]="account"></ion-input>
+      <ion-input placeholder="郵局/國泰/linePay" [(ngModel)]="account"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label>銀行代碼</ion-label>
@@ -148,11 +148,10 @@
       <ion-label>備註</ion-label>
       <ion-input placeholder="選填" [(ngModel)]="remark"></ion-input>
     </ion-item>
-
-    <ion-item>
+    <!--<ion-item>
       <ion-label>上傳QRCode</ion-label>
-      <ion-input placeholder="國泰/台新" [(ngModel)]="bankQR"></ion-input>
-    </ion-item>
+      <ion-input [(ngModel)]="bankQR"></ion-input>
+    </ion-item>-->
 
 
     <div id="cardButton">

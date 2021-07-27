@@ -166,7 +166,7 @@ export class StoreDetailPage implements OnInit {
       this.pageName = '驗證商家資訊';
     } else if (pageType == 'shopOnline') {
       this.pageName = 'QR掃描點餐';
-      this.shopUrl = 'http://www.freeshops.co/showMenu/' + this.storeId;
+      this.shopUrl = 'http://www.freeshops.co/cs/' + this.storeId;
       this.inputShopUrl = this.shopUrl;
     } else if (pageType == 'invoicePayflow') {
       this.pageName = '發票與金流作業';
@@ -369,10 +369,10 @@ export class StoreDetailPage implements OnInit {
         }
       };
       for (let i = 0; i < Object.values(feeList).length; i++) {
-        alert(JSON.stringify(Object.values(feeList)));
+        //alert(JSON.stringify(Object.values(feeList)));
         const feeKey = Object.values(feeList)[i];
         var path = this.url + '/fee/' + this.storeId + '/' + feeKey['feeKey'];
-        alert(JSON.stringify(feeKey) + '__' + i + '__' + feeKey['feeKey']);
+        //alert(JSON.stringify(feeKey) + '__' + i + '__' + feeKey['feeKey']);
         var body: Object = feeKey;
         /*if (feeKey == 'freeShipping') {
           if (this.freeShipping == 0) {
@@ -415,12 +415,11 @@ export class StoreDetailPage implements OnInit {
     return new Promise<any>((resolve, rejects) => {
       //alert(path + '_body_' + JSON.stringify(body));
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.patch(path, body, headers)
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
+      this.fetchURL('patch',path, body)
+        .then(data => {
           resolve();
         }).catch(e => {
-          alert(JSON.stringify(e));
+          alert('errorCode:set_fee_error'+JSON.stringify(e));
         });
     });
   }
@@ -850,6 +849,53 @@ export class StoreDetailPage implements OnInit {
     toast.present();
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {

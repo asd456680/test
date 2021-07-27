@@ -261,12 +261,20 @@ ion-checkbox {
 	width: 25vw;
 }
 #payStyle > .labelMiddle {
-	width: 65vw;
+	width: 50vw;
 	text-align: left;
 }
 #payStyle > .labelEnd {
-	width: 10vw;
+	width: 15vw;
 }
+
+.target {
+	opacity: 0;
+	position: absolute;
+	z-index: -9999;
+	pointer-events: none;
+}
+
 #electronic {
 	--border-style: none;
 	//--inner-padding-end:0px;

@@ -5,7 +5,7 @@
   <div *ngIf="orderItem">
     <div style="text-align: center;" padding>
       <ion-label style="font-size: 30px; border: 3px solid black; padding:2vw;">
-        截圖保存 取貨出示
+        回傳付款證明
       </ion-label>
     </div>
     <ion-item id="mealBar" (click)="checkPageStatus(orderItem)">
@@ -35,20 +35,20 @@
           <div class="labelStart">客戶資訊:</div>
           <div class="labelMiddle">
             <ng-container *ngIf="orderItem.custKey!='現場顧客'; else orderOnTheSpot">
-              <ion-label>{{orderItem.name}} {{orderItem.phone}}</ion-label>
+              <div>{{orderItem.name}} {{orderItem.phone}}</div>
             </ng-container>
             <ng-template #orderOnTheSpot>
-              <ion-label>現場顧客</ion-label>
+              <div>現場顧客</div>
             </ng-template>
             <ng-template #noCust>
               <div class="labelMiddle">
-                <ion-label>無資料</ion-label>
+                <div>無資料</div>
               </div>
             </ng-template>
           </div>
-          <ng-container *ngIf="orderItem.custKey!='現場顧客';">
+          <div *ngIf="orderItem.custKey!='現場顧客';" style="vertical-align: top; height: 100%;">
             <ion-icon name="ios-call" class="greenIcon"></ion-icon>
-          </ng-container>
+          </div>
         </ion-item>
       </div>
       <div class="equalParts">
@@ -69,7 +69,9 @@
               <div class="labelMiddle" *ngIf="orderItem.road; else noAddress;">
                 {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}
               </div>
-              <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+              <div style="vertical-align: top; height: 100%;">
+                <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+              </div>
             </ng-template>
           </ng-template>
         </ion-item>
@@ -115,7 +117,7 @@
             <div *ngIf="!orderItem.freeShipping">滿額免運</div>
           </div>
           <div class="labelMiddle"></div>
-          <div class="labelEnd" *ngIf="orderItem.freeShipping; else freeShipping0">- ${{fee['freeShipping']}}</div>
+          <div class="labelEnd" *ngIf="orderItem.freeShipping; else freeShipping0">- ${{fee['deliveryFee']}}</div>
           <ng-template #freeShipping0>
             <div class="labelEnd">$0</div>
           </ng-template>
@@ -151,6 +153,7 @@
         <ion-item id="custData">
           <div class="labelStart">發票開立:</div>
           <div class="labelMiddle">
+            <div>無</div>
             <div *ngIf="orderItem.invote=='paper'">已印出紙本發票</div>
             <div *ngIf="orderItem.invote=='electronic'">載具 {{orderItem.electronicNumber}}</div>
           </div>

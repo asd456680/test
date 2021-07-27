@@ -27,8 +27,8 @@ import { rejects } from 'assert';
 import { Platform } from '@ionic/angular';
 
 import { AngularFireAuth } from 'angularfire2/auth';
-import { JsonPipe } from '@angular/common';
 
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 
 
 @Component({
@@ -190,7 +190,7 @@ export class CheckOutStorePage implements OnInit {
       this.getAccount();
       this.getFee();
       this.updateDatetime();
-      //    this.router.navigateByUrl('/showMenu/store111'); //+ this.storeId); console.log('goToLogin');
+      //    this.router.navigateByUrl('/cs/store111'); //+ this.storeId); console.log('goToLogin');
     });
   }
 
@@ -342,6 +342,12 @@ export class CheckOutStorePage implements OnInit {
           for (const key in this.cart_itemId) {
             const itemId = this.cart_itemId[key];
             if (itemId['price'] > 0) { this.cartTotal += itemId['price'] * itemId['quan']; }
+          }
+          if (this.cartTotal >= this.freeShipping) {
+            this.deliveryFeeChecked=true;
+            this.freeShippingChecked=true;
+          }else{
+            this.deliveryFeeChecked=true;
           }
         }, error => {
           this.cart_itemId = undefined;
@@ -943,8 +949,12 @@ export class CheckOutStorePage implements OnInit {
     console.log('setDateTime_cart', this.cart);
 
   }
-
-
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+  }
+  copy1() {
+    var clipboard = new ClipboardJS('.btn1');
+  }
   //================================================================
 
   async presentToast(message) {

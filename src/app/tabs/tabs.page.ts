@@ -5,12 +5,8 @@ import { Tabs, Tab } from '@ionic/angular';
 import { Observable } from 'rxjs/Observable';
 import * as moment from 'moment';
 
-
 //=================================================
-
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-
+import { NavController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 
@@ -34,7 +30,7 @@ import 'rxjs/add/operator/map';
 import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
-
+import { Platform } from '@ionic/angular';
 
 
 @Component({
@@ -52,7 +48,8 @@ export class TabsPage implements OnInit {
     private router: Router, private route: ActivatedRoute,
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    private changeRef: ChangeDetectorRef, public navCtrl: NavController// this.changeRef.detectChanges();
+    , public platform: Platform
   ) { }
   url = 'http://www.freeshops.co:3000';
 
@@ -75,98 +72,136 @@ export class TabsPage implements OnInit {
   @ViewChild('orderList') orderListTab: ElementRef;
   ngOnInit() { }
   ngAfterViewInit() {
-    this.check_shopInfo();
+    this.platform.ready().then(() => {
+      this.check_shopInfo();
+    });
+
     console.log('ngAfterViewInit');
   }
-  check_shopInfo() {
-    this.navStorage.getItem('nowUser').then(
-      data => {
-        console.log(data);
-        this.nowUser = data['nowUser'];
-        this.identity = 'store';
-        this.showLabel1 = '訂單';
-        this.showUrl1 = '/tabs/(orderList:orderList)';
-        this.showIcon1 = 'ios-paper';
-        this.showLabel2 = '菜單';
-        this.showUrl2 = '/tabs/(menu:menu)';
-        this.showIcon2 = 'ios-book';
-        this.showLabel3 = '財報';
-        this.showUrl3 = '/tabs/(report:report)';
-        this.showIcon3 = 'md-pie';
-        this.checkOrder();
 
-        /*
-        //============================================
-        var path = this.url + '/checkId/' + this.nowUser;
-        console.log(path);
-        this.http.get(path, {}, {})
-          .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            this.identity = 'store';//data[0]['identity'];
-            if (data[0]['identity'] == 'store') {
-              this.showLabel1 = '訂單';
-              this.showUrl1 = '/tabs/(orderList:orderList)';
-              this.showIcon1 = 'ios-paper';
-              this.showLabel2 = '菜單';
-              this.showUrl2 = '/tabs/(menu:menu)';
-              this.showIcon2 = 'ios-book';
-              this.showLabel3 = '財報';
-              this.showUrl3 = '/tabs/(report:report)';
-              this.showIcon3 = 'md-pie';
-            } else {
-              this.showLabel1 = '商家列表';
-              this.showUrl1 = '/tabs/(shopList:shopList)';
-              this.showIcon1 = 'ios-home';
-              this.showLabel2 = '購物車';
-              this.showUrl2 = '/tabs/(cartList:cartList)';
-              this.showIcon2 = 'ios-cart';
-              this.showLabel3 = '訂單';
-              this.showUrl3 = '/tabs/(orderList:orderList)';
-              this.showIcon3 = 'ios-paper';
-            }
-            this.checkOrder();
-          }).catch(e => {
-            this.http_client('get', path, {})
-              .then(res => {
-                console.log(res);
-                this.identity = res[0]['identity'];
-                if (res[0]['identity'] == 'store') {
-                  this.showLabel1 = '訂單';
-                  this.showUrl1 = '/tabs/(orderList:orderList)';
-                  this.showIcon1 = 'ios-paper';
-                  this.showLabel2 = '菜單';
-                  this.showUrl2 = '/tabs/(menu:menu)';
-                  this.showIcon2 = 'ios-book';
-                  this.showLabel3 = '財報';
-                  this.showUrl3 = '/tabs/(report:report)';
-                  this.showIcon3 = 'md-pie';
-                } else {
-                  this.showLabel1 = '商家列表';
-                  this.showUrl1 = '/tabs/(shopList:shopList)';
-                  this.showIcon1 = 'ios-home';
-                  this.showLabel2 = '購物車';
-                  this.showUrl2 = '/tabs/(cartList:cartList)';
-                  this.showIcon2 = 'ios-cart';
-                  this.showLabel3 = '訂單';
-                  this.showUrl3 = '/tabs/(orderList:orderList)';
-                  this.showIcon3 = 'ios-paper';
-                }
-                this.checkOrder();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });*/
-        //============================================
-      }, error => {
-        console.log(error);
+  checkLogin() {
+    return new Promise<string>((resolve, reject) => {
+      this.navStorage.getItem('nowUser')
+        .then(nowUser => {
+          //alert('tabs'+JSON.stringify(nowUser));
+          //this.nowUser = nowUser;
+          if (nowUser['nowUser']) {
+            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              if (owerId[0]['identity'] == 'store') {
+                resolve(nowUser);
+              } else {
+                alert('請以商家帳號重新登入');
+                this.router.navigateByUrl('/login');
+              }
+            }).catch(e => {//alert('請關閉頁面或重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
+              //reject(userIDRandom());
+              alert('無此用戶，請重新註冊');
+              this.router.navigateByUrl('/login');
+            });
+          } else {//alert('false nowUser[nowUser]');
+            //reject(userIDRandom());
+            alert('未登入，請重新登入');
+            this.router.navigateByUrl('/login');
+          }
+        }, error => { //無資料//alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
+          alert('未登入');
+          this.router.navigateByUrl('/login');
+          //reject(userIDRandom());
+        });
+    });
+    function userIDRandom() {
+      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
+      var passwordlength = 8
+      var password = ""
+      var n = 0
+      var randomnumber = 0
+      while (n < passwordlength) {
+        n++
+        randomnumber = Math.floor(characters.length * Math.random());
+        password += characters.substring(randomnumber, randomnumber + 1)
+      }//alert(password);
+      return password;
+    }
+  }
+
+  check_shopInfo() {
+
+    this.checkLogin().then(nowUser => {//identity==store
+      this.nowUser = nowUser['nowUser'];
+      this.identity = 'store';
+      this.showLabel1 = '訂單';
+      this.showUrl1 = '/tabs/(orderList:orderList)';
+      this.showIcon1 = 'ios-paper';
+      this.showLabel2 = '菜單';
+      this.showUrl2 = '/tabs/(menu:menu)';
+      this.showIcon2 = 'ios-book';
+      this.showLabel3 = '財報';
+      this.showUrl3 = '/tabs/(report:report)';
+      this.showIcon3 = 'md-pie';
+      this.changeRef.detectChanges();
+      this.checkOrder();
+    }).catch(e => {//identity==client
+      this.navStorage.remove('nowUser').then(() => {
+        alert('已切換至商家模式'); this.changeRef.detectChanges();
         this.router.navigateByUrl('/login'); console.log('goToLogin');
-        /*
-       this.nowUser = 'client111';
-        var path = this.url + '/checkId/' + this.nowUser;
-        console.log(path);
-        this.http.get(path, {}, {})
+      });
+    });
+    /* this.navStorage.getItem('nowUser').then(
+       data => {
+         console.log(data);
+         this.nowUser = data['nowUser'];
+         this.identity = 'store';
+         this.showLabel1 = '訂單';
+         this.showUrl1 = '/tabs/(orderList:orderList)';
+         this.showIcon1 = 'ios-paper';
+         this.showLabel2 = '菜單';
+         this.showUrl2 = '/tabs/(menu:menu)';
+         this.showIcon2 = 'ios-book';
+         this.showLabel3 = '財報';
+         this.showUrl3 = '/tabs/(report:report)';
+         this.showIcon3 = 'md-pie';
+         this.checkOrder();
+               }, error => {
+         console.log(error);
+         this.router.navigateByUrl('/login'); console.log('goToLogin');
+               });
+ */
+    /*
+    //============================================
+    var path = this.url + '/checkId/' + this.nowUser;
+    console.log(path);
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        this.identity = 'store';//data[0]['identity'];
+        if (data[0]['identity'] == 'store') {
+          this.showLabel1 = '訂單';
+          this.showUrl1 = '/tabs/(orderList:orderList)';
+          this.showIcon1 = 'ios-paper';
+          this.showLabel2 = '菜單';
+          this.showUrl2 = '/tabs/(menu:menu)';
+          this.showIcon2 = 'ios-book';
+          this.showLabel3 = '財報';
+          this.showUrl3 = '/tabs/(report:report)';
+          this.showIcon3 = 'md-pie';
+        } else {
+          this.showLabel1 = '商家列表';
+          this.showUrl1 = '/tabs/(shopList:shopList)';
+          this.showIcon1 = 'ios-home';
+          this.showLabel2 = '購物車';
+          this.showUrl2 = '/tabs/(cartList:cartList)';
+          this.showIcon2 = 'ios-cart';
+          this.showLabel3 = '訂單';
+          this.showUrl3 = '/tabs/(orderList:orderList)';
+          this.showIcon3 = 'ios-paper';
+        }
+        this.checkOrder();
+      }).catch(e => {
+        this.http_client('get', path, {})
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            this.identity = data[0]['identity'];
-            if (data[0]['identity'] == 'store') {
+            console.log(res);
+            this.identity = res[0]['identity'];
+            if (res[0]['identity'] == 'store') {
               this.showLabel1 = '訂單';
               this.showUrl1 = '/tabs/(orderList:orderList)';
               this.showIcon1 = 'ios-paper';
@@ -188,62 +223,87 @@ export class TabsPage implements OnInit {
               this.showIcon3 = 'ios-paper';
             }
             this.checkOrder();
-          }).catch(e => {
-            this.http_client('get', path, {})
-              .then(res => {
-                console.log(res);
-                this.identity = res[0]['identity'];
-                if (res[0]['identity'] == 'store') {
-                  this.showLabel1 = '訂單';
-                  this.showUrl1 = '/tabs/(orderList:orderList)';
-                  this.showIcon1 = 'ios-paper';
-                  this.showLabel2 = '菜單';
-                  this.showUrl2 = '/tabs/(menu:menu)';
-                  this.showIcon2 = 'ios-book';
-                  this.showLabel3 = '財報';
-                  this.showUrl3 = '/tabs/(report:report)';
-                  this.showIcon3 = 'md-pie';
-                } else {
-                  this.showLabel1 = '商家列表';
-                  this.showUrl1 = '/tabs/(shopList:shopList)';
-                  this.showIcon1 = 'ios-home';
-                  this.showLabel2 = '購物車';
-                  this.showUrl2 = '/tabs/(cartList:cartList)';
-                  this.showIcon2 = 'ios-cart';
-                  this.showLabel3 = '訂單';
-                  this.showUrl3 = '/tabs/(orderList:orderList)';
-                  this.showIcon3 = 'ios-paper';
-                }
-                this.checkOrder();
-              }).catch(e => { console.log('httpClient_error', e); });
-          }); //  */
-      });
+          }).catch(e => { console.log('httpClient_error', e); });
+      });*/
+    //============================================
+    /*
+  }, error => {
+    console.log(error);
+    this.router.navigateByUrl('/login'); console.log('goToLogin');
+   this.nowUser = 'client111';
+    var path = this.url + '/checkId/' + this.nowUser;
+    console.log(path);
+    this.http.get(path, {}, {})
+      .then(res => {
+        var data = Object.values(JSON.parse(res.data));
+        this.identity = data[0]['identity'];
+        if (data[0]['identity'] == 'store') {
+          this.showLabel1 = '訂單';
+          this.showUrl1 = '/tabs/(orderList:orderList)';
+          this.showIcon1 = 'ios-paper';
+          this.showLabel2 = '菜單';
+          this.showUrl2 = '/tabs/(menu:menu)';
+          this.showIcon2 = 'ios-book';
+          this.showLabel3 = '財報';
+          this.showUrl3 = '/tabs/(report:report)';
+          this.showIcon3 = 'md-pie';
+        } else {
+          this.showLabel1 = '商家列表';
+          this.showUrl1 = '/tabs/(shopList:shopList)';
+          this.showIcon1 = 'ios-home';
+          this.showLabel2 = '購物車';
+          this.showUrl2 = '/tabs/(cartList:cartList)';
+          this.showIcon2 = 'ios-cart';
+          this.showLabel3 = '訂單';
+          this.showUrl3 = '/tabs/(orderList:orderList)';
+          this.showIcon3 = 'ios-paper';
+        }
+        this.checkOrder();
+      }).catch(e => {
+        this.http_client('get', path, {})
+          .then(res => {
+            console.log(res);
+            this.identity = res[0]['identity'];
+            if (res[0]['identity'] == 'store') {
+              this.showLabel1 = '訂單';
+              this.showUrl1 = '/tabs/(orderList:orderList)';
+              this.showIcon1 = 'ios-paper';
+              this.showLabel2 = '菜單';
+              this.showUrl2 = '/tabs/(menu:menu)';
+              this.showIcon2 = 'ios-book';
+              this.showLabel3 = '財報';
+              this.showUrl3 = '/tabs/(report:report)';
+              this.showIcon3 = 'md-pie';
+            } else {
+              this.showLabel1 = '商家列表';
+              this.showUrl1 = '/tabs/(shopList:shopList)';
+              this.showIcon1 = 'ios-home';
+              this.showLabel2 = '購物車';
+              this.showUrl2 = '/tabs/(cartList:cartList)';
+              this.showIcon2 = 'ios-cart';
+              this.showLabel3 = '訂單';
+              this.showUrl3 = '/tabs/(orderList:orderList)';
+              this.showIcon3 = 'ios-paper';
+            }
+            this.checkOrder();
+          }).catch(e => { console.log('httpClient_error', e); });
+      }); // 
+  }); */
   }
   checkOrder() {
-
     var today = moment().format('YYYY-MM-DD');
 
     var path = this.url + '/orderList/' + this.nowUser + '/' + today + '/new';
 
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        if (data[0]['count(*)'] == 0) {
+        //console.log(res[0]['count(*)']);
+        if (res[0]['count(*)'] == 0) {
           this.orderListTab['badge'] = null;
         } else {
-          this.orderListTab['badge'] = data[0]['count(*)'];
+          this.orderListTab['badge'] = res[0]['count(*)'];
         }
-      }).catch(e => {
-        this.http_client('get', path, {})
-        .then(res => {
-          //console.log(res[0]['count(*)']);
-          if (res[0]['count(*)'] == 0) {
-            this.orderListTab['badge'] = null;
-          } else {
-            this.orderListTab['badge'] = res[0]['count(*)'];
-          }
-        }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   selectTabPage(tab: Tab, tabs: Tabs) {
@@ -260,8 +320,54 @@ export class TabsPage implements OnInit {
 
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
-
   http_client(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';

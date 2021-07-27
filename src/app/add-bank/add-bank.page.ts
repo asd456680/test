@@ -182,7 +182,7 @@ export class AddBankPage implements OnInit {
             if (this.transferCard) {
               this.presentTransfer();
             }
-             this.changeRef.detectChanges();
+            this.changeRef.detectChanges();
           }).catch(e => { console.log('httpClient_error', e); });
       });
   }
@@ -272,7 +272,6 @@ export class AddBankPage implements OnInit {
                 this.presentToast('已刪除此帳戶');
                 this.changeRef.detectChanges();
               });
-
             }
           }
         ]
@@ -370,8 +369,7 @@ export class AddBankPage implements OnInit {
           remark: this.remark,
           bankQR: this.bankQR
         };
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.patch(path, body, headers)
+        this.fetchURL('patch', path, body)
           .then(res => {
             this.accountList[this.account] = {
               account: this.account,
@@ -385,12 +383,7 @@ export class AddBankPage implements OnInit {
               bankQR: this.bankQR
             };
             this.presentTransfer();
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                this.presentTransfer();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       } else {
         var path = this.url + '/accountList';
         var body: Object = {
@@ -405,8 +398,7 @@ export class AddBankPage implements OnInit {
           bankURL: this.bankURL,
           remark: this.remark
         }; console.log(body);
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.post(path, body, headers)
+        this.fetchURL('post', path, body)
           .then(res => {
             var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
             this.accountList[this.account] = {
@@ -417,20 +409,7 @@ export class AddBankPage implements OnInit {
               createTime: createTime
             };
             this.presentTransfer();
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-                this.accountList[this.account] = {
-                  account: this.account,
-                  accounType: '轉帳',
-                  categoryType: this.categoryType,
-                  showInCheckOut: 0,
-                  createTime: createTime
-                };
-                this.presentTransfer();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       }
     } else {
       this.presentToast('未輸入名稱');
@@ -574,6 +553,53 @@ export class AddBankPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -590,7 +616,6 @@ export class AddBankPage implements OnInit {
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        console.log(body);
         try {
           this.httpClient.post(proxy + path, body, option)
             .map(res => {
@@ -600,7 +625,6 @@ export class AddBankPage implements OnInit {
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        console.log(body);
         try {
           this.httpClient.patch(proxy + path, body, option)
             .map(res => {
@@ -621,6 +645,7 @@ export class AddBankPage implements OnInit {
 
     }
   }
+
   //========================================================================================
 
 

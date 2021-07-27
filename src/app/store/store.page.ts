@@ -105,7 +105,7 @@ export class StorePage implements OnInit {
   goToOrder() {
     this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
-  goToAddBank(){
+  goToAddBank() {
     this.router.navigateByUrl('/addBank/income/store');
   }
   goToAddressList() {
@@ -120,6 +120,9 @@ export class StorePage implements OnInit {
   }
   goToShowMenu() {
     this.router.navigateByUrl('/showMenu/' + this.storeId);
+  }
+  goToOrderDelivery() {
+    this.router.navigateByUrl('/orderDelivery');
   }
 
   async presentToast(message) {

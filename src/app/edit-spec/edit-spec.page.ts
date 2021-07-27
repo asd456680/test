@@ -399,7 +399,7 @@ export class EditSpecPage implements OnInit {
       status: 'logged_in',
       identity: 'store'
     }).then(()=>{
-      this.presentToast('editSpec');
+      //this.presentToast('editSpec');
     })
   }
 
