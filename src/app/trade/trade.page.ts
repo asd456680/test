@@ -28,13 +28,14 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { AngularFireAuth } from 'angularfire2/auth';
+import { promise } from 'protractor';
 
 @Component({
-  selector: 'app-order-delivery',
-  templateUrl: './order-delivery.page.html',
-  styleUrls: ['./order-delivery.page.scss'],
+  selector: 'app-trade',
+  templateUrl: './trade.page.html',
+  styleUrls: ['./trade.page.scss'],
 })
-export class OrderDeliveryPage implements OnInit {
+export class TradePage implements OnInit {
 
   objectValues = Object.values;
   objectKeys = Object.keys;
@@ -90,6 +91,23 @@ export class OrderDeliveryPage implements OnInit {
     return moment(prop)/*.add(9, 'h')*/.format('YYYY-MM-DD HH:mm');
   }
 
+
+  countDrink(orderItem) {
+    console.log(orderItem);
+    if (this.status == 'prepare') {
+      return orderItem.reduce((pre, item, i, array) => {
+        console.log('pre', pre, "item", item, item['quan']);
+        return pre + item['quan'];
+      }, 0);
+    } else {
+      var itemList = orderItem;
+      return Object.values(itemList).reduce((pre, item, i, array) => {
+        console.log('pre', pre, "item", item, item['quan']);
+        return pre + item['quan'];
+      }, 0);
+    }
+
+  }
   url = 'http://www.freeshops.co:3000';
 
   storeId;
@@ -97,7 +115,7 @@ export class OrderDeliveryPage implements OnInit {
   userId;
   status = 'new';
   orderList = {};
-  orderList_client = {};
+  orderList_client;
 
   //custDetail = {};
 
@@ -138,38 +156,34 @@ export class OrderDeliveryPage implements OnInit {
 
   ) { }
 
-  async ngOnInit() {
-    console.log('ngOnInit');
-    //this.changeRef.detectChanges();
-    await this.onEnter();
+  ngOnInit() { console.log('ngOnInit'); }
 
-    this.subscription = this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd && event.url === '/tabs/(orderList:orderList)') {
-        this.onEnter();
-      }
-    });
+
+  doRefresh(event) {
+    this.ionViewWillEnter();
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
   }
 
-  async onEnter(): Promise<void> {
-    console.log('onEnter');
-
+  ionViewWillEnter() {
     this.navStorage.getItem('nowUser').then(
-      data => {
+      data => {//alert(JSON.stringify(data));
         this.identity = data['identity'];
         this.userId = data['nowUser'];
         this.storeId = data['storeId'];
         this.status = data['status'];
-        //============================================
         this.initData();
         //============================================
       }, error => {
         console.log(error);
-        this.userId = 'store111';
+        this.userId = 'obb9p446';
         this.storeId = 'store111';
-        this.identity = 'store';
+        this.identity = 'client';
         this.initData();
-        //  /**/this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //  this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
+
   }
 
   initData() {
@@ -186,17 +200,15 @@ export class OrderDeliveryPage implements OnInit {
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() {
     console.log('ngOnDestroy');
-    this.subscription.unsubscribe();
+    //this.subscription.unsubscribe();
   }
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
 
   report = {};
   setReportAccount() {
     var path = this.url + '/accountList/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
+        for (const key in res) {
           var account = res[key];
           if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
             if (account['account'] == '未收帳款') {
@@ -206,100 +218,21 @@ export class OrderDeliveryPage implements OnInit {
             this.report[account['account']] = account['accounType'];
           }
         } console.log('report', this.report);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              var account = res[key];
-              if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
-                if (account['account'] == '未收帳款') {
-                  this.report[account['account']] = '貨到付款';
-                } else { this.report[account['account']] = account['account']; }
-              } else {
-                this.report[account['account']] = account['accounType'];
-              }
-            } console.log('report', this.report);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   getOrder() {
-    if (this.identity == 'client') {
+    return new Promise<Object>((resovle, reject) => {
       var path = this.url + '/orderList/client/' + this.userId;
-      this.http.get(path, {}, {})
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
+      this.fetchURL('get', path, {})
+        .then(data => {
+          console.log(data);
           this.orderList_client = data;
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              console.log(res);
-              this.orderList_client = res;
-              console.log(this.orderByClientTime(res));
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-    } else {
-      this.http.get(this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {}, {})
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          if (data[0]['count(*)']) {
-            this.http.get(this.url + '/orderList/new/' + this.storeId + '/' + this.status, {}, {})
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-                data.forEach(orderItem => {
-                  if (orderItem['status'] == 'success') {
-                    if (orderItem['date'] == this.today) {
-                      if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                      if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                        this.orderList[orderItem['status']][orderItem['date']] = {};
-                      }
-                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                    }
-                  } else {
-                    if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                    if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                      this.orderList[orderItem['status']][orderItem['date']] = {};
-                    }
-                    this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                  }
-                  if (orderItem['status'] == 'prepare') { this.getItemList('prepare', orderItem['orderKey']); }
-                  console.log(this.orderList);
-                });
-              }).catch(e => { });
-          } else { this.presentToast('目前無訂單'); }
-        }).catch(e => {
-          this.http_client('get', this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {})
-            .then(res => {
-              console.log(res[0]['count(*)']);
-              if (res[0]['count(*)']) {
-                this.http_client('get', this.url + '/orderList/new/' + this.storeId + '/' + this.status, {})
-                  .then(res => {
-                    console.log(res);
-                    Object.values(res).forEach(orderItem => {
-                      console.log(orderItem);
-                      if (orderItem['status'] == 'success') {
-                        if (orderItem['date'] == this.today) {
-                          if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                          if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                            this.orderList[orderItem['status']][orderItem['date']] = {};
-                          }
-                          this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                        }
-                      } else {
-                        if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                        if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                          this.orderList[orderItem['status']][orderItem['date']] = {};
-                        }
-                        this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                      }
-                      if (orderItem['status'] == 'prepare') { this.getItemList('prepare', orderItem['orderKey']); }
-                      console.log(this.orderList);
-                    });
-                  }).catch(e => { console.log('httpClient_error', e); });
-              } else { this.presentToast('目前無訂單'); }
-            }).catch(e => { });
-        });
-    }
+          resovle();
+          console.log(this.orderByClientTime(data));
+        }).catch(e => { this.orderList_client = false; console.log('httpClient_error', e); });
+    });
+
   }
 
   fee = {};
@@ -358,27 +291,20 @@ export class OrderDeliveryPage implements OnInit {
     if (this.itemList[orderKey]) {
     } else {
       var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
-      this.http.get(path, {}, {})
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
           if (status == 'prepare') {
-            this.itemList_prepare[orderKey] = data;
-          } else {
-            this.itemList[orderKey] = data;
-          }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              if (status == 'prepare') {
-                this.itemList_prepare[orderKey] = res;
-                console.log('itemList_prepare', res);
-              } else {
-                this.itemList[orderKey] = res;
-                console.log('itemList', res);
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+            this.itemList_prepare[orderKey] = res;
+            console.log('itemList_prepare', res);
+            this.changeRef.detectChanges();
 
+          } else {
+            this.itemList[orderKey] = res;
+            console.log('itemList', res);
+            this.changeRef.detectChanges();
+
+          }
+        }).catch(e => { console.log('httpClient_error', e); });
     }
   }
 
@@ -514,19 +440,26 @@ export class OrderDeliveryPage implements OnInit {
     //console.log(status);
     this.status = status;
     if (this.openDetail) { this.openDetail = false; }
-    this.getOrder();
-    this.changeRef.detectChanges();
+    this.getOrder().then(() => {
+      this.changeRef.detectChanges();
+    });
 
   }
   checkPageStatus(orderItem) {
-    if (this.status == 'new') {
-      this.openItemDetail(orderItem);
-    } else if (this.status == 'prepare') {
-    } else if (this.status == 'success') {
+    if (this.identity == 'store') {
+      if (this.status == 'new') {
+        this.openItemDetail(orderItem);
+      } else if (this.status == 'prepare') {
+      } else if (this.status == 'success') {
+        this.openItemDetail(orderItem);
+        //this.goToDetail(orderItem);
+      } else if (this.status == 'cancel') {
+        this.goToDetail(orderItem);
+      } else { }
+    } else {
       this.goToDetail(orderItem);
-    } else if (this.status == 'cancel') {
-      this.goToDetail(orderItem);
-    } else { }
+    }
+
   }
 
   //=-------------------tableCard--------------------=
@@ -737,6 +670,53 @@ export class OrderDeliveryPage implements OnInit {
   }
 
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -804,15 +784,29 @@ export class OrderDeliveryPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
-  goToDetail(orderItem) {
-    console.log(orderItem);
+  goToShareOrder(orderItem) {
     var key = orderItem['orderKey'];
-    var format = this.dateFormat(orderItem.date);
-    this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
+    this.router.navigateByUrl('/order/' + orderItem['identity'] + '/' + key);
+  }
+
+  goToDetail(orderItem) {
+    if (this.identity == 'store') {
+      console.log(orderItem);
+      var key = orderItem['orderKey'];
+      var format = this.dateFormat(orderItem.date);
+      this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
+    } else {
+      var key = orderItem['orderKey'];
+      this.router.navigateByUrl('/orderDetails/' + key);
+    }
   }
   goToScheduleOrder() {
     console.log('scheduleOrder');
     this.router.navigateByUrl('/scheduleOrder');
+  }
+
+  goToMenu() {
+    this.router.navigateByUrl('/cs/' + this.storeId);
   }
 
   async presentToast(message) {
@@ -846,5 +840,4 @@ export class OrderDeliveryPage implements OnInit {
       });
   } */
 }
-
 

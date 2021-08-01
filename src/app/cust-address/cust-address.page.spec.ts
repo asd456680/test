@@ -1,22 +1,22 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { OrderDeliveryPage } from './order-delivery.page';
+import { CustAddressPage } from './cust-address.page';
 
-describe('OrderDeliveryPage', () => {
-  let component: OrderDeliveryPage;
-  let fixture: ComponentFixture<OrderDeliveryPage>;
+describe('CustAddressPage', () => {
+  let component: CustAddressPage;
+  let fixture: ComponentFixture<CustAddressPage>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ OrderDeliveryPage ],
+      declarations: [ CustAddressPage ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(OrderDeliveryPage);
+    fixture = TestBed.createComponent(CustAddressPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

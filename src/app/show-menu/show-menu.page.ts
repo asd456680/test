@@ -106,8 +106,8 @@ export class ShowMenuPage implements OnInit {
 
   ngOnInit() {
 
-
   }
+
   clearData() {
     this.navStorage.remove('nowUser');
     this.navStorage.remove('cart');
@@ -817,7 +817,7 @@ export class ShowMenuPage implements OnInit {
     this.router.navigateByUrl('/tabs/(shopList:shopList)');
   }
   goToOrderList() {
-    this.router.navigateByUrl('/orderList');
+    this.router.navigateByUrl('/trade');
   }
   goToMenu(storeId) {
     console.log('goToMenu', storeId);

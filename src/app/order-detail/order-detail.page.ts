@@ -65,6 +65,11 @@ export class OrderDetailPage implements OnInit {
     return spec;
   }
 
+  countDrink(orderItem) {
+    return Object.values(orderItem).reduce((count, item) => {
+      return count + item['quan'];
+    });
+  }
   nowUser = {};
   url = 'http://www.freeshops.co:3000';
   orderKey;
@@ -124,7 +129,7 @@ export class OrderDetailPage implements OnInit {
 
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
+      this.navStorage.getItem('shopInfo')
         .then(nowUser => {
           //alert(JSON.stringify(nowUser));
           this.nowUser = nowUser;

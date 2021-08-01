@@ -200,16 +200,20 @@ ion-content {
 	//font-size: 14px;
 }
 #custData > .labelStart {
-	display: inline-block;
+	/*display: inline-block;
 	vertical-align: top;
 	height: 100%;
-	width: 25vw;
+	width: 25vw;*/
+	display: flex;
+    height: 100%;
+    width: 25vw;
+    align-items: center;
 }
 #custData > .labelMiddle {
-	width: 65vw;
+	width: 60vw;
 }
 #custData > .labelEnd {
-	width: 5vw;
+	width: 10vw;
 }
 #custData > ion-note > ion-icon {
 	font-size: 20px;
@@ -429,4 +433,13 @@ ion-card > ion-toolbar {
 #buttonBar>ion-label{
 	padding-left:13vw;
 	--min-height:2vh;
+}
+
+
+
+.target {
+	opacity: 0;
+	position: absolute;
+	z-index: -9999;
+	pointer-events: none;
 }

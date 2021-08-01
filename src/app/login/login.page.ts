@@ -41,7 +41,7 @@ export class LoginPage implements OnInit {
   ) { }
 
 
-  storeId='store111';
+  storeId = 'store111';
   userId;
   userPwd;
 
@@ -54,31 +54,21 @@ export class LoginPage implements OnInit {
 
   ngOnInit() {
 
-    
+
   }
 
 
   check_shopInfo() {
     var path = this.url + '/checkId/logins/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        if (data[0]['count(*)'] == 1) {
+        console.log(res);
+        if (res[0]['count(*)'] == 1) {
           this.login();
         } else {
           this.goToRegister();
         }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            console.log(res);
-            if (res[0]['count(*)'] == 1) {
-              this.login();
-            } else {
-              this.goToRegister();
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   checkIdentity(userDB) {
@@ -87,7 +77,7 @@ export class LoginPage implements OnInit {
 
     if (userDB['identity'] == 'store') {
       console.log('store');
-      this.navStorage.setItem('nowUser', {
+      this.navStorage.setItem('shopInfo', {
         lastPage: 'login',
         status: 'logged_in',
         nowUser: this.storeId,
@@ -115,36 +105,22 @@ export class LoginPage implements OnInit {
     if (this.storeId) {
       if (this.userPwd) {
 
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-
         var path = this.url + '/shopInfo/logins';
         var body: Object = {
           'storeId': this.storeId,
           'password': this.userPwd
         };
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.post(path, body, headers)
+
+        this.fetchURL('post', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            if (data.length != 0) {
-              this.checkIdentity(data);
+            console.log(res, Boolean(res), Boolean([]));
+            if (Object.values(res).length != 0) {
+              this.checkIdentity(res);
             } else {
               this.presentToast('密碼錯誤');
               this.userPwd = '';
             }
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                console.log(res, Boolean(res), Boolean([]));
-                if (Object.values(res).length != 0) {
-                  this.checkIdentity(res);
-                } else {
-                  this.presentToast('密碼錯誤');
-                  this.userPwd = '';
-                }
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
 
         /*this.afAuth.auth.signInWithEmailAndPassword(userEmail, this.userPwd)
          .then(() => {
@@ -248,6 +224,53 @@ export class LoginPage implements OnInit {
       cssClass: 'toastBlack'
     });
     toast.present();
+  }
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
   }
 
   //====================================http_client====================================================

@@ -83,7 +83,7 @@ export class CheckOutStorePage implements OnInit {
   freeShipping;
 
 
-  invote = "paper";
+  invote = "none";
   electronicNumber = '';
   openInvote: Boolean = true;
   orderRemarks = '';
@@ -120,7 +120,7 @@ export class CheckOutStorePage implements OnInit {
     this.tableCard = false;
     this.nowUser['lastPage'] = 'checkOut';
     this.nowUser['identity'] = 'store';
-    this.navStorage.setItem('nowUser', this.nowUser);
+    this.navStorage.setItem('shopInfo', this.nowUser);
     console.log('ionViewWillLeave' + this.nowUser);
   }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
@@ -143,7 +143,7 @@ export class CheckOutStorePage implements OnInit {
 
       //alert('checkLogin > itemList> error');
       //   resolve();
-      this.navStorage.getItem('nowUser')
+      this.navStorage.getItem('shopInfo')
         .then(data => {//已登入
           //alert('checkLogin_nowUser' + JSON.stringify(data));
           this.nowUser['status'] = 'logged_in';

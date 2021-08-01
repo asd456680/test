@@ -107,18 +107,17 @@ export class AddressListPage implements OnInit {
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
-        .then(nowUser => {
-          this.nowUser = nowUser;
-          if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
-            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+      this.navStorage.getItem('shopInfo')
+        .then(shopInfo => {
+          this.nowUser = shopInfo;
+          if (shopInfo['nowUser']) {//alert(JSON.stringify(shopInfo));
+            this.fetchURL('get', this.url + '/checkId/' + shopInfo['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
               //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
               if (owerId[0]['identity'] == 'store') {
-                //alert('已切換至顧客模式');
-                resolve(nowUser);
+                resolve(shopInfo);
               } else {
                 this.status = 'logged_in';
-                reject(nowUser);
+                reject();
               }
             }).catch(e => {//alert('http checkId/logins _false');
               this.status = 'logout';
@@ -128,9 +127,8 @@ export class AddressListPage implements OnInit {
             this.status = 'logout';//alert('false data[count0]');
             alert('請關閉視窗重新再試');
           }
-        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
-          this.status = 'logout';
-          alert('請關閉視窗重新再試');
+        }, error => { //無商家資料 改確認客戶//alert('checkLogin > nowUser> error無資料');
+          reject();
         });
     });
   }
@@ -151,18 +149,27 @@ export class AddressListPage implements OnInit {
         alert('請關閉視窗重新再試');
       });
       //============================================
-    }).catch(data => {//alert(JSON.stringify(data) + '__identity=client');
-      this.userId = data['nowUser'];
-      this.storeId = data['storeId'];
-      this.status = data['status'];
-      this.identity = data['identity'];
-      this.getCart().then(custKey => {
-        this.getCustAddress(custKey);
-        this.updateDatetime();
-      }).catch(e => {
-        alert('請關閉視窗重新再試');
-      });
+    }).catch(() => {//alert(JSON.stringify(data) + '__identity=client');
+      this.navStorage.getItem('nowUser')
+        .then(data => {
+          this.nowUser = data;
+          this.userId = data['nowUser'];
+          this.storeId = data['storeId'];
+          this.status = data['status'];
+          this.identity = data['identity'];
+          this.getCart().then(custKey => {
+            this.getCustAddress(custKey);
+            this.updateDatetime();
+          });
+        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
+          this.status = 'logout';
+          alert('請關閉視窗重新再試');
+          this.userId = 'jmoq507h';
+          this.storeId ='store111';
+          this.identity ='client';
+        });
     });
+
   }
 
 
@@ -365,7 +372,7 @@ export class AddressListPage implements OnInit {
         dist: this.dist,
         road: this.road,
         remark: this.remark
-     // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
+        // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
       });
       var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
@@ -421,7 +428,7 @@ export class AddressListPage implements OnInit {
           }
         }, {
           text: '註冊/登入', handler: data => {
-            this.navStorage.setItem('nowUser', {
+            this.navStorage.setItem('shopInfo', {
               nowUser: this.userId,
               storeId: this.storeId,
               lastPage: 'addressList',

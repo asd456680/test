@@ -28,6 +28,7 @@ import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { Clipboard } from '@ionic-native/clipboard/ngx';
 
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 
 
 @Component({
@@ -67,6 +68,13 @@ export class OrderDetailsPage implements OnInit {
     return spec;
   }
 
+
+  countDrink(orderItem) {
+    return Object.values(orderItem).reduce((count, item) => {
+      return count + item['quan'];
+    }, 0);
+  }
+
   nowUser = {};
   url = 'http://www.freeshops.co:3000';
   orderKey;
@@ -89,6 +97,7 @@ export class OrderDetailsPage implements OnInit {
 
   payment;
   paymenType;
+  cartTotal;
   total;
   invote;
 
@@ -168,18 +177,41 @@ export class OrderDetailsPage implements OnInit {
       this.storeId = data['storeId'];
       this.status = data['status'];
       this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-      this.initData().then(data => {
-        //alert(data);
+      this.initData().then(data => {//alert(data);
         this.getShopInfo();
         this.getItemList(this.orderKey);
+        this.getAccount().then(data => {
+          if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
+          if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
+          if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
+          if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+          this.presentPayCard();
+        });
       }).catch(e => {//無資料
         this.router.navigateByUrl('/showMenu/store111');
         alert('請關閉視窗，重新下單');
       });
     }).catch(e => {//無資料
-      alert('無資料，請重新下單');
-      this.router.navigateByUrl('/showMenu/store111');
+      //alert('無資料，請重新下單');
+      this.orderKey = '1wi5jyno';
+      this.userId = 'obb9p446';
+      this.storeId = 'store111';
+      this.identity = 'client';
+      this.initData().then(data => {//alert(data);
+        this.getShopInfo();
+        this.getItemList(this.orderKey);
+        this.getAccount().then(data => {
+          if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
+          if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
+          if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
+          if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+          this.presentPayCard();
+          //this.router.navigateByUrl('/showMenu/store111');
+        });
+      });
+
     });
+
     //============================================
   }
   initData() {
@@ -191,6 +223,9 @@ export class OrderDetailsPage implements OnInit {
             const item = data[key];
             if (this.orderKey == item['orderKey']) {
               this.orderItem = item;
+              this.payment = item['payment'];
+              this.cartTotal = item['subtotal'];
+              console.log(this.payment);
               resolve(item);
             }
           }
@@ -216,31 +251,60 @@ export class OrderDetailsPage implements OnInit {
       });
 
   }
-  presentPayment() {
+  report = {};
+  getAccount() {
+    return new Promise<object>((resolve, reject) => {
+      var path = this.url + '/accountList/' + this.storeId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          this.accountList = {};
+          for (const key in data) {
+            var account = data[key];
+            if (account['categoryType'] != 'expense') { this.accountList[account['account']] = account; }
+            if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+              if (account['account'] == '未收帳款') {
+                this.report[account['account']] = '貨到付款';
+              } else { this.report[account['account']] = account['account']; }
+            } else {
+              this.report[account['account']] = account['accounType'];
+            }
+          } resolve();
+          console.log('accountList', this.accountList);
+        }).catch(e => { alert('get' + path); });
+    });
+  }
+
+  checkPayment() {
+    if (this.payment) { } else {
+      this.presentToast('請選擇付款方式');
+    }
+    console.log('checkPayment');
+  }
+
+  bankCode
+  accountNo
+  bankURL
+  bankQR
+  remark
+  presentPayCard() {
     if (this.payCard) {
       this.payCard = false;
       console.log('關掉card');
     } else {
       this.payCard = true;
-      this.getAccount();
-      console.log('打開card');
+      this.paymenType = this.report[this.payment]
+      console.log(this.payment, this.paymenType, '打開card');
     }
   }
-
-  getAccount() {
-    if (this.accountList) { } else {
-      this.accountList = [];
-      var path = this.url + '/accountList/' + this.storeId;
-      this.fetchURL('get', path, {})
-        .then(data => {
-          for (const key in data) {
-            var account = data[key];
-            if (account['categoryType'] != 'expense') { this.accountList.push(account); }
-          }
-        }).catch(e => { });
-    }
-
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('複製成功');
   }
+  copy1() {
+    var clipboard = new ClipboardJS('.btn1');
+    this.presentToast('複製成功');
+  }
+
 
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
@@ -265,15 +329,6 @@ export class OrderDetailsPage implements OnInit {
     this.change = parseInt(this.income) - this.total;
   }
 
-
-  changePay(acc) {
-    this.payment = acc['account'];
-    this.paymenType = acc['accounType'];
-    console.log(acc, this.paymenType);
-    if (this.paymenType == '現金') {
-      this.change = 0;
-    }
-  }
 
   changeInvote(invote) {
     this.invote = invote;
@@ -338,12 +393,15 @@ export class OrderDetailsPage implements OnInit {
     await alert.present();
   }
 
-  checkPayment() {
-    if (this.payment) { } else {
-      this.presentToast('請選擇付款方式');
+  changePay(acc) {
+    this.payment = acc['account'];
+    this.paymenType = acc['accounType'];
+    console.log(acc, this.paymenType);
+    if (this.paymenType == '現金') {
+      this.change = 0;
     }
-    console.log('checkPayment');
   }
+
 
   async presentToast(message) {
     const toast = await this.toastController.create({
@@ -355,6 +413,10 @@ export class OrderDetailsPage implements OnInit {
     toast.present();
   }
 
+  goToTrade() {
+    console.log('goToTrade');
+    this.router.navigateByUrl('/trade');// + this.storeId);
+  }
   goBack() {
     this.navCtrl.goBack();
     this.payCard = false;

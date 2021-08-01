@@ -123,7 +123,7 @@ export class AnalysisPage implements OnInit {
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
 
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         console.log(data);
         this.storeId = data['nowUser'];

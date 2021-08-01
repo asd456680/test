@@ -92,7 +92,7 @@
 	margin-right: 0px;
 	//font-size: 24px;
 }
-#mealBar > ion-label >ion-button{
+#mealBar > ion-label > ion-button {
 	font-size: 30px;
 }
 #payment {
@@ -176,12 +176,58 @@ ion-card > ion-toolbar {
 	--min-height: 1px;
 }
 //====================payCard======================
+
 #payCard {
-	margin: 0px;
-	height: 74vh;
-	margin-left: 3vw;
-	margin-right: 3vw;
+	//margin: 0px;
+	width: 90vw;
+	//height: 36vh;
+	background: white;
+	//margin-left: 3vw;
+	//margin-right: 3vw;
+	// display: flex; align-items: center; justify-content: center;
 }
+.div_payCard {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+#payCard > #cardContent {
+	height: 50vh;
+	overflow: scroll;
+}
+#payTitle {
+	--min-height: 7vh;
+	--padding-start: 0px;
+	font-weight: bold;
+	text-align: center;
+}
+
+#payDetail_label {
+	--min-height: 1px;
+	font-size: 14px;
+	//color:gray;
+}
+#payDetail {
+	font-size: 30px;
+	font-weight: bold;
+	color:#f04141;
+}
+
+#payLabel > ion-item > ion-label {
+	color: gray;
+	font-size: 14px;
+}
+
+.target {
+	opacity: 0;
+	position: absolute;
+	z-index: -9999;
+	pointer-events: none;
+}
+
 //===================================================
 
 #cardTitle {
@@ -204,6 +250,7 @@ ion-card > ion-toolbar {
 	background: #f4f5f8; //#32CD32;//#F5F5F5;
 	border-top: 1px solid #f4f5f8;
 	--min-height: 6vh;
+	text-align: center;
 }
 //====================payStyle====================
 #payStyle > .labelStart {

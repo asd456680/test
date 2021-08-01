@@ -113,7 +113,7 @@ export class ReportPage implements OnInit {
   async onEnter(): Promise<void> {
     console.log('onEnter');
 
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         console.log(data);
         this.storeId = data['nowUser'];

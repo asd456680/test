@@ -5,12 +5,12 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { IonicModule } from '@ionic/angular';
 
-import { AddCustAddressPage } from './add-cust-address.page';
+import { CustAddressPage } from './cust-address.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: AddCustAddressPage
+    component: CustAddressPage
   }
 ];
 
@@ -21,6 +21,6 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [AddCustAddressPage]
+  declarations: [CustAddressPage]
 })
-export class AddCustAddressPageModule {}
+export class CustAddressPageModule {}

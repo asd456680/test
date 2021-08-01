@@ -98,19 +98,19 @@ export class AddNewSpecPage implements OnInit {
   ngOnInit() { }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
-    this.navStorage.setItem('nowUser', {
+    this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
+      className: this.className,
       lastPage: 'addNewSpec',
       status: 'logged_in',
-      identity: 'store',
-      className: this.className,
-      prodName: this.prodName
+      identity: 'store'
     });
+
   }
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         this.presentLoading(2000, '取得資料中...');
         console.log(data);

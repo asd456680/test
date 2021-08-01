@@ -165,51 +165,51 @@ export class MenuPage implements OnInit {
   if (this.version == newVersion) {
   } else {    this.updateApp();  } }*/
 
+  showNowUser() {
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        shopInfo => {
+          alert(JSON.stringify(shopInfo));
+        }, error => {
+          alert(JSON.stringify(error));
+          this.router.navigateByUrl('/login');
+        });
+    });
+  }
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
-    this.navStorage.getItem('nowUser').then(
-      data => {
-        this.storeId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity'];
-        this.lastPage = data['lastPage'];
-        this.className = data['className'];
-        this.shopName = data['shopName'];
-        // if (data['lastPage'] == 'addNewSpec' || data['lastPage'] == 'login' || data['lastPage'] == 'register') {
-        this.presentLoading(2000).then(() => {
-          this.getDB_menu();
-          this.getCart();
-        });
-        /*  this.navStorage.setItem('nowUser', {
-               storeId: this.storeId,
-               nowUser: this.storeId,
-               shopName: this.shopName,
-               lastPage: 'menu',
-               status: 'logged_in',
-               identity: 'store'
-             }).then(() => {
-               this.lastPage = 'menu';
-             });} else {
-           console.log(this.lastPage);
-           // this.getDB_menu();
-           // this.getCart();
-         }*/
-        console.log(data);
-      }, error => {
-        this.storeId = 'store111';
-        var lastPage = 'addNewSpec';
-        if (lastPage == 'addNewSpec') {
-          this.presentLoading(2000).then(() => {
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          this.storeId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity'];
+          this.lastPage = data['lastPage'];
+          this.className = data['className'];
+          this.shopName = data['shopName'];
+          // if (data['lastPage'] == 'addNewSpec' || data['lastPage'] == 'login' || data['lastPage'] == 'register') {
+          this.presentLoading(1500).then(() => {
             this.getDB_menu();
             this.getCart();
           });
-        } else {
-          this.getDB_menu();
-          this.getCart();
-        }
-        //  /*  */this.router.navigateByUrl('/login'); console.log(error);
-      });
+          console.log(data);
+        }, error => {
+          /*   this.storeId = 'store111';
+             var lastPage = 'addNewSpec';
+             if (lastPage == 'addNewSpec') {
+               this.presentLoading(2000).then(() => {
+                 this.getDB_menu();
+                 this.getCart();
+               });
+             } else {
+               this.getDB_menu();
+               this.getCart();
+             }
+             //       */
+          this.router.navigateByUrl('/login'); console.log(error);
+        });
+    });
   }
 
 
@@ -1149,14 +1149,14 @@ export class MenuPage implements OnInit {
   addNewProd(className) {
     if (className) {
       //page   addProd  /className  edit  /className/itemName
-      this.navStorage.setItem('nowUser', {
+      this.navStorage.setItem('shopInfo', {
         storeId: this.storeId,
         nowUser: this.storeId,
+        shopName: this.shopName,
+        className: this.className,
         lastPage: 'menu',
         status: 'logged_in',
-        shopName: this.shopName,
-        identity: 'store',
-        className: this.className
+        identity: 'store'
       });
       this.router.navigateByUrl('/addNewSpec/' + this.className);
     } else {
@@ -1211,127 +1211,6 @@ export class MenuPage implements OnInit {
     await alert.present();
   }
 
-  //============================table===============================
-
-  presentTable() {
-    if (this.tableCard) {
-      this.tableCard = false;
-      console.log('關掉card');
-    } else {
-      if (!this.chooseItem) { this.chooseItem = '排位取號'; }
-      if (this.addToCart) { this.addToCart = false; }
-      this.tableCard = true;
-      this.getTable();
-      console.log('打開card');
-    }
-  }
-
-  getTable() {
-    this.presentToast('未修改table');
-    /* var item;
-     var table = this.afDB.database.ref(this.userId + '/setting/table');
-     table.once('value', function (snapshot) {
-       item = snapshot.val();// console.log('/setting/table', item);
-     }).then(e => {
-       if (item) {
-         this.tableClassList = item['tableClass']; //console.log('tableClass', item['tableClass']);
-         this.nameList = Object.keys(item['tableClass']); //console.log('nameList', this.nameList);
-       } else {
-         this.tableClassList = false;
-         this.nameList = [];
-       }
-     });*/
-  }
-
-  chooseTable(item) {
-    this.chooseItem = item;
-    console.log(item);
-  }
-  selectTable() {
-    this.table = this.chooseItem;
-    this.presentTable();
-  }
-
-  async deleteTable(oldTableClass) {
-    console.log(oldTableClass);
-    const alert = await this.alertController.create({
-      header: '確定刪除「' + oldTableClass + '」區域？',
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
-            //    this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
-            this.tableUpdate = true;
-            this.ngOnInit();
-            console.log('deleteTable', this.tableUpdate);
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  async addTable() {
-    const alert = await this.alertController.create({
-      header: '桌號名稱',
-      message: '輸入起始編號 及 結束編號',
-      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
-      //inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名', value: 'a' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號', value: '1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號', value: '3' }],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            this.getTable();
-            if (!data.tableClass || !data.endNumber || !data.startNumber) {
-              if (!data.tableClass) { this.presentToast('區域未命名'); }
-              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
-              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
-              //    this.afDB.list('').set(data.tableClass, undefined);
-            } else {
-              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
-              console.log('validaTable', validaTable, 'nameList', this.nameList);
-              if (validaTable) {
-                this.presentToast('區域名稱已存在');
-                //     this.afDB.list('').set(data.tableClass, undefined);
-              } else {
-                var startNumber = parseInt(data.startNumber);
-                var endNumber = parseInt(data.endNumber);
-                if (startNumber > endNumber) {
-                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
-                } else {
-                  var tableList = {};
-                  var createTime = moment().format('YYYYMMDDHHmmss');
-                  for (var i = startNumber; i <= endNumber; i++) {
-                    var time = parseInt(createTime) + i;
-                    var tableNumber = data.tableClass + i; console.log(tableNumber);
-                    tableList[tableNumber] = {
-                      'tableClass': data.tableClass,
-                      'table': tableNumber,
-                      'createTime': time
-                    };
-                  }
-                  /*     this.afDB.list(this.userId + '/setting/table/tableClass').update(data.tableClass, {
-                         'tableList': tableList,
-                         'className': data.tableClass,
-                         'createTime': parseInt(createTime)
-                       });*/
-                  this.tableUpdate = true;
-                  this.ngOnInit(); console.log('addTable');
-                }
-              }
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  //================================================================
-
-
-
 
   async chooseProductAction(item) {
     var prodStatus = item['stopSelling'];
@@ -1351,14 +1230,14 @@ export class MenuPage implements OnInit {
         { text: prodStatusHeader, icon: prodStatusIcon, handler: () => { this.stopSellingProd(item); } },
         {
           text: '編輯商品', icon: 'md-create', handler: () => {
-            this.navStorage.setItem('nowUser', {
+            this.navStorage.setItem('shopInfo', {
               storeId: this.storeId,
               nowUser: this.storeId,
               shopName: this.shopName,
+              className: this.className,
               lastPage: 'menu',
               status: 'logged_in',
-              identity: 'store',
-              className: this.className
+              identity: 'store'
             });
             this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['prodName']);
           }
@@ -1486,31 +1365,17 @@ export class MenuPage implements OnInit {
       console.log(body);
       if (this.cart) {
         var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.patch(path, body, headers)
+        this.fetchURL('patch', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
             this.goToCheckOut();
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                this.goToCheckOut();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       } else {
         //alert(Boolean(this.cart) + JSON.stringify(this.cart));
         var path = this.url + '/cart';
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.post(path, body, headers)
+        this.fetchURL('post', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
             this.goToCheckOut();
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                this.goToCheckOut();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       }
     });
   }
@@ -1667,10 +1532,11 @@ export class MenuPage implements OnInit {
   goToCheckOut() {
     console.log('goToCheckOut');
     this.router.navigateByUrl('/checkOut_store');
-    this.navStorage.setItem('nowUser', {
+    this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
       shopName: this.shopName,
+      className: this.className,
       lastPage: 'menu',
       status: 'logged_in',
       identity: 'store'
@@ -1683,16 +1549,128 @@ export class MenuPage implements OnInit {
     //  this.afDB.list(DBcart_store).set('mealStyle', this.mealStyle);
     //  this.afDB.list(this.userId).set('upperLayer', 'menuPage');
     var path = this.url + '/cart/' + this.storeId + '/' + this.orderkey;
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, { mealStyle: this.mealStyle }, headers)
+    this.fetchURL('patch', path, { mealStyle: this.mealStyle })
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
         this.router.navigateByUrl('/addressList');
-      }).catch(e => {
-        this.http_client('patch', path, { mealStyle: this.mealStyle })
-          .then(res => {
-            this.router.navigateByUrl('/addressList');
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
+
+  //============================table===============================
+
+  presentTable() {
+    if (this.tableCard) {
+      this.tableCard = false;
+      console.log('關掉card');
+    } else {
+      if (!this.chooseItem) { this.chooseItem = '排位取號'; }
+      if (this.addToCart) { this.addToCart = false; }
+      this.tableCard = true;
+      this.getTable();
+      console.log('打開card');
+    }
+  }
+
+  getTable() {
+    this.presentToast('未修改table');
+    /* var item;
+     var table = this.afDB.database.ref(this.userId + '/setting/table');
+     table.once('value', function (snapshot) {
+       item = snapshot.val();// console.log('/setting/table', item);
+     }).then(e => {
+       if (item) {
+         this.tableClassList = item['tableClass']; //console.log('tableClass', item['tableClass']);
+         this.nameList = Object.keys(item['tableClass']); //console.log('nameList', this.nameList);
+       } else {
+         this.tableClassList = false;
+         this.nameList = [];
+       }
+     });*/
+  }
+
+  chooseTable(item) {
+    this.chooseItem = item;
+    console.log(item);
+  }
+  selectTable() {
+    this.table = this.chooseItem;
+    this.presentTable();
+  }
+
+  async deleteTable(oldTableClass) {
+    console.log(oldTableClass);
+    const alert = await this.alertController.create({
+      header: '確定刪除「' + oldTableClass + '」區域？',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
+            //    this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
+            this.tableUpdate = true;
+            this.ngOnInit();
+            console.log('deleteTable', this.tableUpdate);
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  async addTable() {
+    const alert = await this.alertController.create({
+      header: '桌號名稱',
+      message: '輸入起始編號 及 結束編號',
+      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
+      //inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名', value: 'a' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號', value: '1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號', value: '3' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.getTable();
+            if (!data.tableClass || !data.endNumber || !data.startNumber) {
+              if (!data.tableClass) { this.presentToast('區域未命名'); }
+              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
+              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
+              //    this.afDB.list('').set(data.tableClass, undefined);
+            } else {
+              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
+              console.log('validaTable', validaTable, 'nameList', this.nameList);
+              if (validaTable) {
+                this.presentToast('區域名稱已存在');
+                //     this.afDB.list('').set(data.tableClass, undefined);
+              } else {
+                var startNumber = parseInt(data.startNumber);
+                var endNumber = parseInt(data.endNumber);
+                if (startNumber > endNumber) {
+                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
+                } else {
+                  var tableList = {};
+                  var createTime = moment().format('YYYYMMDDHHmmss');
+                  for (var i = startNumber; i <= endNumber; i++) {
+                    var time = parseInt(createTime) + i;
+                    var tableNumber = data.tableClass + i; console.log(tableNumber);
+                    tableList[tableNumber] = {
+                      'tableClass': data.tableClass,
+                      'table': tableNumber,
+                      'createTime': time
+                    };
+                  }
+                  /*     this.afDB.list(this.userId + '/setting/table/tableClass').update(data.tableClass, {
+                         'tableList': tableList,
+                         'className': data.tableClass,
+                         'createTime': parseInt(createTime)
+                       });*/
+                  this.tableUpdate = true;
+                  this.ngOnInit(); console.log('addTable');
+                }
+              }
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  //================================================================s
 }

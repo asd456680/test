@@ -16,32 +16,19 @@ export class CheckService {
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
       this.navStorage.getItem('nowUser')
-        .then(nowUser => {
-          //alert(JSON.stringify(nowUser));
-          //this.nowUser = nowUser;
+        .then(nowUser => {  //alert(JSON.stringify(nowUser));//this.nowUser = nowUser;
           if (nowUser['nowUser']) {
-            /* var path = this.url + '/checkId/logins/' + nowUser['nowUser'];
-                this.fetchURL('get', path, {}).then(data => {
-                  if (data[0]['count(*)'] == 1) { //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);*/
             this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
               if (owerId[0]['identity'] == 'store') {
                 //this.navStorage.remove('nowUser');
                 reject(userIDRandom());
-                alert('已切換至顧客模式');
+                //alert('已切換至顧客模式');
               } else {
                 resolve(nowUser['nowUser']);
               }
             }).catch(e => {//alert('請重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
               reject(userIDRandom());
             });
-            /*      } else {//alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
-                    this.status = 'logout';
-                    reject(userIDRandom());
-                  }
-                }).catch(e => {//alert('http checkId/logins _false');
-                  this.status = 'logout';
-                  reject(userIDRandom());
-                });*/
           } else {//alert('false nowUser[nowUser]');
             reject(userIDRandom());
           }
@@ -63,7 +50,7 @@ export class CheckService {
       return password;
     }
   }
-  
+
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {

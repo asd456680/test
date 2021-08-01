@@ -68,42 +68,24 @@ export class RegisterPage implements OnInit {
       storeId: this.storeId,
       password: this.userPwd
     };
-
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.post(this.url + '/shopInfo/logins', body, headers)
+    this.fetchURL('post', this.url + '/shopInfo/logins', body)
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        if (data.length != 0) {
+        if (Object.values(res).length != 0) {
           this.navStorage.setItem('shopInfo', {
             status: 'Logged_in',
-            shopName: data[0]['shopName'],
-            version: data[0]['version'],
+            shopName: res[0]['shopName'],
+            version: res[0]['version'],
             nowUser: this.storeId,
-            lastPage: 'register'
+            storeId: this.storeId,
+            lastPage: 'register',
+            identity: 'store'
           });
           this.router.navigateByUrl('/tabs/(menu:menu)');
         } else {
           this.presentToast('密碼錯誤');
           this.userPwd = '';
         }
-      }).catch(e => {
-        this.http_client('post', this.url + '/shopInfo/logins', body)
-          .then(res => {
-            if (Object.values(res).length != 0) {
-              this.navStorage.setItem('nowUser', {
-                status: 'Logged_in',
-                shopName: res[0]['shopName'],
-                version: res[0]['version'],
-                nowUser: this.storeId,
-                lastPage: 'register'
-              });
-              this.router.navigateByUrl('/tabs/(menu:menu)');
-            } else {
-              this.presentToast('密碼錯誤');
-              this.userPwd = '';
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   register() {
     if (this.storeId) {
@@ -111,7 +93,7 @@ export class RegisterPage implements OnInit {
         this.createDefaultData().then(async () => {
           await Promise.all([this.setDB_accounType(), this.setDB_accountList(), this.setDB_fee(), this.setDB_category()])
             .then(() => {
-              this.presentToast('新增預設資料');
+              //this.presentToast('新增預設資料');
               this.login();
             });
         });
@@ -152,39 +134,21 @@ export class RegisterPage implements OnInit {
         'identity': 'store',
         'shopType': 'fresh' //生鮮fresh 熟食Deli
       };
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.post(this.url + '/shopInfo', body, headers)
+
+      this.fetchURL('post', this.url + '/shopInfo', body)
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
           var path = this.url + '/checkId';
           var body: Object = {
             'owerId': this.storeId,
             'identity': 'store'
           };
-          this.http.post(path, body, headers)
+          this.fetchURL('post', path, body)
             .then(res => {
-              var data = Object.values(JSON.parse(res.data));
               this.presentToast('註冊成功');
               resolve();
               //this.router.navigateByUrl('/tabs/(shopList:shopList');
             }).catch(e => { console.log('httpClient_error', e); });
-        }).catch(e => {
-          this.http_client('post', this.url + '/shopInfo', body)
-            .then(res => {
-              var path = this.url + '/checkId';
-              var body: Object = {
-                'owerId': this.storeId,
-                'identity': 'store'
-              };
-              this.http_client('post', path, body)
-                .then(res => {
-                  this.presentToast('註冊成功');
-                  resolve();
-                  //this.router.navigateByUrl('/tabs/(shopList:shopList');
-                }).catch(e => { console.log('httpClient_error', e); });
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
   setDB_accounType() {
@@ -429,6 +393,53 @@ export class RegisterPage implements OnInit {
   ngOnDestroy() { console.log('ngOnDestroy'); }
 
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {

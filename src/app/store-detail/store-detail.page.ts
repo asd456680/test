@@ -133,7 +133,7 @@ export class StoreDetailPage implements OnInit {
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
   ionViewDidEnter() {
 
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         console.log(data);
         this.userId = data['nowUser'];
@@ -192,10 +192,10 @@ export class StoreDetailPage implements OnInit {
   ngOnDestroy() { console.log('ngOnDestroy'); }
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
+        console.log(res);
+        for (const key in res) {
           const item = res[key];
           if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
           if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
@@ -205,22 +205,7 @@ export class StoreDetailPage implements OnInit {
             this.freeShippingConditions = item['freeShippingConditions'];
           }
         }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            console.log(res);
-            for (const key in res) {
-              const item = res[key];
-              if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
-              if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
-              if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
-              if (item['feeKey'] == 'freeShipping') {
-                this.freeShipping = item['fee'];
-                this.freeShippingConditions = item['freeShippingConditions'];
-              }
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   getInfo(pageType) {
     if (pageType == 'shopInfo') {
@@ -238,11 +223,10 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'service') {
     } else {
     }
-
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        var item = data[0];
+        console.log(res);
+        var item = res[0];
         if (pageType == 'shopInfo') {
           this.shopName = item['shopName'];
           this.shopPhone = item['shopPhone'];
@@ -261,7 +245,7 @@ export class StoreDetailPage implements OnInit {
             this.openTakeOut = item['openTakeOut'];
             this.openDelivery = item['openDelivery'];
           }
-        } else if (pageType == 'encrypt') {
+        } else if (pageType == 'encrypt') {//} else if (pageType == 'fee') {
           this.reportPage = item['reportPage'];
           this.storePage = item['storePage'];
         } else if (pageType == 'invoicePayflow') {
@@ -278,48 +262,7 @@ export class StoreDetailPage implements OnInit {
         } else if (pageType == 'freeshop') {
         } else if (pageType == 'service') {
         } else { }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            console.log(res);
-            var item = res[0];
-            if (pageType == 'shopInfo') {
-              this.shopName = item['shopName'];
-              this.shopPhone = item['shopPhone'];
-              this.email = item['email'];
-              this.city = item['city'];
-              this.dist = item['dist'];
-              this.road = item['road'];
-              if (item['openingHours']) { this.openingHours = item['openingHours']; }
-              if (item['closingTime']) { this.closingTime = item['closingTime']; }
-              this.ownerID = item['ownerID'];
-              this.ownerName = item['ownerName'];
-              this.showImageSrc = item['shopLogo']
-            } else if (pageType == 'shopOnline') {
-              if (item['online']) {
-                this.openStayIn = item['openStayIn'];
-                this.openTakeOut = item['openTakeOut'];
-                this.openDelivery = item['openDelivery'];
-              }
-            } else if (pageType == 'encrypt') {//} else if (pageType == 'fee') {
-              this.reportPage = item['reportPage'];
-              this.storePage = item['storePage'];
-            } else if (pageType == 'invoicePayflow') {
-            } else if (pageType == 'bonus') {
-            } else if (pageType == 'printArea') {
-            } else if (pageType == 'clientInfo') {
-              this.userId = item['userId'];
-              this.userName = item['userName'];
-              this.userPhone = item['userPhone'];
-              this.email = item['email'];
-              this.city = item['city'];
-              this.dist = item['dist'];
-              this.road = item['road'];
-            } else if (pageType == 'freeshop') {
-            } else if (pageType == 'service') {
-            } else { }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   deleteClient() {
@@ -415,11 +358,11 @@ export class StoreDetailPage implements OnInit {
     return new Promise<any>((resolve, rejects) => {
       //alert(path + '_body_' + JSON.stringify(body));
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.fetchURL('patch',path, body)
+      this.fetchURL('patch', path, body)
         .then(data => {
           resolve();
         }).catch(e => {
-          alert('errorCode:set_fee_error'+JSON.stringify(e));
+          alert('errorCode:set_fee_error' + JSON.stringify(e));
         });
     });
   }
@@ -475,17 +418,11 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'freeshop') {
     } else if (pageType == 'service') {
     } else { }
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, body, headers)
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        this.presentToast('保存成功');
-      }).catch(e => {
-        this.http_client('patch', path, body)
+    
+        this.fetchURL('patch', path, body)
           .then(res => {
             this.presentToast('保存成功');
           }).catch(e => { console.log('httpClient_error', e); });
-      });
     //this.goBack();
   }
 

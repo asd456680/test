@@ -76,7 +76,7 @@ export class EditSpecPage implements OnInit {
 
   ionViewWillEnter() {
 
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         console.log(data);
         this.storeId = data['nowUser'];
@@ -391,7 +391,7 @@ export class EditSpecPage implements OnInit {
           }).catch(e => { console.log('httpClient_error', e); });
       });
 
-    this.navStorage.setItem('nowUser', {
+    this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
       className:this.className,

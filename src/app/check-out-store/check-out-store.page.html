@@ -262,7 +262,8 @@
           <ion-label>{{accountNo}}</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+          <ion-button size="default" class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+            (click)="copy()">複製
           </ion-button>
         </div>
       </ion-item>
@@ -274,7 +275,9 @@
           <ion-label>{{bankURL}}</ion-label>
         </div>
         <div class="labelEnd">
-          <a target="_blank" href="{{bankURL}}"><ion-button>前往</ion-button></a>
+          <a target="_blank" href="{{bankURL}}">
+            <ion-button size="default">前往</ion-button>
+          </a>
           <!--<ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1" (click)="copy1()">複製</ion-button>-->
         </div>
       </ion-item>

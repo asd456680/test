@@ -81,7 +81,7 @@ export class TabsPage implements OnInit {
 
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
+      this.navStorage.getItem('shopInfo')
         .then(nowUser => {
           //alert('tabs'+JSON.stringify(nowUser));
           //this.nowUser = nowUser;
@@ -141,10 +141,8 @@ export class TabsPage implements OnInit {
       this.changeRef.detectChanges();
       this.checkOrder();
     }).catch(e => {//identity==client
-      this.navStorage.remove('nowUser').then(() => {
-        alert('已切換至商家模式'); this.changeRef.detectChanges();
-        this.router.navigateByUrl('/login'); console.log('goToLogin');
-      });
+      this.changeRef.detectChanges();
+      this.router.navigateByUrl('/login'); console.log('goToLogin');
     });
     /* this.navStorage.getItem('nowUser').then(
        data => {

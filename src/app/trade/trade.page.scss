@@ -46,7 +46,7 @@ ion-content {
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
-	//padding-top: 10px;
+	padding-top: 10px;
 	text-align: center;
 }
 #title > ion-note > ion-label {
@@ -96,7 +96,7 @@ ion-content {
 	//background:yellow;
 }
 .labelMiddle {
-	//width: 50vw;
+	width: 50vw;
 	//background:skyblue;
 }
 .labelEnd {
@@ -168,7 +168,8 @@ ion-content {
 	vertical-align: bottom;
 }*/
 
-#payment_round {
+.payment_round {
+	right: 8vw;
 	position: absolute;
 	text-align: center;
 	font-weight: bold;
@@ -183,11 +184,9 @@ ion-content {
 	//	opacity: 0.6;
 	transform: rotate(10deg);
 }
-.newO_Payment {
-	right: 10vw;
-}
-.preO_Payment {
-	right: 5vw;
+.hide_Payment {
+	right: 8vw;
+	opacity: 0;
 }
 #divPadding {
 	padding-left: 2vw;

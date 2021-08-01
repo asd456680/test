@@ -5,12 +5,12 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { IonicModule } from '@ionic/angular';
 
-import { OrderPage } from './order.page';
+import { TradePage } from './trade.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: OrderPage
+    component: TradePage
   }
 ];
 
@@ -21,6 +21,6 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [OrderPage]
+  declarations: [TradePage]
 })
-export class OrderPageModule {}
+export class TradePageModule {}

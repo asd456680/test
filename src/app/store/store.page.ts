@@ -16,6 +16,7 @@ import { ActionSheetController } from '@ionic/angular';
 //=====================================
 import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { Platform } from '@ionic/angular';
 
 //=====================================
 
@@ -39,6 +40,7 @@ export class StorePage implements OnInit {
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage
+    , public platform: Platform
 
   ) { }
 
@@ -55,24 +57,25 @@ export class StorePage implements OnInit {
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
-
-    this.navStorage.getItem('nowUser').then(
-      data => {
-        console.log(data);
-        this.storeId = data['storeId'];
-        this.userId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity'];
-        //============================================
-        //this.checkPageEncrypt();
-        //============================================
-      }, error => {
-        console.log(error);
-        this.storeId = 'store111';
-        this.userId = 'store111';
-        this.identity = 'store';
-        ///**/this.router.navigateByUrl('/clientLogin'); console.log('goToLogin');
-      });
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          console.log(data);
+          this.storeId = data['storeId'];
+          this.userId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity'];
+          //============================================
+          //this.checkPageEncrypt();
+          //============================================
+        }, error => {
+          console.log(error);
+          this.storeId = 'store111';
+          this.userId = 'store111';
+          this.identity = 'store';
+          ///**/this.router.navigateByUrl('/clientLogin'); console.log('goToLogin');
+        });
+    });
   }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
@@ -91,10 +94,11 @@ export class StorePage implements OnInit {
   }
 
   logout() {
-    this.navStorage.remove('nowUser');
     if (this.identity == 'store') {
-      this.router.navigateByUrl('/login');
+      this.router.navigateByUrl('/login');    
+      this.navStorage.remove('shopInfo');
     } else {
+      this.navStorage.remove('nowUser');
       this.router.navigateByUrl('/clientLogin');
     }
     //this.afAuth.auth.signOut();

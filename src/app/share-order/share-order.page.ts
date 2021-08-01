@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
@@ -28,13 +27,12 @@ import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { Clipboard } from '@ionic-native/clipboard/ngx';
 
-
 @Component({
-  selector: 'app-order',
-  templateUrl: './order.page.html',
-  styleUrls: ['./order.page.scss'],
+  selector: 'app-share-order',
+  templateUrl: './share-order.page.html',
+  styleUrls: ['./share-order.page.scss'],
 })
-export class OrderPage implements OnInit {
+export class ShareOrderPage implements OnInit {
 
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
@@ -66,6 +64,14 @@ export class OrderPage implements OnInit {
     return spec;
   }
 
+  countDrink(orderItem) {
+    //console.log(orderItem);
+    return orderItem.reduce((count, item) => {
+      //console.log(count, item['quan']);
+      return count + item['quan'];
+    },0);
+  }
+  
   nowUser = {};
   url = 'http://www.freeshops.co:3000';
   orderKey;
@@ -124,7 +130,7 @@ export class OrderPage implements OnInit {
   }
 
   ngOnInit() {
-    this.userId =this.route.snapshot.paramMap.get('userId');
+    this.userId = this.route.snapshot.paramMap.get('userId');
     this.orderKey = this.route.snapshot.paramMap.get('orderkey');
     this.initData().then(data => {
       //alert(data);
@@ -134,18 +140,20 @@ export class OrderPage implements OnInit {
       alert('無資料，請向商家確認明細');
       window.close();
     });
-  //============================================
-}
+    //============================================
+  }
 
   initData() {
     return new Promise<Object>((resolve, reject) => {
       var path = this.url + '/orderList/client/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
+          console.log(data);
           for (const key in data) {
             const item = data[key];
             if (this.orderKey == item['orderKey']) {
               this.orderItem = item;
+              this.storeId=item['storeId'];
               resolve(item);
             }
           }
@@ -181,7 +189,7 @@ export class OrderPage implements OnInit {
       console.log('打開card');
     }
   }
-
+/*
   getAccount() {
     if (this.accountList) { } else {
       this.accountList = [];
@@ -194,9 +202,27 @@ export class OrderPage implements OnInit {
           }
         }).catch(e => { });
     }
-
   }
-
+*/
+  report = {};
+  getAccount() {
+    var path = this.url + '/accountList/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(data => {
+        this.accountList = {};
+        for (const key in data) {
+          var account = data[key];
+          if (account['categoryType'] != 'expense') { this.accountList[account['account']] = account; }
+          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+            if (account['account'] == '未收帳款') {
+              this.report[account['account']] = '貨到付款';
+            } else { this.report[account['account']] = account['account']; }
+          } else {
+            this.report[account['account']] = account['accounType'];
+          }
+        } console.log('report', this.report);
+      }).catch(e => { alert('get' + path); });
+  }
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
       this.money = '定額';
@@ -229,6 +255,27 @@ export class OrderPage implements OnInit {
       this.change = 0;
     }
   }
+  bankCode
+  accountNo
+  bankURL
+  bankQR
+  remark
+  presentPayCard(account) {
+    if (this.payCard) {
+      this.payCard = false;
+      console.log('關掉card');
+    } else {
+      this.payCard = true;
+      this.accountNo = this.accountList[account]['accountNo'];
+      this.bankURL = this.accountList[account]['bankURL'];
+      this.bankQR = this.accountList[account]['bankQR'];
+      this.bankCode = this.accountList[account]['bankCode'];
+   
+      this.getAccount();
+      console.log('打開card');
+    }
+  }
+
 
   changeInvote(invote) {
     this.invote = invote;

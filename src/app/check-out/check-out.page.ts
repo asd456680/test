@@ -182,7 +182,10 @@ export class CheckOutPage implements OnInit {
       }).catch(error => {
         //alert('請關閉視窗，重新下單');
         //this.goToMenu();
+
+        this.userId = 'jmoq507h';
         this.storeId = 'store111';
+        this.identity = 'client';
         this.getAccount();
       });
   }
@@ -454,12 +457,12 @@ export class CheckOutPage implements OnInit {
   checkPayment() {
     if (this.mealStyle) {
       if (this.payment) {
-        this.presentPayCard();
+        this.sendOutAnOrder();
       } else {
         this.presentToast('付款方式');
       }
     } else {
-      this.presentToast('選擇用餐');
+      this.presentToast('選擇取餐');
     }
   }
 
@@ -853,7 +856,8 @@ export class CheckOutPage implements OnInit {
   }
   //================================================================
   copy() {
-    var clipboard = new ClipboardJS('.btn');
+    var clipboard = new ClipboardJS('.btn');    
+    this.presentToast('複製成功');
     /* clipboard.on('success', function (e) {
      this.presentToast('已複製到剪貼簿');
      });*/
@@ -874,6 +878,7 @@ export class CheckOutPage implements OnInit {
   }
   copy1() {
     var clipboard = new ClipboardJS('.btn1');
+    this.presentToast('複製成功');
   }
 
   ionBackdropTap(e) {
@@ -885,12 +890,16 @@ export class CheckOutPage implements OnInit {
   }
 
   goToAddressList() {
-    var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.fetchURL('patch', path, { mealStyle: this.mealStyle })
-      .then(data => {
-        this.router.navigateByUrl('/addressList');
-      }).catch(e => { });
+    if (this.mealStyle) {
+      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+      this.fetchURL('patch', path, { mealStyle: this.mealStyle })
+        .then(data => {
+        }).catch(e => { });
+      this.router.navigateByUrl('/custAddress');
+    } else {
+      this.presentToast('選擇取餐方式');
+    }
+
   }
 
   goToMenu() {

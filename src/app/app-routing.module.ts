@@ -12,7 +12,7 @@ const routes: Routes = [
   { path: 'addNewSpec/:className', loadChildren: './add-new-spec/add-new-spec.module#AddNewSpecPageModule' },
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
-  //{ path: 'addCustAddress', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
+  { path: 'custAddress', loadChildren: './cust-address/cust-address.module#CustAddressPageModule' },
   //{ path: 'addCustAddress/:key', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
@@ -34,10 +34,10 @@ const routes: Routes = [
   { path: 'cs/:storeId', loadChildren: './show-menu/show-menu.module#ShowMenuPageModule' },
   { path: 'checkOut_store', loadChildren: './check-out-store/check-out-store.module#CheckOutStorePageModule' },
   { path: 'orderDetails/:orderkey', loadChildren: './order-details/order-details.module#OrderDetailsPageModule' },
-  { path: 'orderDelivery', loadChildren: './order-delivery/order-delivery.module#OrderDeliveryPageModule' },
-  { path: 'order/:userId/:orderkey', loadChildren: './order/order.module#OrderPageModule' },
-  //{ path: 'shopList', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
-  //{ path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' }
+  { path: 'order/:userId/:orderkey', loadChildren: './share-order/share-order.module#ShareOrderPageModule' },
+  { path: 'brand', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
+  { path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' },
+  { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' }
 
 ];
 @NgModule({

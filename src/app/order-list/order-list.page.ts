@@ -29,6 +29,7 @@ import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { AngularFireAuth } from 'angularfire2/auth';
 import { promise } from 'protractor';
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 
 
 
@@ -61,7 +62,10 @@ export class OrderListPage implements OnInit {
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
-      return one['date'] - two['date'];
+      if (one['date'] == two['date']) {
+        return one['time'] > two['time'] ? 1 : -1;
+      }
+      return one['date'] < two['date'] ? 1 : -1;
     });
     return spec;
   }
@@ -92,6 +96,21 @@ export class OrderListPage implements OnInit {
     return moment(prop)/*.add(9, 'h')*/.format('YYYY-MM-DD HH:mm');
   }
 
+
+  countDrink(orderItem) {
+    //console.log(orderItem);
+    if (this.status == 'prepare') {
+      return orderItem.reduce((pre, item, i, array) => {
+        return pre + item['quan'];
+      }, 0);
+    } else {
+      var itemList = orderItem;
+      return Object.values(itemList).reduce((pre, item, i, array) => {
+        return pre + item['quan'];
+      }, 0);
+    }
+
+  }
   url = 'http://www.freeshops.co:3000';
 
   storeId;
@@ -152,10 +171,18 @@ export class OrderListPage implements OnInit {
     });
   }
 
+
+  doRefresh(event) {
+    this.onEnter();
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
+
   async onEnter(): Promise<void> {
     console.log('onEnter');
 
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         this.identity = data['identity'];
         this.userId = data['nowUser'];
@@ -165,18 +192,20 @@ export class OrderListPage implements OnInit {
         this.initData();
         //============================================
       }, error => {
+
         console.log(error);
         this.userId = 'store111';
         this.storeId = 'store111';
         this.identity = 'store';
         this.initData();
-       /*
-        this.userId = 'jmoq507h';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.initData();*/
+        /*
+         this.userId = 'jmoq507h';
+         this.storeId = 'store111';
+         this.identity = 'client';
+         this.initData();*/
         //  this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
+
   }
 
   initData() {
@@ -267,11 +296,9 @@ export class OrderListPage implements OnInit {
   fee = {};
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
-
-    this.http.get(path, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        data.forEach(item => {
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        Object.values(res).forEach(item => {
           if (item['feeKey'] == 'deliveryFee') {
             this.fee['deliveryFee'] = item['fee'];
           }
@@ -282,22 +309,7 @@ export class OrderListPage implements OnInit {
             this.fee['freeShipping'] = item['fee'];
           }
         });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {//console.log(res);
-            Object.values(res).forEach(item => {
-              if (item['feeKey'] == 'deliveryFee') {
-                this.fee['deliveryFee'] = item['fee'];
-              }
-              if (item['feeKey'] == 'serviceFee') {
-                this.fee['serviceFee'] = item['fee'];
-              }
-              if (item['feeKey'] == 'freeShipping') {
-                this.fee['freeShipping'] = item['fee'];
-              }
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   openItemDetail(orderItem) {
@@ -317,21 +329,30 @@ export class OrderListPage implements OnInit {
 
   getItemList(status, orderKey) {
     console.log(this.itemList, this.openDetail, orderKey)
-    if (this.itemList[orderKey]) {
-    } else {
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
-      this.fetchURL('get', path, {})
-        .then(res => {
-          if (status == 'prepare') {
+    if (status == 'prepare') {
+      if (this.itemList_prepare[orderKey]) {
+      } else {
+        var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
+        this.fetchURL('get', path, {})
+          .then(res => {
             this.itemList_prepare[orderKey] = res;
-            console.log('itemList_prepare', res); this.changeRef.detectChanges();
+            console.log('itemList_prepare', res);
+            this.changeRef.detectChanges();
+          }).catch(e => { console.log('httpClient_error', e); });
+      }
+    } else {
+      if (this.itemList[orderKey]) {
+      } else {
+        var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
+        this.fetchURL('get', path, {})
+          .then(res => {
 
-          } else {
             this.itemList[orderKey] = res;
-            console.log('itemList', res); this.changeRef.detectChanges();
+            console.log('itemList', res);
+            this.changeRef.detectChanges();
 
-          }
-        }).catch(e => { console.log('httpClient_error', e); });
+          }).catch(e => { console.log('httpClient_error', e); });
+      }
     }
   }
 
@@ -467,8 +488,8 @@ export class OrderListPage implements OnInit {
     //console.log(status);
     this.status = status;
     if (this.openDetail) { this.openDetail = false; }
-    this.getOrder().then(()=>{
-          this.changeRef.detectChanges();
+    this.getOrder().then(() => {
+      this.changeRef.detectChanges();
     });
 
   }
@@ -811,6 +832,11 @@ export class OrderListPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
+  goToShareOrder(orderItem) {
+    var key = orderItem['orderKey'];
+    this.router.navigateByUrl('/order/' + orderItem['identity'] + '/' + key);
+  }
+
   goToDetail(orderItem) {
     if (this.identity == 'store') {
       console.log(orderItem);
@@ -839,6 +865,10 @@ export class OrderListPage implements OnInit {
       cssClass: 'toastBlack'
     });
     toast.present();
+  }
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('成功複製網址');
   }
   /*
   getCustDetail() {

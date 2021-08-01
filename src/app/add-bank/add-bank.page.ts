@@ -61,7 +61,7 @@ export class AddBankPage implements OnInit {
   cardButtonName = '確定新增';
 
   ngOnInit() {
-    this.navStorage.getItem('nowUser').then(
+    this.navStorage.getItem('shopInfo').then(
       data => {
         console.log(data);
         this.storeId = data['nowUser'];
