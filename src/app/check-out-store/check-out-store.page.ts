@@ -151,7 +151,8 @@ export class CheckOutStorePage implements OnInit {
         }, error => { //無資料
           //alert('checkLogin > nowUser> error無資料');
           this.nowUser['status'] = 'noData';
-          this.goToLogin(); reject();
+        //  this.goToLogin(); reject();
+       
         });
     });
   }
@@ -176,6 +177,7 @@ export class CheckOutStorePage implements OnInit {
           this.storeId = 'store111';
           this.identity = 'client';*/
         //alert('ionViewWillEnter>checkLogin>未登入');
+        
         this.initData();
       });
   }

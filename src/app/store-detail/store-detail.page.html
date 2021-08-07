@@ -159,7 +159,33 @@
 
   </ng-container>
 
-  <!--=============================接單管理================================-->
+
+  <!--=============================QR掃描點餐================================-->
+  <ng-container *ngIf="pageType == 'QRcode'">
+    <ion-list>
+      <ion-item-divider>線上接單二維碼</ion-item-divider>
+      <ion-item lines="none">
+        <ion-label>分享店舖</ion-label>
+      </ion-item>
+      <div id="QRBox">
+        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
+      </div>
+      <div id="shopUrl">
+        <ion-item>
+          <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
+          <ion-note slot="end">
+            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+            </ion-button>
+          </ion-note>
+        </ion-item>
+      </div>
+    </ion-list>
+
+  </ng-container>
+
+
+
+  <!--=============================店鋪上線設定================================-->
   <ng-container *ngIf="pageType == 'shopOnline'">
     <ion-list>
       <ion-item-divider>線上接單</ion-item-divider>
@@ -197,29 +223,20 @@
           <ion-input id="field" type="tel" placeholder="200" [(ngModel)]="freeShipping"></ion-input>
         </ion-item>
         <ion-item>
-          <ion-label [ngClass]="!freeShippingConditions ?'fieldUnfilled' :'fieldReady'">免運條件</ion-label>
-          <ion-input id="field" placeholder="免運條件" [(ngModel)]="freeShippingConditions"></ion-input>
+          <div style="height:100%;">
+            <ion-label [ngClass]="!setDeli ?'fieldUnfilled' :'fieldReady'">免運條件</ion-label>
+          </div>
+          <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli">
+          </textarea>
+          <!--<ion-input id="field" placeholder="免運條件" [(ngModel)]="freeShippingConditions"></ion-input>-->
         </ion-item>
+
+        <ion-button (click)="previewDeli()">預覽運費規則</ion-button>
       </ion-list>
     </ion-list>
 
-    <ion-list>
-      <ion-item-divider>線上接單二維碼</ion-item-divider>
-      <ion-item lines="none">
-        <ion-label>分享店舖</ion-label>
-      </ion-item>
-      <div id="QRBox">
-        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
-      </div>
-      <div id="shopUrl">
-        <ion-item>
-          <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
-        </ion-item>
-      </div>
-    </ion-list>
+    <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
   </ng-container>
-
-
   <!--=============================發票與金流作業================================-->
 
 
@@ -292,12 +309,43 @@
       </ion-item>
     </div>
   </ng-container>
+
+
+
   <!--=============================================================-->
   <ion-button *ngIf="pageType != 'printArea'||pageType!='freeshop'" class="yellowButton" expand="full"
     (click)='checkField()'>
     <ion-label>保存</ion-label>
   </ion-button>
 </ion-content>
+
+<!--======================================deliveryCard========================================-->
+<div *ngIf='deliveryCard' [ngClass]="deliveryCard ?'div_deliveryCard':''">
+  <ion-card id="deliveryCard">
+    <div class="equalParts">
+      <ion-item id="cardTitle" (click)="presentDeliveryCard(false)">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">運費資訊</div>
+        <div class="labelEnd">
+          <!--<ion-button fill="clear">
+          <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
+          </ion-button>-->
+        </div>
+      </ion-item>
+    </div>
+    <div id="cardContent">
+      <ion-item *ngFor="let str of showDeli" lines="none">
+        <ion-label>{{str}}</ion-label>
+      </ion-item>
+    </div>
+    <ion-item id="cardFooter" lines="none" (click)="presentDeliveryCard()">
+      <ion-label>確定</ion-label>
+    </ion-item>
+  </ion-card>
+</div>
+<!--========================================================================================-->
+
+
 
 <ion-card *ngIf='printCard' id="printCard">
   <div class="equalParts">

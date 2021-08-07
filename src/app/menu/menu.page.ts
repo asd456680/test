@@ -85,6 +85,8 @@ export class MenuPage implements OnInit {
   bag = [];
   required = false;
 
+  itemRemark;
+
   //==========================
   shopName;
   shopLogo;
@@ -189,10 +191,10 @@ export class MenuPage implements OnInit {
           this.className = data['className'];
           this.shopName = data['shopName'];
           // if (data['lastPage'] == 'addNewSpec' || data['lastPage'] == 'login' || data['lastPage'] == 'register') {
-          this.presentLoading(1500).then(() => {
+       //   this.presentLoading(1500).then(() => {
             this.getDB_menu();
             this.getCart();
-          });
+         // });
           console.log(data);
         }, error => {
           /*   this.storeId = 'store111';
@@ -282,55 +284,32 @@ export class MenuPage implements OnInit {
     console.log('getCart_', this.orderkey);
 
     var path = this.url + '/cart/count/' + this.storeId;
-    this.http.get(path, {}, {})
+
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data))[0];
+        var data = res[0];
         if (data['count(*)'] == 0) {
           this.cart = undefined;
           this.cart_itemId = [];
           this.cartTotal = 0;
           this.orderkey = moment().valueOf();
+          console.log('orderkey', this.orderkey);
         } else {
           var path = this.url + '/cart/' + this.storeId;
-          this.http.get(path, {}, {})
+          this.fetchURL('get', path, {})
             .then(res => {
-              var data = Object.values(JSON.parse(res.data))[0];
+              console.log(res);
+              var data = res[0];
               this.orderkey = data['orderkey'];
               this.shopName = data['shopName'];
               if (data['mealStyle']) { this.mealStyle = data['mealStyle']; } else {
                 this.mealStyle = '自取';
-              }
-              this.cart = data;
+              } this.cart = data;
+              console.log('cart', this.cart);
               this.getItemList();
-            }).catch(e => { });
+            }).catch(e => { console.log('httpClient_error', e); });
         }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            var data = res[0];
-            if (data['count(*)'] == 0) {
-              this.cart = undefined;
-              this.cart_itemId = [];
-              this.cartTotal = 0;
-              this.orderkey = moment().valueOf();
-              console.log('orderkey', this.orderkey);
-            } else {
-              var path = this.url + '/cart/' + this.storeId;
-              this.http_client('get', path, {})
-                .then(res => {
-                  console.log(res);
-                  var data = res[0];
-                  this.orderkey = data['orderkey'];
-                  this.shopName = data['shopName'];
-                  if (data['mealStyle']) { this.mealStyle = data['mealStyle']; } else {
-                    this.mealStyle = '自取';
-                  } this.cart = data;
-                  console.log('cart', this.cart);
-                  this.getItemList();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   getItemList() {
@@ -365,9 +344,9 @@ export class MenuPage implements OnInit {
         if (this.prod_specify[prodName]) {
           if (this.menuList[prodName]['updateField']) {
             this.getProdDetail(prodName);
-            this.presentLoading(2000).then(() => {
+           // this.presentLoading(2000).then(() => {
               this.updataData(prodName);
-            });
+           // });
           } else { }
         } else {
           this.getProdDetail(prodName);
@@ -526,26 +505,6 @@ export class MenuPage implements OnInit {
 
   }
 
-  checkCart(name_spec) {
-    function hasitem(cart_itemId: any[]) {
-      return cart_itemId.some(item => {
-        return item['prodName'] + '_' + item['specName'] == name_spec;
-      });
-    }
-    return new Promise<number>((resolve, reject) => {
-      if (this.cart_itemId.length) {//alert('hasitem' + JSON.stringify(hasitem(this.cart_itemId)));
-        if (hasitem(this.cart_itemId)) {
-          for (let i = 0; i < this.cart_itemId.length; i++) {
-            var item = this.cart_itemId[i];//alert(i + '_' + ((item['prodName'] + '_' + item['specName']) == name_spec));
-            if ((item['prodName'] + '_' + item['specName']) == name_spec) {
-              resolve(i);
-            }
-          }
-        } else { resolve(0); }
-      } else { resolve(0); }
-
-    });
-  }
   bagConfirm() {
     var bagClass = Object.keys(this.bag); console.log('bag', this.bag, 'bagClass', bagClass);
     if (this.required) {
@@ -564,35 +523,23 @@ export class MenuPage implements OnInit {
         }
       }); console.log(this.cart_itemId);
       if (this.cart_itemId) { } else { this.cart_itemId = []; }
-      var name_spec = this.prodName + '_' + cartSpec;
       var cartQuan = 0;
-      this.checkCart(name_spec).then(num => {
-        var cartHasSpec = num;
-        console.log(cartHasSpec, Boolean(cartHasSpec));
-        if (cartHasSpec) {
-          var quan: number = this.cart_itemId[cartHasSpec - 1]['quan'] + this.quan;
-          this.cart_itemId[cartHasSpec - 1]['quan'] = quan;
-          this.setDB_itemQuan('patch', this.cart_itemId[cartHasSpec - 1]['itemKey'], quan, num)
-            .then(() => {
-              //this.presentToast('成功新增');
-            });
-        } else {
-          var quan: number = cartQuan + this.quan;
-          var cartDetail = {
-            'prodName': this.prodName,
-            'className': this.className,
-            'specName': cartSpec,
-            'price': cartPrice,
-            'quan': quan
-          };
-          this.cart_itemId.push(cartDetail);
-          this.sentToCart().then(() => {
-            //this.presentToast('成功加到購物車');
-          });
-        }
-        this.sumUpTotal();
-        this.presentAddToCart(false);
-      });      /*  */
+      var quan: number = cartQuan + this.quan;
+      var cartDetail = {
+        'prodName': this.prodName,
+        'className': this.className,
+        'specName': cartSpec,
+        'price': cartPrice,
+        'quan': quan,
+        'itemRemark': this.itemRemark
+      };
+      this.cart_itemId.push(cartDetail);
+      this.sentToCart().then(() => {
+        //this.presentToast('成功加到購物車');
+      });
+      this.sumUpTotal();
+      this.presentAddToCart(false);
+      /*  */
     } else {
       this.presentToast('必選');
     }
@@ -666,7 +613,8 @@ export class MenuPage implements OnInit {
           'specName': item['specName'],
           'quan': item['quan'],
           'price': item['price'],
-          'identity': this.storeId
+          'identity': this.storeId,
+          'itemRemark': item['itemRemark']
         };//alert(JSON.stringify(body));
         this.fetchURL('post', this.url + '/itemList', body)
           .then(data => {

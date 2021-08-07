@@ -100,7 +100,11 @@
       </div>
       <div class="equalParts" *ngIf="itemList">
         <ion-item id="itemDetail" class="greenIcon" *ngFor="let item of objectValues(itemList);  let i = index;">
-          <div class="labelStart">{{item.prodName}} ({{item.specName}})</div>
+          <div class="labelStart" id="prodName">{{item.prodName}}
+            <div id="specName">({{item.specName}})
+              <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            </div>
+          </div>
           <div class="labelMiddle"> x {{item.quan}}</div>
           <div class="labelEnd">${{item.quan*item.price}}</div>
         </ion-item>
@@ -154,6 +158,10 @@
         <ion-item id="custData">
           <div class="labelStart">訂單訊息:</div>
           <div>{{orderItem.orderRemarks}}</div>
+        </ion-item>
+        <ion-item id="custData">
+          <div class="labelStart">客戶備註:</div>
+          <div>{{orderItem.custRemark}}</div>
         </ion-item>
       </div>
     </div>

@@ -140,7 +140,9 @@
         <ion-item id="fee" *ngIf="item.hasOwnProperty('prodName')">
           <div id="itemIndex">{{i+1}}.</div>
           <div class="labelStart">{{item.prodName}}
-            <div id="specName">({{item.specName}})</div>
+            <div id="specName">({{item.specName}})
+              <div id="specName" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            </div>
           </div>
           <div class="labelMiddle">x {{item.quan}}</div>
           <div class="labelEnd"> ${{item.quan*item.price}} </div>

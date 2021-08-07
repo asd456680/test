@@ -165,6 +165,55 @@ ion-card > ion-toolbar{
 --min-height:1px;
 }
 
+//====================deliveryCard======================
+
+#deliveryCard {
+	//margin: 0px;
+	width: 90vw;
+	//height: 36vh;
+	background: white;
+	//margin-left: 3vw;
+	//margin-right: 3vw;
+	// display: flex; align-items: center; justify-content: center;
+}
+.div_deliveryCard {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+#deliveryCard > #cardContent {
+	height: 50vh;
+	overflow: scroll;
+}
+
+//===================================================
+
+#cardTitle {
+	--min-height: 7vh;
+	background: #32cd32; //F5F5F5; //DCDCDC;
+	color: white;
+	//font-size: 20px;
+	font-weight: bold;
+	text-align: center;
+}
+#cardTitleIcon {
+	font-size: 35px;
+	color: white;
+}
+#cardContent {
+	height: 63vh;
+	overflow: scroll;
+}
+#cardFooter {
+	background: #f4f5f8; //#32CD32;//#F5F5F5;
+	border-top: 1px solid #f4f5f8;
+	--min-height: 6vh;
+	text-align: center;
+}
+
 //======================QRCard=======================
 
 #QRBox {
@@ -174,6 +223,15 @@ ion-card > ion-toolbar{
 }
 #shopUrl {
 }
+
+
+.target {
+	opacity: 0;
+	position: absolute;
+	z-index: -9999;
+	pointer-events: none;
+}
+
 //====================printCard======================
 #printCard{
 	margin:0px;

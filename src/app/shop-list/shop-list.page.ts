@@ -113,56 +113,32 @@ export class ShopListPage implements OnInit {
 
   initData() {
     var path = this.url + '/shopInfo';
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          const shopList = data[key];
-          var storeId = shopList['storeId'];
-          this.shopList[storeId] = {};
-          //this.shopList['shopOnline']['online']=shopList['online'];
-          this.shopList[storeId]['storeId'] = shopList['storeId'];
-          this.shopList[storeId]['openDelivery'] = shopList['openDelivery'];
-          this.shopList[storeId]['openStayIn'] = shopList['openStayIn'];
-          this.shopList[storeId]['openTakeOut'] = shopList['openTakeOut'];
-          //this.shopList[storeId] = {};
-          this.shopList[storeId]['shopLogo'] = false;
-          this.shopList[storeId]['storeId'] = shopList['storeId'];
-          this.shopList[storeId]['shopName'] = shopList['shopName'];
-          this.shopList[storeId]['shopPhone'] = shopList['shopPhone'];
-          this.shopList[storeId]['openingHours'] = shopList['openingHours'];
-          this.shopList[storeId]['closingTime'] = shopList['closingTime'];
-          this.shopList[storeId]['address'] = shopList['city'] + ' ' + shopList['dist'] + ' ' + shopList['road'];
+        console.log(res);
+        for (const key in res) {
+          const shopList = res[key];
+          if (shopList['online']) {
+            var storeId = shopList['storeId'];
+            this.shopList[storeId] = {};
+            //this.shopList['shopOnline']['online']=shopList['online'];
+            this.shopList[storeId]['storeId'] = shopList['storeId'];
+            this.shopList[storeId]['openDelivery'] = shopList['openDelivery'];
+            this.shopList[storeId]['openStayIn'] = shopList['openStayIn'];
+            this.shopList[storeId]['openTakeOut'] = shopList['openTakeOut'];
+            //this.shopList[storeId] = {};
+            this.shopList[storeId]['shopLogo'] = false;
+            this.shopList[storeId]['storeId'] = shopList['storeId'];
+            this.shopList[storeId]['shopName'] = shopList['shopName'];
+            this.shopList[storeId]['shopPhone'] = shopList['shopPhone'];
+            this.shopList[storeId]['openingHours'] = shopList['openingHours'];
+            this.shopList[storeId]['closingTime'] = shopList['closingTime'];
+            this.shopList[storeId]['address'] = shopList['city'] + ' ' + shopList['dist'] + ' ' + shopList['road'];
+          } else { }
         }
         console.log(this.shopList);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            console.log(res);
-            for (const key in res) {
-              const shopList = res[key];
-              if (shopList['online']) {
-                var storeId = shopList['storeId'];
-                this.shopList[storeId] = {};
-                //this.shopList['shopOnline']['online']=shopList['online'];
-                this.shopList[storeId]['storeId'] = shopList['storeId'];
-                this.shopList[storeId]['openDelivery'] = shopList['openDelivery'];
-                this.shopList[storeId]['openStayIn'] = shopList['openStayIn'];
-                this.shopList[storeId]['openTakeOut'] = shopList['openTakeOut'];
-                //this.shopList[storeId] = {};
-                this.shopList[storeId]['shopLogo'] = false;
-                this.shopList[storeId]['storeId'] = shopList['storeId'];
-                this.shopList[storeId]['shopName'] = shopList['shopName'];
-                this.shopList[storeId]['shopPhone'] = shopList['shopPhone'];
-                this.shopList[storeId]['openingHours'] = shopList['openingHours'];
-                this.shopList[storeId]['closingTime'] = shopList['closingTime'];
-                this.shopList[storeId]['address'] = shopList['city'] + ' ' + shopList['dist'] + ' ' + shopList['road'];
-              } else { }
-            }
-            console.log(this.shopList);
-          }).catch(e => { });
-      });
-    this.getCart();
+      }).catch(e => { });
+    //this.getCart();
     console.log('ngOnInit');
   }
 
@@ -318,7 +294,7 @@ export class ShopListPage implements OnInit {
         shopName: this.shopList[storeId]['shopName']
       });
       //this.updataData();
-      this.router.navigateByUrl('/showMenu/' + storeId);
+      this.router.navigateByUrl('/cs/' + storeId);
     } else {
       this.presentToast('選擇用餐方式');
     }
@@ -333,6 +309,53 @@ export class ShopListPage implements OnInit {
   }
 
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {

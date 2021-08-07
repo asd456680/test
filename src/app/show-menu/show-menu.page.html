@@ -2,17 +2,30 @@
   <div id="header">
     <div class="equalParts">
       <ion-item id="title">
+
         <ion-button fill="clear" (click)="presentShopInfo()">
-          <!--(click)="goToShopList()">-->
           <ion-icon name="ios-home"></ion-icon>
         </ion-button>
         <ion-label>{{shopName}}</ion-label>
         <ion-button (click)="goToOrderList()">
           追蹤訂單
         </ion-button>
-        <!-- <ion-button fill="clear" (click)="presentShopInfo()">
+        <!--=============測試中=============
+        <ion-button fill="clear" (click)="goToShopList()">
+        <ion-icon name="ios-home"></ion-icon>
+        </ion-button>
+        <ion-label>{{shopName}}</ion-label>
+        <ion-button fill="clear" (click)="presentShopInfo()">
           <ion-icon name="ios-information-circle-outline"></ion-icon>
         </ion-button>
+        <ion-button fill="clear" (click)="presentToast('功能未開放，分享店家網址')">
+          <ion-icon name="ios-share"></ion-icon>
+        </ion-button>
+        <ion-button (click)="goToOrderList()">
+          追蹤訂單
+        </ion-button>-->
+
+        <!--
         <ion-button fill="clear" (click)="goToCartList()">
           <ion-icon name="ios-cart"></ion-icon>
         </ion-button>
@@ -21,6 +34,8 @@
           {{userId}}
         </ion-button>-->
       </ion-item>
+      <!---->
+
     </div>
   </div>
 </ion-header>
@@ -108,7 +123,8 @@
 </ion-content>
 
 <!--======================================shopInfoCard========================================-->
-<div *ngIf='shopInfoCard' [ngClass]="shopInfoCard ?'div_shopInfoCard':''">
+<div *ngIf='shopInfoCard' [ngClass]="shopInfoCard ?'div_shopInfoCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">
   <ion-card id="shopInfoCard">
     <ion-item id="cardTitle">
       <!-- <ion-note slot="start">
@@ -132,15 +148,21 @@
     </ion-item>
     <ion-item id="shopInfoLabel">
       <div>店鋪地址</div>
-      <ion-label>{{shopInfo.city}}{{shopInfo.dist}} {{shopInfo.road}}</ion-label>
+      <ion-label style="margin: 2vw;">
+        <a href="https://www.google.com.tw/maps/place/{{shopInfo.city}}{{shopInfo.dist}}{{shopInfo.road}}">
+          {{shopInfo.city}}{{shopInfo.dist}} {{shopInfo.road}}</a>
+      </ion-label>
       <ion-note slot="end">
         <a href="https://www.google.com.tw/maps/place/{{shopInfo.city}}{{shopInfo.dist}}{{shopInfo.road}}">
           <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
-        </a></ion-note>
+        </a>
+      </ion-note>
     </ion-item>
     <ion-item id="shopInfoLabel">
       <div>店鋪電話</div>
-      <ion-label>{{shopInfo.shopPhone}}</ion-label>
+      <ion-label>
+        <a href="tel:{{shopInfo.shopPhone}}">{{shopInfo.shopPhone}}</a>
+      </ion-label>
       <ion-note slot="end">
         <a href="tel:{{shopInfo.shopPhone}}">
           <ion-icon name="ios-call"></ion-icon>
@@ -228,6 +250,13 @@
         </div>
       </div>
     </ng-container>
+
+    <div>
+      <ion-item>
+        <ion-label>備註:</ion-label>
+        <ion-input placeholder="人名或編號" [(ngModel)]="itemRemark"></ion-input>
+      </ion-item>
+    </div>
   </div>
   <div class="equalParts">
     <ion-item id="cardFooter">
@@ -258,13 +287,15 @@
       </div>
     </ion-item>
   </ion-toolbar>
-  <div class="equalParts" *ngIf="cart_itemId">
+  <div style="max-height: 60vh; overflow: scroll;" class="equalParts" *ngIf="cart_itemId">
     <div *ngFor="let itemId of orderByTime(cart_itemId); let i = index">
       <ion-item-sliding #slidingItem>
         <ion-item id="cartList">
           <div class="labelStart">
-            <div>{{itemId.prodName}}</div>
-            <div id="cartSpec">({{itemId.specName}})</div>
+            <!--<div>{{itemId.prodName}}</div><div id="cartSpec">({{itemId.specName}})</div>-->
+            {{itemId.prodName}}
+            <div style="color:gray; font-size:16px;">({{itemId.specName}})</div>
+            <div style="color:gray; font-size:16px;" *ngIf="itemId.itemRemark">({{itemId.itemRemark}})</div>
           </div>
           <div class="labelMiddle">${{itemId.price}}</div>
           <div class="labelEnd">

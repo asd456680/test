@@ -37,6 +37,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFireStorage } from '@angular/fire/storage';
 
 import { Content } from '@ionic/angular';
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 
 
 @Component({
@@ -124,7 +125,30 @@ export class StoreDetailPage implements OnInit {
     , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
 
   ) { }
+  setDeli: string;
 
+  showDeli = [];
+  deliveryCard = false;
+
+  previewDeli() {
+    this.showDeli = this.setDeli.split('\n');
+    //this.fetchURL('patch', this.url + '/fee/' + this.storeId + '/freeShipping', { freeShippingConditions: this.setDeli });
+    console.log(this.showDeli);
+    //alert(this.showDeli + '_' + JSON.stringify(this.setDeli));
+    this.presentDeliveryCard();
+
+
+  }
+
+  presentDeliveryCard() {
+    if (this.deliveryCard) {
+      this.deliveryCard = false;
+      console.log('關掉card');
+    } else {
+      this.deliveryCard = true;
+      console.log('打開card');
+    }
+  }
 
 
 
@@ -165,6 +189,8 @@ export class StoreDetailPage implements OnInit {
     if (pageType == 'shopInfo') {
       this.pageName = '驗證商家資訊';
     } else if (pageType == 'shopOnline') {
+      this.pageName = '店鋪上線設定';
+    } else if (pageType == 'QRcode') {
       this.pageName = 'QR掃描點餐';
       this.shopUrl = 'http://www.freeshops.co/cs/' + this.storeId;
       this.inputShopUrl = this.shopUrl;
@@ -202,7 +228,7 @@ export class StoreDetailPage implements OnInit {
           if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
           if (item['feeKey'] == 'freeShipping') {
             this.freeShipping = item['fee'];
-            this.freeShippingConditions = item['freeShippingConditions'];
+            this.setDeli = item['freeShippingConditions'];
           }
         }
       }).catch(e => { console.log('httpClient_error', e); });
@@ -213,6 +239,7 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'shopOnline') {
       var path = this.url + '/shopInfo/3/' + this.storeId; //點餐
       this.getFee();
+    } else if (pageType == 'QRcode') {
     } else if (pageType == 'encrypt') {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
@@ -245,6 +272,8 @@ export class StoreDetailPage implements OnInit {
             this.openTakeOut = item['openTakeOut'];
             this.openDelivery = item['openDelivery'];
           }
+        } else if (pageType == 'QRcode') {
+
         } else if (pageType == 'encrypt') {//} else if (pageType == 'fee') {
           this.reportPage = item['reportPage'];
           this.storePage = item['storePage'];
@@ -341,6 +370,7 @@ export class StoreDetailPage implements OnInit {
           i++;
         });
       }
+    } else if (pageType == 'QRcode') {
     } else if (pageType == 'encrypt') {
       this.save(pageType);
     } else if (pageType == 'invoicePayflow') {
@@ -395,6 +425,8 @@ export class StoreDetailPage implements OnInit {
         'openDelivery': this.openDelivery,
         online: online
       };
+    } else if (pageType == 'QRcode') {
+
     } else if (pageType == 'encrypt') {/*
       var DBsetting = this.userId + '/setting/encrypt';
       //this.afDB.list(DBsetting).set('menuPage', this.menuPage);
@@ -418,11 +450,11 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'freeshop') {
     } else if (pageType == 'service') {
     } else { }
-    
-        this.fetchURL('patch', path, body)
-          .then(res => {
-            this.presentToast('保存成功');
-          }).catch(e => { console.log('httpClient_error', e); });
+
+    this.fetchURL('patch', path, body)
+      .then(res => {
+        this.presentToast('保存成功');
+      }).catch(e => { console.log('httpClient_error', e); });
     //this.goBack();
   }
 
@@ -732,6 +764,10 @@ export class StoreDetailPage implements OnInit {
     this.presentToast('功能尚未啟用');
   }
 
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('複製成功');
+  }
   //=============================權限管理================================
 
   async changePagePsw() {

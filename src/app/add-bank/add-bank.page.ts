@@ -159,7 +159,7 @@ export class AddBankPage implements OnInit {
     if (oldAccount['showInCheckOut']) {
       showInCheckOut = 0; this.buttonName = '隱藏'; buttonIcon = 'ios-eye-off';
     } else {
-      showInCheckOut = 1; this.buttonName = '顯示'; buttonIcon = 'ios-eye'
+      showInCheckOut = 1; this.buttonName = '開啟'; buttonIcon = 'ios-eye'
     }
     var path = this.url + '/accountList/' + this.storeId + '/' + oldAccount['account'];
     var body: Object = {

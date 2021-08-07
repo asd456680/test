@@ -173,7 +173,7 @@ export class OrderListPage implements OnInit {
 
 
   doRefresh(event) {
-    this.onEnter();
+    this.showStatus(this.status);
     setTimeout(() => {
       event.target.complete();
     }, 2000);
@@ -187,7 +187,6 @@ export class OrderListPage implements OnInit {
         this.identity = data['identity'];
         this.userId = data['nowUser'];
         this.storeId = data['storeId'];
-        this.status = data['status'];
         //============================================
         this.initData();
         //============================================
@@ -429,7 +428,8 @@ export class OrderListPage implements OnInit {
       var headerMsg = '開始準備？';
       message = '你已詳細閱讀 使用條款，客戶可能棄單的風險';
     }
-    else if (newStatus == 'success') { var headerMsg = '全部完成？'; }
+    else if (newStatus == 'deliver') { var headerMsg = '前往配送'; }
+    else if (newStatus == 'success') { var headerMsg = '全部完成'; }
     else { var headerMsg = '例外狀況！！！！！！請截圖'; }
 
     const alert = await this.alertController.create({
@@ -444,10 +444,9 @@ export class OrderListPage implements OnInit {
             var body: Object = {
               'status': newStatus
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
+            this.fetchURL('patch', path, body)
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
+                console.log(this.orderList);
                 var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                 if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
                 if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
@@ -457,21 +456,7 @@ export class OrderListPage implements OnInit {
                 if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
                 console.log(this.orderList);
                 this.changeRef.detectChanges();
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => {
-                    console.log(this.orderList);
-                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                    console.log(this.orderList);
-                    this.changeRef.detectChanges();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
@@ -498,6 +483,9 @@ export class OrderListPage implements OnInit {
       if (this.status == 'new') {
         this.openItemDetail(orderItem);
       } else if (this.status == 'prepare') {
+
+      } else if (this.status == 'deliver') {
+        this.openItemDetail(orderItem);
       } else if (this.status == 'success') {
         this.openItemDetail(orderItem);
         //this.goToDetail(orderItem);
@@ -507,8 +495,37 @@ export class OrderListPage implements OnInit {
     } else {
       this.goToDetail(orderItem);
     }
-
   }
+  address;
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('成功複製');
+  }
+
+  async chooseAddressAction(orderItem) {
+    console.log(orderItem);
+    this.address = orderItem['city'] + orderItem['dist'] + orderItem['road'];
+    const actionSheet = await this.actionSheetController.create({
+      buttons: [
+        {
+          text: "複製地址", icon: "ios-copy", handler: () => {
+            this.copy();
+          }
+        },
+        {
+          text: '開啟google Map', icon: 'ios-map', handler: () => {
+            window.open(
+              'https://www.google.com.tw/maps/place/' + orderItem['city'] + orderItem['dist'] + orderItem['road'],
+              '_blank' // <- This is what makes it open in a new window.
+            );
+          }
+        },
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } }
+      ]
+    });
+    await actionSheet.present();
+  }
+
 
   //=-------------------tableCard--------------------=
   presentTable(orderItem) {
@@ -865,10 +882,6 @@ export class OrderListPage implements OnInit {
       cssClass: 'toastBlack'
     });
     toast.present();
-  }
-  copy() {
-    var clipboard = new ClipboardJS('.btn');
-    this.presentToast('成功複製網址');
   }
   /*
   getCustDetail() {

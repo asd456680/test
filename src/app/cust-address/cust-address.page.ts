@@ -75,9 +75,12 @@ export class CustAddressPage implements OnInit {
 
   //==========================
   cart;
-  showDate = '立即出餐';
+  showDate = '選擇取餐時間';
   mealStyle;
+  //============deliveryCard==============
 
+
+  deliveryCard=false;
   //============table==============
 
   tableCard = false;
@@ -147,6 +150,7 @@ export class CustAddressPage implements OnInit {
       this.getCart().then(data => {
         this.getCustList();
         this.updateDatetime();
+        this.getFee();
       }).catch(e => {
         alert('請關閉視窗重新再試');
       });
@@ -162,6 +166,7 @@ export class CustAddressPage implements OnInit {
           this.getCart().then(custKey => {
             this.getCustAddress(custKey);
             this.updateDatetime();
+            this.getFee();
           });
         }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
           this.status = 'logout';
@@ -169,6 +174,7 @@ export class CustAddressPage implements OnInit {
           this.userId = 'jmoq507h';
           this.storeId = 'store111';
           this.identity = 'client';
+          this.getFee();
         });
     });
 
@@ -351,15 +357,9 @@ export class CustAddressPage implements OnInit {
           console.log('updateAddress', this.url + '/custDetail', this.cust, body);
           //alert(this.status);
           //if (this.status == 'logged_in') {
-          var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-          this.http.post(this.url + '/custDetail', body, headers)
+          this.fetchURL('post', this.url + '/custDetail', body)
             .then(res => {
-              var data = Object.values(JSON.parse(res.data));
-            }).catch(e => {
-              this.http_client('post', this.url + '/custDetail', body)
-                .then(res => {
-                }).catch(e => { console.log('httpClient_error', e); });
-            });
+            }).catch(e => { console.log('httpClient_error', e); });
         }).catch(setNav => {//identity==client
         });
         //  }
@@ -378,18 +378,11 @@ export class CustAddressPage implements OnInit {
       });
       var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.patch(path, cartBody, headers)
+      this.fetchURL('patch', path, cartBody)
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
           this.goBack();
-          // this.checkLogin2();
-        }).catch(e => {
-          this.http_client('patch', path, cartBody)
-            .then(res => {
-              this.goBack();
-              //  this.checkLogin2();
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          //  this.checkLogin2();
+        }).catch(e => { console.log('httpClient_error', e); });
     } else {
       this.presentToast('電話或姓名至少擇一填入');
     }
@@ -580,12 +573,55 @@ export class CustAddressPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             this.dist = data['dist'].value; console.log(this.dist);
+            this.deliveryCard = true;
             this.changeRef.detectChanges();
           }
         }]
     });
     await picker.present();
   }
+/*
+  presentDeliveryCard(deliveryCard) {
+    console.log(this.deliveryCard);
+    if (deliveryCard) {
+      this.deliveryCard = true;
+      console.log('打開card');
+    } else {
+      this.deliveryCard = false;
+      console.log('false 關掉card');
+    }
+  }*/
+  presentDeliveryCard() {
+    console.log(this.deliveryCard);
+    if (this.deliveryCard) {
+      this.deliveryCard = false;
+      this.changeRef.detectChanges();
+      console.log('關掉card');
+    } else {
+      this.deliveryCard = true;
+      console.log('打開card');
+    }
+  }
+
+  setDeli;
+  showDeli;
+  getFee() {
+    var path = this.url + '/fee/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        console.log(res);
+        for (const key in res) {
+          const item = res[key];
+          if (item['feeKey'] == 'freeShipping') {
+            this.setDeli = item['freeShippingConditions'];
+            console.log(this.setDeli);
+          }
+        }
+        this.showDeli = this.setDeli.split('\n');
+        console.log(this.showDeli);
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
 
   ionViewWillLeave() {
     //this.page = 'add';
@@ -932,7 +968,7 @@ export class CustAddressPage implements OnInit {
     //console.log(this.showDate);
     if (parseInt(moment(day + 'T' + time).format('YYYYMMDDHHmmss')) <= parseInt(nowTime)) {
       if (this.showDate != '立即出餐') {
-        this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
+        this.presentToast('時間已過，更改為「立即出餐」');
       }
       this.showDate = '立即出餐';
       this.setDateTime(nowTime);

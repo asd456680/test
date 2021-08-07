@@ -165,8 +165,8 @@ export class AddressListPage implements OnInit {
           this.status = 'logout';
           alert('請關閉視窗重新再試');
           this.userId = 'jmoq507h';
-          this.storeId ='store111';
-          this.identity ='client';
+          this.storeId = 'store111';
+          this.identity = 'client';
         });
     });
 
@@ -349,15 +349,9 @@ export class AddressListPage implements OnInit {
           console.log('updateAddress', this.url + '/custDetail', this.cust, body);
           //alert(this.status);
           //if (this.status == 'logged_in') {
-          var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-          this.http.post(this.url + '/custDetail', body, headers)
+          this.fetchURL('post', this.url + '/custDetail', body)
             .then(res => {
-              var data = Object.values(JSON.parse(res.data));
-            }).catch(e => {
-              this.http_client('post', this.url + '/custDetail', body)
-                .then(res => {
-                }).catch(e => { console.log('httpClient_error', e); });
-            });
+            }).catch(e => { console.log('httpClient_error', e); });
         }).catch(setNav => {//identity==client
         });
         //  }
@@ -375,19 +369,11 @@ export class AddressListPage implements OnInit {
         // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
       });
       var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.patch(path, cartBody, headers)
+      this.fetchURL('patch', path, cartBody)
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
           this.goBack();
-          // this.checkLogin2();
-        }).catch(e => {
-          this.http_client('patch', path, cartBody)
-            .then(res => {
-              this.goBack();
-              //  this.checkLogin2();
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          //  this.checkLogin2();
+        }).catch(e => { console.log('httpClient_error', e); });
     } else {
       this.presentToast('電話或姓名至少擇一填入');
     }
@@ -503,7 +489,8 @@ export class AddressListPage implements OnInit {
   }
 
   async chooseCity() {
-    var citys = [{ text: '台北市', value: '台北市' }, { text: '新北市', value: '新北市' }, { text: '基隆市', value: '基隆市' }, { text: '桃園市', value: '桃園市' }, { text: '新竹縣', value: '新竹縣' }, { text: '新竹市', value: '新竹市' }, { text: '苗栗縣', value: '苗栗縣' }, { text: '彰化縣', value: '彰化縣' }, { text: '臺中市', value: '臺中市' }, { text: '南投縣', value: '南投縣' }, { text: '雲林縣', value: '雲林縣' }, { text: '嘉義縣', value: '嘉義縣' }, { text: '嘉義市', value: '嘉義市' }, { text: '台南市', value: '台南市' }, { text: '高雄市', value: '高雄市' }, { text: '屏東縣', value: '屏東縣' }, { text: '宜蘭縣', value: '宜蘭縣' }, { text: '花蓮縣', value: '花蓮縣' }, { text: '臺東縣', value: '臺東縣' }, { text: '澎湖縣', value: '澎湖縣' }, { text: '金門縣', value: '金門縣' }, { text: '連江縣', value: '連江縣' }]
+    var citys = [{ text: '台北市', value: '台北市' }, { text: '新北市', value: '新北市' }]//, { text: '基隆市', value: '基隆市' }, { text: '桃園市', value: '桃園市' }, { text: '新竹縣', value: '新竹縣' }, { text: '新竹市', value: '新竹市' }, { text: '苗栗縣', value: '苗栗縣' }, { text: '彰化縣', value: '彰化縣' }, { text: '臺中市', value: '臺中市' }, { text: '南投縣', value: '南投縣' }, { text: '雲林縣', value: '雲林縣' }, { text: '嘉義縣', value: '嘉義縣' }, { text: '嘉義市', value: '嘉義市' }, { text: '台南市', value: '台南市' }, { text: '高雄市', value: '高雄市' }, { text: '屏東縣', value: '屏東縣' }, { text: '宜蘭縣', value: '宜蘭縣' }, { text: '花蓮縣', value: '花蓮縣' }, { text: '臺東縣', value: '臺東縣' }, { text: '澎湖縣', value: '澎湖縣' }, { text: '金門縣', value: '金門縣' }, { text: '連江縣', value: '連江縣' }]
+    //var citys = [{ text: '台北市', value: '台北市' }, { text: '新北市', value: '新北市' }, { text: '基隆市', value: '基隆市' }, { text: '桃園市', value: '桃園市' }, { text: '新竹縣', value: '新竹縣' }, { text: '新竹市', value: '新竹市' }, { text: '苗栗縣', value: '苗栗縣' }, { text: '彰化縣', value: '彰化縣' }, { text: '臺中市', value: '臺中市' }, { text: '南投縣', value: '南投縣' }, { text: '雲林縣', value: '雲林縣' }, { text: '嘉義縣', value: '嘉義縣' }, { text: '嘉義市', value: '嘉義市' }, { text: '台南市', value: '台南市' }, { text: '高雄市', value: '高雄市' }, { text: '屏東縣', value: '屏東縣' }, { text: '宜蘭縣', value: '宜蘭縣' }, { text: '花蓮縣', value: '花蓮縣' }, { text: '臺東縣', value: '臺東縣' }, { text: '澎湖縣', value: '澎湖縣' }, { text: '金門縣', value: '金門縣' }, { text: '連江縣', value: '連江縣' }]
     const picker = await this.picker.create({
       columns: [{ name: 'city', options: citys }],
       buttons: [
@@ -523,10 +510,10 @@ export class AddressListPage implements OnInit {
     var dists;
     switch (this.city) {
       case '台北市': { //dists=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
-        dists = [{ text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '大安區', value: '大安區' }, { text: '萬華區', value: '萬華區' }, { text: '信義區', value: '信義區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }, { text: '文山區', value: '文山區' }]; break;
+        dists = [{ text: '文山區', value: '文山區' }, { text: '信義區', value: '信義區' }, { text: '大安區', value: '大安區' }, { text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '萬華區', value: '萬華區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }]; break;
       } case '新北市': { //dists=['板橋區','新莊區','中和區','永和區','土城區','樹林區','三峽區','鶯歌區','三重區','蘆洲區','五股區','泰山區','林口區','八里區','淡水區','三芝區','石門區','金山區','萬里區','汐止區','瑞芳區','貢寮區','平溪區','雙溪區','新店區','深坑區','石碇區','坪林區','烏來區'];
-        dists = [{ text: '板橋區', value: '板橋區' }, { text: '新莊區', value: '新莊區' }, { text: '中和區', value: '中和區' }, { text: '永和區', value: '永和區' }, { text: '土城區', value: '土城區' }, { text: '樹林區', value: '樹林區' }, { text: '三峽區', value: '三峽區' }, { text: '鶯歌區', value: '鶯歌區' }, { text: '三重區', value: '三重區' }, { text: '蘆洲區', value: '蘆洲區' }, { text: '五股區', value: '五股區' }, { text: '泰山區', value: '泰山區' }, { text: '林口區', value: '林口區' }, { text: '八里區', value: '八里區' }, { text: '淡水區', value: '淡水區' }, { text: '三芝區', value: '三芝區' }, { text: '石門區', value: '石門區' }, { text: '金山區', value: '金山區' }, { text: '萬里區', value: '萬里區' }, { text: '汐止區', value: '汐止區' }, { text: '瑞芳區', value: '瑞芳區' }, { text: '貢寮區', value: '貢寮區' }, { text: '平溪區', value: '平溪區' }, { text: '雙溪區', value: '雙溪區' }, { text: '新店區', value: '新店區' }, { text: '深坑區', value: '深坑區' }, { text: '石碇區', value: '石碇區' }, { text: '坪林區', value: '坪林區' }, { text: '烏來區', value: '烏來區' }]; break;
-      } case '基隆市': { //dists=['仁愛區','中正區','信義區','中山區','安樂區','暖暖區','七堵區'];
+        dists = [{ text: '新店區', value: '新店區' }, { text: '中和區', value: '中和區' }, { text: '永和區', value: '永和區' }, { text: '板橋區', value: '板橋區' }, { text: '三重區', value: '三重區' }, { text: '蘆洲區', value: '蘆洲區' }, { text: '新莊區', value: '新莊區' }, { text: '土城區', value: '土城區' }, { text: '樹林區', value: '樹林區' }, { text: '三峽區', value: '三峽區' }, { text: '鶯歌區', value: '鶯歌區' }, { text: '五股區', value: '五股區' }, { text: '泰山區', value: '泰山區' }, { text: '林口區', value: '林口區' }, { text: '八里區', value: '八里區' }, { text: '淡水區', value: '淡水區' }, { text: '三芝區', value: '三芝區' }, { text: '石門區', value: '石門區' }, { text: '金山區', value: '金山區' }, { text: '萬里區', value: '萬里區' }, { text: '汐止區', value: '汐止區' }, { text: '瑞芳區', value: '瑞芳區' }, { text: '貢寮區', value: '貢寮區' }, { text: '平溪區', value: '平溪區' }, { text: '雙溪區', value: '雙溪區' }, { text: '深坑區', value: '深坑區' }, { text: '石碇區', value: '石碇區' }, { text: '坪林區', value: '坪林區' }, { text: '烏來區', value: '烏來區' }]; break;
+      }/* case '基隆市': { //dists=['仁愛區','中正區','信義區','中山區','安樂區','暖暖區','七堵區'];
         dists = [{ text: '仁愛區', value: '仁愛區' }, { text: '中正區', value: '中正區' }, { text: '信義區', value: '信義區' }, { text: '中山區', value: '中山區' }, { text: '安樂區', value: '安樂區' }, { text: '暖暖區', value: '暖暖區' }, { text: '七堵區', value: '七堵區' }]; break;
       } case '桃園市': { //dists=['桃園區','中壢區','平鎮區','八德區','楊梅區','蘆竹區','大溪區','龍潭區','龜山區','大園區','觀音區','新屋區','復興區'];
         dists = [{ text: '桃園區', value: '桃園區' }, { text: '中壢區', value: '中壢區' }, { text: '平鎮區', value: '平鎮區' }, { text: '八德區', value: '八德區' }, { text: '楊梅區', value: '楊梅區' }, { text: '蘆竹區', value: '蘆竹區' }, { text: '大溪區', value: '大溪區' }, { text: '龍潭區', value: '龍潭區' }, { text: '龜山區', value: '龜山區' }, { text: '大園區', value: '大園區' }, { text: '觀音區', value: '觀音區' }, { text: '新屋區', value: '新屋區' }, { text: '復興區', value: '復興區' }]; break;
@@ -566,7 +553,7 @@ export class AddressListPage implements OnInit {
         dists = [{ text: '金城鎮', value: '金城鎮' }, { text: '金湖鎮', value: '金湖鎮' }, { text: '金沙鎮', value: '金沙鎮' }, { text: '金寧鄉', value: '金寧鄉' }, { text: '烈嶼鄉', value: '烈嶼鄉' }, { text: '烏坵鄉', value: '烏坵鄉' }]; break;
       } case '連江縣': { //dists=['南竿鄉','北竿鄉','莒光鄉','東引鄉'];
         dists = [{ text: '南竿鄉', value: '南竿鄉' }, { text: '北竿鄉', value: '北竿鄉' }, { text: '莒光鄉', value: '莒光鄉' }, { text: '東引鄉', value: '東引鄉' }]; break;
-      }
+      }*/
       default: { console.log('其他縣市'); break; }
     }
     const picker = await this.picker.create({

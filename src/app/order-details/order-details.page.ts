@@ -45,7 +45,6 @@ export class OrderDetailsPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-    , private clipboard: Clipboard
   ) { }
 
   objectValues = Object.values;
@@ -192,9 +191,9 @@ export class OrderDetailsPage implements OnInit {
         alert('請關閉視窗，重新下單');
       });
     }).catch(e => {//無資料
-      //alert('無資料，請重新下單');
-      this.orderKey = '1wi5jyno';
-      this.userId = 'obb9p446';
+      //alert('無資料，請重新下單');/
+      this.orderKey = '1ay7p84o';
+      this.userId = 'pty0skk8';
       this.storeId = 'store111';
       this.identity = 'client';
       this.initData().then(data => {//alert(data);

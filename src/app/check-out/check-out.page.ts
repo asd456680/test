@@ -183,10 +183,11 @@ export class CheckOutPage implements OnInit {
         //alert('請關閉視窗，重新下單');
         //this.goToMenu();
 
-        this.userId = 'jmoq507h';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.getAccount();
+        this.userId="76j7hyus";
+        this.storeId='store111';
+        this.identity='client';
+        this.orderkey='6hpakur5';
+        this.initData();
       });
   }
   initData() {
@@ -248,6 +249,7 @@ export class CheckOutPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(data => {
         this.cart_itemId = data;
+        console.log(this.cart_itemId);
         this.cartTotal = 0; this.DB_cartTotal = 0;// var cartTotal = 0;
         for (const key in this.cart_itemId) {
           const itemId = this.cart_itemId[key];
@@ -435,6 +437,7 @@ export class CheckOutPage implements OnInit {
 
   checkMeal() {
     console.log(this.table);
+    this.updateDatetime();
     if (this.custAddress) {
       if (this.mealStyle == '內用') {
         if (this.table && this.table != '選擇桌號 / 排位取號') {
@@ -484,7 +487,7 @@ export class CheckOutPage implements OnInit {
   }
 
   async sendOutAnOrder() {
-    var stores = this.cart;
+   
     const alert = await this.alertController.create({
       header: '送出訂單？',
       buttons: [
@@ -511,7 +514,7 @@ export class CheckOutPage implements OnInit {
             } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
               serviceFee = 1;
             } else { console.log(delivery, freeShipping, serviceFee); }
-            if (this.invote == 'electronic') { stores['other']['electronicNumber'] = this.electronicNumber; }
+            if (this.invote == 'electronic') {  this.cart['other']['electronicNumber'] = this.electronicNumber; }
             if (Object.values(this.custAddress).length) { } else { this.custAddress = '現場顧客'; }
             this.setNumberPlate().then(numberPlate => {
               var body: Object = {

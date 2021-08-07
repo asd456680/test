@@ -142,10 +142,10 @@ ion-content {
 	font-size: 14px;
 	padding-left: 2vw;
 	height: 100%;
-	width:60%;
+	width: 60%;
 }
 #mealBar > .labelMiddle > ion-label {
-	margin-right:0px;
+	margin-right: 0px;
 	width: 35vw;
 }
 #mealBar > ion-note {
@@ -155,10 +155,10 @@ ion-content {
 	font-size: 14px;
 	vertical-align: bottom;
 }
-.width_25vw{
-	width:25vw;
+.width_25vw {
+	width: 25vw;
 }
-.width_41{
+.width_41 {
 	width: 41%;
 }
 /*
@@ -205,9 +205,9 @@ ion-content {
 	height: 100%;
 	width: 25vw;*/
 	display: flex;
-    height: 100%;
-    width: 25vw;
-    align-items: center;
+	height: 100%;
+	width: 25vw;
+	align-items: center;
 }
 #custData > .labelMiddle {
 	width: 60vw;
@@ -231,13 +231,20 @@ ion-content {
 }
 #itemDetail > .labelMiddle {
 	width: 15vw;
+	height: 100%;
 }
 #itemDetail > .labelEnd {
 	width: 15vw;
+	height: 100%;
 }
-#itemDetail > .labelStart > div {
-	display: inline-block;
+#prodName {
+	font-weight: bold;
 }
+#specName {
+	color: gray;
+	font-size: 16px;
+}
+
 //--------------------prepare---------------------
 #itemDetail_prepare {
 	--border-style: none;
@@ -401,41 +408,37 @@ ion-card > ion-toolbar {
 	color: red;
 }
 
-
-
 //================================================
-#orderItemBar{
-	--min-height:15vh;
-	background:white;	
+#orderItemBar {
+	--min-height: 15vh;
+	background: white;
 }
 //=======================logoBar=========================
-#logoBar{
-	--min-height:5vh;
-	margin-top:1vw; 
+#logoBar {
+	--min-height: 5vh;
+	margin-top: 1vw;
 }
-#logoBar>img{
-	width:9vw; 
-	margin-right:3vw;
+#logoBar > img {
+	width: 9vw;
+	margin-right: 3vw;
 }
 //=======================mealBar=========================
-#mealBar{
-	--min-height:8vh;
+#mealBar {
+	--min-height: 8vh;
 	--border-style: none;
 }
-#mealBar>ion-label{
-	padding-left:13vw;
+#mealBar > ion-label {
+	padding-left: 13vw;
 	font-weight: bold;
 	font-size: 30px;
 }
-#mealBar>ion-note{
+#mealBar > ion-note {
 }
 //=======================buttonBar=========================
-#buttonBar>ion-label{
-	padding-left:13vw;
-	--min-height:2vh;
+#buttonBar > ion-label {
+	padding-left: 13vw;
+	--min-height: 2vh;
 }
-
-
 
 .target {
 	opacity: 0;
