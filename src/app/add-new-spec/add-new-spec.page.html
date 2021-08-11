@@ -91,8 +91,9 @@
       </ion-item>
       <div id="divSpeClass">
         <ng-container *ngIf="prod_speClass">
-          <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(prod_speClass)">
-            <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
+          <ng-container id="specButton" *ngFor="let speClass of orderByTime(prod_speClass)">
+            <ng-container id="specButton" *ngFor="let itemSpec of objectValues(speClass)">
+              <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
               <div id="editSpecButton" [ngClass]="specifyList[itemSpec.specName]['stopSelling']==0 ?'':'stopSelling'"
                 class="specButton" (press)="goToEditSpec(itemClass.speClass)">
                 <div>{{itemSpec.specName}}
@@ -100,7 +101,8 @@
                 </div>
                 <div>${{specifyList[itemSpec.specName]['price']}}</div>
               </div>
-            </ng-container>
+            </ng-container>            </ng-container>
+
           </ng-container>
         </ng-container>
         <div (click)="goToEditSpec(itemClass.speClass)" class="specButton" id="editSpecButton">

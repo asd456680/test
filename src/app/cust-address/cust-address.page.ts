@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
@@ -23,6 +22,7 @@ import 'rxjs/add/operator/map'
 import { ChangeDetectorRef } from '@angular/core';
 
 import { CheckService } from '../check.service'
+import { Platform } from '@ionic/angular';
 
 
 @Component({
@@ -32,7 +32,6 @@ import { CheckService } from '../check.service'
 })
 export class CustAddressPage implements OnInit {
 
-
   constructor(
     private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
@@ -41,6 +40,7 @@ export class CustAddressPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef, public check: CheckService
+    , public platform: Platform
 
   ) { }
 
@@ -80,7 +80,7 @@ export class CustAddressPage implements OnInit {
   //============deliveryCard==============
 
 
-  deliveryCard=false;
+  deliveryCard = false;
   //============table==============
 
   tableCard = false;
@@ -119,10 +119,10 @@ export class CustAddressPage implements OnInit {
             this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
               //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
               if (owerId[0]['identity'] == 'store') {
-                resolve(nowUser);
-              } else {
-                this.status = 'logged_in';
                 reject();
+              } else {
+                this.status = 'logout';
+                resolve(nowUser);
               }
             }).catch(e => {//alert('http checkId/logins _false');
               this.status = 'logout';
@@ -140,46 +140,31 @@ export class CustAddressPage implements OnInit {
 
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
-    this.checkLogin().then(data => {//identity=store
-      console.log(data);
-      this.userId = data['nowUser'];
-      this.storeId = data['storeId'];
-      this.status = data['status'];
-      this.identity = data['identity'];
-      //============================================
-      this.getCart().then(data => {
-        this.getCustList();
-        this.updateDatetime();
-        this.getFee();
-      }).catch(e => {
-        alert('請關閉視窗重新再試');
-      });
-      //============================================
-    }).catch(() => {//alert(JSON.stringify(data) + '__identity=client');
-      this.navStorage.getItem('nowUser')
-        .then(data => {
-          this.nowUser = data;
-          this.userId = data['nowUser'];
-          this.storeId = data['storeId'];
-          this.status = data['status'];
-          this.identity = data['identity'];
-          this.getCart().then(custKey => {
-            this.getCustAddress(custKey);
-            this.updateDatetime();
-            this.getFee();
-          });
-        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
-          this.status = 'logout';
-          alert('請關閉視窗重新再試');
-          this.userId = 'jmoq507h';
-          this.storeId = 'store111';
-          this.identity = 'client';
+    this.platform.ready().then(() => {
+      this.checkLogin().then(data => {        //this.navStorage.getItem('nowUser').then(data => {  }, error => { //無資料//alert('checkLogin > nowUser> error無資料');          });
+        this.nowUser = data;
+        this.userId = data['nowUser'];
+        this.storeId = data['storeId'];
+        this.status = data['status'];
+        this.identity = data['identity'];
+        this.getCart().then(custKey => {
+          this.getCustAddress(custKey);
+          this.updateDatetime();
           this.getFee();
         });
+        //============================================
+      }).catch(() => {//alert(JSON.stringify(data) + '__identity=client');
+        alert('請關閉視窗重新再試');//identity=store
+        this.status = 'logout';
+        this.userId = 'hed572n7';
+        this.storeId = 'store111';
+        this.identity = 'client';
+        this.orderkey = 'v7yjkqzj';
+        this.getFee();
+        this.updateDatetime();
+      });
     });
-
   }
-
 
   getCart() {
     return new Promise((resolve, reject) => {
@@ -212,6 +197,7 @@ export class CustAddressPage implements OnInit {
   getCustAddress(custKey) {
     this.navStorage.getItem('custAddress')
       .then(data => {
+        //alert('custKey__' + custKey + '__' + JSON.stringify(data));
         this.cust = data;
         this.custKey = data['custKey'];
         this.phone = data['phone'];
@@ -220,6 +206,7 @@ export class CustAddressPage implements OnInit {
         this.dist = data['dist'];
         this.road = data['road'];
         this.remark = data['remark'];
+        this.changeRef.detectChanges();
       }, error => {
         this.fetchURL('get', this.url + '/custDetail/' + this.userId + '/' + custKey, {})
           .then(res => {
@@ -234,6 +221,26 @@ export class CustAddressPage implements OnInit {
             this.remark = data['remark'];
           }).catch(e => { alert('請輸入客戶資料'); console.log('httpClient_error', e); });
       });
+  }
+
+
+  setDeli;
+  showDeli;
+  getFee() {
+    var path = this.url + '/fee/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        console.log(res);
+        for (const key in res) {
+          const item = res[key];
+          if (item['feeKey'] == 'freeShipping') {
+            this.setDeli = item['freeShippingConditions'];
+            console.log(this.setDeli);
+          }
+        }
+        this.showDeli = this.setDeli.split('\n');
+       //alert(this.showDeli);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
 
@@ -580,17 +587,17 @@ export class CustAddressPage implements OnInit {
     });
     await picker.present();
   }
-/*
-  presentDeliveryCard(deliveryCard) {
-    console.log(this.deliveryCard);
-    if (deliveryCard) {
-      this.deliveryCard = true;
-      console.log('打開card');
-    } else {
-      this.deliveryCard = false;
-      console.log('false 關掉card');
-    }
-  }*/
+  /*
+    presentDeliveryCard(deliveryCard) {
+      console.log(this.deliveryCard);
+      if (deliveryCard) {
+        this.deliveryCard = true;
+        console.log('打開card');
+      } else {
+        this.deliveryCard = false;
+        console.log('false 關掉card');
+      }
+    }*/
   presentDeliveryCard() {
     console.log(this.deliveryCard);
     if (this.deliveryCard) {
@@ -601,25 +608,6 @@ export class CustAddressPage implements OnInit {
       this.deliveryCard = true;
       console.log('打開card');
     }
-  }
-
-  setDeli;
-  showDeli;
-  getFee() {
-    var path = this.url + '/fee/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        console.log(res);
-        for (const key in res) {
-          const item = res[key];
-          if (item['feeKey'] == 'freeShipping') {
-            this.setDeli = item['freeShippingConditions'];
-            console.log(this.setDeli);
-          }
-        }
-        this.showDeli = this.setDeli.split('\n');
-        console.log(this.showDeli);
-      }).catch(e => { console.log('httpClient_error', e); });
   }
 
 
@@ -967,15 +955,14 @@ export class CustAddressPage implements OnInit {
     //alert(''day' + day + 'time' + time + parseInt(nowTime));
     //console.log(this.showDate);
     if (parseInt(moment(day + 'T' + time).format('YYYYMMDDHHmmss')) <= parseInt(nowTime)) {
-      if (this.showDate != '立即出餐') {
-        this.presentToast('時間已過，更改為「立即出餐」');
-      }
-      this.showDate = '立即出餐';
+      this.showDate = '選擇取餐時間';
       this.setDateTime(nowTime);
     } else {
       var updateDay = moment(day + 'T' + time);
       this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateDay.format('HH') + ':' + updateDay.format('mm');
-      console.log('updateDatetime,預訂取餐');
+      this.setDateTime(day + time);
+      console.log('updateDatetime,預訂取餐', day + time);
+
       this.changeRef.detectChanges();
     }
   }

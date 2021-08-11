@@ -191,25 +191,25 @@ export class MenuPage implements OnInit {
           this.className = data['className'];
           this.shopName = data['shopName'];
           // if (data['lastPage'] == 'addNewSpec' || data['lastPage'] == 'login' || data['lastPage'] == 'register') {
-       //   this.presentLoading(1500).then(() => {
-            this.getDB_menu();
-            this.getCart();
-         // });
+          //   this.presentLoading(1500).then(() => {
+          this.getDB_menu();
+          this.getCart();
+          // });
           console.log(data);
         }, error => {
-          /*   this.storeId = 'store111';
-             var lastPage = 'addNewSpec';
-             if (lastPage == 'addNewSpec') {
-               this.presentLoading(2000).then(() => {
-                 this.getDB_menu();
-                 this.getCart();
-               });
-             } else {
-               this.getDB_menu();
-               this.getCart();
-             }
-             //       */
-          this.router.navigateByUrl('/login'); console.log(error);
+          /*     */
+          this.storeId = 'store111';
+          var lastPage = 'addNewSpec';
+          if (lastPage == 'addNewSpec') {
+            this.presentLoading(2000).then(() => {
+              this.getDB_menu();
+              this.getCart();
+            });
+          } else {
+            this.getDB_menu();
+            this.getCart();
+          }
+          //this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -217,14 +217,12 @@ export class MenuPage implements OnInit {
 
   async getDB_menu() {
     var path = this.url + '/menuList/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        this.DB_menuList = data;
-        this.http.get(this.url + '/menuClass/' + this.storeId, {}, {})
+        this.DB_menuList = res; console.log(res);
+        this.http_client('get', this.url + '/menuClass/' + this.storeId, {})
           .then(res => {
-            var data = this.orderByTime(JSON.parse(res.data));
-            data.forEach(item => {
+            this.orderByTime(res).forEach(item => {
               this.menuClass[item['className']] = item;
             });
             if (this.className) {
@@ -232,33 +230,12 @@ export class MenuPage implements OnInit {
                 this.changeRef.detectChanges();
               });
             } else {
-              this.showList(data[0]['className']).then(() => {
+              this.showList(this.orderByTime(res)[0]['className']).then(() => {
                 this.changeRef.detectChanges();
               });
             }
-          }).catch(e => { });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            this.DB_menuList = res; console.log(res);
-            this.http_client('get', this.url + '/menuClass/' + this.storeId, {})
-              .then(res => {
-                this.orderByTime(res).forEach(item => {
-                  this.menuClass[item['className']] = item;
-                });
-                if (this.className) {
-                  this.showList(this.className).then(() => {
-                    this.changeRef.detectChanges();
-                  });
-                } else {
-                  this.showList(this.orderByTime(res)[0]['className']).then(() => {
-                    this.changeRef.detectChanges();
-                  });
-                }
-              }).catch(e => { console.log('httpClient_error', e); });
           }).catch(e => { console.log('httpClient_error', e); });
-      });
-
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   async showList(className) {
@@ -266,19 +243,17 @@ export class MenuPage implements OnInit {
       console.log('showList_' + className);
       this.menuList = {};
       this.className = className;
-      for (let prod of this.DB_menuList) {
-        await this.wait(prod, className);
+      for (let prod of this.DB_menuList) {//this.wait(prod, className); // wait(prod, className) {    if (prod['className'] == className) {      this.menuList[prod['prodName']] = prod;    }    this.getProdDetail(prod['prodName']); }
+        if (prod['className'] == className) {
+          this.menuList[prod['prodName']] = prod;
+        }
+        this.getProdDetail(prod['prodName']);
       }
       resolve();
       console.log('menuList', this.menuList);
     });
   }
 
-  wait(prod, className) {
-    if (prod['className'] == className) {
-      this.menuList[prod['prodName']] = prod;
-    }
-  }
 
   getCart() {
     console.log('getCart_', this.orderkey);
@@ -344,9 +319,9 @@ export class MenuPage implements OnInit {
         if (this.prod_specify[prodName]) {
           if (this.menuList[prodName]['updateField']) {
             this.getProdDetail(prodName);
-           // this.presentLoading(2000).then(() => {
-              this.updataData(prodName);
-           // });
+            // this.presentLoading(2000).then(() => {
+            this.updataData(prodName);
+            // });
           } else { }
         } else {
           this.getProdDetail(prodName);
@@ -428,6 +403,10 @@ export class MenuPage implements OnInit {
             const item = res[key];
             prod_speClass[item['specName']] = item;
             prod_speClass[item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+            /*if (prod_speClass[item['speClass']]) { } else { prod_speClass[item['speClass']] = {} }
+                 prod_speClass[item['speClass']][item['specName']] = item;
+                 prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+            */
           }
           this.prod_speClass[prodName] = prod_speClass;
           console.log('prod_speClass', this.prod_speClass);
@@ -1200,133 +1179,10 @@ export class MenuPage implements OnInit {
   checkDetail() {
     this.presentLoading(3000);
     console.log('checkDetail');
-    //this.getCart();
-    this.updateDatetime();
+    this.getCart();
+    this.goToCheckOut();
   }
 
-  //================================================================
-  async datetimePicker() {
-    var now = moment();//.add(9, 'months');
-    var nowMon = now.format('MM');
-    var nextMon = now.add(1, 'months').format('MM');
-    var mon = [];
-    mon[0] = { text: parseInt(nowMon) + '月', value: nowMon };
-    mon[1] = { text: parseInt(nextMon) + '月', value: nextMon };
-    //console.log(mon);
-    var day = [];
-    for (var i = 0; i < 31; i++) {
-      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
-      day[i] = { text: parseInt(d) + '日', value: d };//console.log(day[i]);
-    } //console.log(day);
-    var hour = [];
-    var startTime = 8; var endTime = 23;
-    for (var i = 0; i < (endTime - startTime + 1); i++) {
-      if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
-      hour[i] = { text: h, value: h };
-    } //console.log(hour);
-    var min = [];
-    min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
-    const picker = await this.picker.create({
-      columns: [
-        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
-        { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
-      ], buttons: [{
-        text: '取消', handler: () => {
-          this.showDate = '立即出餐';
-          var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
-          this.setDateTime(nowDate);
-        }
-      }, {
-        text: '確定', handler: data => {
-          var nowTime = moment().format('YYYYMMDDHHmmss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
-
-          if (parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(nowTime)) {
-            this.presentToast('時間已過，更改為「立即出餐」');
-            this.showDate = '立即出餐';
-            this.setDateTime(nowTime);
-          } else {
-            this.showDate = data.mons.value + '月' + data.days.value + '日 , ' + data.hours.value + ':' + data.mins.value;
-
-            this.setDateTime(nowTime);
-            console.log('預訂取餐');
-            this.presentToast('預訂取餐');
-          }
-          this.ngOnInit();
-        }
-      }]
-    });
-    await picker.present();
-  }
-
-
-
-  updateDatetime() {
-    console.log('updateDatetime', '＿cart＿', this.cart);
-
-    var cart = this.cart;
-
-    if (cart && cart['date']) {
-      var day: string = cart['date'];
-      var time: string = cart['time'];
-    } else {
-      var day = moment().format('YYYYMMDD');
-      var time = moment().format('HHmmss');
-    }
-    var nowTime = moment().format('YYYYMMDDHHmmss');
-    console.log(parseInt(day + time), parseInt(nowTime));
-    //console.log(this.showDate);
-    if (parseInt(day + time) <= parseInt(nowTime)) {
-      if (this.showDate != '立即出餐') {
-        this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
-      }
-      this.showDate = '立即出餐';
-      this.setDateTime(nowTime);
-    } else {
-      var updateDay = moment(day);
-      var updateTime = moment(time);
-      this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateTime.format('HH') + ':' + updateTime.format('mm');
-      console.log('updateDatetime,預訂取餐');
-    }
-  }
-  formatDate(date: string) {
-    //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
-    var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
-    return newDate;
-  }
-
-
-  setDateTime(nowDate) {
-    console.log(nowDate);
-    var dateTime = this.formatDate(nowDate);
-    console.log(this.cartTotal, 'cart', this.cart);
-    this.checkOrderkey().then(orderkey => {
-      var body: Object = {
-        'storeId': this.storeId,
-        'orderkey': orderkey,
-        'mealStyle': this.mealStyle,
-        'date': moment(dateTime).format('YYYY-MM-DD'),
-        'date_': moment(dateTime).format('YYYY-MM-DD'),
-        'time': moment(dateTime).format('HH:mm:ss'),
-        'identity': this.storeId,
-        'shopName': this.shopName
-      };
-      console.log(body);
-      if (this.cart) {
-        var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
-        this.fetchURL('patch', path, body)
-          .then(res => {
-            this.goToCheckOut();
-          }).catch(e => { console.log('httpClient_error', e); });
-      } else {
-        //alert(Boolean(this.cart) + JSON.stringify(this.cart));
-        var path = this.url + '/cart';
-        this.fetchURL('post', path, body)
-          .then(res => {
-            this.goToCheckOut();
-          }).catch(e => { console.log('httpClient_error', e); });
-      }
-    });
-  }
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {
@@ -1480,6 +1336,7 @@ export class MenuPage implements OnInit {
   goToCheckOut() {
     console.log('goToCheckOut');
     this.router.navigateByUrl('/checkOut_store');
+    this.cartCard = false;
     this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
@@ -1489,7 +1346,6 @@ export class MenuPage implements OnInit {
       status: 'logged_in',
       identity: 'store'
     });
-    this.cartCard = false;
   }
 
   goToAddressList() {
@@ -1620,5 +1476,125 @@ export class MenuPage implements OnInit {
     });
     await alert.present();
   }
-  //================================================================s
+  //================================================================
+
+  //================================================================
+  /*  async datetimePicker() {
+      var now = moment();//.add(9, 'months');
+      var nowMon = now.format('MM');
+      var nextMon = now.add(1, 'months').format('MM');
+      var mon = [];
+      mon[0] = { text: parseInt(nowMon) + '月', value: nowMon };
+      mon[1] = { text: parseInt(nextMon) + '月', value: nextMon };
+      //console.log(mon);
+      var day = [];
+      for (var i = 0; i < 31; i++) {
+        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+        day[i] = { text: parseInt(d) + '日', value: d };//console.log(day[i]);
+      } //console.log(day);
+      var hour = [];
+      var startTime = 8; var endTime = 23;
+      for (var i = 0; i < (endTime - startTime + 1); i++) {
+        if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
+        hour[i] = { text: h, value: h };
+      } //console.log(hour);
+      var min = [];
+      min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
+      const picker = await this.picker.create({
+        columns: [
+          { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
+          { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
+        ], buttons: [{
+          text: '取消', handler: () => {
+            this.showDate = '立即出餐';
+            var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+            this.setDateTime(nowDate);
+          }
+        }, {
+          text: '確定', handler: data => {
+            var nowTime = moment().format('YYYYMMDDHHmmss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
+  
+            if (parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(nowTime)) {
+              this.presentToast('時間已過，更改為「立即出餐」');
+              this.showDate = '立即出餐';
+              this.setDateTime(nowTime);
+            } else {
+              this.showDate = data.mons.value + '月' + data.days.value + '日 , ' + data.hours.value + ':' + data.mins.value;
+  
+              this.setDateTime(nowTime);
+              console.log('預訂取餐');
+              this.presentToast('預訂取餐');
+            }
+            this.ngOnInit();
+          }
+        }]
+      });
+      await picker.present();
+    }
+  
+    updateDatetime() {
+      console.log('updateDatetime', '＿cart＿', this.cart);
+      var cart = this.cart;
+      if (cart && cart['date']) {
+        var day: string = cart['date'];
+        var time: string = cart['time'];
+      } else {
+        var day = moment().format('YYYYMMDD');
+        var time = moment().format('HHmmss');
+      }
+      var nowTime = moment().format('YYYYMMDDHHmmss');
+      console.log(parseInt(day + time), parseInt(nowTime));
+      //console.log(this.showDate);
+      if (parseInt(day + time) <= parseInt(nowTime)) {
+        if (this.showDate != '立即出餐') {
+          this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
+        }
+        this.showDate = '立即出餐';
+        this.setDateTime(nowTime);
+      } else {
+        var updateDay = moment(day);
+        var updateTime = moment(time);
+        this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateTime.format('HH') + ':' + updateTime.format('mm');
+        console.log('updateDatetime,預訂取餐');
+      }
+    }
+    formatDate(date: string) {
+      //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
+      var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
+      return newDate;
+    }
+  
+  
+    setDateTime(nowDate) {
+      console.log(nowDate);
+      var dateTime = this.formatDate(nowDate);
+      console.log(this.cartTotal, 'cart', this.cart);
+      this.checkOrderkey().then(orderkey => {
+        var body: Object = {
+          'storeId': this.storeId,
+          'orderkey': orderkey,
+          'mealStyle': this.mealStyle,
+          'date': moment(dateTime).format('YYYY-MM-DD'),
+          'date_': moment(dateTime).format('YYYY-MM-DD'),
+          'time': moment(dateTime).format('HH:mm:ss'),
+          'identity': this.storeId,
+          'shopName': this.shopName
+        };
+        console.log(body);
+        if (this.cart) {
+          var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
+          this.fetchURL('patch', path, body)
+            .then(res => {
+              this.goToCheckOut();
+            }).catch(e => { console.log('httpClient_error', e); });
+        } else {
+          //alert(Boolean(this.cart) + JSON.stringify(this.cart));
+          var path = this.url + '/cart';
+          this.fetchURL('post', path, body)
+            .then(res => {
+              this.goToCheckOut();
+            }).catch(e => { console.log('httpClient_error', e); });
+        }
+      });
+    }*/
 }

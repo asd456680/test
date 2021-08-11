@@ -53,7 +53,11 @@ export class LoginPage implements OnInit {
   url = 'http://www.freeshops.co:3000';
 
   ngOnInit() {
-
+  } 
+  ionViewWillEnter() {
+    this.navStorage.getItem('shopInfo').then(data => {
+      this.router.navigateByUrl('/tabs/(menu:menu)');
+    });
 
   }
 

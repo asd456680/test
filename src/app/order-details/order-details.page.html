@@ -251,7 +251,7 @@
             收款網址
           </ion-item>
           <ion-item id="payDetail" lines="none">
-            <ion-label>加LINE好友轉帳</ion-label>
+            <ion-label>{{remark}}</ion-label>
             <ion-note slot="end">
               <a target="_blank" href="{{bankURL}}">
                 <ion-button size="default">前往</ion-button>
@@ -273,6 +273,29 @@
         </ng-container>
         <!--========================================================================================-->
         <ng-template #otherPay>
+          <ng-container *ngIf="bankURL">
+            <ion-item id="payDetail" lines="none">
+              <ion-label>{{remark}}</ion-label>
+              <ion-note slot="end">
+                <a target="_blank" href="{{bankURL}}">
+                  <ion-button size="default">前往</ion-button>
+                </a>
+              </ion-note>
+            </ion-item>
+            <!--
+            <ion-item lines="none" id="payDetail_label">
+            收款網址
+            </ion-item>
+            <ion-item lines="none">
+            <ion-label>{{bankURL}}</ion-label>
+            <ion-note slot="end">
+              <a target="_blank" href="{{bankURL}}">
+                <ion-button>前往</ion-button>
+              </a>
+            </ion-note>
+            </ion-item>-->
+          </ng-container>
+
           <ion-item id="payStyle">
             <ion-label>{{payment}}</ion-label>
           </ion-item>
@@ -292,19 +315,7 @@
               </ion-button>
             </ion-note>
           </ion-item>
-          <ng-container *ngIf="bankURL">
-            <ion-item lines="none" id="payDetail_label">
-              收款網址
-            </ion-item>
-            <ion-item lines="none">
-              <ion-label>{{bankURL}}</ion-label>
-              <ion-note slot="end">
-                <a target="_blank" href="{{bankURL}}">
-                  <ion-button>前往</ion-button>
-                </a>
-              </ion-note>
-            </ion-item>
-          </ng-container>
+
           <div class="graybg"></div>
           <!--<ion-item id="payStyle">
           <div class="labelStart">

@@ -137,32 +137,34 @@ export class CheckOutPage implements OnInit {
 
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
-        .then(nowUser => {
-          this.nowUser = nowUser;
-          if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
-            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
-              if (owerId[0]['identity'] == 'store') {
-                //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
-                this.navStorage.remove('nowUser');
-                this.router.navigateByUrl('/cs/' + this.storeId);
-                alert('已切換至顧客模式');
-              } else {
-                this.status = 'logged_in';
-                resolve(nowUser);
-              }
-            }).catch(e => {
-              this.status = 'logout';
-              reject();//alert('http checkId/logins _false');
-            });
-          } else {//alert('未註冊' + data[0]['count(*)']);
-            this.status = 'logout';//alert('false data[count0]');
+      this.platform.ready().then(() => {
+        this.navStorage.getItem('nowUser')
+          .then(nowUser => {
+            this.nowUser = nowUser;
+            if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
+              this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+                if (owerId[0]['identity'] == 'store') {
+                  //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
+                  this.navStorage.remove('nowUser');
+                  this.router.navigateByUrl('/cs/' + this.storeId);
+                  alert('已切換至顧客模式');
+                } else {
+                  this.status = 'logged_in';
+                  resolve(nowUser);
+                }
+              }).catch(e => {
+                this.status = 'logout';
+                reject();//alert('http checkId/logins _false');
+              });
+            } else {//alert('未註冊' + data[0]['count(*)']);
+              this.status = 'logout';//alert('false data[count0]');
+              reject();
+            }
+          }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
+            this.status = 'logout';
             reject();
-          }
-        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
-          this.status = 'logout';
-          reject();
-        });
+          });
+      });
     });
   }
 
@@ -183,10 +185,10 @@ export class CheckOutPage implements OnInit {
         //alert('請關閉視窗，重新下單');
         //this.goToMenu();
 
-        this.userId="76j7hyus";
-        this.storeId='store111';
-        this.identity='client';
-        this.orderkey='6hpakur5';
+        this.userId = 'hed572n7';
+        this.storeId = 'store111';
+        this.identity = 'client';
+        this.orderkey = 'v7yjkqzj';
         this.initData();
       });
   }
@@ -437,13 +439,18 @@ export class CheckOutPage implements OnInit {
 
   checkMeal() {
     console.log(this.table);
-    this.updateDatetime();
     if (this.custAddress) {
       if (this.mealStyle == '內用') {
         if (this.table && this.table != '選擇桌號 / 排位取號') {
           this.checkPayment();
         } else {
           this.presentToast('選擇桌號 / 排位取號');
+        }
+      } else if (this.mealStyle == '外送') {
+        if (this.custAddress['road']) {
+          this.checkPayment();
+        } else {
+          this.presentToast('輸入外送地址');
         }
       } else {
         if (this.table && this.table != '選擇桌號 / 排位取號') {
@@ -452,7 +459,11 @@ export class CheckOutPage implements OnInit {
         this.checkPayment();
       }
     } else {
-      this.presentToast('輸入外送地址');
+      if (this.mealStyle == '外送') {
+        this.presentToast('輸入外送地址');
+      } else {
+        this.presentToast('輸入客戶資料')
+      }
     }
 
   }
@@ -487,7 +498,7 @@ export class CheckOutPage implements OnInit {
   }
 
   async sendOutAnOrder() {
-   
+
     const alert = await this.alertController.create({
       header: '送出訂單？',
       buttons: [
@@ -514,7 +525,7 @@ export class CheckOutPage implements OnInit {
             } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
               serviceFee = 1;
             } else { console.log(delivery, freeShipping, serviceFee); }
-            if (this.invote == 'electronic') {  this.cart['other']['electronicNumber'] = this.electronicNumber; }
+            if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
             if (Object.values(this.custAddress).length) { } else { this.custAddress = '現場顧客'; }
             this.setNumberPlate().then(numberPlate => {
               var body: Object = {
@@ -551,8 +562,6 @@ export class CheckOutPage implements OnInit {
                 'custRemark': this.custAddress['remark']
               };
               var path = this.url + '/orderList';
-
-              var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
               this.fetchURL('post', path, body)
                 .then(data => {
                   this.presentToast('成功送出訂單');
@@ -822,23 +831,26 @@ export class CheckOutPage implements OnInit {
         this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
       }
       this.showDate = '立即出餐';
-      this.setDateTime(nowTime);
+      this.setDateTime(this.formatDate(nowTime));
     } else {
       var updateDay = moment(day + 'T' + time);
       this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateDay.format('HH') + ':' + updateDay.format('mm');
-      //alert('updateDatetime,預訂取餐' + updateDay.format('YYYY/MM/DD'));
+      this.setDateTime(updateDay);
+      this.presentToast('預訂' + updateDay.format('MM/DD HH:mm') + '取餐');
     }
   }
   formatDate(date: string) {
     //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
+    console.log('formatDate', date);
     var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
     return newDate;
   }
 
 
   setDateTime(nowDate) {
-    var dateTime = this.formatDate(nowDate);
+    var dateTime = nowDate;
     console.log('setDateTime_cart', this.cart);
+    console.log('formatDate', dateTime);
 
     this.cart['date'] = moment(dateTime).format('YYYY-MM-DD');
     this.cart['date_'] = moment(dateTime).format('YYYY-MM-DD');
@@ -859,7 +871,7 @@ export class CheckOutPage implements OnInit {
   }
   //================================================================
   copy() {
-    var clipboard = new ClipboardJS('.btn');    
+    var clipboard = new ClipboardJS('.btn');
     this.presentToast('複製成功');
     /* clipboard.on('success', function (e) {
      this.presentToast('已複製到剪貼簿');
@@ -902,7 +914,6 @@ export class CheckOutPage implements OnInit {
     } else {
       this.presentToast('選擇取餐方式');
     }
-
   }
 
   goToMenu() {

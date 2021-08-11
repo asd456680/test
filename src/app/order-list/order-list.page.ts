@@ -501,6 +501,10 @@ export class OrderListPage implements OnInit {
     var clipboard = new ClipboardJS('.btn');
     this.presentToast('成功複製');
   }
+  copy1() {
+    var clipboard = new ClipboardJS('.btn1');
+    this.presentToast('成功複製');
+  }
 
   async chooseAddressAction(orderItem) {
     console.log(orderItem);

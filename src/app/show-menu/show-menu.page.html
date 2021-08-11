@@ -7,6 +7,7 @@
           <ion-icon name="ios-home"></ion-icon>
         </ion-button>
         <ion-label>{{shopName}}</ion-label>
+
         <ion-button (click)="goToOrderList()">
           追蹤訂單
         </ion-button>
@@ -30,6 +31,9 @@
           <ion-icon name="ios-cart"></ion-icon>
         </ion-button>
         <ion-icon name="ios-share"></ion-icon>
+        <ion-button (click)="clearData()">
+          {{userId}}
+        </ion-button>
         <ion-button>
           {{userId}}
         </ion-button>-->
@@ -227,6 +231,10 @@
         </ion-label>
         <div id="divSpeClass" *ngIf="prod_speClass[prodName]">
           <ng-container *ngFor="let itemSpec of orderByTime(prod_speClass[prodName])">
+            <!--<ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">
+              <ng-container *ngFor="let itemSpec of objectValues(speClass)">
+                {{itemClass.speClass}} {{itemSpec.speClass}}{{itemSpec.specName}}<ng-container
+                  -->
             <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
               <ng-container
                 *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec1; else sellingSpec1;">

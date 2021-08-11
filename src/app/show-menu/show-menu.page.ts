@@ -151,9 +151,9 @@ export class ShowMenuPage implements OnInit {
     this.platform.ready().then(() => {
       this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
+        this.getShopInfo().then(shopInfo => {  this.shopInfo = shopInfo[0];this.shopInfoCard=true;});
         this.getCart();
         this.getDB_menu();
-        this.getShopInfo().then(shopInfo => { });
       }).catch(data => {//alert('checkLogin_error__' + data + '__');
         this.userId = data;
         this.navStorage.setItem('nowUser', {
@@ -167,7 +167,7 @@ export class ShowMenuPage implements OnInit {
         this.register();
         this.getCart();
         this.getDB_menu();
-        this.getShopInfo().then(shopInfo => { });
+        this.getShopInfo().then(shopInfo => { this.shopInfo = shopInfo[0]; this.shopInfoCard=true;});
       });
     });
   }
@@ -285,11 +285,16 @@ export class ShowMenuPage implements OnInit {
       .then(data => {
         this.DB_menuList = data;
         this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
-          .then(data => {
-            Object.values(data).forEach(item => {
+          .then(res => {
+            var data = this.orderByTime(res);
+            data.forEach(item => {
               this.menuClass[item['className']] = item;
             });
-            this.showList(data[0]['className']);
+            if (this.className) {
+              this.showList(this.className);
+            } else {
+              this.showList(data[0]['className']);
+            }
           }).catch(e => { });
       }).catch(e => { });
   }
@@ -354,107 +359,67 @@ export class ShowMenuPage implements OnInit {
 
   get_specifyList() {
     return new Promise<object>((resolve, reject) => {
-      this.http.get(this.url + '/specifyList/' + this.storeId, {}, {})
+      this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          data.forEach(spec => {
+          //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
+          //1: {specName: "a2", createTime: "2021-04-20T06:45:17.000Z", price: 200, stopSelling: 0}
+          Object.values(res).forEach(spec => {
             this.specifyList[spec['specName']] = spec;
-          }); resolve();
+          });
+          resolve();
+          console.log('specifyList', this.specifyList);
         }).catch(e => {
-          //resolve();
-          this.http_client('get', this.url + '/specifyList/' + this.storeId, {})
-            .then(res => {
-              //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
-              //1: {specName: "a2", createTime: "2021-04-20T06:45:17.000Z", price: 200, stopSelling: 0}
-              Object.values(res).forEach(spec => {
-                this.specifyList[spec['specName']] = spec;
-              });
-              resolve();
-              console.log('specifyList', this.specifyList);
-            }).catch(e => {
-              resolve();
-              console.log('httpClient_error', e);
-            });
+          resolve();
+          console.log('httpClient_error', e);
         });
     });
   }
 
   getProdDetail(prodName) {
     console.log('getProdDetail');
-    this.http.get(this.url + '/speClassList/' + this.storeId + '/' + prodName, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
+    this.fetchURL('get', this.url + '/speClassList/' + this.storeId + '/' + prodName, {})
+      .then(res => {        //0: {speClass: "aa11", specType: "選填", createTime: "2021-04-20T07:08:08.000Z"}
         var speClassList = {};
-        data.forEach(spec => {
+        for (const key in res) {
+          const spec = res[key];
           speClassList[spec['speClass']] = spec;
-        });
+        }
         this.speClassList[prodName] = speClassList;
-      }).catch(e => {
-
-        this.http_client('get', this.url + '/speClassList/' + this.storeId + '/' + prodName, {})
-          .then(res => {        //0: {speClass: "aa11", specType: "選填", createTime: "2021-04-20T07:08:08.000Z"}
-            var speClassList = {};
-            Object.values(res).forEach(spec => {
-              speClassList[spec['speClass']] = spec;
-            });
-            this.speClassList[prodName] = speClassList;
-            console.log('speClassList', this.speClassList);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+        console.log('speClassList', this.speClassList);
+      }).catch(e => { console.log('httpClient_error', e); });
     this.get_specifyList().then(() => {
-      this.http.get(this.url + '/prod_speClass/' + this.storeId + '/' + prodName, {}, {})
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
+      this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + prodName, {})
+        .then(res => {        //0: {specName: "a1", speClass: "aa11"}//var prod_speClass = res;
           var prod_speClass = {};
-          for (const key in data) {
-            const item = data[key];
+          for (const key in res) {
+            const item = res[key];
             prod_speClass[item['specName']] = item;
             prod_speClass[item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+            /*if (prod_speClass[item['speClass']]) { } else { prod_speClass[item['speClass']] = {} }
+                 prod_speClass[item['speClass']][item['specName']] = item;
+                 prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+            */
           }
           this.prod_speClass[prodName] = prod_speClass;
-          /*var prod_speClass = data;  this.prod_speClass[prodName] = prod_speClass;*/
-        }).catch(e => {
-
-          this.http_client('get', this.url + '/prod_speClass/' + this.storeId + '/' + prodName, {})
-            .then(res => {        //0: {specName: "a1", speClass: "aa11"}//var prod_speClass = res;
-              var prod_speClass = {};
-              for (const key in res) {
-                const item = res[key];
-                prod_speClass[item['specName']] = item;
-                prod_speClass[item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
-              }
-              this.prod_speClass[prodName] = prod_speClass;
-              console.log('prod_speClass', this.prod_speClass);
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          console.log('prod_speClass', this.prod_speClass);
+        }).catch(e => { console.log('httpClient_error', e); });
     });
-
-    this.http.get(this.url + '/prod_specify/' + this.storeId + '/' + prodName, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
+    this.fetchURL('get', this.url + '/prod_specify/' + this.storeId + '/' + prodName, {})
+      .then(res => {        //0: {specName: "21", stopSelling: 0, createTime: "2021-04-17T07:12:02.000Z", price: 99}
         var prod_specify = {};
-        data.forEach(spec => {
+        Object.values(res).forEach(spec => {
           prod_specify[spec['specName']] = spec;
         });
         this.prod_specify[prodName] = prod_specify;
-      }).catch(e => {
-        this.http_client('get', this.url + '/prod_specify/' + this.storeId + '/' + prodName, {})
-          .then(res => {        //0: {specName: "21", stopSelling: 0, createTime: "2021-04-17T07:12:02.000Z", price: 99}
-            var prod_specify = {};
-            Object.values(res).forEach(spec => {
-              prod_specify[spec['specName']] = spec;
-            });
-            this.prod_specify[prodName] = prod_specify;
-            console.log('prod_specify', this.prod_specify);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+        console.log('prod_specify', this.prod_specify);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
 
   //========================================================================================
 
   shopInfo;
-  shopInfoCard = false;
+  shopInfoCard;
   presentShopInfo() {
     if (this.addToCart) {
       this.addToCart = false;
@@ -474,26 +439,19 @@ export class ShowMenuPage implements OnInit {
   getShopInfo() {
     return new Promise<object>((resolve, reject) => {
       var path = this.url + '/shopInfo/2/' + this.storeId;
-      this.http.get(path, {}, {})
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          this.shopName = data[0]['shopName'];
-          resolve(data);
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              console.log(res);
-              this.shopName = res[0]['shopName'];
-              resolve(res);
-            }).catch(e => { });
-        });
+          //console.log(res);
+          this.shopName = res[0]['shopName'];
+          resolve(res);
+        }).catch(e => { });
     });
   }
 
   showList(className) {
-    if (this.shopInfoCard) {
+    /*if (this.shopInfoCard) {
       this.shopInfoCard = false;
-    } else {
+    } else {*/
       console.log('showList_' + className);
       this.menuList = {};
       this.className = className;
@@ -501,8 +459,9 @@ export class ShowMenuPage implements OnInit {
         if (prod['className'] == className) {
           this.menuList[prod['prodName']] = prod;
         }
+        this.getProdDetail(prod['prodName']);
       });
-    }
+   // }
   }
   //========================================================================================
 
@@ -521,7 +480,7 @@ export class ShowMenuPage implements OnInit {
       this.bag[itemSpec.speClass] = itemSpec;
       bagClass[itemSpec.speClass] = itemSpec.speClass;
     }
-    //console.log('bag', this.bag);
+    console.log('bag', this.bag);
     await this.checkRequired();
   }
 
@@ -642,7 +601,6 @@ export class ShowMenuPage implements OnInit {
             resolve();
           }).catch(e => { console.log('httpClient_error', e); });
       } else {
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
         this.fetchURL('delete', path, {})
           .then(data => {
             //this.presentCartReady = true;
@@ -850,10 +808,10 @@ export class ShowMenuPage implements OnInit {
     this.navStorage.setItem('nowUser', {
       storeId: this.storeId,
       nowUser: this.userId,
+      shopName: this.shopName,
       lastPage: 'showMenu',
       status: 'logged_in',
-      identity: 'client',
-      shopName: this.shopName
+      identity: 'client'
     });
   }
 

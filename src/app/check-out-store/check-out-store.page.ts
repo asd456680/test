@@ -140,20 +140,21 @@ export class CheckOutStorePage implements OnInit {
 
   checkLogin() {
     return new Promise<object>((resolve, reject) => {
+      this.platform.ready().then(() => {
 
-      //alert('checkLogin > itemList> error');
-      //   resolve();
-      this.navStorage.getItem('shopInfo')
-        .then(data => {//已登入
-          //alert('checkLogin_nowUser' + JSON.stringify(data));
-          this.nowUser['status'] = 'logged_in';
-          resolve(data);
-        }, error => { //無資料
-          //alert('checkLogin > nowUser> error無資料');
-          this.nowUser['status'] = 'noData';
-        //  this.goToLogin(); reject();
-       
-        });
+        //alert('checkLogin > itemList> error');
+        //   resolve();
+        this.navStorage.getItem('shopInfo')
+          .then(data => {//已登入
+            //alert('checkLogin_nowUser' + JSON.stringify(data));
+            this.nowUser['status'] = 'logged_in';
+            resolve(data);
+          }, error => { //無資料
+            //alert('checkLogin > nowUser> error無資料');
+            this.nowUser['status'] = 'noData';
+            //  this.goToLogin(); reject();
+          });
+      });
     });
   }
 
@@ -177,7 +178,7 @@ export class CheckOutStorePage implements OnInit {
           this.storeId = 'store111';
           this.identity = 'client';*/
         //alert('ionViewWillEnter>checkLogin>未登入');
-        
+
         this.initData();
       });
   }
@@ -200,163 +201,70 @@ export class CheckOutStorePage implements OnInit {
 
   getCart() {
     return new Promise<Object>((resolve, reject) => {
-      this.checkLogin()
-        .then(setDB => {//已登入
-          console.log('getCart_', this.storeId, this.userId, this.orderkey, this.custAddress);
-          var path = this.url + '/cart/count/' + this.userId;
-          this.http.get(path, {}, {})
-            .then(res => {
-              var data = Object.values(JSON.parse(res.data))[0];
-              if (data['count(*)'] == 0) {
-                reject();
-                this.presentToast('無資料');
-              } else {
-                this.http.get(this.url + '/cart/' + this.userId, {}, {})
+      console.log('getCart_', this.storeId, this.userId, this.orderkey, this.custAddress);
+      var path = this.url + '/cart/count/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(res => {
+          var data = res[0];
+          console.log(res);
+          if (data['count(*)'] == 0) {
+            this.presentLoading(1500);
+            var path = this.url + '/cart/count/' + this.userId;
+            this.fetchURL('get', path, {})
+              .then(res => {
+                var data = res[0];
+                console.log(res);
+                if (data['count(*)'] == 0) {
+                  reject();
+                  this.presentToast('無資料');
+                } else { this.getCart(); }
+              });
+          } else {
+            this.fetchURL('get', this.url + '/cart/' + this.userId, {})
+              .then(res => {
+                console.log(res);
+                var data = res[0];
+                this.orderkey = data['orderkey'];
+                this.mealStyle = data['mealStyle'];
+                this.table = data['tableNo'];
+                this.cart = data;
+                this.fetchURL('get', this.url + '/custDetail/' + this.userId + '/' + data['custKey'], {})
                   .then(res => {
-                    var data = Object.values(JSON.parse(res.data))[0];
-                    this.orderkey = data['orderkey'];
-                    this.mealStyle = data['mealStyle'];
-                    this.table = data['tableNo'];
-                    this.cart = data;
-                    this.http.get(this.url + '/custDetail/' + this.userId + '/' + data['custKey'], {}, {})
-                      .then(res => {
-                        var data = Object.values(JSON.parse(res.data))[0];
-                        this.custAddress = {
-                          custKey: data['custKey'],
-                          name: data['name'],
-                          phone: data['phone'],
-                          city: data['city'],
-                          dist: data['dist'],
-                          road: data['road'],
-                          remark: data['remark']
-                        };
-                      }).catch(e => { console.log('httpClient_error', e); });
-                    console.log('cart', this.cart);
-                    this.getItemList();
-                    resolve();
-                  }).catch(e => { });
-              }
-            }).catch(e => {
-              this.http_client('get', path, {})
-                .then(res => {
-                  var data = res[0];
-                  console.log(res);
-                  if (data['count(*)'] == 0) {
-                    reject();
-                    this.presentToast('無資料');
-                  } else {
-                    this.http_client('get', this.url + '/cart/' + this.userId, {})
-                      .then(res => {
-                        console.log(res);
-                        var data = res[0];
-                        this.orderkey = data['orderkey'];
-                        this.mealStyle = data['mealStyle'];
-                        this.table = data['tableNo'];
-                        this.cart = data;
-                        this.http_client('get', this.url + '/custDetail/' + this.userId + '/' + data['custKey'], {})
-                          .then(res => {
-                            var data = res[0];
-                            console.log(data);
-                            this.custAddress = {
-                              custKey: data['custKey'],
-                              name: data['name'],
-                              phone: data['phone'],
-                              city: data['city'],
-                              dist: data['dist'],
-                              road: data['road']
-                            };
-                            console.log('custAddress', this.custAddress);
-                          }).catch(e => { console.log('httpClient_error', e); });
-                        console.log('cart', this.cart);
-                        this.getItemList();
-                        resolve();
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  }
-                }).catch(e => { console.log('httpClient_error', e); });
-            });
-        }).catch(setNav => {//未登入
-          this.navStorage.getItem('cart').then((data) => {
-            //alert(''getCart' + JSON.stringify(data));
-            this.cart = data;
-            this.storeId = data['storeId'];
-            this.userId = data['identity'];
-            this.orderkey = data['orderkey'];
-            this.mealStyle = data['mealStyle'];
-            this.shopName = data['shopName'];
-            this.table = data['tableNo'];
-            this.getItemList();
-            resolve();
-          }, error => {
-            alert('發生錯誤，請重新再試');
-            reject();
-          }).then(() => {
-            this.navStorage.getItem('custAddress').then((data) => {
-              //alert(''getItem>custAddress' + JSON.stringify(data));
-              this.custAddress = {
-                custKey: data['custKey'],
-                name: data['name'],
-                phone: data['phone'],
-                city: data['city'],
-                dist: data['dist'],
-                road: data['road'],
-                remark: data['remark']
-              };
-            }, error => {
-              this.custAddress = undefined;
-            });
-          });
-        });
+                    var data = res[0];
+                    console.log(data);
+                    this.custAddress = {
+                      custKey: data['custKey'],
+                      name: data['name'],
+                      phone: data['phone'],
+                      city: data['city'],
+                      dist: data['dist'],
+                      road: data['road']
+                    };
+                    console.log('custAddress', this.custAddress);
+                  }).catch(e => { console.log('httpClient_error', e); });
+                console.log('cart', this.cart);
+                this.getItemList();
+                resolve();
+              }).catch(e => { console.log('httpClient_error', e); });
+          }
+        }).catch(e => { console.log('httpClient_error', e); });
+
     });
   }
 
   getItemList() {
-    this.checkLogin()
-      .then(setDB => {
-        var path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
-        this.http.get(path, {}, {})
-          .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            this.cart_itemId = data;
-            this.cartTotal = 0;// var cartTotal = 0;
-            for (const key in this.cart_itemId) {
-              const itemId = this.cart_itemId[key];
-              if (itemId['price'] > 0) { this.cartTotal += itemId['price'] * itemId['quan']; }
-            }
-            this.sumUpTotal(false);
-          }).catch(e => {
-            this.http_client('get', path, {})
-              .then(res => {
-                console.log(res);
-                this.cart_itemId = Object.values(res);
-                this.cartTotal = 0;// var cartTotal = 0;
-                for (const key in this.cart_itemId) {
-                  const itemId = this.cart_itemId[key];
-                  if (itemId['price'] > 0) { this.cartTotal += itemId['price'] * itemId['quan']; }
-                }
-                this.sumUpTotal(false);
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
-      }).catch(setNav => {
-        this.navStorage.getItem('itemList').then(data => {
-          this.cart_itemId = data;
-          //alert(''getItemList' + JSON.stringify(data));
-          this.cartTotal = 0;// var cartTotal = 0;
-          for (const key in this.cart_itemId) {
-            const itemId = this.cart_itemId[key];
-            if (itemId['price'] > 0) { this.cartTotal += itemId['price'] * itemId['quan']; }
-          }
-          if (this.cartTotal >= this.freeShipping) {
-            this.deliveryFeeChecked=true;
-            this.freeShippingChecked=true;
-          }else{
-            this.deliveryFeeChecked=true;
-          }
-        }, error => {
-          this.cart_itemId = undefined;
-          this.cartTotal = 0;
-          //alert(''getItemList undefined');
-        }).then(() => { });
-      });
+    var path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        console.log(res);
+        this.cart_itemId = Object.values(res);
+        this.cartTotal = 0;// var cartTotal = 0;
+        for (const key in this.cart_itemId) {
+          const itemId = this.cart_itemId[key];
+          if (itemId['price'] > 0) { this.cartTotal += itemId['price'] * itemId['quan']; }
+        }
+        this.sumUpTotal(false);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
 
@@ -365,14 +273,8 @@ export class CheckOutStorePage implements OnInit {
     if (this.cart_itemId[i]['itemKey']) {
       console.log('setDB_itemQuan');
       var path = this.url + '/itemList/' + this.storeId + '/' + this.cart_itemId[i]['itemKey'];
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.delete(path, {}, headers)
-        .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-        }).catch(e => {
-          this.http_client('delete', path, {})
-            .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-        });
+      this.fetchURL('delete', path, {})
+        .then(res => { }).catch(e => { console.log('httpClient_error', e); });
     }
     delete this.cart_itemId[i];
     slidingItem.close(); // <-- this is the important bit!
@@ -411,12 +313,11 @@ export class CheckOutStorePage implements OnInit {
   report = {};
   getAccount() {
     var path = this.url + '/accountList/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        this.accountList = {};
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          var account = data[key];
+        this.accountList = {};//console.log(res);
+        for (const key in res) {
+          var account = res[key];
           if (account['categoryType'] != 'expense') { this.accountList[account['account']] = account; }
           if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
             if (account['account'] == '未收帳款') {
@@ -425,33 +326,15 @@ export class CheckOutStorePage implements OnInit {
           } else {
             this.report[account['account']] = account['accounType'];
           }
-        } console.log('report', this.report);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            this.accountList = {};//console.log(res);
-            for (const key in res) {
-              var account = res[key];
-              if (account['categoryType'] != 'expense') { this.accountList[account['account']] = account; }
-              if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
-                if (account['account'] == '未收帳款') {
-                  this.report[account['account']] = '貨到付款';
-                } else { this.report[account['account']] = account['account']; }
-              } else {
-                this.report[account['account']] = account['accounType'];
-              }
-            } console.log('report', this.report); //console.log(this.accountList);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+        } console.log('report', this.report); //console.log(this.accountList);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
-
-    this.http.get(path, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        data.forEach(item => {
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        Object.values(res).forEach(item => {
           if (item['feeKey'] == 'deliveryFee') {
             this.deliveryFee = item['fee'];
           }
@@ -462,22 +345,7 @@ export class CheckOutStorePage implements OnInit {
             this.freeShipping = item['fee'];
           }
         });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {//console.log(res);
-            Object.values(res).forEach(item => {
-              if (item['feeKey'] == 'deliveryFee') {
-                this.deliveryFee = item['fee'];
-              }
-              if (item['feeKey'] == 'serviceFee') {
-                this.serviceFee = item['fee'];
-              }
-              if (item['feeKey'] == 'freeShipping') {
-                this.freeShipping = item['fee'];
-              }
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   Rmoney(m) {
@@ -538,6 +406,12 @@ export class CheckOutStorePage implements OnInit {
         } else {
           this.presentToast('選擇桌號 / 排位取號');
         }
+      } else if (this.mealStyle == '外送') {
+        if (this.custAddress['road']) {
+          this.checkPayment();
+        } else {
+          this.presentToast('輸入外送地址');
+        }
       } else {
         if (this.table && this.table != '選擇桌號 / 排位取號') {
           //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
@@ -545,7 +419,11 @@ export class CheckOutStorePage implements OnInit {
         this.checkPayment();
       }
     } else {
-      this.presentToast('選擇客戶資料');
+      if (this.mealStyle == '外送') {
+        this.presentToast('輸入外送地址');
+      } else {
+        this.presentToast('輸入客戶資料')
+      }
     }
 
   }
@@ -562,7 +440,6 @@ export class CheckOutStorePage implements OnInit {
           }
         } else {*/
         this.sendOutAnOrder();
-        this.updateDatetime();
         //  }
       } else {
         this.presentToast('付款方式');
@@ -640,31 +517,16 @@ export class CheckOutStorePage implements OnInit {
 
               console.log(body);
               var path = this.url + '/orderList';
-
-              var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-              this.http.post(path, body, headers)
+              this.fetchURL('post', path, body)
                 .then(res => {
                   this.presentToast('成功送出訂單');
-                  var data = Object.values(JSON.parse(res.data));
                   var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-                  this.http.delete(path, {}, headers)
+                  this.fetchURL('delete', path, {})
                     .then(res => {
-                      var data = Object.values(JSON.parse(res.data));
                       console.log('removeCart');
                       this.router.navigateByUrl('/tabs/(orderList:orderList)');
-                    }).catch(e => { });
-                }).catch(e => {
-                  this.http_client('post', path, body)
-                    .then(res => {
-                      this.presentToast('成功送出訂單');
-                      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-                      this.http_client('delete', path, {})
-                        .then(res => {
-                          console.log('removeCart');
-                          this.router.navigateByUrl('/tabs/(orderList:orderList)');
-                        }).catch(e => { console.log('httpClient_error', e); });
                     }).catch(e => { console.log('httpClient_error', e); });
-                });
+                }).catch(e => { console.log('httpClient_error', e); });
             });
           }
         }
@@ -675,38 +537,23 @@ export class CheckOutStorePage implements OnInit {
 
   setToDB(path, body) {
     return new Promise<any>((resolve, rejects) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.post(path, body, headers)
+      this.fetchURL('post', path, body)
         .then(res => {
           resolve();
-          var data = Object.values(JSON.parse(res.data));
-        }).catch(e => {
-          this.http_client('post', path, body)
-            .then(res => {
-              resolve();
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
 
   setNumberPlate() {
     return new Promise<string>((resolve, reject) => {
       var path = this.url + '/orderList/num/' + this.storeId + '/' + this.cart['date_'];
-      this.http.get(path, {}, {})
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
+          var numberPlate: string = this.formatNumberPlate(res[0]['count(*)'] + 1);
           console.log('numberPlate', numberPlate);
           resolve(numberPlate);
         }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              var numberPlate: string = this.formatNumberPlate(res[0]['count(*)'] + 1);
-              console.log('numberPlate', numberPlate);
-              resolve(numberPlate);
-            }).catch(e => {
-              console.log('httpClient_error', e);
-            });
+          console.log('httpClient_error', e);
         });
     });
   }
@@ -927,10 +774,12 @@ export class CheckOutStorePage implements OnInit {
         this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
       }
       this.showDate = '立即出餐';
-      this.setDateTime(nowTime);
+      this.setDateTime(this.formatDate(nowTime));
     } else {
       var updateDay = moment(day + 'T' + time);
       this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateDay.format('HH') + ':' + updateDay.format('mm');
+      this.setDateTime(updateDay);
+      this.presentToast('預訂' + updateDay.format('MM/DD HH:mm') + '取餐');
       //alert('updateDatetime,預訂取餐' + updateDay.format('YYYY/MM/DD'));
     }
   }
@@ -942,7 +791,7 @@ export class CheckOutStorePage implements OnInit {
 
 
   setDateTime(nowDate) {
-    var dateTime = this.formatDate(nowDate);
+    var dateTime = nowDate;
     console.log('setDateTime_cart', this.cart);
 
     this.cart['date'] = moment(dateTime).format('YYYY-MM-DD');
@@ -1026,6 +875,53 @@ export class CheckOutStorePage implements OnInit {
     this.router.navigateByUrl('/login');
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -1071,6 +967,7 @@ export class CheckOutStorePage implements OnInit {
 
     }
   }
+
 
 
   //========================================================================================

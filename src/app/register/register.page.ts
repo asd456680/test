@@ -158,15 +158,20 @@ export class RegisterPage implements OnInit {
         storeId: this.storeId,
         showName: '現金'
       },
-      '刷卡': {
-        accounType: '刷卡',
-        storeId: this.storeId,
-        showName: '刷卡機'
-      },
+      /*'刷卡': {
+            accounType: '刷卡',
+            storeId: this.storeId,
+            showName: '刷卡機'
+      },*/
       '轉帳': {
         accounType: '轉帳',
         storeId: this.storeId,
         showName: '轉帳'
+      },
+      '自訂': {
+        accounType: '自訂',
+        storeId: this.storeId,
+        showName: '自訂名稱'
       }
     }
 
@@ -186,19 +191,25 @@ export class RegisterPage implements OnInit {
   setDB_accountList() {
     var accountList = {
       'linePay': {
-        accounType: '刷卡',
+        accounType: '轉帳',
         account: 'linePay',
         categoryType: 'share',
         storeId: this.storeId,
       },
+      'linePayMoney': {
+        accounType: '轉帳',
+        account: 'linePayMoney',
+        categoryType: 'share',
+        storeId: this.storeId,
+      },
       '悠遊付': {
-        accounType: '刷卡',
+        accounType: '轉帳',
         account: '悠遊付',
         categoryType: 'income',
         storeId: this.storeId,
       },
       '街口': {
-        accounType: '刷卡',
+        accounType: '轉帳',
         account: '街口',
         categoryType: 'expense',
         storeId: this.storeId,

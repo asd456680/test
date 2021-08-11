@@ -182,6 +182,7 @@ export class AddNewSpecPage implements OnInit {
           for (const key in data) {
             const spec = data[key];
             this.speClassList[spec['speClass']] = spec;
+            this.prod_speClass[spec['speClass']]={};
           }
           resolve();
         }).catch(e => { });
@@ -192,12 +193,15 @@ export class AddNewSpecPage implements OnInit {
       this.get_specifyList().then(() => {
         this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {})
           .then(data => {
+            console.log('prod_speClass_',data);
             //this.prod_speClass = data;
             for (const key in data) {
               const item = data[key];
-              this.prod_speClass[item['specName']] = item;
-              this.prod_speClass[item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
-            }
+              //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
+              this.prod_speClass[item['speClass']][item['specName']] = item;
+              this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+            }            
+            console.log('this.prod_speClass_',this.prod_speClass);
             resolve();
           }).catch(e => { });
       });
@@ -645,16 +649,20 @@ export class AddNewSpecPage implements OnInit {
         if (this.prodName) {
           var classList = {};
           for (const key in this.speClassList) {
-            console.log(key);
-            classList[key] = false;
+            console.log(this.prod_speClass[key],Boolean(this.prod_speClass[key]));
+            if(Object.values(this.prod_speClass[key]).length){
+              classList[key] = true;
+            }else{
+              classList[key] = false;
+            }
           } console.log(classList);
-          for (const key in this.prod_speClass) {
+          /*for (const key in this.prod_speClass) {
             const element = this.prod_speClass[key];
             console.log(element);
             if (classList[element['speClass']]) { } else {
               classList[element['speClass']] = true;
             }
-          } console.log(classList);
+          } console.log(classList);*/
           var checkClass = Object.values(classList).every(classItem => {
             return Boolean(classItem);
           });

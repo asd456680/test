@@ -184,6 +184,7 @@ export class OrderDetailsPage implements OnInit {
           if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
           if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
           if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+          if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
           this.presentPayCard();
         });
       }).catch(e => {//無資料
@@ -204,6 +205,7 @@ export class OrderDetailsPage implements OnInit {
           if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
           if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
           if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+          if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
           this.presentPayCard();
           //this.router.navigateByUrl('/showMenu/store111');
         });

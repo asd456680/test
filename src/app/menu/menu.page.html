@@ -226,12 +226,14 @@
         </ion-label>
         <div id="divSpeClass" *ngIf="prod_speClass[prodName]">
           <ng-container *ngFor="let itemSpec of orderByTime(prod_speClass[prodName])">
+            <!--<ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">
+            <ng-container *ngFor="let itemSpec of speClass">-->
             <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
               <ng-container
                 *ngIf="specifyList[itemSpec.specName]['stopSelling']==0; then sellingSpec1; else stopSellingSpec1;">
               </ng-container>
             </ng-container>
-
+            <!-- </ng-container>  -->
             <ng-template #sellingSpec1>
               <div class="specButton" [ngClass]="bag[itemClass.speClass]==itemSpec ?'select' :'cancel'"
                 (click)="addToBag(itemSpec)">

@@ -924,6 +924,8 @@ export class AddressListPage implements OnInit {
       var updateDay = moment(day + 'T' + time);
       this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateDay.format('HH') + ':' + updateDay.format('mm');
       console.log('updateDatetime,預訂取餐');
+      this.setDateTime(day + time);
+
       this.changeRef.detectChanges();
     }
   }
