@@ -47,10 +47,10 @@ export class EditSpecPage implements OnInit {
   objectKeys = Object.keys;
 
   orderByTime(prop: string) {
-  //  console.log(prop);
+    //  console.log(prop);
     var spec = Object.values(prop).sort(function (one, two) {
       return one['createTime'] > two['createTime'] ? 1 : -1;
-    });  
+    });
     return spec;
 
   }
@@ -315,18 +315,12 @@ export class EditSpecPage implements OnInit {
             var body: Object = {
               'stopSelling': spec['stopSelling']
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
+
+            this.fetchURL('patch', path, body)
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
+                console.log(path, res);
                 this.updateData();
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => {
-                    console.log(path, res);
-                    this.updateData();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
       ]
@@ -334,25 +328,36 @@ export class EditSpecPage implements OnInit {
     await alert.present();
   }
 
-  deleteSpec(oldSpec) {
-    console.log(oldSpec);
+  async deleteSpec(oldSpec: Object) {
+    const alert = await this.alertController.create({
+      header: '確定刪除' + oldSpec['specName'] + '？',
+      subHeader: '可能影響前面已加此規格產品',
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } },
+        {
+          text: '刪除', handler: data => {
+            console.log(oldSpec);
 
-    delete this.specifyList[oldSpec['specName']];
-    var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
+            delete this.specifyList[oldSpec['specName']];
+            var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
+            this.fetchURL('delete', path, {})
+              .then(res => {
+                console.log(path, res);
+                this.updateData();
+              }).catch(e => { console.log('httpClient_error', e); });
 
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.delete(path, {}, headers)
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        this.updateData();
-      }).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            console.log(path, res);
-            this.updateData();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+            this.fetchURL('delete', this.url + '/prod_speClass/delete/spec/' + this.storeId + '/' + oldSpec['specName'], {})
+              .then(res => {
+                console.log(path, res);
+              }).catch(e => { console.log('httpClient_error', e); });
+
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
+
   //=================================================================
 
   //=================================================================
@@ -394,11 +399,11 @@ export class EditSpecPage implements OnInit {
     this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
-      className:this.className,
+      className: this.className,
       lastPage: 'editSpec',
       status: 'logged_in',
       identity: 'store'
-    }).then(()=>{
+    }).then(() => {
       //this.presentToast('editSpec');
     })
   }
@@ -417,6 +422,53 @@ export class EditSpecPage implements OnInit {
     this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.prodName);
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        this.http.get(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('get', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'post') {
+        this.http.post(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'patch') {
+        this.http.patch(path, body, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else if (method == 'delete') {
+        this.http.delete(path, {}, headers)
+          .then(res => {
+            resolve(res.data);
+          }).catch(e => {
+            this.http_client('delete', path, {})
+              .then(res => {
+                resolve(res);
+              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {

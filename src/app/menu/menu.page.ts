@@ -247,7 +247,7 @@ export class MenuPage implements OnInit {
         if (prod['className'] == className) {
           this.menuList[prod['prodName']] = prod;
         }
-        this.getProdDetail(prod['prodName']);
+        //this.getProdDetail(prod['prodName']);
       }
       resolve();
       console.log('menuList', this.menuList);
@@ -433,7 +433,7 @@ export class MenuPage implements OnInit {
     });
   }
   getProdDetail(prodName) {
-    console.log('getProdDetail');
+    //console.log('getProdDetail');
     this.get_specifyList(prodName).then(async (specify) => {
       await Promise.all([this.get_speClassList(prodName), this.get_prod_speClass(prodName), this.get_prod_specify(prodName)])
         .then(([speClass, prodClass, prodSpec]) => {
@@ -443,8 +443,7 @@ export class MenuPage implements OnInit {
           this.changeRef.detectChanges();
         });
     });
-
-    console.log('done');
+    //console.log('done');
   }
 
   async addToBag(itemSpec) {    //console.log('itemSpec', itemSpec);
@@ -998,44 +997,59 @@ export class MenuPage implements OnInit {
 
   deleteDB_menuClass(className) {
     var path = this.url + '/menuClass/' + this.storeId + '/' + className;
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.delete(path, {}, headers)
+
+    this.fetchURL('delete', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        delete this.menuClass[className];
         this.presentToast('已刪除' + className);
-        this.http.delete(this.url + '/menuList/class/' + this.storeId + '/' + className, {}, headers).then(res => {
+        delete this.menuClass[className];
+        this.fetchURL('delete', this.url + '/menuList/class/' + this.storeId + '/' + className, {}).then(res => {
           this.presentToast('已刪除分類底下產品');
           for (const key in this.menuList) {
             const prod = this.menuList[key];
             if (prod['className'] == className) {
-              delete this.menuList['prodName'];
+              delete this.menuList[prod['prodName']];
+              this.deleteProd(prod);
             }
           }
         }).catch(e => { });
         this.changeRef.detectChanges();
-      }).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            this.presentToast('已刪除' + className);
-            delete this.menuClass[className];
-            this.http_client('delete', this.url + '/menuList/class/' + this.storeId + '/' + className, {}).then(res => {
-              this.presentToast('已刪除分類底下產品');
-              for (const key in this.menuList) {
-                const prod = this.menuList[key];
-                if (prod['className'] == className) {
-                  delete this.menuList['prodName'];
-                }
-              }
-            }).catch(e => { });
-            this.changeRef.detectChanges();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
+  deleteProd(item) {
+    this.fetchURL('delete', this.url + '/menuList/' + this.storeId + '/' + item['prodName'], {})
+      .then(res => {
+        this.presentToast('已刪除');
+        delete this.menuList[item['prodName']];
+        this.getDB_menu();
+        this.changeRef.detectChanges();
 
+        Object.values(this.prod_specify[item['prodName']]).forEach(spec => {
+          this.fetchURL('delete', this.url + '/prod_specify/' + this.storeId + '/' + item['prodName'] + '/' + spec['specName'], {})
+            .then(res => {
+              console.log()
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+
+        Object.values(this.speClassList[item['prodName']]).forEach(spec => {
+          this.fetchURL('delete', this.url + '/speClassList/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
+            .then(res => {
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+
+        Object.values(this.prod_speClass[item['prodName']]).forEach(spec => {
+          this.fetchURL('delete', this.url + '/prod_speClass/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
+            .then(res => {
+            }).catch(e => { console.log('httpClient_error', e); });
+        });
+
+      }).catch(e => { console.log('httpClient_error', e); });
+    //this.presentToast('未啟用');// this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).remove();
+
+  }
   async deleteItem(item) {
     const alert = await this.alertController.create({
       header: '確定刪除「 ' + item['prodName'] + ' 」？',
+      subHeader: '底下規格會一併刪除',
       buttons: [
         {
           text: '取消',
@@ -1045,27 +1059,7 @@ export class MenuPage implements OnInit {
         }, {
           text: '確定',
           handler: data => {
-            var path = this.url + '/menuList/' + this.storeId + '/' + item['prodName']
-            console.log(this.menuList);
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.delete(path, {}, headers)
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-                delete this.menuList[item['prodName']];
-                this.presentToast('已刪除');
-                this.getDB_menu();
-                this.changeRef.detectChanges();
-              }).catch(e => {
-                this.presentToast(e);
-                this.http_client('delete', path, {})
-                  .then(res => {
-                    console.log(this.menuList);
-                    delete this.menuList[item['prodName']];
-                    this.getDB_menu();
-                    this.changeRef.detectChanges();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
-            //this.presentToast('未啟用');// this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).remove();
+            this.deleteProd(item);
           }
         }
       ]

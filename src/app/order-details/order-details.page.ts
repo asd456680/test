@@ -193,8 +193,8 @@ export class OrderDetailsPage implements OnInit {
       });
     }).catch(e => {//無資料
       //alert('無資料，請重新下單');/
-      this.orderKey = '1ay7p84o';
-      this.userId = 'pty0skk8';
+      this.orderKey = 'mkwnmmrf';
+      this.userId = 'phs4ohz5';
       this.storeId = 'store111';
       this.identity = 'client';
       this.initData().then(data => {//alert(data);

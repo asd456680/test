@@ -163,6 +163,11 @@ export class RegisterPage implements OnInit {
             storeId: this.storeId,
             showName: '刷卡機'
       },*/
+      'linePay': {
+        accounType: 'linePay',
+        storeId: this.storeId,
+        showName: 'linePay'
+      },
       '轉帳': {
         accounType: '轉帳',
         storeId: this.storeId,
@@ -191,13 +196,13 @@ export class RegisterPage implements OnInit {
   setDB_accountList() {
     var accountList = {
       'linePay': {
-        accounType: '轉帳',
+        accounType: 'linePay',
         account: 'linePay',
         categoryType: 'share',
         storeId: this.storeId,
       },
       'linePayMoney': {
-        accounType: '轉帳',
+        accounType: 'linePay',
         account: 'linePayMoney',
         categoryType: 'share',
         storeId: this.storeId,

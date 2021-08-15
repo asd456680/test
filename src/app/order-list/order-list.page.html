@@ -9,7 +9,7 @@
             <ion-label>預訂單</ion-label>-->
           </ion-note>
           <ion-label>訂單管理</ion-label>
-          <ion-note slot="end" [ngClass]="status=='new' ?'showNote' :'hiddenNote'" (click)="checkHistoryOrder()">
+          <ion-note slot="end" [ngClass]="status=='new'||'cancel' ?'showNote' :'hiddenNote'" (click)="checkHistoryOrder()">
             <ion-icon name="ios-trash"></ion-icon>
             <ion-label>
               <ng-container *ngIf="status=='new'">超時訂單</ng-container>

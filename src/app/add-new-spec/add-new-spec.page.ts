@@ -182,7 +182,7 @@ export class AddNewSpecPage implements OnInit {
           for (const key in data) {
             const spec = data[key];
             this.speClassList[spec['speClass']] = spec;
-            this.prod_speClass[spec['speClass']]={};
+            this.prod_speClass[spec['speClass']] = {};
           }
           resolve();
         }).catch(e => { });
@@ -193,15 +193,15 @@ export class AddNewSpecPage implements OnInit {
       this.get_specifyList().then(() => {
         this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {})
           .then(data => {
-            console.log('prod_speClass_',data);
+            console.log('prod_speClass_', data);
             //this.prod_speClass = data;
             for (const key in data) {
               const item = data[key];
               //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
               this.prod_speClass[item['speClass']][item['specName']] = item;
               this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
-            }            
-            console.log('this.prod_speClass_',this.prod_speClass);
+            }
+            console.log('this.prod_speClass_', this.prod_speClass);
             resolve();
           }).catch(e => { });
       });
@@ -377,7 +377,6 @@ export class AddNewSpecPage implements OnInit {
 
   deleteSpec(oldSpec) {
     console.log(oldSpec);
-
     if (oldSpec.hasOwnProperty('speClass')) {
       delete this.specifyList[oldSpec['specName']];
       var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
@@ -385,18 +384,11 @@ export class AddNewSpecPage implements OnInit {
       delete this.prod_specify[oldSpec['specName']];
       var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + oldSpec['specName'];
     }
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.delete(path, {}, headers)
+    this.fetchURL('delete', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
+        console.log(path, res);
         this.updateData();
-      }).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            console.log(path, res);
-            this.updateData();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   //=================================================================
   goToEditSpec(oldSpeClass) {
@@ -649,10 +641,10 @@ export class AddNewSpecPage implements OnInit {
         if (this.prodName) {
           var classList = {};
           for (const key in this.speClassList) {
-            console.log(this.prod_speClass[key],Boolean(this.prod_speClass[key]));
-            if(Object.values(this.prod_speClass[key]).length){
+            console.log(this.prod_speClass[key], Boolean(this.prod_speClass[key]));
+            if (Object.values(this.prod_speClass[key]).length) {
               classList[key] = true;
-            }else{
+            } else {
               classList[key] = false;
             }
           } console.log(classList);

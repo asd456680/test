@@ -257,14 +257,12 @@ export class OrderListPage implements OnInit {
           }).catch(e => { this.orderList_client = false; console.log('httpClient_error', e); });
       } else {
         this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {})
-          .then(data => {
-            console.log(data[0]['count(*)']);
+          .then(data => {//console.log(data[0]['count(*)']);
             if (data[0]['count(*)']) {
               this.fetchURL('get', this.url + '/orderList/new/' + this.storeId + '/' + this.status, {})
-                .then(data => {
-                  console.log(data);
+                .then(data => {//console.log(data);
                   for (const key in data) {
-                    const orderItem = data[key]; console.log(orderItem);
+                    const orderItem = data[key]; //console.log(orderItem);
                     if (orderItem['status'] == 'prepare') { this.getItemList('prepare', orderItem['orderKey']); }
                     if (orderItem['status'] == 'success') {
                       if (orderItem['date'] == this.today) {
@@ -281,7 +279,7 @@ export class OrderListPage implements OnInit {
                       }
                       this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
                     }
-                    console.log(this.orderList);
+                    //console.log(this.orderList);
                     resovle();
                   }
                 }).catch(e => { console.log('httpClient_error', e); });
@@ -368,25 +366,27 @@ export class OrderListPage implements OnInit {
       header: msg,//message: msg, subHeader: msg,
       buttons: [
         {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            console.log(this.orderList);
+            console.log('取消');
+          }
         }, {
           text: '確定', handler: data => {
             var today = moment().format('YYYY-MM-DD');
             console.log(this.orderList);
-            Object.keys(this.orderList['new']).forEach(date__ => {
-              console.log(date__);
-              if (date__ < today) {
-                if (this.status == 'cancel') {
-                  Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
-                    var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                    delete this.orderList['cancel'][date__];
-                    this.http.delete(path, {}, {})
-                      .then(res => { }).catch(e => {
-                        this.http_client('delete', path, {})
-                          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                      });
-                  });
-                } else {
+            if (this.status == 'cancel') {
+              Object.keys(this.orderList['cancel']).forEach(date__ => {
+                Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
+                  var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
+                  delete this.orderList['cancel'][date__];
+                  this.fetchURL('delete', path, {})
+                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+                });
+              });
+            } else {
+              Object.keys(this.orderList['new']).forEach(date__ => {
+                console.log(date__);
+                if (date__ < today) {
                   Object.values(this.orderList['new'][date__]).forEach(orderKey => {
                     var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
                     console.log(orderKey, path);
@@ -411,9 +411,9 @@ export class OrderListPage implements OnInit {
                           }).catch(e => { console.log('httpClient_error', e); });
                       });
                   });
-                }
-              } else { }
-            });
+                } else { }
+              });
+            }
           }
         }
       ]
