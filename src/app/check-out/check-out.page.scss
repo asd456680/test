@@ -101,8 +101,8 @@ ion-item {
 
 #mealStyleBar {
 	background: white;
-	padding-left: 10vw;
-	padding-right: 10vw;
+	//padding-left: 10vw;
+	//padding-right: 10vw;
 	display: flex;
 }
 #mealStyle {
@@ -554,4 +554,35 @@ ion-card > ion-toolbar {
 	background: #f4f5f8;
 	--background-activated: #32cd32;
 	color: black;
+}
+
+
+
+
+#addNewCust {
+    margin-top: 10px;
+    margin-bottom: 10px;
+
+}
+#fieldLabel {
+    width: 10vw;
+    margin-right: 10px;
+
+}
+
+#field {
+	--min-height: 1px;
+}
+#field > ion-label {
+	margin-bottom: 8px;
+	margin-top: 8px;
+}
+#field > div {
+	margin-right: 8px;
+}
+#field > ion-item {
+	--padding-start: 0px;
+}
+.fieldGray {
+	color: gray;
 }

@@ -37,7 +37,8 @@ const routes: Routes = [
   { path: 'order/:userId/:orderkey', loadChildren: './share-order/share-order.module#ShareOrderPageModule' },
   { path: 'brand', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
   { path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' },
-  { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' }
+  { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' },
+  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' }
 
 ];
 @NgModule({

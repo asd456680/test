@@ -27,7 +27,7 @@ import { HTTP } from '@ionic-native/http/ngx';
 
 import { HttpClientModule } from '@angular/common/http';
 import { Clipboard } from '@ionic-native/clipboard/ngx';
-
+import { FetchService } from './fetch.service';
 
 
 const firebaseConfig = {
@@ -64,6 +64,7 @@ const firebaseConfig = {
     LocalNotifications,
     BLE,
     Clipboard,
+    FetchService,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

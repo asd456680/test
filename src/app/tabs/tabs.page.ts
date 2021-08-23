@@ -289,6 +289,17 @@ export class TabsPage implements OnInit {
   }); */
   }
   checkOrder() {
+    /*
+    setInterval(() => {
+      this.fetchURL('get', this.url + '/orderList/countStatus/' + this.nowUser + '/new', {})
+        .then(data => {//console.log(data[0]['count(*)']);
+          if (data[0]['count(*)']) {
+            alert('有新訂單！請至訂單管理');
+          } else {  }
+        }).catch(e => { });
+    }, 60000);
+    */
+
     var today = moment().format('YYYY-MM-DD');
 
     var path = this.url + '/orderList/' + this.nowUser + '/' + today + '/new';

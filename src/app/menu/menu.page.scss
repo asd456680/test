@@ -75,10 +75,10 @@
 #personIcon {
 	width: 28vw;
 }
-#personIcon>ion-item{
-	--padding-start:0px;
+#personIcon > ion-item {
+	--padding-start: 0px;
 }
-#personIcon >ion-item > ion-img {
+#personIcon > ion-item > ion-img {
 	width: 40px;
 }
 //===============mealStyleBar====================
@@ -133,7 +133,7 @@
 .selectMealStyle {
 	display: inline-block;
 	//color: white;
-	--background-activated:#32cd32;
+	--background-activated: #32cd32;
 	--background: #32cd32;
 }
 .cancelMealStyle {
@@ -265,7 +265,7 @@ ion-list {
 	position: absolute;
 	left: 0vw;
 	background: #f5f5f5;
-    opacity: 0.7;
+	opacity: 0.7;
 }
 
 #prodName {
@@ -450,13 +450,19 @@ ion-card > ion-toolbar {
 //====================cartCard======================
 #cartCard {
 	margin: 0px;
-	background:white;
+	background: white;
 }
 //------------------cartTitle-------------------
-#cartTitle > .labelMiddle {
-	font-size: 14px;
-	color: #444444;
+#cartTitle {
+	text-align: center;
 }
+
+#cartTitle > .labelMiddle {
+	font-size:16px;
+	//color: #444444;
+	text-align: center;
+}
+
 //------------------cartList--------------------
 #cartList {
 	--border-style: solid;

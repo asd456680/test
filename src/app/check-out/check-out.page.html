@@ -1,136 +1,115 @@
 <ion-header>
   <div id="header">
     <div class="equalParts">
-      <ng-container *ngIf="!payCard">
-        <ion-item id="title">
-          <div class="labelStart">
-            <ion-button fill="clear" (click)="goToMenu()">
-              <ion-icon name="ios-arrow-back"></ion-icon>
-            </ion-button>
-          </div>
-          <div class="labelMiddle">
-            <ion-label>
-              <ng-container>{{mealStyle}}</ng-container>
-            </ion-label>
-          </div>
-          <div class="labelEnd">
-            <!--<ion-label><ion-toggle></ion-toggle><div style="font-size:10px;">開啟平台配送(5%手續費)</div></ion-label>-->
-          </div>
-        </ion-item>
-      </ng-container>
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" (click)="goToMenu()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <div id="custBar">
+            <div id="mealStyleBar">
+              <ng-container *ngIf="takeOut; else takeOutDisable;">
+                <div id="mealStyle" [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'"
+                  (click)="changeMeal('自取')">
+                  <ion-icon name="ios-basket"></ion-icon>
+                  <ion-label>自取</ion-label>
+                </div>
+              </ng-container>
+              <ng-template #takeOutDisable>
+                <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放自取')">
+                  <ion-icon name="ios-basket"></ion-icon>
+                  <ion-label>自取</ion-label>
+                </div>
+              </ng-template>
 
-      <ng-container *ngIf="payCard">
-        <ion-item id="title" (click)='presentPayCard()'>
-          <div class="labelStart">
-            <ion-button fill="clear">
-              <ion-icon name="ios-arrow-back"></ion-icon>
-            </ion-button>
+              <ng-container *ngIf="delivery; else deliveryDisable;">
+                <div id="mealStyle" [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'"
+                  (click)="changeMeal('外送')">
+                  <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
+                  <ion-label>外送</ion-label>
+                </div>
+              </ng-container>
+              <ng-template #deliveryDisable>
+                <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放外送')">
+                  <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
+                  <ion-label>外送</ion-label>
+                </div>
+              </ng-template>
+              <ng-container *ngIf="stayIn; else stayInDisable;">
+                <div id="mealStyle" [ngClass]="mealStyle=='內用' ?'selectMealStyle' :'cancelMealStyle'"
+                  (click)="changeMeal('內用')">
+                  <ion-img src="assets/images/chair.png"> </ion-img>
+                  <ion-label>內用</ion-label>
+                </div>
+              </ng-container>
+              <ng-template #stayInDisable>
+                <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放內用')">
+                  <ion-img src="assets/images/chair.png"> </ion-img>
+                  <ion-label>內用</ion-label>
+                </div>
+              </ng-template>
+            </div>
           </div>
-          <div class="labelMiddle">
-            <ion-label>
-              <ng-container>付款中</ng-container>
-            </ion-label>
-          </div>
-          <div class="labelEnd"> </div>
-        </ion-item>
-      </ng-container>
+        </div>
+        <div class="labelEnd">
+          <!--<ion-label><ion-toggle></ion-toggle><div style="font-size:10px;">開啟平台配送(5%手續費)</div></ion-label>-->
+        </div>
+      </ion-item>
     </div>
   </div>
 </ion-header>
-
+<!--======================================================================================-->
 <ion-content>
   <ion-backdrop *ngIf='payCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-
-  <div id="custBar">
-    <div id="mealStyleBar">
-      <ng-container *ngIf="takeOut; else takeOutDisable;">
-        <div id="mealStyle" [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'"
-          (click)="changeMeal('自取')">
-          <ion-icon name="ios-basket"></ion-icon>
-          <ion-label>自取</ion-label>
-        </div>
-      </ng-container>
-      <ng-template #takeOutDisable>
-        <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放自取')">
-          <ion-icon name="ios-basket"></ion-icon>
-          <ion-label>自取</ion-label>
-        </div>
-      </ng-template>
-
-      <ng-container *ngIf="delivery; else deliveryDisable;">
-        <div id="mealStyle" [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'"
-          (click)="changeMeal('外送')">
-          <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
-          <ion-label>外送</ion-label>
-        </div>
-      </ng-container>
-      <ng-template #deliveryDisable>
-        <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放外送')">
-          <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
-          <ion-label>外送</ion-label>
-        </div>
-      </ng-template>
-      <ng-container *ngIf="stayIn; else stayInDisable;">
-        <div id="mealStyle" [ngClass]="mealStyle=='內用' ?'selectMealStyle' :'cancelMealStyle'"
-          (click)="changeMeal('內用')">
-          <ion-img src="assets/images/chair.png"> </ion-img>
-          <ion-label>內用</ion-label>
-        </div>
-      </ng-container>
-      <ng-template #stayInDisable>
-        <div id="mealStyle" class="disableMealStyle" (click)="presentToast('未開放內用')">
-          <ion-img src="assets/images/chair.png"> </ion-img>
-          <ion-label>內用</ion-label>
-        </div>
-      </ng-template>
-
-    </div>
-    <div class="equalParts blockCorner" (click)="goToAddressList()">
-      <ion-item id="custData" class="custData_top" *ngIf="mealStyle=='內用'" detail>
-        <!--(click)="presentTable()">-->
-        <ion-icon name="ios-time"></ion-icon>{{table}}
+  <div class="blockCorner" id="addNewCust" *ngIf='!tableCard'>
+    <ng-container *ngIf="mealStyle!='內用'; else stayIn;">
+      <ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down">
+        <div id="fieldLabel">時間</div>
+        <ion-label [ngClass]="showDate=='選擇出餐時間' ?'fieldGray' :''">{{showDate}}</ion-label>
       </ion-item>
-      <ion-item id="custData" class="custData_top" *ngIf="mealStyle!='內用'" detail>
-        <!--(click)="datetimePicker()">-->
-        <ion-icon name="ios-time"></ion-icon>{{showDate}}
+    </ng-container>
+    <ng-template #stayIn>
+      <ion-item id="field" (click)='presentTable()' button detailIcon="ios-arrow-down">
+        <div id="fieldLabel">桌號</div>
+        <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label>
       </ion-item>
-      <ion-item id="custData" class="custData_bottom">
-        <ion-icon name="ios-pin"></ion-icon>
-        <ng-container *ngIf="custAddress; else noCust;">
-          <ion-label id="custAddress">
-            <ng-container *ngIf="custAddress && custAddress.phone; else orderOnTheSpot">
-              <div>{{custAddress.name}} {{custAddress.phone}}</div>
-            </ng-container>
-            <ng-template #orderOnTheSpot>
-              <div>現場顧客</div>
-            </ng-template>
-          </ion-label>
-
-          <ion-label id="custAddress">
-            <div class="addressData" *ngIf="custAddress; else noAddress;">
-              {{custAddress.city}}{{custAddress.dist}}{{custAddress.road}}
-            </div>
-            <ng-template #noAddress>
-              <div class="dangerData" *ngIf="mealStyle=='外送'">請事先確認外送地址</div>
-              <div class="addressData" *ngIf="mealStyle!='外送'">無地址</div>
-            </ng-template>
-          </ion-label>
-        </ng-container>
-
-        <ng-template #noCust>
-          <div style="color:#f04141;">
-            <ng-container *ngIf="mealStyle">
-              <ng-container *ngIf="mealStyle=='外送'">輸入外送地址</ng-container>
-              <ng-container *ngIf="mealStyle=='自取'">輸入姓名電話</ng-container>
-            </ng-container>
-            <ng-container *ngIf="!mealStyle">
-              <ng-container>輸入姓名電話</ng-container>
-            </ng-container>
-          </div>
-        </ng-template>
+    </ng-template>
+    <ion-item id="field">
+      <div id="fieldLabel">電話</div>
+      <ion-input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone"></ion-input>
+      <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)"></ion-input>-->
+    </ion-item>
+    <ion-item id="field">
+      <div id="fieldLabel">姓名</div>
+      <ion-input placeholder="徐大名" [(ngModel)]="name"></ion-input>
+    </ion-item>
+    <ion-item id="field">
+      <div id="fieldLabel">地址</div>
+      <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
+        <div *ngIf="!city" style="color:gray;">縣/市</div>
+        <div>{{city}}</div>
       </ion-item>
-    </div>
+      <ion-item lines="none" (click)="chooseDist()" button detailIcon="ios-arrow-down">
+        <div *ngIf="!dist" style="color:gray;">鄉/鎮/區</div>
+        <div>{{dist}}</div>
+      </ion-item>
+    </ion-item>
+    <ion-item id="field" lines="none">
+      <div id="fieldLabel"></div>
+      <ng-container *ngIf="mealStyle=='外送'">
+        <ion-input placeholder="外送必填地址(住家/公司)" [(ngModel)]="road"></ion-input>
+      </ng-container>
+      <ng-container *ngIf="mealStyle!='外送'">
+        <ion-input placeholder="可填取貨分店" [(ngModel)]="road"></ion-input>
+      </ng-container>
+
+    </ion-item>
+    <ion-item id="field" lines="none">
+    </ion-item>
   </div>
+
   <!--==================================itemDetail====================================-->
   <div class="blockCorner">
     <div *ngIf="cart_itemId">

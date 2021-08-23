@@ -9,7 +9,7 @@
         <ion-label>{{shopName}}</ion-label>
 
         <ion-button (click)="goToOrderList()">
-          追蹤訂單
+          歷史訂單
         </ion-button>
         <!--=============測試中=============
         <ion-button fill="clear" (click)="goToShopList()">
@@ -262,7 +262,7 @@
     <div>
       <ion-item>
         <ion-label>備註:</ion-label>
-        <ion-input placeholder="人名或編號" [(ngModel)]="itemRemark"></ion-input>
+        <ion-input placeholder="如需額外備註「人名/編號」，請在此填寫" [(ngModel)]="itemRemark"></ion-input>
       </ion-item>
     </div>
   </div>
@@ -296,7 +296,7 @@
     </ion-item>
   </ion-toolbar>
   <div style="max-height: 60vh; overflow: scroll;" class="equalParts" *ngIf="cart_itemId">
-    <div *ngFor="let itemId of orderByTime(cart_itemId); let i = index">
+    <div *ngFor="let itemId of objectValues(cart_itemId); let i = index">
       <ion-item-sliding #slidingItem>
         <ion-item id="cartList">
           <div class="labelStart">

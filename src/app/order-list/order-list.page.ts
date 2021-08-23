@@ -30,6 +30,8 @@ import { ChangeDetectorRef } from '@angular/core'
 import { AngularFireAuth } from 'angularfire2/auth';
 import { promise } from 'protractor';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
+import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
+import { Subject } from 'rxjs/Subject';
 
 
 
@@ -60,7 +62,7 @@ export class OrderListPage implements OnInit {
     return item;
   }
 
-  orderByTime(prop: string) {
+  orderByTime(prop: string) { //console.log(prop);
     var spec = Object.values(prop).sort(function (one, two) {
       if (one['date'] == two['date']) {
         return one['time'] > two['time'] ? 1 : -1;
@@ -109,8 +111,10 @@ export class OrderListPage implements OnInit {
         return pre + item['quan'];
       }, 0);
     }
-
   }
+
+  order_sub: Observable<any[]>;
+
   url = 'http://www.freeshops.co:3000';
 
   storeId;
@@ -148,6 +152,7 @@ export class OrderListPage implements OnInit {
     cancel: '已取消'
   }
 
+
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
@@ -155,22 +160,24 @@ export class OrderListPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-    , public afAuth: AngularFireAuth
-
+    , public afAuth: AngularFireAuth, private Fetch: FetchService
   ) { }
 
   async ngOnInit() {
     console.log('ngOnInit');
     //this.changeRef.detectChanges();
     await this.onEnter();
-
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url === '/tabs/(orderList:orderList)') {
         this.onEnter();
       }
     });
-  }
 
+  }
+  ngOnDestroy() {
+    console.log('ngOnDestroy');
+    this.subscription.unsubscribe();
+  }
 
   doRefresh(event) {
     this.showStatus(this.status);
@@ -191,20 +198,17 @@ export class OrderListPage implements OnInit {
         this.initData();
         //============================================
       }, error => {
-
         console.log(error);
         this.userId = 'store111';
         this.storeId = 'store111';
         this.identity = 'store';
         this.initData();
-        /*
-         this.userId = 'jmoq507h';
+        /*this.userId = 'jmoq507h';
          this.storeId = 'store111';
          this.identity = 'client';
          this.initData();*/
-        //  this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
-
   }
 
   initData() {
@@ -214,15 +218,21 @@ export class OrderListPage implements OnInit {
     //this.getCustDetail();
     this.getFee();
     this.setReportAccount();
+   
   }
 
+  showNotification() {
+    this.localNotifications.schedule({
+      id: 1,
+      text: '新訂單',
+      sound: 'file://sound.mp3',
+      data: { secret: 'key_data' }
+    });
+  }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
-  ngOnDestroy() {
-    console.log('ngOnDestroy');
-    this.subscription.unsubscribe();
-  }
+
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
 
   report = {};
@@ -242,8 +252,11 @@ export class OrderListPage implements OnInit {
         } console.log('report', this.report);
       }).catch(e => { console.log('httpClient_error', e); });
   }
-
+  refresh() {
+    this.changeRef.detectChanges();
+  }
   getOrder() {
+    console.log('getOrder', moment().format('HH:mm:ss'));
     return new Promise<Object>((resovle, reject) => {
 
       if (this.identity == 'client') {
@@ -256,6 +269,10 @@ export class OrderListPage implements OnInit {
             console.log(this.orderByClientTime(data));
           }).catch(e => { this.orderList_client = false; console.log('httpClient_error', e); });
       } else {
+        //this.order_sub = this.Fetch.getNewOrder(this.storeId);
+        /*this.order_sub = this.Fetch.getNewOrder(this.storeId);
+          this.order_sub.forEach(item => {console.log(item);});
+          this.orderList['new'] = this.order_sub;console.log(this.orderList);resovle();                /**/
         this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {})
           .then(data => {//console.log(data[0]['count(*)']);
             if (data[0]['count(*)']) {
@@ -285,6 +302,7 @@ export class OrderListPage implements OnInit {
                 }).catch(e => { console.log('httpClient_error', e); });
             } else { this.presentToast('目前無訂單'); }
           }).catch(e => { });
+        //*/
       }
     });
 
@@ -473,6 +491,7 @@ export class OrderListPage implements OnInit {
     //console.log(status);
     this.status = status;
     if (this.openDetail) { this.openDetail = false; }
+
     this.getOrder().then(() => {
       this.changeRef.detectChanges();
     });
@@ -796,8 +815,8 @@ export class OrderListPage implements OnInit {
         try {
           this.httpClient.get(proxy + path)
             .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { /*console.log('path:' + path + '___' + res)*/ });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {

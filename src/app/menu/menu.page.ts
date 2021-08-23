@@ -225,15 +225,9 @@ export class MenuPage implements OnInit {
             this.orderByTime(res).forEach(item => {
               this.menuClass[item['className']] = item;
             });
-            if (this.className) {
-              this.showList(this.className).then(() => {
-                this.changeRef.detectChanges();
-              });
-            } else {
-              this.showList(this.orderByTime(res)[0]['className']).then(() => {
-                this.changeRef.detectChanges();
-              });
-            }
+            this.showList(this.orderByTime(res)[0]['className']).then(() => {
+              this.changeRef.detectChanges();
+            });
           }).catch(e => { console.log('httpClient_error', e); });
       }).catch(e => { console.log('httpClient_error', e); });
   }
@@ -247,7 +241,7 @@ export class MenuPage implements OnInit {
         if (prod['className'] == className) {
           this.menuList[prod['prodName']] = prod;
         }
-        //this.getProdDetail(prod['prodName']);
+        this.getProdDetail(prod['prodName']);
       }
       resolve();
       console.log('menuList', this.menuList);
@@ -304,37 +298,6 @@ export class MenuPage implements OnInit {
           }).catch(e => { console.log('httpClient_error', e); });
       });
   }
-  presentAddToCart(prodName) {
-    console.log('presentAddToCart', prodName);
-    //this.getCart();
-    this.required = false;
-    if (prodName) {
-      if (this.addToCart) {
-        console.log('關掉addTo');
-        this.quan = 1;
-        this.addToCart = false;
-      } else {
-        if (this.tableCard) { this.tableCard = false; }
-        this.prodName = prodName;
-        if (this.prod_specify[prodName]) {
-          if (this.menuList[prodName]['updateField']) {
-            this.getProdDetail(prodName);
-            // this.presentLoading(2000).then(() => {
-            this.updataData(prodName);
-            // });
-          } else { }
-        } else {
-          this.getProdDetail(prodName);
-        }
-        this.addToCart = true;
-        console.log('打開addTo');
-      }
-    } else {
-      this.bag = [];
-      this.addToCart = false;
-      this.quan = 1;
-    }
-  }
   updataData(prodName) {
     var body: Object = {
       'updateField': 0
@@ -354,7 +317,7 @@ export class MenuPage implements OnInit {
 
   get_specifyList(prodName) {
     return new Promise<object>((resolve, reject) => {
-      if (this.menuList[prodName]['updateField'] || Object.values(this.specifyList).length == 0) {
+      if (Object.values(this.specifyList).length == 0) {
         this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
           .then(data => {
             //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
@@ -364,7 +327,7 @@ export class MenuPage implements OnInit {
               this.specifyList[spec['specName']] = spec;
             }
             resolve();
-            console.log('specifyList', this.specifyList);
+            //console.log('specifyList', this.specifyList);
           }).catch(e => {
             resolve();
             console.log('httpClient_error', e);
@@ -384,8 +347,7 @@ export class MenuPage implements OnInit {
             speClassList[spec['speClass']] = spec;
           }
           this.speClassList[prodName] = speClassList;
-          resolve();
-          console.log('speClassList', this.speClassList);
+          resolve();//console.log('speClassList', this.speClassList);
         }).catch(e => {
           resolve();
           this.speClassList[prodName] = false;
@@ -393,8 +355,7 @@ export class MenuPage implements OnInit {
         });
     });
   }
-  get_prod_speClass(prodName) {
-    console.log('get_prod_speClass');
+  get_prod_speClass(prodName) {//console.log('get_prod_speClass');
     return new Promise<object>((resolve, reject) => {
       this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + prodName, {})
         .then(res => {        //0: {specName: "a1", speClass: "aa11"}
@@ -409,7 +370,7 @@ export class MenuPage implements OnInit {
             */
           }
           this.prod_speClass[prodName] = prod_speClass;
-          console.log('prod_speClass', this.prod_speClass);
+          //console.log('prod_speClass', this.prod_speClass);
           resolve(res);
         }).catch(e => {
           this.prod_speClass[prodName] = false;
@@ -438,7 +399,7 @@ export class MenuPage implements OnInit {
       await Promise.all([this.get_speClassList(prodName), this.get_prod_speClass(prodName), this.get_prod_specify(prodName)])
         .then(([speClass, prodClass, prodSpec]) => {
           this.changeRef.detectChanges();
-          console.log('then__', specify, speClass, prodClass, prodSpec);
+          //console.log('then__', specify, speClass, prodClass, prodSpec);
         }).catch(e => {
           this.changeRef.detectChanges();
         });
@@ -446,49 +407,90 @@ export class MenuPage implements OnInit {
     //console.log('done');
   }
 
+  presentAddToCart(prodName) {//console.log('presentAddToCart', prodName);
+    //this.getCart();
+    this.required = false;
+    if (prodName) {
+      if (this.addToCart) {
+        console.log('關掉addTo');
+        this.quan = 1;
+        this.addToCart = false;
+      } else {
+        //var requiredList = ['價格'];
+        this.bag['價格'] = {};
+        if (this.speClassList[prodName]) { } else { this.presentLoading(2000); }
+        var speClassList=this.orderByTime(this.speClassList[prodName]);
+        for (const key in speClassList) {
+          const speClass = speClassList[key];//console.log(speClass,key);
+          if (speClass['specType'] == '必選') {
+            //requiredList.push(speClass['speClass']);
+            this.bag[speClass['speClass']] = {};
+          }//console.log(this.bag, speClass, speClass['specType']);//, requiredList);
+        }
+        if (this.tableCard) { this.tableCard = false; }
+        this.prodName = prodName;
+        if (this.prod_specify[prodName]) {
+          /*if (this.menuList[prodName]['updateField']) {
+              this.getProdDetail(prodName);
+              // this.presentLoading(2000).then(() => {
+              this.updataData(prodName);
+              // });
+            } else { }*/
+        } else {
+          this.getProdDetail(prodName);
+        }
+        this.addToCart = true;
+        console.log('打開addTo');
+      }
+    } else {
+      this.bag = [];
+      this.addToCart = false;
+      this.quan = 1;
+    }
+  }
   async addToBag(itemSpec) {    //console.log('itemSpec', itemSpec);
+    //console.log('bag', this.bag);
     if (itemSpec['speClass']) {
       //prod_speClass
     } else {
       //prod_specify
       itemSpec['speClass'] = '價格';
     }
-    var bagClass = Object.keys(this.bag);
+    //var bagClass = Object.keys(this.bag);
+    //console.log(bagClass);
     if (this.bag[itemSpec.speClass] == itemSpec) {
-      delete this.bag[itemSpec.speClass];
-      delete bagClass[itemSpec.speClass];
+       this.bag[itemSpec.speClass]={};
+      //delete bagClass[itemSpec.speClass];
+      //console.log(bagClass);
+
     } else {
       this.bag[itemSpec.speClass] = itemSpec;
-      bagClass[itemSpec.speClass] = itemSpec.speClass;
-    }
-    //console.log('bag', this.bag);
+      //bagClass[itemSpec.speClass] = itemSpec.speClass;
+    }//console.log('bag', this.bag);
     this.checkRequired();
   }
 
-  async checkRequired() {
-    return new Promise<boolean>((resolve, rejects) => {
-      var requiredList = ['價格'];
-      for (const key in this.speClassList[this.prodName]) {
-        const speClass = this.speClassList[this.prodName][key];
-        if (speClass['specType'] == '必選') { requiredList.push(speClass['speClass']) }
-        console.log(speClass, speClass['specType']);
-      }
+  checkRequired() {//async checkRequired() {
+    //return new Promise<string>((resolve, rejects) => {
+    var required = Object.values(this.bag).every(speClass => {//console.log(Boolean(Object.values(speClass).length));
+      return Boolean(Object.values(speClass).length);
+    });//console.log(required);
+    this.required = required;
+    /*
       resolve();
       var required = Object.values(requiredList).every(speClass => {
         console.log(this.bag[speClass], Boolean(this.bag[speClass]), speClass, required);
         return this.bag[speClass];
       });
       this.required = required;
-    });
-
+       });*/
   }
 
   bagConfirm() {
-    var bagClass = Object.keys(this.bag); console.log('bag', this.bag, 'bagClass', bagClass);
+    var bagClass = Object.keys(this.bag);// console.log('bag', this.bag, 'bagClass', bagClass);
     if (this.required) {
       var cartSpec = "", cartPrice: number = 0;
-      Object.values(bagClass).forEach(bagItem => {
-        console.log(bagItem, this.specifyList);
+      Object.values(bagClass).forEach(bagItem => {//console.log(bagItem, this.specifyList);
         if (cartSpec == "") {
           cartSpec += this.bag[bagItem].specName;
         } else {
@@ -499,7 +501,7 @@ export class MenuPage implements OnInit {
         } else {
           cartPrice += parseInt(this.specifyList[this.bag[bagItem].specName]['price']);
         }
-      }); console.log(this.cart_itemId);
+      }); //console.log(this.cart_itemId);
       if (this.cart_itemId) { } else { this.cart_itemId = []; }
       var cartQuan = 0;
       var quan: number = cartQuan + this.quan;
@@ -663,17 +665,16 @@ export class MenuPage implements OnInit {
   //============================================================================
 
   cartAddQuan(item, quan, i) {
-    console.log(this.cart_itemId, item, i);
+    console.log(this.cart_itemId, item, quan, i);
     quan++;
     this.cart_itemId[i]['quan'] = quan;
     if (this.cart_itemId[i]['itemKey']) {
       this.setDB_itemQuan('patch', this.cart_itemId[i]['itemKey'], quan, i);
     }
-    var total = item['price'] * item['quan'];
-    this.cartTotal = this.cartTotal + total;
+    this.cartTotal = this.cartTotal + item['price'];
   }
   cartRmQuan(item, quan, i) {
-    console.log(this.cart_itemId, item, i);
+    console.log(this.cart_itemId, item, quan, i);
     if (quan > 1) {
       quan--;
       this.cart_itemId[i]['quan'] = quan;
@@ -686,14 +687,15 @@ export class MenuPage implements OnInit {
       } this.cart_itemId.splice(i, 1);
     }
     if (this.cart_itemId) { } else { this.presentCart(); }
-    var total = item['price'] * item['quan'];
-    this.cartTotal = this.cartTotal - total;
+    this.cartTotal = this.cartTotal - item['price'];
   }
   async deleteCartItem(slidingItem, item, i) {
     console.log(slidingItem, item, i);
     if (this.cart_itemId[i]['itemKey']) {
       this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i);
     } delete this.cart_itemId[i];
+    var total = item['price'] * item['quan'];
+    this.cartTotal = this.cartTotal - total;
     slidingItem.close(); // <-- this is the important bit!
   }
 
@@ -893,54 +895,30 @@ export class MenuPage implements OnInit {
                 this.presentToast("已存在此分類");
               } else {
                 var path = this.url + '/menuClass/' + this.storeId + '/' + oldClassName;
-                var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                this.http.delete(path, {}, headers)
-                  .then(res => {
-                    var data = Object.values(JSON.parse(res.data));
+                this.fetchURL('delete', path, {})
+                  .then(async res => {
                     delete this.menuClass[oldClassName];
                     this.addDB_menuClass(className).then(async () => {
                       this.presentToast("新增成功");
+                      console.log(this.menuClass);
                       var currenTime = moment().format('YYYYMMDDHHmmss');
                       this.menuClass[className] = { 'className': className, 'createTime': currenTime };
-                      for (let prod in this.menuList) {
-                        console.log(prod);
+                      console.log(this.menuClass);
+                      console.log(this.menuList);
+                      for (let prodName in this.menuList) {
+                        console.log(prodName, this.menuList[prodName]);
                         //Object.values(this.menuList).forEach(prod => {                    });
-                        await this.patchMenu(this.menuList[prod], oldClassName, className);
+                        await this.patchMenu(this.menuList[prodName], oldClassName, className);
                       }
                       this.presentToast('修改成功');
                       console.log("done");
                       this.className = className;
                       this.getDB_menu();
                       this.showList(className).then(() => {
+                        console.log("showList");
                         this.changeRef.detectChanges();
                       });
-                    });
-                  }).catch(e => {
-                    this.http_client('delete', path, {})
-                      .then(async res => {
-                        delete this.menuClass[oldClassName];
-                        this.addDB_menuClass(className).then(async () => {
-                          this.presentToast("新增成功");
-                          console.log(this.menuClass);
-                          var currenTime = moment().format('YYYYMMDDHHmmss');
-                          this.menuClass[className] = { 'className': className, 'createTime': currenTime };
-                          console.log(this.menuClass);
-                          console.log(this.menuList);
-                          for (let prodName in this.menuList) {
-                            console.log(prodName, this.menuList[prodName]);
-                            //Object.values(this.menuList).forEach(prod => {                    });
-                            await this.patchMenu(this.menuList[prodName], oldClassName, className);
-                          }
-                          this.presentToast('修改成功');
-                          console.log("done");
-                          this.className = className;
-                          this.getDB_menu();
-                          this.showList(className).then(() => {
-                            console.log("showList");
-                            this.changeRef.detectChanges();
-                          });
-                        }).catch(e => { console.log('httpClient_error', e); });
-                      });
+                    }).catch(e => { console.log('httpClient_error', e); });
                   });
               }
             }
@@ -950,6 +928,7 @@ export class MenuPage implements OnInit {
     });
     await alert.present();
   }
+
   patchMenu(prod, oldClassName, className) {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
@@ -971,13 +950,75 @@ export class MenuPage implements OnInit {
         });
       }
     });
-
   }
 
+
+  async chooseProductAction(item) {
+    var prodStatus = item['stopSelling'];
+    var prodStatusIcon;
+    if (item['stopSelling']) {
+      var prodStatusHeader = '開賣商品';
+      prodStatusIcon = 'ios-checkmark-circle-outline';
+      prodStatus = false;
+    } else {
+      var prodStatusHeader = '停賣商品';
+      prodStatusIcon = 'ios-remove-circle-outline';
+      prodStatus = true;
+    }
+    const actionSheet = await this.actionSheetController.create({
+      header: '編輯  ' + item['prodName'],
+      buttons: [
+        { text: prodStatusHeader, icon: prodStatusIcon, handler: () => { this.stopSellingProd(item); } },
+        {
+          text: '編輯商品', icon: 'md-create', handler: () => {
+            this.navStorage.setItem('shopInfo', {
+              storeId: this.storeId,
+              nowUser: this.storeId,
+              shopName: this.shopName,
+              className: this.className,
+              lastPage: 'menu',
+              status: 'logged_in',
+              identity: 'store'
+            });
+            this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['prodName']);
+          }
+        },
+        { text: '刪除商品', icon: 'ios-trash', handler: () => { this.deleteItem(item); console.log('刪除'); } },
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', item); } }
+      ]
+    });
+    await actionSheet.present();
+  }
+
+
+  async deleteItem(item) {
+    const alert = await this.alertController.create({
+      header: '確定刪除「 ' + item['prodName'] + ' 」？',
+      subHeader: '底下規格會一併刪除',
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => { console.log('取消刪除', item['prodName']); }
+        }, {
+          text: '確定',
+          handler: data => {
+            this.fetchURL('delete', this.url + '/menuList/' + this.storeId + '/' + item['prodName'], {})
+              .then(res => {
+                this.deleteProd(item);
+              }).catch(e => { console.log('httpClient_error', e); });
+
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   async deleteClass(item) {
     console.log(item['className']);
     const alert = await this.alertController.create({
-      header: '刪除「 ' + item['className'] + ' 」，底下菜單類別也會一併移除',
+      header: '刪除「 ' + item['className'] + ' 」，底下產品規格也會一併移除',
       buttons: [
         {
           text: '取消刪除',
@@ -1005,67 +1046,49 @@ export class MenuPage implements OnInit {
         this.fetchURL('delete', this.url + '/menuList/class/' + this.storeId + '/' + className, {}).then(res => {
           this.presentToast('已刪除分類底下產品');
           for (const key in this.menuList) {
-            const prod = this.menuList[key];
+            const prod = this.menuList[key]; console.log(prod);
             if (prod['className'] == className) {
               delete this.menuList[prod['prodName']];
               this.deleteProd(prod);
             }
           }
+          this.getDB_menu();
+          this.changeRef.detectChanges();
         }).catch(e => { });
-        this.changeRef.detectChanges();
+        //this.changeRef.detectChanges();
       }).catch(e => { console.log('httpClient_error', e); });
   }
+
   deleteProd(item) {
-    this.fetchURL('delete', this.url + '/menuList/' + this.storeId + '/' + item['prodName'], {})
-      .then(res => {
-        this.presentToast('已刪除');
-        delete this.menuList[item['prodName']];
-        this.getDB_menu();
-        this.changeRef.detectChanges();
+    console.log('deleteProd', item);
 
-        Object.values(this.prod_specify[item['prodName']]).forEach(spec => {
-          this.fetchURL('delete', this.url + '/prod_specify/' + this.storeId + '/' + item['prodName'] + '/' + spec['specName'], {})
-            .then(res => {
-              console.log()
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-
-        Object.values(this.speClassList[item['prodName']]).forEach(spec => {
-          this.fetchURL('delete', this.url + '/speClassList/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
-            .then(res => {
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-
-        Object.values(this.prod_speClass[item['prodName']]).forEach(spec => {
-          this.fetchURL('delete', this.url + '/prod_speClass/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
-            .then(res => {
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
-
-      }).catch(e => { console.log('httpClient_error', e); });
-    //this.presentToast('未啟用');// this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).remove();
-
-  }
-  async deleteItem(item) {
-    const alert = await this.alertController.create({
-      header: '確定刪除「 ' + item['prodName'] + ' 」？',
-      subHeader: '底下規格會一併刪除',
-      buttons: [
-        {
-          text: '取消',
-          role: 'cancel',
-          cssClass: 'secondary',
-          handler: () => { console.log('取消刪除', item['prodName']); }
-        }, {
-          text: '確定',
-          handler: data => {
-            this.deleteProd(item);
-          }
-        }
-      ]
+    this.presentToast('已刪除');
+    delete this.menuList[item['prodName']];
+    console.log(this.prod_specify);
+    Object.values(this.prod_specify[item['prodName']]).forEach(spec => {
+      this.fetchURL('delete', this.url + '/prod_specify/' + this.storeId + '/' + item['prodName'] + '/' + spec['specName'], {})
+        .then(res => {
+          console.log(this.url + '/prod_specify/' + this.storeId + '/' + item['prodName'] + '/' + spec['specName']);
+        }).catch(e => { console.log('httpClient_error', e); });
     });
-    await alert.present();
+    console.log(this.speClassList);
+    Object.values(this.speClassList[item['prodName']]).forEach(spec => {
+      this.fetchURL('delete', this.url + '/speClassList/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
+        .then(res => {
+          console.log('/speClassList/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass']);
+        }).catch(e => { console.log('httpClient_error', e); });
+    });
+    console.log(this.prod_speClass);
+    Object.values(this.prod_speClass[item['prodName']]).forEach(spec => {
+      this.fetchURL('delete', this.url + '/prod_speClass/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {})
+        .then(res => {
+          console.log('/prod_speClass/' + this.storeId + '/' + item['prodName'] + '/' + spec['speClass'], {});
+        }).catch(e => { console.log('httpClient_error', e); });
+    });
+
+    //this.presentToast('未啟用');// this.afDB.list(this.userId + '/menuList/' + this.className + '/' + item['name']).remove();
   }
+
 
   addNewProd(className) {
     if (className) {
@@ -1133,43 +1156,6 @@ export class MenuPage implements OnInit {
   }
 
 
-  async chooseProductAction(item) {
-    var prodStatus = item['stopSelling'];
-    var prodStatusIcon;
-    if (item['stopSelling']) {
-      var prodStatusHeader = '開賣商品';
-      prodStatusIcon = 'ios-checkmark-circle-outline';
-      prodStatus = false;
-    } else {
-      var prodStatusHeader = '停賣商品';
-      prodStatusIcon = 'ios-remove-circle-outline';
-      prodStatus = true;
-    }
-    const actionSheet = await this.actionSheetController.create({
-      header: '編輯  ' + item['prodName'],
-      buttons: [
-        { text: prodStatusHeader, icon: prodStatusIcon, handler: () => { this.stopSellingProd(item); } },
-        {
-          text: '編輯商品', icon: 'md-create', handler: () => {
-            this.navStorage.setItem('shopInfo', {
-              storeId: this.storeId,
-              nowUser: this.storeId,
-              shopName: this.shopName,
-              className: this.className,
-              lastPage: 'menu',
-              status: 'logged_in',
-              identity: 'store'
-            });
-            this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + item['prodName']);
-          }
-        },
-        { text: '刪除商品', icon: 'ios-trash', handler: () => { this.deleteItem(item); console.log('刪除'); } },
-        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', item); } }
-      ]
-    });
-    await actionSheet.present();
-  }
-
   checkDetail() {
     this.presentLoading(3000);
     console.log('checkDetail');
@@ -1182,45 +1168,46 @@ export class MenuPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
-          .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
+        /*   this.http.get(path, {}, headers)
               .then(res => {
-                resolve(res);
-              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+                resolve(res.data);
+              }).catch(e => {
+        */
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+    /*  this.http.post(path, body, headers)
           .then(res => {
             resolve(res.data);
           }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+    */    this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+    /*this.http.patch(path, body, headers)
           .then(res => {
             resolve(res.data);
           }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+    */   this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+    /* this.http.delete(path, {}, headers)
           .then(res => {
             resolve(res.data);
           }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+    */  this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //    });
       } else { alert('method不屬於其中'); }
     });
   }

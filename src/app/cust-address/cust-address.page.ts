@@ -335,7 +335,7 @@ export class CustAddressPage implements OnInit {
   //================================================================
   updateAddress() {
     if (!this.remark) { this.remark = ''; }
-    if (this.phone || this.name) {
+    if (this.phone) {
       if (!this.name) { this.name = ''; }
       //alert(''custKey_' + this.custKey);
       if (this.custKey) {
@@ -391,7 +391,7 @@ export class CustAddressPage implements OnInit {
           //  this.checkLogin2();
         }).catch(e => { console.log('httpClient_error', e); });
     } else {
-      this.presentToast('電話或姓名至少擇一填入');
+      this.presentToast('電話必填');
     }
   }
 

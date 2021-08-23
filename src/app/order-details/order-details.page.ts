@@ -414,6 +414,11 @@ export class OrderDetailsPage implements OnInit {
     toast.present();
   }
 
+  goToShowMenu() {
+    console.log('goToShowMenu');
+    this.router.navigateByUrl('/cs/' + this.storeId);
+  }
+
   goToTrade() {
     console.log('goToTrade');
     this.router.navigateByUrl('/trade');// + this.storeId);

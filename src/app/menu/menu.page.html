@@ -254,7 +254,7 @@
     <div>
       <ion-item>
         <ion-label>備註:</ion-label>
-        <ion-input placeholder="人名或編號" [(ngModel)]="itemRemark"></ion-input>
+        <ion-input placeholder="如需額外備註「人名/編號」，請在此填寫" [(ngModel)]="itemRemark"></ion-input>
       </ion-item>
     </div>
 
@@ -278,18 +278,20 @@
 <ion-card *ngIf='cartCard' id="cartCard">
   <ion-toolbar class="equalParts">
     <ion-item id="cartTitle">
-      <div class="labelStart"></div>
-      <div class="labelMiddle">訂單明細</div>
-      <div class="labelEnd" (click)="clear()">
+      <div class="labelStart" (click)="clear()">
         <ion-button fill="clear" color="dark">
           <ion-icon name="ios-trash"></ion-icon>
           <ion-label>清空</ion-label>
         </ion-button>
       </div>
+      <div class="labelMiddle">訂單明細</div>
+      <div class="labelEnd" (click)="presentCart()">
+          <ion-icon name="ios-close" style="color: black; font-size: 25px;"></ion-icon>
+      </div>
     </ion-item>
   </ion-toolbar>
-  <div class="equalParts">
-    <div *ngFor="let itemId of orderByTime(cart_itemId); let i = index">
+  <div style="max-height: 50vh; overflow: scroll;" class="equalParts" *ngIf="cart_itemId">
+    <div *ngFor="let itemId of objectValues(cart_itemId); let i = index">
       <ion-item-sliding #slidingItem>
         <ion-item id="cartList">
           <div class="labelStart">
