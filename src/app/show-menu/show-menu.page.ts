@@ -151,7 +151,7 @@ export class ShowMenuPage implements OnInit {
     this.platform.ready().then(() => {
       this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
-        this.getShopInfo().then(shopInfo => {  this.shopInfo = shopInfo[0];this.shopInfoCard=true;});
+        this.getShopInfo().then(shopInfo => { this.shopInfo = shopInfo[0]; this.shopInfoCard = true; });
         this.getCart();
         this.getDB_menu();
       }).catch(data => {//alert('checkLogin_error__' + data + '__');
@@ -167,7 +167,7 @@ export class ShowMenuPage implements OnInit {
         this.register();
         this.getCart();
         this.getDB_menu();
-        this.getShopInfo().then(shopInfo => { this.shopInfo = shopInfo[0]; this.shopInfoCard=true;});
+        this.getShopInfo().then(shopInfo => { this.shopInfo = shopInfo[0]; this.shopInfoCard = true; });
       });
     });
   }
@@ -288,7 +288,7 @@ export class ShowMenuPage implements OnInit {
             data.forEach(item => {
               this.menuClass[item['className']] = item;
             });
-              this.showList(data[0]['className']);
+            this.showList(data[0]['className']);
           }).catch(e => { });
       }).catch(e => { });
   }
@@ -306,7 +306,7 @@ export class ShowMenuPage implements OnInit {
         } else {
           this.bag['價格'] = {};
           if (this.speClassList[prodName]) { } else { this.presentLoading(2000); }
-          var speClassList=this.orderByTime(this.speClassList[prodName]);
+          var speClassList = this.orderByTime(this.speClassList[prodName]);
           for (const key in speClassList) {
             const speClass = speClassList[key];//console.log(speClass,key);
             if (speClass['specType'] == '必選') {
@@ -416,23 +416,106 @@ export class ShowMenuPage implements OnInit {
 
   //========================================================================================
 
+  cardType;
+
   shopInfo;
   shopInfoCard;
-  presentShopInfo() {
-    if (this.addToCart) {
+  deliveryCard
+  discountCard;
+  newProdCard;
+
+  showDeli;
+  showDisc;
+  getFee() {
+    var path = this.url + '/fee/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        var setDeli = ''; var setDisc = '';
+        for (const key in res) {
+          const item = res[key];
+          if (item['feeKey'] == 'freeShipping') {
+            setDeli = item['freeShippingConditions'];
+          }
+          if (item['feeKey'] == 'discount') {
+            setDisc = item['freeShippingConditions'];
+          }
+        }
+        this.showDeli = setDeli.split('\n');
+        this.showDisc = setDisc.split('\n');
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+  presentDeliver() {
+    this.getFee();
+    this.cardType = 'deliveryCard';
+    if (this.addToCart || this.cartCard) {
       this.addToCart = false;
+      this.cartCard = false;
     } else {
-      if (this.shopInfoCard) {
-        this.shopInfoCard = false;
+      if (this.deliveryCard) {
+        this.deliveryCard = false;
+        this.cardType = false;
       } else {
-        this.shopInfoCard = true;
-        this.getShopInfo().then(shopInfo => {
-          this.shopInfo = shopInfo[0];//console.log(shopInfo[0]);
-        });
+        this.deliveryCard = true;
       }
     }
   }
 
+  presentDiscount() {
+    this.getFee();
+    this.cardType = 'discountCard';
+    if (this.addToCart || this.cartCard) {
+      this.addToCart = false;
+      this.cartCard = false;
+    } else {
+      if (this.discountCard) {
+        this.discountCard = false;
+        this.cardType = false;
+      } else {
+        if (this.shopInfo) { } else {
+
+        }
+        this.discountCard = true;
+      }
+    }
+  }
+  presentNewProd() {
+    this.cardType = 'newProdCard';
+    if (this.addToCart || this.cartCard) {
+      this.addToCart = false;
+      this.cartCard = false;
+    } else {
+      if (this.newProdCard) {
+        this.newProdCard = false;
+        this.cardType = false;
+      } else {
+        if (this.shopInfo) { } else {
+
+        }
+        this.newProdCard = true;
+      }
+    }
+  }
+
+  presentShopInfo() {
+    this.cardType = 'shopInfoCard';
+    if (this.addToCart || this.cartCard) {
+      this.addToCart = false;
+      this.cartCard = false;
+    } else {
+      if (this.shopInfoCard) {
+        this.shopInfoCard = false;
+        this.cardType = false;
+      } else {
+        if (this.shopInfo) { } else {
+          this.getShopInfo().then(shopInfo => {
+            this.shopInfo = shopInfo[0]; console.log(shopInfo[0]);
+          });
+        }
+        this.shopInfoCard = true;
+      }
+    }
+  }
   getShopInfo() {
     return new Promise<object>((resolve, reject) => {
       var path = this.url + '/shopInfo/2/' + this.storeId;
@@ -449,15 +532,15 @@ export class ShowMenuPage implements OnInit {
     /*if (this.shopInfoCard) {
       this.shopInfoCard = false;
     } else {console.log('showList_' + className);*/
-      this.menuList = {};
-      this.className = className;
-      this.DB_menuList.forEach(prod => {
-        if (prod['className'] == className) {
-          this.menuList[prod['prodName']] = prod;
-        }
-        this.getProdDetail(prod['prodName']);
-      });
-   // }
+    this.menuList = {};
+    this.className = className;
+    this.DB_menuList.forEach(prod => {
+      if (prod['className'] == className) {
+        this.menuList[prod['prodName']] = prod;
+      }
+      this.getProdDetail(prod['prodName']);
+    });
+    // }
   }
   //========================================================================================
 
@@ -472,7 +555,7 @@ export class ShowMenuPage implements OnInit {
     //var bagClass = Object.keys(this.bag);
     //console.log(bagClass);
     if (this.bag[itemSpec.speClass] == itemSpec) {
-       this.bag[itemSpec.speClass]={};
+      this.bag[itemSpec.speClass] = {};
       //delete bagClass[itemSpec.speClass];
       //console.log(bagClass);
 
@@ -484,13 +567,13 @@ export class ShowMenuPage implements OnInit {
   }
 
 
-  checkRequired(){
+  checkRequired() {
     var required = Object.values(this.bag).every(speClass => {//console.log(Boolean(Object.values(speClass).length));
       return Boolean(Object.values(speClass).length);
     });//console.log(required);
     this.required = required;
   }
-  
+
   bagConfirm() {
     var bagClass = Object.keys(this.bag); //console.log('bagClass', bagClass);
     if (this.required) {
@@ -845,45 +928,33 @@ export class ShowMenuPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }

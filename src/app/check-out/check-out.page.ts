@@ -387,13 +387,15 @@ export class CheckOutPage implements OnInit {
       }).catch(e => { alert('get' + path); });
   }
 
+
+  setDeli;
+  showDeli;
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
-
-    this.http.get(path, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        data.forEach(item => {
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        for (const key in res) {
+          const item = res[key];
           if (item['feeKey'] == 'deliveryFee') {
             this.deliveryFee = item['fee'];
           }
@@ -401,26 +403,13 @@ export class CheckOutPage implements OnInit {
             this.serviceFee = item['fee'];
           }
           if (item['feeKey'] == 'freeShipping') {
+            this.setDeli = item['freeShippingConditions'];
             this.freeShipping = item['fee'];
           }
-        });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {//console.log(res);
-            Object.values(res).forEach(item => {
-              if (item['feeKey'] == 'deliveryFee') {
-                this.deliveryFee = item['fee'];
-              }
-              if (item['feeKey'] == 'serviceFee') {
-                this.serviceFee = item['fee'];
-              }
-              if (item['feeKey'] == 'freeShipping') {
-                this.freeShipping = item['fee'];
-              }
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+        } this.showDeli = this.setDeli.split('\n');
+      }).catch(e => { console.log('httpClient_error', e); });
   }
+
 
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
@@ -843,7 +832,7 @@ export class CheckOutPage implements OnInit {
             this.changeRef.detectChanges();
           } else {
             this.showDate = data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value;
-            this.setDateTime(this.formatDate(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value+'00'));
+            this.setDateTime(this.formatDate(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value + '00'));
 
             console.log('預訂取餐');
             this.presentToast('預訂取餐');
@@ -979,11 +968,25 @@ export class CheckOutPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             this.dist = data['dist'].value; console.log(this.dist);
+            this.deliveryCard = true;
             this.changeRef.detectChanges();
           }
         }]
     });
     await picker.present();
+  }
+  deliveryCard = false;
+
+  presentDeliveryCard() {
+    console.log(this.deliveryCard);
+    if (this.deliveryCard) {
+      this.deliveryCard = false;
+      this.changeRef.detectChanges();
+      console.log('關掉card');
+    } else {
+      this.deliveryCard = true;
+      console.log('打開card');
+    }
   }
   /*
   presentPayCard() {
@@ -1055,7 +1058,7 @@ export class CheckOutPage implements OnInit {
     const toast = await this.toastController.create({
       position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
-      duration: 30000,
+      duration: 2000,
       cssClass: 'toastBlack'
     });
     toast.present();

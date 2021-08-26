@@ -408,6 +408,29 @@ ion-card > ion-toolbar {
 	--min-height: 1px;
 }
 
+//====================deliveryCard======================
+
+#deliveryCard {
+	//margin: 0px;
+	width: 90vw;
+	//height: 36vh;
+	background: white;
+	//margin-left: 3vw;
+	//margin-right: 3vw;
+	// display: flex; align-items: center; justify-content: center;
+}
+.div_deliveryCard {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+#deliveryCard > #cardContent {
+	height: 50vh;
+	overflow: scroll;
+}
 //====================tableCard======================
 #tableCard {
 	margin: 0px;

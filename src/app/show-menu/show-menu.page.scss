@@ -37,10 +37,13 @@
 //----------------header-------------------
 #title {
 	--border-style: none;
+	--inner-padding-end: 0px;
 	--padding-start: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
-	color: #32cd32;
+	padding-top: 14px;
+	padding-bottom: 14px;
+	//color: #32cd32;
 }
 #title > ion-button {
 	font-size: 18px;
@@ -54,7 +57,20 @@
 	background: white;
 	border-bottom: 1px solid #f5f5f5;
 }
-
+#mealStyleBar {
+	width: 90%;
+	overflow-y: scroll;
+	display: flex;
+}
+#mealStyleBar > ion-button {
+	--height: 40px;
+	--width: 70px;
+	margin-right: 10px;
+}
+#mealStyleBar > ion-button > ion-img {
+	height: 20px;
+	width: 20px;
+}
 /*
 @font-face {
   font-family: 'font2';

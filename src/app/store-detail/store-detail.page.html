@@ -71,122 +71,127 @@
       <ion-label>@582jhude</ion-label>
     </ion-item>
   </ng-container>
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
+  <!--===========================================-->
 
-  <!--=============================店舖資訊================================-->
-  <ng-container *ngIf="pageType == 'shopInfo'">
-    <ion-item-divider>店舖公告</ion-item-divider>
+  <!--=============================優惠活動================================-->
+  <ng-container *ngIf="pageType == 'discount'">
+    <ion-item-divider>優惠活動</ion-item-divider>
     <ion-item>
-      <ion-input placeholder="營業狀況或特色商品..."></ion-input>
+      <ion-input [(ngModel)]="discount" placeholder="營業狀況或特色商品..."></ion-input>
     </ion-item>
-    <!--===========================================-->
-    <ion-item-divider>店舖資訊</ion-item-divider>
-
-    <ion-item>
-      <ion-label [ngClass]="!shopName ?'fieldUnfilled' :'fieldReady'">店鋪名稱</ion-label>
-      <ion-input id="field" placeholder="ＡＢＣＤ" name="shopName" [(ngModel)]="shopName" autofocus="true"
-        enterkeyhint="done" #shopNameInput (ionBlur)="nextf(shopNameInput)">
-      </ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">店舖電話</ion-label>
-      <ion-input id="field" placeholder="0911-111-111" [(ngModel)]="shopPhone" type="tel" enterkeyhint="done"
-        #shopPhoneInput></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-label [ngClass]="!email ?'fieldUnfilled' :'fieldReady'">電子信箱</ion-label>
-      <ion-input id="field" placeholder="freeshop@freeshop.co" [(ngModel)]="email" enterkeyhint="next" #emailInput>
-      </ion-input>
-    </ion-item>
-    <ion-item id="address">
-      <ion-label [ngClass]="!city||!dist||!road ?'fieldUnfilled' :'fieldReady'">店舖地址</ion-label>
-      <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down">
-        <div *ngIf="!city">縣市</div>
-        <div>{{city}}</div>
-      </ion-item>
-      <ion-item (click)="chooseDist()" button detailIcon="ios-arrow-down">
-        <div *ngIf="!dist">鄉/鎮/區</div>
-        <div>{{dist}}</div>
-      </ion-item>
-    </ion-item>
-    <ion-item>
-      <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road" #roadInput enterkeyhint="done"></ion-input>
-    </ion-item>
-
-    <ion-item button detailIcon="ios-arrow-down">
-      <ion-label>開店時間</ion-label>
-      <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours" enterkeyhint="next">
-      </ion-datetime>
-    </ion-item>
-    <ion-item button detailIcon="ios-arrow-down">
-      <ion-label>打烊時間</ion-label>
-      <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="!ownerName ?'fieldUnfilled' :'fieldReady'">負責人姓名</ion-label>
-      <ion-input id="field" placeholder="徐大名" [(ngModel)]="ownerName" #ownerNameInput></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label [ngClass]="!ownerID ?'fieldUnfilled' :'fieldReady'">負責人身分證</ion-label>
-      <ion-input id="field" placeholder="A123456789" [(ngModel)]="ownerID" #ownerIDInput></ion-input>
-    </ion-item>
-    <div id="photo" *ngIf="showImageSrc; else addNewImages;">
-      <ion-thumbnail id="prodImg">
-        <ion-img [src]="showImageSrc"></ion-img>
-      </ion-thumbnail>
-      <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
-    </div>
-    <ng-template #addNewImages>
-      <div id="photo" (click)="pickerImages()">
-        <div id="addNewImages">
-          <ion-label>新增店鋪LOGO</ion-label>
-          <ion-icon name="ios-images"></ion-icon>
-        </div>
-      </div>
-    </ng-template>
-    <!--===========================================-->
-    <!--
-    <ion-item *ngFor="let feeItem of fee;" detail>
-      <ion-label *ngIf="feeItem.feeName; else feeName;">{{feeItem.feeName}}</ion-label>
-      <ng-template #feeName>
-        <ion-label>{{feeItem.feeName}}</ion-label>
-      </ng-template>
-      <ion-input id="field" *ngIf="feeItem.feeName; else feeName;" placeholder="60" (ionBlur)="checkInputField('fee')"
-        [(ngModel)]="feeItem.fee"></ion-input>
-      <ion-note slot="end" color="dark">${{feeItem.fee}}</ion-note>
-    </ion-item>   
-    </!-->
-
+    <ion-button (click)="presentToast('功能未開放')">
+      取消活動(即不顯示在菜單頁)
+    </ion-button>
   </ng-container>
-
 
   <!--=============================QR掃描點餐================================-->
   <ng-container *ngIf="pageType == 'QRcode'">
     <ion-list>
-      <ion-item-divider>線上接單二維碼</ion-item-divider>
-      <ion-item lines="none">
-        <ion-label>分享店舖</ion-label>
-      </ion-item>
-      <div id="QRBox">
-        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
-      </div>
-      <div id="shopUrl">
-        <ion-item>
-          <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
-          <ion-note slot="end">
-            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
-            </ion-button>
-          </ion-note>
+      <ng-container *ngIf="online; else offline;">
+
+        <ion-item-divider>線上接單二維碼</ion-item-divider>
+        <ion-item lines="none">
+          <ion-label>分享店舖</ion-label>
         </ion-item>
-      </div>
+        <div id="QRBox">
+          <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
+        </div>
+        <div id="shopUrl">
+          <ion-item>
+            <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
+            <ion-note slot="end">
+              <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+              </ion-button>
+            </ion-note>
+          </ion-item>
+        </div>
+      </ng-container>
+      <ng-template #offline>
+        <ion-item-divider>線上接單二維碼</ion-item-divider>
+        <ion-label style="text-align: center;">線上點餐未認證</ion-label>
+        <ion-label style="text-align: center;">請回上頁 > 開啟線上點餐</ion-label>
+      </ng-template>
     </ion-list>
 
   </ng-container>
 
-
-
-  <!--=============================店鋪上線設定================================-->
+  <!--=============================線上點餐認證================================-->
   <ng-container *ngIf="pageType == 'shopOnline'">
+    <!--=========店舖資訊=========<ng-container *ngIf="pageType == 'shopInfo'"></ng-container>-->
+    <ion-list>
+      <ion-item-divider>店舖資訊</ion-item-divider>
+      <div id="photo" *ngIf="showImageSrc; else addNewImages;">
+        <ion-thumbnail id="prodImg">
+          <ion-img [src]="showImageSrc"></ion-img>
+        </ion-thumbnail>
+        <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+      </div>
+      <ng-template #addNewImages>
+        <div id="photo" (click)="pickerImages()">
+          <div id="addNewImages">
+            <ion-label>新增店鋪LOGO</ion-label>
+            <ion-icon name="ios-images"></ion-icon>
+          </div>
+        </div>
+      </ng-template>
+      <ion-item>
+        <ion-label [ngClass]="!shopName ?'fieldUnfilled' :'fieldReady'">店鋪名稱</ion-label>
+        <ion-input id="field" placeholder="ＡＢＣＤ" name="shopName" [(ngModel)]="shopName" autofocus="true"
+          enterkeyhint="done" #shopNameInput (ionBlur)="nextf(shopNameInput)">
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">店舖電話</ion-label>
+        <ion-input id="field" placeholder="0911-111-111" [(ngModel)]="shopPhone" type="tel" enterkeyhint="done"
+          #shopPhoneInput></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label [ngClass]="!email ?'fieldUnfilled' :'fieldReady'">電子信箱</ion-label>
+        <ion-input id="field" placeholder="freeshop@freeshop.co" [(ngModel)]="email" enterkeyhint="next" #emailInput>
+        </ion-input>
+      </ion-item>
+      <ion-item id="address">
+        <ion-label [ngClass]="!city||!dist||!road ?'fieldUnfilled' :'fieldReady'">店舖地址</ion-label>
+        <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down">
+          <div *ngIf="!city">縣市</div>
+          <div>{{city}}</div>
+        </ion-item>
+        <ion-item (click)="chooseDist()" button detailIcon="ios-arrow-down">
+          <div *ngIf="!dist">鄉/鎮/區</div>
+          <div>{{dist}}</div>
+        </ion-item>
+      </ion-item>
+      <ion-item>
+        <ion-input id="field" placeholder="輸入詳細地址" [(ngModel)]="road" #roadInput enterkeyhint="done"></ion-input>
+      </ion-item>
+
+      <ion-item button detailIcon="ios-arrow-down">
+        <ion-label>開店時間</ion-label>
+        <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours" enterkeyhint="next">
+        </ion-datetime>
+      </ion-item>
+      <ion-item button detailIcon="ios-arrow-down">
+        <ion-label>打烊時間</ion-label>
+        <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
+      </ion-item>
+      <ion-item>
+        <ion-label [ngClass]="!ownerName ?'fieldUnfilled' :'fieldReady'">負責人姓名</ion-label>
+        <ion-input id="field" placeholder="徐大名" [(ngModel)]="ownerName" #ownerNameInput></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label [ngClass]="!ownerID ?'fieldUnfilled' :'fieldReady'">負責人身分證</ion-label>
+        <ion-input id="field" placeholder="A123456789" [(ngModel)]="ownerID" #ownerIDInput></ion-input>
+      </ion-item>
+    </ion-list>
+    <!--=========線上接單=========-->
     <ion-list>
       <ion-item-divider>線上接單</ion-item-divider>
       <ion-item lines="none">
@@ -230,11 +235,9 @@
           </textarea>
           <!--<ion-input id="field" placeholder="免運條件" [(ngModel)]="freeShippingConditions"></ion-input>-->
         </ion-item>
-
         <ion-button (click)="previewDeli()">預覽運費規則</ion-button>
       </ion-list>
     </ion-list>
-
     <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
   </ng-container>
   <!--=============================發票與金流作業================================-->
@@ -313,9 +316,12 @@
 
 
   <!--=============================================================-->
-  <ion-button *ngIf="pageType != 'printArea'||pageType!='freeshop'" class="yellowButton" expand="full"
+  <ion-button *ngIf="pageType!='printArea'||pageType!='freeshop'" class="yellowButton" expand="full"
     (click)='checkField()'>
-    <ion-label>保存</ion-label>
+    <ion-label>
+      <ng-container *ngIf="pageType=='shopOnline'; else saveButton;">保存並開啟線上點餐</ng-container>
+      <ng-template #saveButton>保存</ng-template>
+    </ion-label>
   </ion-button>
 </ion-content>
 

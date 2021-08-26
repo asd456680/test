@@ -33,7 +33,7 @@ export class StorePage implements OnInit {
   status;
   identity;
   pageEncrypt: Boolean;
-
+  shopName="店名"
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,

@@ -218,7 +218,7 @@ export class OrderListPage implements OnInit {
     //this.getCustDetail();
     this.getFee();
     this.setReportAccount();
-   
+
   }
 
   showNotification() {
@@ -439,47 +439,64 @@ export class OrderListPage implements OnInit {
     await alert.present();
   }
   async changeStatusTo(orderItem, newStatus) {
-    console.log(orderItem, newStatus);
-    var message = '';
-    if (newStatus == 'cancel') { var headerMsg = '取消訂單？'; }
-    else if (newStatus == 'prepare') {
-      var headerMsg = '開始準備？';
-      message = '你已詳細閱讀 使用條款，客戶可能棄單的風險';
-    }
-    else if (newStatus == 'deliver') { var headerMsg = '前往配送'; }
-    else if (newStatus == 'success') { var headerMsg = '全部完成'; }
-    else { var headerMsg = '例外狀況！！！！！！請截圖'; }
+      console.log(orderItem, newStatus);
+    if (newStatus == 'prepare') {
+      var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+      var body: Object = {
+        'status': newStatus
+      }
+      this.fetchURL('patch', path, body)
+        .then(res => {
+          console.log(this.orderList);
+          var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+          if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+          this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+          delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+          if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+          console.log(this.orderList);
+          this.changeRef.detectChanges();
+        }).catch(e => { console.log('httpClient_error', e); });
+      
+    } else {
+      var message = '';
+      if (newStatus == 'cancel') { var headerMsg = '取消訂單？'; }
+      else if (newStatus == 'deliver') { var headerMsg = '前往配送'; }
+      else if (newStatus == 'success') { var headerMsg = '全部完成'; }
+      else { var headerMsg = '例外狀況！！！！！！請截圖'; }
 
-    const alert = await this.alertController.create({
-      header: headerMsg,
-      message: message,
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
-        }, {
-          text: '確定', handler: data => {
-            var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-            var body: Object = {
-              'status': newStatus
+      const alert = await this.alertController.create({
+        header: headerMsg,
+        message: message,
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
+          }, {
+            text: '確定', handler: data => {
+              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+              var body: Object = {
+                'status': newStatus
+              }
+              this.fetchURL('patch', path, body)
+                .then(res => {
+                  console.log(this.orderList);
+                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                  console.log(this.orderList);
+                  this.changeRef.detectChanges();
+                }).catch(e => { console.log('httpClient_error', e); });
             }
-            this.fetchURL('patch', path, body)
-              .then(res => {
-                console.log(this.orderList);
-                var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                console.log(this.orderList);
-                this.changeRef.detectChanges();
-              }).catch(e => { console.log('httpClient_error', e); });
           }
-        }
-      ]
-    });
-    await alert.present();
+        ]
+      });
+      await alert.present();
+    }
   }
 
   changeReserve(id) {
