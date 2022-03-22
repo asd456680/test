@@ -76,7 +76,19 @@
               <div id="phone">
                 <ion-label style="font-weight: bold; font-size: 16px;">{{orderItem.shopName}}</ion-label>
               </div>
-              <div style="color:gary;">{{orderItem.payment}} | NT${{orderItem.subtotal}}</div>
+              <div style="color:gary;">
+                <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                  <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                    貨到付款
+                  </ng-container>
+                  <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                    現金
+                  </ng-container>
+                </ng-container>
+                <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                  {{orderItem.payment}}
+                </ng-container> | NT${{orderItem.subtotal}}
+              </div>
               <div style="color:gary;">{{orderItem.date}} {{(orderItem.time).substring(0,5)}}</div>
             </ng-container>
           </div>

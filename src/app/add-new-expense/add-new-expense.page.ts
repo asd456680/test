@@ -33,7 +33,6 @@ import { rejects } from 'assert';
 
 
 export class AddNewExpensePage implements OnInit {
-
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
@@ -45,6 +44,7 @@ export class AddNewExpensePage implements OnInit {
 
   objectValues = Object.values;
   objectKeys = Object.keys;
+
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
@@ -84,6 +84,8 @@ export class AddNewExpensePage implements OnInit {
 
   showEmployee;
 
+  cardTitle = '新增帳戶';
+  cardButtonName = '確定新增';
 
   ngOnInit() {
     this.navStorage.getItem('shopInfo').then(
@@ -97,9 +99,10 @@ export class AddNewExpensePage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-        //this.storeId = 'store111';
-        //this.initData();
-        this.router.navigateByUrl('/login'); console.log('goToLogin');
+        /*this.storeId = 'x01f5l4t';//store111';
+        this.initData();
+        //   */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+
       });
   }
   initData() {
@@ -125,37 +128,21 @@ export class AddNewExpensePage implements OnInit {
     this.accounType = {};
     var path = this.url + '/accounType/' + this.storeId;
 
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        this.accounType = data;
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            this.accounType = res;
-            console.log('accounType', this.accounType);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+        this.accounType = res;
+        console.log('accounType', this.accounType);
+      }).catch(e => { console.log('httpClient_error', e); });
 
     this.accountList = {};
     var path = this.url + '/accountList/' + this.storeId;
-
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
+        for (const key in res) {
           var account = res[key];
-          this.accountList[account['account']] = account;
-        }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              var account = res[key];
-              this.accountList[account['account']] = account;          //if (account['categoryType'] != 'expense') { }
-            } console.log('accountList', this.accountList);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+          this.accountList[account['account']] = account;          //if (account['categoryType'] != 'expense') { }
+        } console.log('accountList', this.accountList);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   ionViewWillEnter() {
@@ -165,32 +152,20 @@ export class AddNewExpensePage implements OnInit {
   }
 
   getCategory() {
-    return new Promise<Object>((resolve, rejects) => {
+    return new Promise<Object | void>((resolve, rejects) => {
       if (this.categoryList[this.categoryType]) {
         resolve();
       } else {
         var path = this.url + '/categoryList/' + this.storeId;
-
-        this.http.get(path, {}, {})
+        this.fetchURL('get', path, {})
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            for (let i = 0; i < Object.values(data).length; i++) {
+            for (let i = 0; i < Object.values(res).length; i++) {
               var categoryItem = res[i];
               if (this.categoryList[categoryItem['categoryType']]) { } else { this.categoryList[categoryItem['categoryType']] = {}; }
               this.categoryList[categoryItem['categoryType']][categoryItem['category']] = categoryItem;
               resolve();
             }
-          }).catch(e => {
-            this.http_client('get', path, {})
-              .then(res => {
-                for (let i = 0; i < Object.values(res).length; i++) {
-                  var categoryItem = res[i];
-                  if (this.categoryList[categoryItem['categoryType']]) { } else { this.categoryList[categoryItem['categoryType']] = {}; }
-                  this.categoryList[categoryItem['categoryType']][categoryItem['category']] = categoryItem;
-                  resolve();
-                }
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       }
     });
   }
@@ -207,29 +182,16 @@ export class AddNewExpensePage implements OnInit {
   updateEditPage() {
     console.log('updateEditPage');
     var path = this.url + '/reportRecord/' + this.storeId + '/' + this.reportKey;
-
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        var recordItem = data[0];
+        var recordItem = res[0];
         this.showAmount = parseInt(recordItem['amount']);
         this.showAccount = recordItem['payment'];
         this.showCategory = recordItem['category'];
         this.categoryType = recordItem['categoryType'];
         this.showRemark = recordItem['remark'];
         if (recordItem['employee']) { this.showEmployee = recordItem['employee']; }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            var recordItem = res[0];
-            this.showAmount = parseInt(recordItem['amount']);
-            this.showAccount = recordItem['payment'];
-            this.showCategory = recordItem['category'];
-            this.categoryType = recordItem['categoryType'];
-            this.showRemark = recordItem['remark'];
-            if (recordItem['employee']) { this.showEmployee = recordItem['employee']; }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
 
@@ -241,15 +203,10 @@ export class AddNewExpensePage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            var path = this.url + '/prod_specify';
-            this.http.get(path, {}, {})
+            var path = this.url + '/reportRecord/' + this.storeId + '/' + this.reportKey
+            this.fetchURL('delete', path, {})
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('get', path, {})
-                  .then(res => {
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
             this.goToReport();
           }
         }
@@ -274,14 +231,8 @@ export class AddNewExpensePage implements OnInit {
               'category': data.category,
               categoryType: this.categoryType
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.post(path, body, headers)
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('post', path, body)
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              });
+            this.fetchURL('post', path, body)
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
@@ -304,28 +255,14 @@ export class AddNewExpensePage implements OnInit {
               'category': data.category,
               categoryType: this.categoryType
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-
-              });
+            this.fetchURL('patch', path, body)
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '刪除', handler: () => {
             var path = this.url + '/categoryList/' + this.storeId + '/' + category;
-
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.delete(path, {}, headers)
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              });
+            this.fetchURL('delete', path, {})
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
@@ -335,170 +272,198 @@ export class AddNewExpensePage implements OnInit {
     await alert.present();
   }
 
+  account
+  bankCode
+  accountNo
+  bankURL
+  remark
+  bankQR
+  addTransfer() {
+    if (this.account) {
+      var hasAccountName = Object.values(this.accountList).some(acc => { return acc['account'] == this.account; });
+      console.log('hasAccountName', hasAccountName);
+      if (hasAccountName) {
+        var path = this.url + '/accountList/' + this.storeId + '/' + this.account;
+        var body: Object = {
+          account: this.account,
+          bankCode: this.bankCode,
+          accountNo: this.accountNo,
+          bankURL: this.bankURL,
+          remark: this.remark,
+          bankQR: this.bankQR
+        };
+        this.fetchURL('patch', path, body)
+          .then(res => {
+            this.accountList[this.account] = {
+              account: this.account,
+              accounType: '轉帳',
+              categoryType: this.categoryType,
+              showInCheckOut: 0,
+              bankCode: this.bankCode,
+              accountNo: this.accountNo,
+              bankURL: this.bankURL,
+              remark: this.remark,
+              bankQR: this.bankQR
+            };
+            this.presentTransfer();
+          }).catch(e => { console.log('httpClient_error', e); });
+      } else {
+        var path = this.url + '/accountList';
+        var body: Object = {
+          storeId: this.storeId,
+          accounType: '轉帳',
+          account: this.account,
+          categoryType: this.categoryType,
+          showInCheckOut: 0,
+          bankCode: this.bankCode,
+          accountNo: this.accountNo,
+          bankQR: this.bankQR,
+          bankURL: this.bankURL,
+          remark: this.remark
+        }; console.log(body);
+        this.fetchURL('post', path, body)
+          .then(res => {
+            var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
+            this.accountList[this.account] = {
+              account: this.account,
+              accounType: '轉帳',
+              categoryType: this.categoryType,
+              showInCheckOut: 0,
+              createTime: createTime
+            };
+            this.presentTransfer();
+          }).catch(e => { console.log('httpClient_error', e); });
+      }
+    } else {
+      this.presentToast('未輸入名稱');
+    }
+  }
+  transferCard = false;
+  presentTransfer() {
+    if (this.transferCard) {
+      this.transferCard = false;
+    } else {
+      this.transferCard = true;
+    }
+  }
   async addAccount(accounType) {
-    const alert = await this.alertController.create({
-      header: '新增帳戶',
-      inputs: [{ name: 'account', type: 'text', placeholder: '帳戶名稱' }],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
-            console.log('Confirm Cancel');
-          }
-        }, {
-          text: '確定', handler: data => {
-            if (data.account) {
-              var hasAccountName = Object.values(this.accountList).some(acc => { return acc['account'] == data.account; });
-              console.log('hasAccountName', hasAccountName);
-              if (hasAccountName) {
-                var path = this.url + '/accountList/' + this.storeId + '/' + data.account;
-                var body: Object = {
-                  catagoryType: 'share'
-                }; var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                this.http.patch(path, body, headers)
-                  .then(res => {
-                    this.accountList[data.account]['catagoryType'] = 'share';
-                  }).catch(e => {
-                    this.http_client('patch', path, body)
-                      .then(res => {
-                        this.accountList[data.account]['catagoryType'] = 'share';
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
-                //this.afDB.list(DBReport_AccountList + '/' + data.account).set('categoryType', 'share');
-              } else {
-                var path = this.url + '/accountList';
-                var body: Object = {
-                  storeId: this.storeId,
-                  account: data.account,
-                  accounType: accounType,
-                  catagoryType: this.categoryType,
-                  showInCheckOut: 0
-                }; console.log(body);
-                var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                this.http.post(path, body, headers)
-                  .then(res => {
-                    var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-                    this.accountList[data.account] = {
-                      account: data.account,
-                      accounType: accounType,
-                      categoryType: this.categoryType,
-                      showInCheckOut: 0,
-                      createTime: createTime
-                    };
-                  }).catch(e => {
-                    this.http_client('post', path, body)
-                      .then(res => {
-                        var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-                        this.accountList[data.account] = {
-                          account: data.account,
-                          accounType: accounType,
-                          categoryType: this.categoryType,
-                          showInCheckOut: 0,
-                          createTime: createTime
-                        };
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
-              }
-            } else {
-              this.presentToast('未輸入名稱');
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
+    if (this.transferCard) {
+      this.presentTransfer();
+    } else {
+      this.cardTitle = '新增帳戶';
+      this.cardButtonName = '確定新增';
+      this.presentTransfer();
+    }
   }
 
+
+  getTransfer(oldAccount) {
+    console.log('accountList', this.accountList);
+
+    var data = this.accountList[oldAccount['account']];
+    console.log(data);
+    this.account = data['account'];
+    this.categoryType = data['categoryType'];
+    this.bankCode = data['bankCode'];
+    this.accountNo = data['accountNo'];
+    this.bankQR = data['bankQR'];
+    this.bankURL = data['bankURL'];
+    this.remark = data['remark'];
+  }
+
+  buttonName;
+  showHideTransfer(oldAccount) {
+    if (oldAccount) { } else {
+      oldAccount = this.accountList[this.account];
+    }
+    var showInCheckOut, buttonIcon;
+    if (oldAccount['showInCheckOut']) {
+      showInCheckOut = 0; this.buttonName = '隱藏'; buttonIcon = 'ios-eye-off';
+    } else {
+      showInCheckOut = 1; this.buttonName = '開啟'; buttonIcon = 'ios-eye'
+    }
+    var path = this.url + '/accountList/' + this.storeId + '/' + oldAccount['account'];
+    var body: Object = {
+      'showInCheckOut': showInCheckOut
+    };
+    this.fetchURL('patch', path, body)
+      .then(res => {
+        this.accountList[oldAccount['account']]['showInCheckOut'] = showInCheckOut;
+        console.log(this.accountList);
+        if (this.transferCard) {
+          this.presentTransfer();
+        }
+        this.changeRef.detectChanges();
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
   async editAccount(oldAccount) {
-    const alert = await this.alertController.create({
-      header: '編輯帳戶',
-      inputs: [{ name: 'account', value: oldAccount['account'], type: 'text' }],
-      buttons: [
-        {
-          text: '刪除', handler: data => {
-            this.deleteAccount(oldAccount['account']);
-          }
-        }, {
-          text: '確定', handler: data => {
-            if (data.account == '') {
-              this.presentToast('未輸入名稱');
-            } else {
-              if (data.account == oldAccount['account']) {
-              } else {
-                var path = this.url + '/accountList/' + this.storeId + '/' + oldAccount['account'];
-                var body: Object = {
-                  account: data.account
-                };
-                var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                this.http.patch(path, body, headers)
-                  .then(res => {
-                    delete this.accountList[oldAccount['account']];
-                    this.accountList[data.account] = {
-                      account: data.account,
-                      accounType: oldAccount['accounType'],
-                      createTime: oldAccount['createTime'],
-                      categoryType: oldAccount['categoryType'],
-                      showInCheckOut: oldAccount['showInCheckOut']
-                    };
-                    this.changeRef.detectChanges();
-                  }).catch(e => {
-                    this.http_client('patch', path, body)
-                      .then(res => {
-                        delete this.accountList[oldAccount['account']];
-                        this.accountList[data.account] = {
-                          account: data.account,
-                          accounType: oldAccount['accounType'],
-                          createTime: oldAccount['createTime'],
-                          categoryType: oldAccount['categoryType'],
-                          showInCheckOut: oldAccount['showInCheckOut']
-                        };
-                        this.changeRef.detectChanges();
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
-              }
+    if (this.transferCard) {
+      this.presentTransfer();
+    } else {
+      if (oldAccount['showInCheckOut']) {
+        this.buttonName = '隱藏';
+      } else {
+        this.buttonName = '顯示';
+      }
+      this.getTransfer(oldAccount);
+      this.cardTitle = '編輯帳戶';
+      this.cardButtonName = '完成編輯';
+      this.presentTransfer();
+    }
+  }
+
+  async deleteAccount(account) {
+    if (account) {
+      const alert = await this.alertController.create({
+        header: '確定刪除 ' + account + ' 嗎？',
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+          }, {
+            text: '確定', handler: data => {
+              this.delete_DBAccount(account).then(v => {
+                this.presentToast('已刪除此帳戶');
+                this.presentTransfer();
+                this.changeRef.detectChanges();
+              });
             }
           }
-        }
-      ]
-    });
-    await alert.present();
+        ]
+      });
+      await alert.present();
+    } else {
+      const alert = await this.alertController.create({
+        header: '確定刪除 ' + this.account + ' 嗎？',
+        buttons: [
+          {
+            text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+          }, {
+            text: '確定', handler: data => {
+              this.delete_DBAccount(this.account).then(v => {
+                this.presentToast('已刪除此帳戶');
+                this.presentTransfer();
+                this.changeRef.detectChanges();
+              });
+
+            }
+          }
+        ]
+      });
+      await alert.present();
+    }
   }
 
   delete_DBAccount(account) {
-    return new Promise<Object>((resolve, rejects) => {
+    return new Promise<void>((resolve, rejects) => {
       var path = this.url + '/accountList/' + this.storeId + '/' + account;
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.delete(path, {}, headers)
+      this.fetchURL('delete', path, {})
         .then(res => {
           delete this.accountList[account];
           resolve();
-        }).catch(e => {
-          this.http_client('delete', path, {})
-            .then(res => {
-              delete this.accountList[account];
-              resolve();
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
-  async deleteAccount(account) {
-    const alert = await this.alertController.create({
-      header: '確定刪除 ' + account + ' 嗎？',
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            this.delete_DBAccount(account).then(v => {
-              this.presentToast('已刪除此帳戶');
-              this.changeRef.detectChanges();
-            });
 
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
 
   async editAccounType(old) {
     const alert = await this.alertController.create({
@@ -515,14 +480,10 @@ export class AddNewExpensePage implements OnInit {
               var body: Object = {
                 showName: data.showName
               };
-              var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-              this.http.patch(path, body, headers)
+              this.fetchURL('patch', path, body)
                 .then(res => {
-                  var data = Object.values(JSON.parse(res.data));
-                }).catch(e => {
-                  this.http_client('patch', path, body)
-                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                });
+                  this.accounType[old['accounType']]['showName'] = data.showName;
+                }).catch(e => { console.log('httpClient_error', e); });
             }
           }
         }
@@ -530,6 +491,7 @@ export class AddNewExpensePage implements OnInit {
     });
     await alert.present();
   }
+
 
 
   async presentToast(message) {
@@ -598,18 +560,10 @@ export class AddNewExpensePage implements OnInit {
       }; console.log(body);
     }
     var path = this.url + '/reportRecord';
-
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.post(path, body, headers)
+    this.fetchURL('post', path, body)
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
         this.goToReport();
-      }).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            this.goToReport();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   editRecoed() {
@@ -631,17 +585,10 @@ export class AddNewExpensePage implements OnInit {
     }; console.log(body);
 
     var path = this.url + '/reportRecord/' + this.storeId + '/' + this.reportKey;
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, body, headers)
+    this.fetchURL('patch', path, body)
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
         this.goToReport();
-      }).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            this.goToReport();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
     /*  } else { //remove & add
         this.saveRecord();
       }*/
@@ -684,6 +631,41 @@ export class AddNewExpensePage implements OnInit {
     return date;
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -731,3 +713,4 @@ export class AddNewExpensePage implements OnInit {
   }
 
 }
+

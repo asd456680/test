@@ -1,38 +1,80 @@
-
-
 //----------------header-------------------
-ion-header{
+ion-header {
     background: white;
 }
-#header{
+
+#header {
     background: white;
-    margin:8vw;
+    margin: 8vw;
     text-align: center;
+    margin-top: 0px;
 }
+
 #header > img {
-    width:35vw;
+    width: 35vw;
 }
-#header > div{
+
+#header > div {
     font-size: 30px;
-    font-weight:bold;//font-family字體
+    font-weight: bold; //font-family字體
 }
 
 //================================================
 
-ion-icon{
-	margin-right: 3vw;
+ion-icon {
+    margin-right: 3vw;
 }
 
-#loginData{
+#loginData {
     padding-left: 3vw;
     padding-right: 3vw;
 }
 
-.loginButton{
-    margin: 5vw;
+.loginButton {
+    /* margin-left: 4vw; */
+    /* margin-right: 4vw; */
+    margin: 6vw;
 }
 
-#loginRemarks{
+.loginButton > div {
+    font-weight: bold;
+    width: 100%;
+    --border-radius: 0px;
     text-align: center;
-    color:gray;
+    padding: 10px;
+}
+
+#loginBT {
+    background: #32cd32;
+    color: white;
+}
+
+#registerBT {
+    border: 1px solid #32cd32;
+    color: #32cd32;
+}
+
+#loginRemarks {
+    text-align: center;
+    color: gray;
+    margin-bottom: 20px;
+}
+
+#helpers {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1vw;
+    margin-top: 2vw;
+}
+
+#helpers > img {
+    width: 10vw;
+}
+
+#helpers > div {
+    font-size: 12px;
+    color: #25b94f;
+    font-weight: bold;
 }

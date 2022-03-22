@@ -1,3 +1,4 @@
+
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
@@ -25,8 +26,7 @@ import 'rxjs/add/operator/map'
 import { stringify } from 'querystring';
 
 import { ChangeDetectorRef } from '@angular/core';
-import { async } from '@angular/core/testing';
-import { promise } from 'protractor';
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-add-new-spec',
@@ -40,8 +40,8 @@ export class AddNewSpecPage implements OnInit {
     public toastController: ToastController, public alertController: AlertController, public loading: LoadingController,
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private imagePicker: ImagePicker, private crop: Crop, private file: File,
-    private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient
-    , private changeRef: ChangeDetectorRef
+    private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient,
+    private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
 
   ) { }
 
@@ -110,23 +110,26 @@ export class AddNewSpecPage implements OnInit {
   }
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
-    this.navStorage.getItem('shopInfo').then(
-      data => {
-        this.presentLoading(2000, '取得資料中...');
-        console.log(data);
-        this.storeId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity'];
-        //============================================
-        this.initData();
-        //============================================
-      }, error => {
-        console.log(error);
-        this.identity = 'store';
-        this.storeId = 'store111';
-        this.initData();
-        /*  this.lastPage = 'editSpec';this.router.navigateByUrl('/login'); console.log('goToLogin');*/
-      });
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          this.presentLoading(2000, '取得資料中...');
+          console.log(data);
+          this.storeId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity'];
+          //============================================
+          this.initData();
+          //============================================
+        }, error => {
+          /*this.presentLoading(2000, '取得資料中...');
+         console.log(error);
+          this.identity = 'store';
+          this.storeId = 'x01f5l4t';//x01f5l4t
+          this.initData();
+          //*/ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+        });
+    });
   }
 
   initData() {
@@ -138,7 +141,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   getProd() {
-    console.log('getProd');
+    //console.log('getProd');
     var prodNameList = [];
     var path = this.url + '/menuList/' + this.storeId;
 
@@ -148,13 +151,15 @@ export class AddNewSpecPage implements OnInit {
           const prod = data[key];
           prodNameList.push(prod['prodName']);
         }
-        console.log(prodNameList);
+        //console.log(prodNameList);
         this.prodNameList = prodNameList;
         if (this.prodName) {
           this.page = 'edit';
           // this.getImageSrc();
-          Promise.all([this.get_prod_speClass(), this.getProdDetail(), this.get_speClassList(), this.get_prod_specify()]).then(() => {
+          Promise.all([this.getProdDetail(), this.get_prod_specify(), this.get_speClassList(), this.get_prod_speClass()]).then(() => {
             this.changeRef.detectChanges();
+          }).then(v => {
+            console.log('ready');
           });
         } else {
           this.page = 'addProd';
@@ -164,19 +169,20 @@ export class AddNewSpecPage implements OnInit {
   }
 
   get_specifyList() {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
         .then(data => {
           for (const key in data) {
             const spec = data[key];
             this.specifyList[spec['specName']] = spec;
           }
+          console.log('this.specifyList', this.specifyList);
           resolve();
-        }).catch(e => { });
+        }).catch(e => { console.log(e); resolve(); });
     });
   }
   get_speClassList() {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.fetchURL('get', this.url + '/speClassList/' + this.storeId + '/' + this.prodName, {})
         .then(data => {
           for (const key in data) {
@@ -184,12 +190,13 @@ export class AddNewSpecPage implements OnInit {
             this.speClassList[spec['speClass']] = spec;
             this.prod_speClass[spec['speClass']] = {};
           }
+          console.log('this.speClassList_', this.speClassList);
           resolve();
-        }).catch(e => { });
+        }).catch(e => { console.log(e); resolve(); });
     });
   }
   get_prod_speClass() {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.get_specifyList().then(() => {
         this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {})
           .then(data => {
@@ -197,30 +204,35 @@ export class AddNewSpecPage implements OnInit {
             //this.prod_speClass = data;
             for (const key in data) {
               const item = data[key];
+              console.log(item);
+              if (this.prod_speClass[item['speClass']]) {
+                this.prod_speClass[item['speClass']][item['specName']] = item;
+                this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+              }
               //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
-              this.prod_speClass[item['speClass']][item['specName']] = item;
-              this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+              console.log(this.prod_speClass);
             }
             console.log('this.prod_speClass_', this.prod_speClass);
             resolve();
-          }).catch(e => { });
+          }).catch(e => { console.log(e); resolve(); });
       });
     });
   }
   get_prod_specify() {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.fetchURL('get', this.url + '/prod_specify/' + this.storeId + '/' + this.prodName, {})
         .then(data => {
           for (const key in data) {
             const spec = data[key];
             this.prod_specify[spec['specName']] = spec;
           }
+          console.log('this.prod_specify_', this.prod_specify);
           resolve();
-        }).catch(e => { });
+        }).catch(e => { console.log(e); resolve(); });
     });
   }
   getProdDetail() {
-    return new Promise<object>((resolve, reject) => {//console.log('getProdDetail');
+    return new Promise<void>((resolve, reject) => {//console.log('getProdDetail');
       this.fetchURL('get', this.url + '/menuList/' + this.storeId + '/' + this.prodName, {})
         .then(data => {
           var prod = data[0];
@@ -238,6 +250,7 @@ export class AddNewSpecPage implements OnInit {
     if (this.prodName) {
       const alert = await this.alertController.create({
         header: '新增細項',
+        subHeader: '請勿使用「/ . % #」，可能造成未知的錯誤',
         inputs: [
           { name: 'specName', type: 'text', placeholder: '大杯' },
           { name: 'price', type: 'tel', placeholder: '價格' },
@@ -247,43 +260,42 @@ export class AddNewSpecPage implements OnInit {
             text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
           }, {
             text: '確定', handler: data => {
-              var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-              if (!data.price) { if (itemSpeClass == '價格') { data.price = 1 } else { data.price = 0; } }
+              if (data.specName) {
+                var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
+                if (!data.price) { if (itemSpeClass == '價格') { data.price = 1 } else { data.price = 0; } }
 
-              var path = this.url + '/prod_specify';
-              var newSpec = {};
-              if (itemSpeClass == '價格') {
-                newSpec = {
-                  'storeId': this.storeId,
-                  'prodName': this.prodName,
-                  'specName': data.specName,
-                  'price': parseInt(data.price),
-                };
-                this.prod_specify[data.specName] = newSpec;
-                this.prod_specify[data.specName]['createTime'] = createTime;
-                this.prod_specify[data.specName]['stopSelling'] = 0;
+                var path = this.url + '/prod_specify';
+                var newSpec = {};
+                if (itemSpeClass == '價格') {
+                  newSpec = {
+                    'storeId': this.storeId,
+                    'prodName': this.prodName,
+                    'specName': data.specName,
+                    'price': parseInt(data.price),
+                  };
+                  this.prod_specify[data.specName] = newSpec;
+                  this.prod_specify[data.specName]['createTime'] = createTime;
+                  this.prod_specify[data.specName]['stopSelling'] = 0;
+                } else {
+                  newSpec = {
+                    'storeId': this.storeId,
+                    'specName': data.specName,
+                    'price': parseInt(data.price)
+                  };
+                  this.specifyList[data.specName] = newSpec;
+                  this.specifyList[data.specName]['createTime'] = createTime;
+                  this.specifyList[data.specName]['stopSelling'] = 0;
+                }
+
+                this.fetchURL('post', path, newSpec)
+                  .then(res => {
+                    //console.log(path, res);
+                    this.updateData();
+                  }).catch(e => { console.log('httpClient_error', e); });
               } else {
-                newSpec = {
-                  'storeId': this.storeId,
-                  'specName': data.specName,
-                  'price': parseInt(data.price)
-                };
-                this.specifyList[data.specName] = newSpec;
-                this.specifyList[data.specName]['createTime'] = createTime;
-                this.specifyList[data.specName]['stopSelling'] = 0;
+                this.presentToast('請輸入規格名稱');
               }
-              var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-              this.http.post(path, newSpec, headers)
-                .then(res => {
-                  var data = Object.values(JSON.parse(res.data));
-                  this.updateData();
-                }).catch(e => {
-                  this.http_client('post', path, newSpec)
-                    .then(res => {
-                      console.log(path, res);
-                      this.updateData();
-                    }).catch(e => { console.log('httpClient_error', e); });
-                });
+
             }
           }
         ]
@@ -293,8 +305,6 @@ export class AddNewSpecPage implements OnInit {
       this.presentToast('輸入品名');
     }
   }
-
-
   async editSpec(oldSpec: Object) {
     console.log(oldSpec);
     var specName = oldSpec['specName'];
@@ -325,18 +335,12 @@ export class AddNewSpecPage implements OnInit {
             var body: Object = {
               'price': spec['price']
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
+
+            this.fetchURL('patch', path, body)
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
+                console.log(path, res);
                 this.updateData();
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => {
-                    console.log(path, res);
-                    this.updateData();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '刪除', handler: data => {
@@ -355,19 +359,15 @@ export class AddNewSpecPage implements OnInit {
               this.prod_specify[specName]['stopSelling'] = spec['stopSelling'];
               var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + specName;
             }
+            console.log(path);
             var body: Object = {
               'stopSelling': spec['stopSelling']
             }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
+
+            this.fetchURL('patch', path, body)
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => {
-                    console.log(path, res);
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+                console.log(path, res);
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
       ]
@@ -375,6 +375,70 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
 
+  async sellSpec(oldSpec: Object) {
+    console.log(oldSpec);
+    var specName = oldSpec['specName'];
+    var spec;
+    if (oldSpec.hasOwnProperty('speClass')) {
+      spec = this.specifyList[specName];
+    } else {
+      spec = oldSpec;
+    }
+    console.log('spec', spec);
+    const alert = await this.alertController.create({
+      header: specName,
+      inputs: [
+        { name: 'price', type: 'tel', placeholder: '價格', value: spec['price'] }
+      ],
+      buttons: [
+        {
+          text: '確定', cssClass: 'secondary', handler: data => {
+            spec['price'] = parseInt(data.price);
+
+            if (oldSpec.hasOwnProperty('speClass')) {
+              this.specifyList[specName]['price'] = spec['price'];
+              var path = this.url + '/specifyList/' + this.storeId + '/' + specName;
+            } else {
+              this.prod_specify[specName]['price'] = spec['price'];
+              var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + specName;
+            }
+            var body: Object = {
+              'price': spec['price']
+            }
+
+            this.fetchURL('patch', path, body)
+              .then(res => {
+                console.log(path, res);
+                this.updateData();
+              }).catch(e => { console.log('httpClient_error', e); });
+          }
+        }, {
+          text: '售完/開賣', handler: data => {
+            console.log('spec', spec);
+            if (spec['stopSelling'] == 0) { spec['stopSelling'] = 1; } else { spec['stopSelling'] = 0; }
+
+            if (oldSpec.hasOwnProperty('speClass')) {
+              this.specifyList[specName]['stopSelling'] = spec['stopSelling'];
+              var path = this.url + '/specifyList/' + this.storeId + '/' + specName;
+            } else {
+              this.prod_specify[specName]['stopSelling'] = spec['stopSelling'];
+              var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + specName;
+            }
+            console.log(path);
+            var body: Object = {
+              'stopSelling': spec['stopSelling']
+            }
+
+            this.fetchURL('patch', path, body)
+              .then(res => {
+                console.log(path, res);
+              }).catch(e => { console.log('httpClient_error', e); });
+          }
+        }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
+      ]
+    });
+    await alert.present();
+  }
   deleteSpec(oldSpec) {
     console.log(oldSpec);
     if (oldSpec.hasOwnProperty('speClass')) {
@@ -403,18 +467,11 @@ export class AddNewSpecPage implements OnInit {
           'descript': this.descript,
           'updateField': 1
         }
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.post(path, body, headers)
+        this.fetchURL('post', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
+            console.log(path, res);
             this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                console.log(path, res);
-                this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
 
       } else {
         var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
@@ -422,18 +479,11 @@ export class AddNewSpecPage implements OnInit {
           'descript': this.descript,
           'updateField': 1
         };
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.patch(path, body, headers)
+        this.fetchURL('patch', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
+            console.log(path, res);
             this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                console.log(path, res);
-                this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+          }).catch(e => { console.log('httpClient_error', e); });
       }
     } else {
       this.presentToast('請輸入商品名稱');
@@ -456,10 +506,9 @@ export class AddNewSpecPage implements OnInit {
           'speClass': this.speClass,
           'specType': this.specType
         }
-        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-        this.http.post(path, body, headers)
+        this.fetchURL('post', path, body)
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
+            //console.log(path, res);
             this.speClassList[this.speClass] = {
               speClass: this.speClass,
               createTime: parseInt(createTime),
@@ -467,20 +516,8 @@ export class AddNewSpecPage implements OnInit {
             };
             this.updateData();
             this.presentAddSpeCard();
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                console.log(path, res);
-                this.speClassList[this.speClass] = {
-                  speClass: this.speClass,
-                  createTime: parseInt(createTime),
-                  specType: this.specType
-                };
-                this.updateData();
-                console.log(this.speClassList);
-                this.presentAddSpeCard();
-              }).catch(e => { console.log('httpClient_error', e); });
-          });
+            console.log(this.speClassList);
+          }).catch(e => { console.log('httpClient_error', e); });
       }
     } else {
       this.presentToast('輸入分類名稱');
@@ -495,68 +532,26 @@ export class AddNewSpecPage implements OnInit {
         {
           text: '確定', cssClass: 'secondary', handler: data => {
             var path = this.url + '/speClassList/' + this.storeId + '/' + this.prodName + '/' + speClassName;
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.delete(path, {}, headers)
+            this.fetchURL('delete', path, {})
               .then(res => {
                 delete this.speClassList[speClassName];
-                var data = Object.values(JSON.parse(res.data));
                 var path = this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + speClassName;
-                this.http.delete(path, {}, headers)
-                  .then(async res => {
-                    var data = Object.values(JSON.parse(res.data));
-                    var that = this;
-                    function delete_prod_SpeClass() {
-                      for (const key in that.prod_speClass) {
-                        const name_Class = that.prod_speClass[key];
-                        if (name_Class['speClass'] == speClassName) {
-                          delete that.prod_speClass[name_Class['specName']];
-                        }
-                      }
-                    }
-                    await delete_prod_SpeClass();
+                this.fetchURL('delete', path, {})
+                  .then(res => {
+                    console.log(this.prod_speClass);
+                    delete this.prod_speClass[speClassName];
                     this.presentToast('已刪除');
                     this.updateData();
                     this.changeRef.detectChanges();
-                  }).catch(e => { });
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => {
-                    delete this.speClassList[speClassName];
-                    var path = this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + speClassName;
-                    this.http_client('delete', path, {})
-                      .then(async res => {
-                        console.log(this.prod_speClass);
-                        var that = this;
-                        function delete_prod_SpeClass() {
-                          for (const key in that.prod_speClass) {
-                            const name_Class = that.prod_speClass[key];
-                            if (name_Class['speClass'] == speClassName) {
-                              delete that.prod_speClass[name_Class['specName']];
-                            }
-                          }
-                        }/*
-                        function delete_prod_SpeClass() {
-                          for (let i = 0; i < that.prod_speClass.length; i++) {
-                            const spec = that.prod_speClass[i];
-                            if (spec['speClass'] == speClassName) {
-                              that.prod_speClass.splice(i, 1);
-                            }
-                          }
-                        }*/
-                        await delete_prod_SpeClass();
-                        this.presentToast('已刪除');
-                        this.updateData();
-                        this.changeRef.detectChanges();
-                      }).catch(e => { console.log('httpClient_error', e); });
                   }).catch(e => { console.log('httpClient_error', e); });
-              });
-
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
     });
     await alert.present();
   }
+
 
   //=================================================================
   presentAddSpeCard() {
@@ -588,40 +583,26 @@ export class AddNewSpecPage implements OnInit {
             }).catch(e => {
               if (e['type'] == '至少一組細項') {
                 var classList = e['error'];
-                console.log(classList);
+                //console.log(classList);
                 if (classList) {
                   for (const key in classList) {
                     if (classList[key]) { } else {
-                      console.log(key);
-                      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+                      //console.log(key);
                       var path = this.url + '/speClassList/' + this.storeId + '/' + this.prodName + '/' + key
-                      this.http.delete(path, {}, headers)
+                      this.fetchURL('delete', path, {})
                         .then(res => {
-                          var data = Object.values(JSON.parse(res.data));
+                          console.log(path, res);
                           this.updateData();
                           this.router.navigateByUrl('/tabs/(menu:menu)');
-                        }).catch(e => {
-                          this.http_client('delete', path, {})
-                            .then(res => {
-                              console.log(path, res);
-                              this.updateData();
-                              this.router.navigateByUrl('/tabs/(menu:menu)');
-                            }).catch(e => { console.log('httpClient_error', e); });
-                        });
+                        }).catch(e => { console.log('httpClient_error', e); });
                     }
                   }
                 }
               } else if (e['type'] == '輸入價格') {
                 var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName
-                var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                this.http.delete(path, {}, headers)
+                this.fetchURL('delete', path, {})
                   .then(res => {
-                    var data = Object.values(JSON.parse(res.data));
-                  }).catch(e => {
-                    this.http_client('delete', path, {})
-                      .then(res => {
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
+                  }).catch(e => { console.log('httpClient_error', e); });
                 this.router.navigateByUrl('/tabs/(menu:menu)');
               } else {
                 this.router.navigateByUrl('/tabs/(menu:menu)');
@@ -636,7 +617,7 @@ export class AddNewSpecPage implements OnInit {
 
 
   async checkSpec(type) {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       if (type == 'saveProd') {
         if (this.prodName) {
           var classList = {};
@@ -772,7 +753,7 @@ export class AddNewSpecPage implements OnInit {
 
 
   checkProdName(prodName) {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       if (prodName == '') {
         reject();
         this.presentToast('輸入商品名稱');
@@ -847,16 +828,11 @@ export class AddNewSpecPage implements OnInit {
     var body: Object = {
       'updateField': 1
     };
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, body, headers)
+    this.fetchURL('patch', path, body)
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-      }).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
+
   //======================================================================================
 
 
@@ -974,45 +950,33 @@ export class AddNewSpecPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }
@@ -1079,7 +1043,7 @@ export class AddNewSpecPage implements OnInit {
 
 
   doRefresh(event) {
-    this.ngOnInit();
+    this.initData();
     setTimeout(() => {
       event.target.complete();
     }, 2000);

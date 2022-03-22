@@ -4,8 +4,14 @@
       <ion-item id="title">
         <ion-note slot="start">
           <ion-button fill="clear" (click)="goBack()">
-            <ion-icon name="ios-arrow-back"></ion-icon>我已有帳號
+            <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
+        </ion-note>
+        <ion-note slot="end" style="margin: 0px;">
+          <div id="helpers" (click)="goToLINE()">
+            <img src='assets/images/LINE_outline.jpg'>
+            <div>立即聯繫</div>
+          </div>
         </ion-note>
       </ion-item>
     </div>
@@ -13,10 +19,17 @@
   <div id="logo">
     <img src="assets/images/logo.jpg">
   </div>
+
+  <div id="registerData">
+    <ion-label style="text-align: center; font-size: 30px;">
+      立即開店
+    </ion-label>
+  </div>
+
   <div id="registerData">
     <ion-item>
       <ion-icon name="ios-call"></ion-icon>
-      <ion-input type="text" placeholder="手機電話" [(ngModel)]="storeId"></ion-input>
+      <ion-input type="tel" placeholder="手機電話" [(ngModel)]="shopPhone" maxlength=10 minlength=10></ion-input>
     </ion-item>
     <ion-item>
       <ion-icon name="ios-unlock"></ion-icon>
@@ -34,7 +47,7 @@
   </div>
   <div id="registerButton">
     <ion-button size="large" (click)="register()">
-      <ion-label>開始使用自由點</ion-label>
+      <ion-label>開始使用</ion-label>
     </ion-button>
   </div>
 </ion-header>

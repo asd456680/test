@@ -12,10 +12,17 @@ import { NavigationEnd } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 import { ActionSheetController } from '@ionic/angular';
+import { LoadingController } from '@ionic/angular';
 
 //=====================================
 import { NgxQRCodeModule } from 'ngx-qrcode2';
+
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/observable/interval';
+import 'rxjs/add/operator/mergeMapTo';
+import 'rxjs/add/operator/map';
 import { Platform } from '@ionic/angular';
 
 //=====================================
@@ -26,6 +33,7 @@ import { Platform } from '@ionic/angular';
   styleUrls: ['./store.page.scss'],
 })
 export class StorePage implements OnInit {
+  url = 'http://www.freeshops.co:3000';
 
 
   userId;
@@ -33,14 +41,15 @@ export class StorePage implements OnInit {
   status;
   identity;
   pageEncrypt: Boolean;
-  shopName="店名"
+  shopName = "店名";
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
     private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute,
-    public actionSheetController: ActionSheetController, private navStorage: NativeStorage
-    , public platform: Platform
+    public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    public platform: Platform
 
   ) { }
 
@@ -65,17 +74,43 @@ export class StorePage implements OnInit {
           this.userId = data['nowUser'];
           this.status = data['status'];
           this.identity = data['identity'];
+          this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
+            .then(data => {
+              this.shopName = data[0]['shopName'];
+            });
           //============================================
           //this.checkPageEncrypt();
           //============================================
         }, error => {
           console.log(error);
-          this.storeId = 'store111';
+          /* this.storeId = 'store111';
           this.userId = 'store111';
           this.identity = 'store';
-          ///**/this.router.navigateByUrl('/clientLogin'); console.log('goToLogin');
+          this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
+            .then(data => {
+              console.log(data);
+              this.shopName = data[0]['shopName'];
+            });
+       
+          //    */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
+  }
+
+  async deleteStore() {
+    const alert = await this.alertController.create({
+      header: '此功能未開放',//請確認將「永久刪除」此帳號及所有資料',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            // this.fetchURL('delete',this.url+'/')
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
@@ -93,9 +128,10 @@ export class StorePage implements OnInit {
     this.router.navigateByUrl('/storeDetail/' + type);
   }
 
+
   logout() {
     if (this.identity == 'store') {
-      this.router.navigateByUrl('/login');    
+      this.router.navigateByUrl('/login');
       this.navStorage.remove('shopInfo');
     } else {
       this.navStorage.remove('nowUser');
@@ -138,6 +174,88 @@ export class StorePage implements OnInit {
     });
     toast.present();
   }
+
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
+
 }/*checkPageEncrypt() {
     console.log('checkPageEncrypt');
     var encrypt;

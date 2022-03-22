@@ -10,15 +10,19 @@
         <!--<div id="addNew" (tap)="goToAddNewExpense()">
           <ion-icon name="ios-add"></ion-icon>
           <div>記帳</div>
-        </div>-->
-        <div class="labelEnd">
-          <ion-label>
-            <ion-icon name="ios-add" (tap)="goToAddNewExpense()"></ion-icon>
-            <ion-icon name="ios-alarm" (tap)="goToWorkShift()"></ion-icon>
+        </div> -->
+        <ion-note slot="end">
+          <div id="titleIcon">
+            <ion-icon name="ios-add" (click)="goToAddNewExpense()"></ion-icon>
+            <div>記帳</div>
+          </div>
+          <div id="titleIcon">
             <ion-icon name="ios-stats" (tap)="goToAnalysis()"></ion-icon>
-            <!--<ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon>-->
-          </ion-label>
-        </div>
+            <div>統計</div>
+          </div>
+          <!-- <ion-icon name="ios-alarm" (tap)="goToWorkShift()"></ion-icon>-->
+          <!--<ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon>-->
+        </ion-note>
       </ion-item>
     </div>
     <div id="weeks">
@@ -45,7 +49,11 @@
 </ion-header>
 
 <ion-content>
-  <ion-list>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher>
+  <ion-list style="background: white;">
     <!-->
     <div id="list">
       <div *ngIf="showRecord">
@@ -94,9 +102,12 @@
           <ng-container>
             <ion-item button (click)="goToOrderDetail(orderItem)" id="orderItem" *ngIf="orderItem.status!='cancel'">
               <ion-label>{{orderItem.numberPlate}} {{orderItem.mealStyle}}
-                <div id="remark">已完成</div>
+                <div id="remark">
+                  <ng-container *ngIf="orderItem.payStatus">已付款</ng-container>
+                  <ng-container *ngIf="!orderItem.payStatus">未付款</ng-container>
+                </div>
               </ion-label>
-              <ion-note slot="end">+ {{orderItem.subtotal}}
+              <ion-note style="text-align: right;" slot="end">+ {{orderItem.subtotal}}
                 <div id="account">{{orderItem.payment}}</div>
               </ion-note>
             </ion-item>

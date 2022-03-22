@@ -8,6 +8,7 @@
           <ion-label>訂單明細</ion-label>
         </div>
         <div class="labelEnd">
+          
         </div>
       </ion-item>
     </div>
@@ -95,19 +96,23 @@
         </ion-item>
       </div>
       <!--============================================================-->
-      <div class="equalParts">
-        <ion-item id="custData">
+      <div class="gray_padding_05px"></div>
+      <div class="equalParts" *ngIf="itemList">
+        <ion-item id="itemDetail">
+          <div class="labelMiddle">x {{countDrink(itemList)}}</div>
           <div class="labelStart">訂單明細:</div>
+          <div class="labelEnd"></div>
         </ion-item>
       </div>
-      <div class="equalParts">
-        <ion-item id="itemDetail" class="greenIcon" *ngFor="let item of objectValues(itemList);  let i = index;">
+      <div class="equalParts" *ngIf="itemList">
+        <ion-item id="itemDetail" class="greenIcon itemDetailList"
+          *ngFor="let item of objectValues(itemList);  let i = index;">
+          <div class="labelMiddle"> x {{item.quan}}</div>
           <div class="labelStart" id="prodName">{{item.prodName}}
             <div id="specName">({{item.specName}})
               <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
             </div>
           </div>
-          <div class="labelMiddle"> x {{item.quan}}</div>
           <div class="labelEnd">${{item.price*item.quan}}</div>
         </ion-item>
       </div>
@@ -148,31 +153,50 @@
       <div class="equalParts">
         <ion-item id="itemDetail">
           <div class="labelStart"></div>
-          <div class="labelMiddle">{{countDrink(itemList)}}件</div>
+          <div class="labelMiddle"></div>
           <div class="labelEnd">${{orderItem.subtotal}}</div>
         </ion-item>
       </div>
     </div>
+    <!--<div class="graybgpadding"></div>-->
     <div class="graybgpadding"></div>
     <div id="divPadding">
-      <div class="equalParts">
-        <ion-item id="custData">
-          <div class="labelStart">訂單訊息:</div>
-          <div>{{orderItem.orderRemarks}}</div>
-        </ion-item>
-        <ion-item id="custData">
-          <div class="labelStart">客戶備註:</div>
-          <div>{{orderItem.custRemark}}</div>
-        </ion-item>
-      </div>
+      <ion-item id="custData">
+        <div class="labelStart">訂單訊息:</div>
+        <div style="color:#f04141;">{{orderItem.orderRemarks}}</div>
+      </ion-item>
+      <ion-item id="custData">
+        <div class="labelStart">客戶備註:</div>
+        <div style="color:#f04141;">{{orderItem.custRemark}}</div>
+      </ion-item>
     </div>
     <div class="graybgpadding"></div>
     <div id="divPadding">
-      <div class="equalParts">
+      <div class="equalParts" *ngIf="report">
         <ion-item id="custData">
           <div class="labelStart">付款方式:</div>
-          <div class="labelMiddle">{{orderItem.payment}}</div>
-          <div class="labelEnd"></div>
+          <div class="labelMiddle">
+            <ng-container *ngIf="report[orderItem.payment]=='現金'">
+              <ng-container *ngIf="orderItem.mealStyle=='外送'">貨到付款</ng-container>
+              <ng-container *ngIf="orderItem.mealStyle!='外送'">現金</ng-container>
+            </ng-container>
+            <ng-container *ngIf="report[orderItem.payment]!='現金'">{{orderItem.payment}}</ng-container>
+          </div>
+          <!--<div class="labelEnd"></div>
+          <div class="labelEnd"><ion-button (click)="presentPayCard()">付款</ion-button></div>-->
+        </ion-item>
+      </div>
+      <!--<div class="equalParts">
+        <ion-item id="custData">
+          <div class="labelStart">發票開立:</div>
+          <div class="labelMiddle">
+            <div>無</div>
+            <div *ngIf="orderItem.invote=='paper'">已印出紙本發票</div>
+            <div *ngIf="orderItem.invote=='electronic'">載具 {{orderItem.electronicNumber}}</div>
+          </div>
+          <ion-note slot="end" style="margin: 0px;">
+            <ion-button fill="clear"></ion-button>
+          </ion-note>
         </ion-item>
       </div>
       <div class="equalParts">
@@ -185,7 +209,7 @@
           </div>
           <div class="labelEnd"></div>
         </ion-item>
-      </div>
+      </div>-->
     </div>
   </div>
   <ion-item lines="none">

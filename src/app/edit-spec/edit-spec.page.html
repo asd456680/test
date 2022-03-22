@@ -3,9 +3,9 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" (click)="goBack()">
+          <!-- <ion-button fill="clear" (click)="goBack()">
             <ion-icon name="ios-arrow-back"></ion-icon>
-          </ion-button>
+          </ion-button> -->
         </div>
         <div class="labelMiddle">
           <ion-label style="font-size:20px; font-weight: bold;">選擇{{speClass}}細項</ion-label>
@@ -29,32 +29,43 @@
       <ion-item lines="none">
         <ion-checkbox [(ngModel)]="required" color="success" (ionChange)="selectSpecType('required')"></ion-checkbox>
         <ion-label>是否為必選</ion-label>
-      </ion-item>--> 
+      </ion-item>-->
     <!-- <ion-item lines="none">
         <ion-checkbox [(ngModel)]="optional" color="success" (ionChange)="selectSpecType('optional')"></ion-checkbox>
         <ion-label>選填</ion-label>
       </ion-item> 
-    </ion-item>--> 
+    </ion-item>-->
   </ng-template>
 
   <div id="divSpeClass">
-    <ion-item lines="none">複選下列細項</ion-item>  
+    <ion-item lines="none">複選下列細項</ion-item>
     <ng-container *ngIf="specifyList">
       <ng-container *ngFor="let itemSpec of orderByTime(specifyList)">
         <ng-container *ngIf="itemSpec.stopSelling==1; then stopSellingSpec0; else sellingSpec0;"></ng-container>
         <ng-template #sellingSpec0>
-          <div class="specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'" (click)="addToClass(itemSpec)"
-            (press)="editSpec(itemSpec)">
+          <div class="specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'" (click)="addToClass(itemSpec)">
             <div style="font-size:18px;">{{itemSpec.specName}}</div>
-            <div>${{itemSpec.price}}</div>
+            <div class="spec_opt">
+              <div class="spec_opt" id="spec_name">
+                ${{itemSpec.price}}</div>
+              <div class="spec_opt" id="spec_setting" (click)="editSpec(itemSpec)">
+                <ion-icon name="ios-more"></ion-icon>
+              </div>
+            </div>
           </div>
         </ng-template>
 
         <ng-template #stopSellingSpec0>
           <div class="stopSelling specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'"
-            (click)="addToClass(itemSpec)" (press)="editSpec(itemSpec)">
+            (click)="addToClass(itemSpec)">
             <div style="font-size:18px;">{{itemSpec.specName}}</div>
-            <div>${{itemSpec.price}}</div>
+            <div class="spec_opt">
+              <div class="spec_opt" id="spec_name">
+                ${{itemSpec.price}}</div>
+              <div class="spec_opt" id="spec_setting" (click)="editSpec(itemSpec)">
+                <ion-icon name="ios-more"></ion-icon>
+              </div>
+            </div>
           </div>
         </ng-template>
       </ng-container>
@@ -64,9 +75,12 @@
     </div>
 
     <div id="cardButton">
-     <!--<ion-button *ngIf="speClass!='規格'" (click)="deleteSpeClass()">刪除分類</ion-button>--> 
-      <ion-button (click)="editSpeClass()">選擇完成</ion-button>
+      <!--<ion-button *ngIf="speClass!='規格'" (click)="deleteSpeClass()">刪除分類</ion-button>-->
     </div>
   </div>
 
 </ion-content>
+<ion-footer>
+  <div id="footerButton" class="cancel" (click)="goBack()">回上頁</div>
+  <div id="footerButton" class="select" (click)="editSpeClass()">選擇完成</div>
+</ion-footer>

@@ -24,6 +24,7 @@ import 'rxjs/add/operator/map'
 import { ChangeDetectorRef } from '@angular/core'
 import { format, resolve } from 'url';
 import { rejects } from 'assert';
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-analysis',
@@ -39,7 +40,7 @@ export class AnalysisPage implements OnInit {
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private changeRef: ChangeDetectorRef
+    private platform: Platform, private changeRef: ChangeDetectorRef
   ) { }
 
   objectValues = Object.values;
@@ -73,11 +74,11 @@ export class AnalysisPage implements OnInit {
   storeId;
   status;
   identity;
-  analysisType = 'sale';
+  analysisType = 'product';
 
   start = moment().format('YYYY/MM/DD');
   end;
-  period = 'thisMon';
+  period = 'today';
   //==========================
   accounType = {};
   accountList = {};
@@ -122,30 +123,33 @@ export class AnalysisPage implements OnInit {
 
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
+    this.platform.ready().then(() => {
 
-    this.navStorage.getItem('shopInfo').then(
-      data => {
-        console.log(data);
-        this.storeId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity']
-        //============================================
-        this.checkPageEncrypt();
-        this.setReportAccount();
-        //============================================
-      }, error => {
-        console.log(error);
-        this.router.navigateByUrl('/login'); console.log('goToLogin');
-      });
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          console.log(data);
+          this.storeId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity']
+          //============================================
+          this.checkPageEncrypt();
+          this.setReportAccount();
+          //============================================
+        }, error => {
+     /*  this.storeId = 'x01f5l4t';//x01f5l4t
+          this.checkPageEncrypt();
+          this.setReportAccount();
+          //    */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        });
+    });
   }
 
   report = {};
   setReportAccount() {
     var path = this.url + '/accountList/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
+        for (const key in res) {
           var account = res[key];
           if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
             this.report[account['account']] = account['account'];
@@ -153,51 +157,27 @@ export class AnalysisPage implements OnInit {
             this.report[account['account']] = account['accounType'];
           }
         } console.log('report', this.report);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              var account = res[key];
-              if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
-                this.report[account['account']] = account['account'];
-              } else {
-                this.report[account['account']] = account['accounType'];
-              }
-            } console.log('report', this.report);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   //=====================================================================================================
   getCategory() {
     return new Promise<Object>((resolve, rejects) => {
       var path = this.url + '/categoryList/' + this.storeId;
-      this.http.get(path, {}, {})
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (let i = 0; i < Object.values(data).length; i++) {
-            var cate = res[i];
+          for (let i = 0; i < Object.values(res).length; i++) {
+            var cate = res[i]; console.log(cate);
             this.categoryList[cate['category']] = {};
             this.categoryList[cate['category']]['name'] = cate['category'];
             this.categoryList[cate['category']]['total'] = 0;
-            resolve(this.categoryList);
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (let i = 0; i < Object.values(res).length; i++) {
-                var cate = res[i]; console.log(cate);
-                this.categoryList[cate['category']] = {};
-                this.categoryList[cate['category']]['name'] = cate['category'];
-                this.categoryList[cate['category']]['total'] = 0;
-              }
-              resolve(this.categoryList);
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          resolve(this.categoryList);
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
   resetIncomeAccount() {
-    return new Promise<Object>((resolve, rejects) => {
+    return new Promise<void>((resolve, rejects) => {
       console.log('resetIncomeAccount');
       this.delivery = 0;
       this.takeOut = 0;
@@ -269,11 +249,9 @@ export class AnalysisPage implements OnInit {
   }
   //====================================getAccount=================================================================
   getAccount() {
-    return new Promise<Object>((resolve, rejects) => {
-      var path = this.url + '/accounType/' + this.storeId;
-      this.http.get(path, {}, {})
+    return new Promise<void>((resolve, rejects) => {
+      this.fetchURL('get', this.url + '/accounType/' + this.storeId, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
           this.cash_surplus = 0;
           this.income = 0;
           this.expense = 0;
@@ -284,8 +262,8 @@ export class AnalysisPage implements OnInit {
           this.accountExpense['員工代付'] = {};
           this.accountExpense['員工代付']['account'] = '員工代付';
           this.accountExpense['員工代付']['total'] = 0;
-          for (const key in data) {
-            var account = data[key];
+          for (const key in res) {
+            var account = res[key];
             this.accounType[account['accounType']] = account;
             if (this.accountExpense[account['accounType']]) { } else {
               this.accountExpense[account['accounType']] = {};
@@ -300,12 +278,10 @@ export class AnalysisPage implements OnInit {
               this.accountIncome[account['accounType']]['total'] = 0;
             }
           }
-          var path = this.url + '/accountList/' + this.storeId;
-          this.http.get(path, {}, {})
+          this.fetchURL('get', this.url + '/accountList/' + this.storeId, {})
             .then(res => {
-              var data = Object.values(JSON.parse(res.data));
-              for (const key in data) {
-                var account = data[key];
+              for (const key in res) {
+                var account = res[key];
                 this.accountList[account['account']] = account;
                 if (account['accounType'] == '現金') { this.surplusName = account['account'] + '結餘'; }
                 if (account['accounType'] == '支付方式') {
@@ -329,77 +305,17 @@ export class AnalysisPage implements OnInit {
               console.log('accountTransfer', this.accountTransfer);
               resolve();
             }).catch(e => { console.log('httpClient_error', e); });
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              this.cash_surplus = 0;
-              this.income = 0;
-              this.expense = 0;
-              this.transfer = 0;
-              this.accountIncome = {};
-              this.accountExpense = {};
-              this.accountTransfer = {};
-              this.accountExpense['員工代付'] = {};
-              this.accountExpense['員工代付']['account'] = '員工代付';
-              this.accountExpense['員工代付']['total'] = 0;
-              for (const key in res) {
-                var account = res[key];
-                this.accounType[account['accounType']] = account;
-                if (this.accountExpense[account['accounType']]) { } else {
-                  this.accountExpense[account['accounType']] = {};
-                  this.accountExpense[account['accounType']]['showName'] = account['showName'];
-                  this.accountExpense[account['accounType']]['account'] = account['accounType'];
-                  this.accountExpense[account['accounType']]['total'] = 0;
-                }
-                if (this.accountIncome[account['accounType']]) { } else {
-                  this.accountIncome[account['accounType']] = {};
-                  this.accountIncome[account['accounType']]['showName'] = account['showName'];
-                  this.accountIncome[account['accounType']]['account'] = account['accounType'];
-                  this.accountIncome[account['accounType']]['total'] = 0;
-                }
-              }
-              var path = this.url + '/accountList/' + this.storeId;
-              this.http_client('get', path, {})
-                .then(res => {
-                  for (const key in res) {
-                    var account = res[key];
-                    this.accountList[account['account']] = account;
-                    if (account['accounType'] == '現金') { this.surplusName = account['account'] + '結餘'; }
-                    if (account['accounType'] == '支付方式') {
-                      this.accountExpense[account['account']] = {};
-                      this.accountExpense[account['account']]['account'] = account['account'];
-                      this.accountExpense[account['account']]['total'] = 0;
-                    }
-                    if (account['accounType'] == '收款方式') {
-                      this.accountIncome[account['account']] = {};
-                      this.accountIncome[account['account']]['account'] = account['account'];
-                      this.accountIncome[account['account']]['total'] = 0;
-                    }
-                    if (account['accounType'] == '員工代付') {
-                      this.accountTransfer[account['account']] = {};
-                      this.accountTransfer[account['account']]['account'] = account['account'];
-                      this.accountTransfer[account['account']]['total'] = 0;
-                    }
-                  }
-                  console.log('accountExpense', this.accountExpense);
-                  console.log('accountIncome', this.accountIncome);
-                  console.log('accountTransfer', this.accountTransfer);
-                  resolve();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
   //-----------------------------------------------------------------------------------------------------
   resetMenuClass() {//console.log('resetMenuClass');
     var classList = []; var orderItem;
     var path = this.url + '/menuClass/' + this.storeId;
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.get(path, {}, headers)
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          var item = data[key];
+        for (const key in res) {
+          var item = res[key];
           this.menuClass[item['className']] = item;
           this.menuClass[item['className']]['quan'] = 0;
           this.menuClass[item['className']]['quanPercent'] = 0;
@@ -411,35 +327,17 @@ export class AnalysisPage implements OnInit {
         });
         console.log('menuClass', this.menuClass, 'orderItem', orderItem);
         this.showList(orderItem[0]['className']);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              var item = res[key];
-              this.menuClass[item['className']] = item;
-              this.menuClass[item['className']]['quan'] = 0;
-              this.menuClass[item['className']]['quanPercent'] = 0;
-              this.menuClass[item['className']]['amount'] = 0;
-              this.menuClass[item['className']]['amountPercent'] = 0;
-            }
-            orderItem = Object.values(this.menuClass).sort(function (one, two) {
-              return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
-            });
-            console.log('menuClass', this.menuClass, 'orderItem', orderItem);
-            this.showList(orderItem[0]['className']);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   showList(className) {
     console.log('showList', className);
     this.className = className; //console.log(this.className);
     var path = this.url + '/menuList/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          var prod = data[key];
+        for (const key in res) {
+          var prod = res[key];
           this.menuList[prod['prodName']] = prod;
           this.menuList[prod['prodName']]['quan'] = 0;
           this.menuList[prod['prodName']]['quanPercent'] = 0;
@@ -448,26 +346,12 @@ export class AnalysisPage implements OnInit {
         }
         console.log('menuList', this.menuList);
         this.resetTotal(this.period);
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            for (const key in res) {
-              var prod = res[key];
-              this.menuList[prod['prodName']] = prod;
-              this.menuList[prod['prodName']]['quan'] = 0;
-              this.menuList[prod['prodName']]['quanPercent'] = 0;
-              this.menuList[prod['prodName']]['amount'] = 0;
-              this.menuList[prod['prodName']]['amountPercent'] = 0;
-            }
-            console.log('menuList', this.menuList);
-            this.resetTotal(this.period);
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   //=====================================resetTotal================================================================
   wait_resetTotal() {
-    return new Promise<Object>((resolve, rejects) => {
+    return new Promise<void>((resolve, rejects) => {
       if (this.analysisType == 'sale') {
         this.cash_surplus = 0;
         this.income = 0;
@@ -517,10 +401,17 @@ export class AnalysisPage implements OnInit {
           this.menuClass[className['className']]['amountPercent'] = 0;
         });
         Object.values(this.menuList).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
-          this.menuList[itemName['prodName']]['quan'] = 0;
-          this.menuList[itemName['prodName']]['quanPercent'] = 0;
-          this.menuList[itemName['prodName']]['amount'] = 0;
-          this.menuList[itemName['prodName']]['amountPercent'] = 0;
+          this.menuList[itemName['prodName']]['finished'] = {};
+          this.menuList[itemName['prodName']]['unFinished'] = {};
+          this.menuList[itemName['prodName']]['finished']['quan'] = 0;
+          this.menuList[itemName['prodName']]['finished']['quanPercent'] = 0;
+          this.menuList[itemName['prodName']]['finished']['amount'] = 0;
+          this.menuList[itemName['prodName']]['finished']['amountPercent'] = 0;
+
+          this.menuList[itemName['prodName']]['unFinished']['quan'] = 0;
+          this.menuList[itemName['prodName']]['unFinished']['quanPercent'] = 0;
+          this.menuList[itemName['prodName']]['unFinished']['amount'] = 0;
+          this.menuList[itemName['prodName']]['unFinished']['amountPercent'] = 0;
         });
         resolve();
       }
@@ -568,6 +459,10 @@ export class AnalysisPage implements OnInit {
 
   duringTime(date) {
     console.log('duringTime', date, this.analysisType);
+    function formatDate(date) {
+      var newDate = date.substring(0, 4) + '-' + date.substring(5, 7) + '-' + date.substring(8, 10);
+      return newDate;
+    }
     this.payDetail = {};
     if (this.analysisType == 'product' || this.analysisType == 'sale' || this.analysisType == 'income') {
       if (this.period == 'thisYear') {
@@ -581,22 +476,14 @@ export class AnalysisPage implements OnInit {
       } else {
         var path = this.url + '/orderList/day/' + this.storeId + '/' + date;
       }
-      this.http.get(path, {}, {})
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
-            var orderItem = data[key];
-            if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
+          for (const key in res) {
+            var orderItem = res[key];//console.log(orderItem);
+            // if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
+            this.calcOrderTotal(orderItem);
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (const key in res) {
-                var orderItem = res[key];//console.log(orderItem);
-                if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     }
     if (this.analysisType == 'expense' || this.analysisType == 'sale') {
       if (this.period == 'thisYear') {
@@ -604,36 +491,28 @@ export class AnalysisPage implements OnInit {
       } else if (this.period == 'thisMon') {
         var path = this.url + '/reportRecord/mon/' + this.storeId + '/' + date;
       } else if (this.period == 'today') {
-        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+        var path = this.url + '/reportRecord/day/' + this.storeId + '/' + date;
       } else if (this.period == 'thisWeek') {
-        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+        var path = this.url + '/reportRecord/day/' + this.storeId + '/' + date;
       } else {
-        var path = this.url + '/reportRecord/' + this.storeId + '/' + date;
+        var path = this.url + '/reportRecord/day/' + this.storeId + '/' + date;
       }
-      this.http.get(path, {}, {})
+
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
+          for (const key in res) {
             var reportItem = res[key];//console.log(reportItem);
             this.calcReportTotal(reportItem);
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (const key in res) {
-                var reportItem = res[key];//console.log(reportItem);
-                this.calcReportTotal(reportItem);
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     }
   }
 
   calcOrderTotal(keyList) {
-    console.log('calcOrderTotal', keyList);
+    console.log('calcOrderTotal', keyList); console.log(this.accountIncome, this.report[keyList['payment']], keyList['payment']);
     if (this.analysisType == 'sale') {//console.log('report', this.report);
       this.income += keyList['subtotal']; //console.log(this.income);
-      this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];//console.log(this.accountIncome);
+      this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
       if (this.report[keyList['payment']] == '現金') { this.cash_surplus += keyList['subtotal']; }// console.log('cash_surplus', this.cash_surplus); 
       this.setPayDetail('order', 'income', this.report[keyList['payment']], keyList);
     } else if (this.analysisType == 'income') {//console.log('report', this.report);//console.log('status_已完成', other);
@@ -648,67 +527,47 @@ export class AnalysisPage implements OnInit {
         this.accountStayIn[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
       }
 
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderkey'];
-      this.http.get(path, {}, {})
+      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
+
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
-            var itemList = res[key];//console.log(reportItem);
+          for (const key in res) {
+            var itemList = res[key]; console.log('itemList', itemList);
             this.quan += itemList['quan'];
             this.amount += itemList['quan'] * itemList['price'];
             this.orderQuan++;
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (const key in res) {
-                var itemList = res[key]; console.log('itemList', itemList);
-                this.quan += itemList['quan'];
-                this.amount += itemList['quan'] * itemList['price'];
-                this.orderQuan++;
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
 
       //console.log(this.quan / this.orderQuan);
     } else {
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderkey'];
-      this.http.get(path, {}, {})
+      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
-            var item = data[key];
+          for (const key in res) {
+            var item = res[key];
             this.quan += item['quan'];
             this.amount += item['quan'] * item['price'];
             this.menuClass[item['className']]['quan'] += item['quan'];
             this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
             if (this.className == item['className']) {
-              this.menuList[item['prodName']]['quan'] += item['quan'];
-              this.menuList[item['prodName']]['amount'] += item['quan'] * item['price'];
+              if (keyList['status'] == 'success') {
+                this.menuList[item['prodName']]['finished']['quan'] += item['quan'];
+                this.menuList[item['prodName']]['finished']['amount'] += item['quan'] * item['price'];
+              } else if (keyList['status'] == 'cancel') {
+              } else {
+                this.menuList[item['prodName']]['unFinished']['quan'] += item['quan'];
+                this.menuList[item['prodName']]['unFinished']['amount'] += item['quan'] * item['price'];
+              }
             }
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (const key in res) {
-                var item = res[key];
-                this.quan += item['quan'];
-                this.amount += item['quan'] * item['price'];
-                this.menuClass[item['className']]['quan'] += item['quan'];
-                this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
-                if (this.className == item['className']) {
-                  this.menuList[item['prodName']]['quan'] += item['quan'];
-                  this.menuList[item['prodName']]['amount'] += item['quan'] * item['price'];
-                }
-              }
-              console.log(this.amount, this.quan);
-              /*var itemList = res[key]; console.log('itemList', itemList);
-                this.quan += itemList['quan'];
-                this.amount += itemList['quan'] * itemList['price'];
-                this.orderQuan++;
-              }*/
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          console.log(this.amount, this.quan);
+          /*var itemList = res[key]; console.log('itemList', itemList);
+            this.quan += itemList['quan'];
+            this.amount += itemList['quan'] * itemList['price'];
+            this.orderQuan++;
+          }*/
+        }).catch(e => { console.log('httpClient_error', e); });
     }
   }
 
@@ -783,13 +642,13 @@ export class AnalysisPage implements OnInit {
     if (!this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']]) { this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']] = {}; }
     if (!this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']]) { this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']] = {}; }
     if (type == 'order') {
-      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['orderkey']] = {
+      this.payDetail[categoryType][payType][date['year']][date['mon']][date['date']][date['year'] + '-' + date['mon'] + '-' + date['date']][id['orderKey']] = {
         showName: id['numberPlate'] + id['mealStyle'],
         account: id['payment'],
         amount: id['subtotal'],
         remark: id['status'],
         date: id['date'],
-        key: id['orderkey'],
+        key: id['orderKey'],
         source: 'order'
       }
     } else {
@@ -874,7 +733,7 @@ export class AnalysisPage implements OnInit {
   calcDay(s, e, y, m) {
     for (var i = parseInt(s); i <= e; i++) {
       if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
-      this.duringTime(y + '/' + m + '/' + d);
+      this.duringTime(y + '-' + m + '-' + d);
     }
   }
   calcMonth(s, e, y) {
@@ -883,7 +742,7 @@ export class AnalysisPage implements OnInit {
       var jdaysInMonth = moment(y + '-' + jMonth, "YYYY-MM").daysInMonth();
       for (var i = 1; i <= jdaysInMonth; i++) {
         if (i <= 9) { var d = '0' + i.toString(); } else { var d = i.toString(); }
-        this.duringTime(y + '/' + jMonth + '/' + d);
+        this.duringTime(y + '-' + jMonth + '-' + d);
       }
     }
   }
@@ -895,8 +754,8 @@ export class AnalysisPage implements OnInit {
       if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
       //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
       //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
-      startMon[i] = { text: parseInt(d), value: d };//console.log(day[i]);
-      endMon[i] = { text: parseInt(d), value: d };//console.log(day[i]);
+      startMon[i] = { text: d, value: d };//console.log(day[i]);
+      endMon[i] = { text: d, value: d };//console.log(day[i]);
 
     }
     var endDay = [];
@@ -918,6 +777,7 @@ export class AnalysisPage implements OnInit {
 
 
     const picker = await this.picker.create({
+      cssClass:'pickerFont',
       columns: [
         { name: 'startYear', options: startYear },
         { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
@@ -1120,6 +980,41 @@ export class AnalysisPage implements OnInit {
     }, 2000);
   }
 
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -1165,5 +1060,6 @@ export class AnalysisPage implements OnInit {
 
     }
   }
+
 
 }

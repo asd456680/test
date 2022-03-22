@@ -28,6 +28,7 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { AngularFireAuth } from 'angularfire2/auth';
+import { Platform } from '@ionic/angular';
 
 
 @Component({
@@ -46,7 +47,7 @@ export class ReportPage implements OnInit {
     public actionSheetController: ActionSheetController,
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , public afAuth: AngularFireAuth
 
   ) { moment.locale('zh-tw'); }
@@ -112,28 +113,45 @@ export class ReportPage implements OnInit {
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
-
-    this.navStorage.getItem('shopInfo').then(
-      data => {
-        console.log(data);
-        this.storeId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity']
-        //============================================
-        this.initData();
-        //============================================
-      }, error => {
-        console.log(error);
-        /*this.storeId = 'store111';
-        this.initData();
-        //*/this.router.navigateByUrl('/login'); console.log('goToLogin');
-      });
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          console.log(data);
+          this.storeId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity']
+          //============================================
+          this.initData();
+          //============================================
+        }, error => {
+          console.log(error);
+          this.presentToast('網路不穩，請嘗試重開或刷新');
+            /* this.storeId = 'x01f5l4t';//x01f5l4t
+          this.initData();
+          // */this.router.navigateByUrl('/login'); console.log('goToLogin');
+        });
+    });
   }
 
+  doRefresh(event) {
+    this.showDay = moment(this.showMoment).format('DD');
+    this.thisDay = moment(this.showMoment).format('YYYY-M-DD');
+    console.log('doRefresh', this.showDay, this.thisDay);
+    this.getWorkShift().then(v => {
+      this.showCanlen(this.showMoment);
+    }).catch(e => {
+      this.showCanlen(this.showMoment);
+    });
+
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
   initData() {
     this.showMoment = moment();
+    this.showDay = moment(this.showMoment).format('DD');
     this.thisDay = moment(this.showMoment).format('YYYY-M-DD');
-    console.log(this.thisDay);
+    console.log('initData', this.thisDay);
     this.getWorkShift().then(v => {
       this.showCanlen(this.showMoment);
     }).catch(v => {
@@ -142,7 +160,10 @@ export class ReportPage implements OnInit {
   }
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewDidEnter() {
+    this.initData();
+    console.log('ionViewDidEnter');
+  }
 
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
@@ -154,6 +175,9 @@ export class ReportPage implements OnInit {
     console.log('showCanlen', date.format('YYYY/MM'));
     var mon = parseInt(this.showMon);
     this.canlen = {};
+    this.hasOrderData = {};
+    this.hasRecordData = {};
+    this.hasWorkData = {};
     const currentWeekday = moment(date).date(1).weekday(); // 获取当月1日为星期几 value(0-6)
     const lastMonthDays = moment(date).subtract(1, 'months').daysInMonth(); // 获取上月天数
     const currentMonthDays = moment(date).daysInMonth(); // 获取当月天数
@@ -171,10 +195,10 @@ export class ReportPage implements OnInit {
     }
     console.log(this.canlen);
     //================================orderList===========================================
-    this.http.get(this.url + '/orderList/mon/' + this.storeId + '/' + this.showYear + '-' + this.showMon, {}, {})
-      .then(res => {
-        var hasOrderData = Object.values(JSON.parse(res.data));
-        hasOrderData.forEach(orderItem => {
+    this.fetchURL('get', this.url + '/orderList/mon/' + this.storeId + '/' + this.showYear + '-' + this.showMon, {})
+      .then(hasOrderData => {
+        console.log('hasOrderData', hasOrderData);
+        Object.values(hasOrderData).forEach(orderItem => {
           var mon_date = moment(orderItem['date'] + 'T' + orderItem['time']).format('YYYY-M-DD');
           if (orderItem['status'] == 'success') {
             if (this.hasOrderData[mon_date]) { } else { this.hasOrderData[mon_date] = []; }
@@ -183,103 +207,55 @@ export class ReportPage implements OnInit {
           }
         });
         this.updateDetail();
-      }).catch(e => {
-        this.http_client('get', this.url + '/orderList/mon/' + this.storeId + '/' + this.showYear + '-' + this.showMon, {})
-          .then(hasOrderData => {
-            console.log('hasOrderData', hasOrderData);
-            Object.values(hasOrderData).forEach(orderItem => {
-              var mon_date = moment(orderItem['date'] + 'T' + orderItem['time']).format('YYYY-M-DD');
-              if (orderItem['status'] == 'success') {
-                if (this.hasOrderData[mon_date]) { } else { this.hasOrderData[mon_date] = []; }
-                this.hasOrderData[mon_date].push(orderItem);
-                this.canlen[mon_date]['hasData'] = true;
-              }
-            });
-            this.updateDetail();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
 
     //===============================reportRecord==================================
-
     var path = this.url + '/reportRecord/mon/' + this.storeId + '/' + this.showYear + '-' + this.showMon;
-    this.http.get(path, {}, {})
-      .then(res => {
-        var hasRecordData = Object.values(JSON.parse(res.data));
-        hasRecordData.forEach(record => {
+
+    this.fetchURL('get', path, {})
+      .then(hasRecordData => {
+        console.log(path, 'hasRecordData', hasRecordData);
+        Object.values(hasRecordData).forEach(record => {
           var mon_date = moment(record['date']).format('YYYY-M-DD');
           if (this.hasRecordData[mon_date]) { } else { this.hasRecordData[mon_date] = []; }
           this.hasRecordData[mon_date].push(record);
           this.canlen[mon_date]['hasData'] = true;
         });
         this.updateDetail();
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(hasRecordData => {
-            console.log(path,'hasRecordData', hasRecordData);
-            Object.values(hasRecordData).forEach(record => {
-              var mon_date = moment(record['date']).format('YYYY-M-DD');
-              if (this.hasRecordData[mon_date]) { } else { this.hasRecordData[mon_date] = []; }
-              this.hasRecordData[mon_date].push(record);
-              this.canlen[mon_date]['hasData'] = true;
-            });
-            this.updateDetail();
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
-
-
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   //===============================workShiftRecord==================================
   getWorkShift() {
-    return new Promise<object>((resolve, rejects) => {
+    return new Promise<void>((resolve, rejects) => {
       console.log(moment(this.showMoment).format('YYYY-MM-DD'));
       var nowDate = moment(this.showMoment).format('YYYY-MM-DD');
       var path = this.url + '/workShiftRecord/count/' + this.storeId + '/' + nowDate;
-      this.http.get(path, {}, {})
-        .then(res => {
-          var countWorkData = Object.values(JSON.parse(res.data));
+      this.fetchURL('get', path, {})
+        .then(countWorkData => {
+          console.log(countWorkData);
           if (countWorkData[0]['count(*)'] >= 1) {
             var path = this.url + '/workShiftRecord/date/' + this.storeId + '/' + nowDate;
-            this.http.get(path, {}, {})
-              .then(res => {
-                var hasWorkData = Object.values(JSON.parse(res.data));
-                hasWorkData.forEach(workItem => {
+            this.fetchURL('get', path, {})
+              .then(hasWorkData => {
+                console.log('hasWorkData', hasWorkData);
+                Object.values(hasWorkData).forEach(workItem => {
                   var mon_date = moment(workItem['nowDate']).format('YYYY-M-DD');
+                  console.log('mon_date', mon_date);
                   if (this.hasWorkData[mon_date]) { } else { this.hasWorkData[mon_date] = {}; }
                   if (this.hasWorkData[mon_date][workItem['workKey']]) { } else { this.hasWorkData[mon_date][workItem['workKey']] = {}; }
                   this.hasWorkData[mon_date][workItem['workKey']] = workItem;
+                  console.log('this.hasWorkData', this.hasWorkData);
                 });
                 resolve();
-              }).catch(e => { });
+              }).catch(e => { console.log('httpClient_error', e); });
           } else {
             rejects();
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(countWorkData => {
-              console.log(countWorkData);
-              if (countWorkData[0]['count(*)'] >= 1) {
-                var path = this.url + '/workShiftRecord/date/' + this.storeId + '/' + nowDate;
-                this.http_client('get', path, {})
-                  .then(hasWorkData => {
-                    console.log('hasWorkData', hasWorkData);
-                    Object.values(hasWorkData).forEach(workItem => {
-                      var mon_date = moment(workItem['nowDate']).format('YYYY-M-DD');
-                      console.log('mon_date', mon_date);
-                      if (this.hasWorkData[mon_date]) { } else { this.hasWorkData[mon_date] = {}; }
-                      if (this.hasWorkData[mon_date][workItem['workKey']]) { } else { this.hasWorkData[mon_date][workItem['workKey']] = {}; }
-                      this.hasWorkData[mon_date][workItem['workKey']] = workItem;
-                      console.log('this.hasWorkData', this.hasWorkData);
-                    });
-                    resolve();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              } else {
-                rejects();
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     });
   }
   tapDay(days) {
+    console.log('tapDay', days);
     console.log('tapDay', this.thisDay);
     if (days.thismon) {
       var dateRange = days.day - parseInt(this.showDay);
@@ -412,6 +388,41 @@ export class ReportPage implements OnInit {
     });
     toast.present();
   }
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
   //====================================http_client====================================================
 
   http_client(method: string, path: string, body: Object) {
@@ -422,8 +433,8 @@ export class ReportPage implements OnInit {
         try {
           this.httpClient.get(proxy + path)
             .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { /*console.log('path:' + path + '___' + res)*/ });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {

@@ -23,6 +23,7 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import 'rxjs/add/operator/map'
 import { stringify } from 'querystring';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 
 @Component({
@@ -38,10 +39,10 @@ export class LoginPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
-  ) { }
+ , private iab: InAppBrowser ) { }
 
-
-  storeId = 'store111';
+  shopPhone;
+  storeId;
   userId;
   userPwd;
 
@@ -52,106 +53,127 @@ export class LoginPage implements OnInit {
 
   url = 'http://www.freeshops.co:3000';
 
+  pageType = 'showAccount';
+
   ngOnInit() {
-  } 
+  }
   ionViewWillEnter() {
     this.navStorage.getItem('shopInfo').then(data => {
-      this.router.navigateByUrl('/tabs/(menu:menu)');
-    });
 
+      //alert('login' + JSON.stringify(data));
+      //this.router.navigateByUrl('/tabs/(menu:menu)');
+    });
   }
 
 
   check_shopInfo() {
-    var path = this.url + '/checkId/logins/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        console.log(res);
-        if (res[0]['count(*)'] == 1) {
-          this.login();
-        } else {
-          this.goToRegister();
-        }
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-
-  checkIdentity(userDB) {
-    console.log(userDB);
-    userDB = userDB[0];
-
-    if (userDB['identity'] == 'store') {
-      console.log('store');
-      this.navStorage.setItem('shopInfo', {
-        lastPage: 'login',
-        status: 'logged_in',
-        nowUser: this.storeId,
-        version: userDB['version'],
-        shopName: userDB['shopName'],
-        identity: userDB['identity'],
-        storeId: this.storeId
-      });
-      this.router.navigateByUrl('/tabs/(menu:menu)');
-    } else {
-      console.log('client');
-      this.navStorage.setItem('nowUser', {
-        lastPage: 'login',
-        status: 'logged_in',
-        nowUser: this.storeId,
-        version: userDB['version'],
-        identity: userDB['identity'],
-      });
-      this.presentToast('請從網頁客戶端登入');
-      this.router.navigateByUrl('/clientLogin');
-    }
-  }
-
-  login() {
-    if (this.storeId) {
-      if (this.userPwd) {
-
-        var path = this.url + '/shopInfo/logins';
-        var body: Object = {
-          'storeId': this.storeId,
-          'password': this.userPwd
-        };
-
-        this.fetchURL('post', path, body)
+    if (this.shopPhone) {
+      if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
+        var path = this.url + '/shopInfo/sp/' + this.shopPhone;
+        this.fetchURL('get', path, {})
           .then(res => {
-            console.log(res, Boolean(res), Boolean([]));
-            if (Object.values(res).length != 0) {
-              this.checkIdentity(res);
+            if (res[0]['count(*)'] == 1 || res[13] == 1) {
+              this.login();
             } else {
-              this.presentToast('密碼錯誤');
-              this.userPwd = '';
+              this.goToRegister();
             }
           }).catch(e => { console.log('httpClient_error', e); });
 
-        /*this.afAuth.auth.signInWithEmailAndPassword(userEmail, this.userPwd)
-         .then(() => {
-           this.checkIdentity();
-         })
-         .catch(function (error) {
-           console.log(error);
-           that.verifyEmail = false;
-           var errorCode = error.code;
-           var errorMessage = error.message;
-           if (errorCode === 'auth/wrong-password') {
-             that.presentToast('密碼錯誤');
-             that.verifyEmail = true;
-           } else if (errorCode == 'auth/invalid-email') {
-             that.presentToast('信箱格式錯誤');
-           } else if (errorCode == 'auth/argument-error') {
-             that.presentToast('信箱格式錯誤');
-           } else if (errorCode == 'auth/user-disabled') {
-             that.presentToast('用戶狀態被禁用，請聯繫客服');
-           } else if (errorCode == 'auth/user-not-found') {
-             that.goToRegister();
-           } else {
-             that.presentToast('信箱錯誤');
-           }
-         });*/
       } else {
-        this.presentToast('請輸入密碼');
+        this.presentToast('請輸入正確的手機格式');
+      }
+    } else {
+      this.verifyEmail = false;
+      this.presentToast('請輸入帳號');
+    }
+  }
+
+  checkIdentity(userDB) {
+    if (typeof (userDB) == 'string') {
+      var temp = userDB;
+      this.storeId = temp.substring(13, temp.length - 3);
+    } else {
+      this.storeId = userDB[0]['storeId'];
+    }
+    this.fetchURL('get', this.url + '/checkId/' + this.storeId, {})
+      .then(owerId => {//alert('已註冊' + JSON.stringify(owerId));
+        //console.log(owerId, typeof (owerId));
+        if (owerId[0]['identity'] == 'store') {//console.log('store');
+          this.navStorage.setItem('shopInfo', {
+            lastPage: 'login',
+            status: 'logged_in',
+            nowUser: this.storeId,
+            shopPhone: this.shopPhone,
+            identity: 'store',
+            storeId: this.storeId
+          }).then(() => {
+            this.router.navigateByUrl('/tabs/(orderList:orderList)');
+          });
+        } else {
+          //console.log('client');
+          this.navStorage.setItem('nowUser', {
+            lastPage: 'login',
+            status: 'logged_in',
+            nowUser: this.storeId,
+            identity: 'client'
+          });
+          this.presentToast('請從網頁客戶端登入');
+          this.router.navigateByUrl('/clientLogin');
+        }
+      });
+  }
+
+  login() {
+    if (this.shopPhone) {
+      if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
+        if (this.userPwd) {
+          var path = this.url + '/shopInfo/logins';
+          var body: Object = {
+            'shopPhone': this.shopPhone,
+            'password': this.userPwd
+          };
+          this.fetchURL('post', path, body)
+            .then(res => {
+              //console.log(res);
+
+              if (Object.values(res).length != 0) {
+                this.checkIdentity(res);
+              } else {
+                this.presentToast('密碼錯誤');
+                this.userPwd = '';
+              }
+
+            }).catch(e => { console.log('httpClient_error', e); });
+
+          /*this.afAuth.auth.signInWithEmailAndPassword(userEmail, this.userPwd)
+           .then(() => {
+             this.checkIdentity();
+           })
+           .catch(function (error) {
+             console.log(error);
+             that.verifyEmail = false;
+             var errorCode = error.code;
+             var errorMessage = error.message;
+             if (errorCode === 'auth/wrong-password') {
+               that.presentToast('密碼錯誤');
+               that.verifyEmail = true;
+             } else if (errorCode == 'auth/invalid-email') {
+               that.presentToast('信箱格式錯誤');
+             } else if (errorCode == 'auth/argument-error') {
+               that.presentToast('信箱格式錯誤');
+             } else if (errorCode == 'auth/user-disabled') {
+               that.presentToast('用戶狀態被禁用，請聯繫客服');
+             } else if (errorCode == 'auth/user-not-found') {
+               that.goToRegister();
+             } else {
+               that.presentToast('信箱錯誤');
+             }
+           });*/
+        } else {
+          this.presentToast('請輸入密碼');
+        }
+      } else {
+        this.presentToast('請輸入正確的手機格式');
       }
     } else {
       this.verifyEmail = false;
@@ -160,8 +182,9 @@ export class LoginPage implements OnInit {
   }
 
   forgetPwd() {
-    var userEmail = this.storeId + '@gmail.com';
-    this.afAuth.auth.sendPasswordResetEmail(userEmail);
+    this.presentToast('請洽客服');
+    // var userEmail = this.storeId + '@gmail.com';
+    //this.afAuth.auth.sendPasswordResetEmail(userEmail);
   }
 
   FBLogin() {
@@ -181,7 +204,7 @@ export class LoginPage implements OnInit {
         }, {
           text: '註冊', handler: data => {
             this.navStorage.setItem('register', {
-              storeId: this.storeId,
+              shopPhone: this.shopPhone,
               password: this.userPwd
             });
             this.router.navigateByUrl('/register');
@@ -229,50 +252,42 @@ export class LoginPage implements OnInit {
     });
     toast.present();
   }
+  goToLINE(){
+    this.iab.create('http://line.me/ti/g/wGo-nd-ZUq');
+    //window.open('http://line.me/ti/g/wGo-nd-ZUq');
+}
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          //});
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          //});
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }

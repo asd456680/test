@@ -17,7 +17,7 @@ const routes: Routes = [
     path: 'tabs',
     component: TabsPage,//loadChildren: './tabs/tabs.module#TabsPageModule',
     children: [
-      { path: '', redirectTo: '/tabs/(menu:menu)', pathMatch: 'full', },
+      { path: '', redirectTo: '/tabs/(orderList:orderList)', pathMatch: 'full', },
       {
         path: 'menu',
         outlet: 'menu', component: MenuPage
@@ -57,7 +57,7 @@ const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: '/login',
+    redirectTo: '/tabs/(orderList:orderList)',
     pathMatch: 'full'
   }
 ];

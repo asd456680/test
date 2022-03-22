@@ -22,6 +22,8 @@ import { Platform } from '@ionic/angular';
 import { Storage } from '@ionic/storage';
 import { CheckService } from '../check.service'
 
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 
 @Component({
@@ -38,7 +40,7 @@ export class ShowMenuPage implements OnInit {
     , private http: HTTP, private httpClient: HttpClient, private navStorage: NativeStorage
     , private changeRef: ChangeDetectorRef, public loading: LoadingController
     , public platform: Platform// this.changeRef.detectChanges();
-    , public check: CheckService
+    , public check: CheckService, private iab: InAppBrowser
   ) { }
 
   objectValues = Object.values;
@@ -51,9 +53,6 @@ export class ShowMenuPage implements OnInit {
     return spec;
   }
 
-
-  aaa = '公告<br>aaaa';
-  yyy;
   url = 'http://www.freeshops.co:3000';
   //==========================
   storeId: string;
@@ -66,10 +65,11 @@ export class ShowMenuPage implements OnInit {
 
   nowUser;
   //==========================
-
+  menuType = 'grid';
   menuClass = {};
   DB_menuList;
   menuList = {};
+  grid_menu = {};
 
   className: string;
   prodName: string;
@@ -83,6 +83,7 @@ export class ShowMenuPage implements OnInit {
 
   addToCart = false;
   quan = 1;
+  price = 0;
   bag = [];
   required = false;
   itemRemark;
@@ -99,6 +100,9 @@ export class ShowMenuPage implements OnInit {
   orderkey;
   oldKey;
   //==========================
+  shopUrl
+  shareCard
+  //==========================
   multipleCard;
   cartList;
 
@@ -111,6 +115,13 @@ export class ShowMenuPage implements OnInit {
   ngOnInit() {
   }
 
+  doRefresh(event) {
+    this.getDB_menu();
+    this.getCart();
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
   clearData() {
     this.navStorage.remove('nowUser');
     this.navStorage.remove('cart');
@@ -192,7 +203,9 @@ export class ShowMenuPage implements OnInit {
           }).catch(e => { });
       }).catch(e => { });
   }
-
+  downloadApp() {
+    this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
+  }
 
   //========================================================================================
 
@@ -288,40 +301,36 @@ export class ShowMenuPage implements OnInit {
             data.forEach(item => {
               this.menuClass[item['className']] = item;
             });
-            this.showList(data[0]['className']);
+            this.showList(data[0]['className']).then(v => { console.log('showList'); this.changeRef.detectChanges(); })
           }).catch(e => { });
       }).catch(e => { });
   }
 
-  presentAddToCart(prodName) {
-    if (this.shopInfoCard) {
-      this.shopInfoCard = false;
+  presentAddToCart(item) {
+    if (this.cardType) {
+      this.cardType = false;
     } else {
       this.required = false;
-      if (prodName) {
+      if (item) {
+        this.className = item['className'];
+        this.prodName = item['prodName'];
+        var hasSpeClass = Object.values(this.prod_speClass[item['prodName']]).length;
+        var checkPrice = Object.values(this.prod_specify[item['prodName']]).length;
         if (this.addToCart) {
           console.log('關掉addTo');
           this.quan = 1;
           this.addToCart = false;
         } else {
-          this.bag['價格'] = {};
-          if (this.speClassList[prodName]) { } else { this.presentLoading(2000); }
-          var speClassList = this.orderByTime(this.speClassList[prodName]);
-          for (const key in speClassList) {
-            const speClass = speClassList[key];//console.log(speClass,key);
-            if (speClass['specType'] == '必選') {
-              //requiredList.push(speClass['speClass']);
-              this.bag[speClass['speClass']] = {};
-            }//console.log(this.bag, speClass, speClass['specType']);//, requiredList);
-          }
-          this.itemRemark = '';
-          this.prodName = prodName;
-          if (this.prod_specify[prodName]) {
+          if (hasSpeClass) {
+            this.openAddToCart(item);
           } else {
-            this.getProdDetail(prodName);
+            if (checkPrice >= 2) {
+              this.openAddToCart(item);
+            } else {
+              this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
+              this.bagConfirm();
+            }
           }
-          this.addToCart = true;
-          console.log('打開addTo');
         }
       } else {
         this.bag = [];
@@ -332,9 +341,10 @@ export class ShowMenuPage implements OnInit {
   }
 
   presentCart() {
-    if (this.addToCart || this.shopInfoCard) {//這個開著就先關掉
+    if (this.addToCart || this.cardType || this.shareCard) {//這個開著就先關掉
       this.addToCart = false;
-      this.shopInfoCard = false;
+      this.cardType = false;
+      this.shareCard = false;
     } else {
       if (this.cartCard) {
         this.cartCard = false;
@@ -362,7 +372,7 @@ export class ShowMenuPage implements OnInit {
   }
 
   get_specifyList() {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
         .then(res => {
           //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
@@ -393,12 +403,9 @@ export class ShowMenuPage implements OnInit {
           var prod_speClass = {};
           for (const key in res) {
             const item = res[key];
-            prod_speClass[item['specName']] = item;
-            prod_speClass[item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
-            /*if (prod_speClass[item['speClass']]) { } else { prod_speClass[item['speClass']] = {} }
-                 prod_speClass[item['speClass']][item['specName']] = item;
-                 prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
-            */
+            if (prod_speClass[item['speClass']]) { } else { prod_speClass[item['speClass']] = {}; }
+            prod_speClass[item['speClass']][item['specName']] = item;
+            prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
           }
           this.prod_speClass[prodName] = prod_speClass;//console.log('prod_speClass', this.prod_speClass);
         }).catch(e => { console.log('httpClient_error', e); });
@@ -516,6 +523,27 @@ export class ShowMenuPage implements OnInit {
       }
     }
   }
+
+  presentShareCard() {
+    this.getShopInfo().then(shopInfo => {
+      this.shopName = shopInfo[0]['shopName'];
+      //this.storeUrl = "http://www.freeshops.co/";
+      this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
+      if (this.shareCard) {
+        this.shareCard = false;
+        console.log('關掉cart');
+      } else {
+        this.shareCard = true;
+        console.log('打開cart');
+      }
+    });
+  }
+
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('成功複製');
+  }
+
   getShopInfo() {
     return new Promise<object>((resolve, reject) => {
       var path = this.url + '/shopInfo/2/' + this.storeId;
@@ -528,10 +556,25 @@ export class ShowMenuPage implements OnInit {
     });
   }
 
+  async showList(className) {
+    return new Promise<void>(async (resolve, reject) => {
+      console.log('showList_' + className);
+      this.menuList = {};
+      this.className = className;
+      for (let prod of this.DB_menuList) {//this.wait(prod, className); // wait(prod, className) {    if (prod['className'] == className) {      this.menuList[prod['prodName']] = prod;    }    this.getProdDetail(prod['prodName']); }
+        if (this.grid_menu[prod['className']]) { } else { this.grid_menu[prod['className']] = {}; }
+        this.grid_menu[prod['className']][prod['prodName']] = prod;
+        if (prod['className'] == className) {
+          this.menuList[prod['prodName']] = prod;
+        }
+        this.getProdDetail(prod['prodName']);
+      }
+      resolve();
+      console.log('menuList', this.menuList);
+    });
+  }
+  /*
   showList(className) {
-    /*if (this.shopInfoCard) {
-      this.shopInfoCard = false;
-    } else {console.log('showList_' + className);*/
     this.menuList = {};
     this.className = className;
     this.DB_menuList.forEach(prod => {
@@ -540,12 +583,33 @@ export class ShowMenuPage implements OnInit {
       }
       this.getProdDetail(prod['prodName']);
     });
-    // }
-  }
-  //========================================================================================
+  }*/
 
-  async addToBag(itemSpec) {    //console.log('itemSpec', itemSpec);
-    //console.log('bag', this.bag);
+  //========================================================================================
+  bagClass = ['價格'];
+  openAddToCart(item) {
+    this.bag['價格'] = {};
+    if (this.speClassList[item['prodName']]) { } else { this.presentLoading(2000); }
+    var speClassList = this.orderByTime(this.speClassList[item['prodName']]);
+    for (const key in speClassList) {
+      const speClass = speClassList[key];//console.log(speClass,key);
+      if (speClass['specType'] == '必選') {
+        //requiredList.push(speClass['speClass']);
+        this.bag[speClass['speClass']] = {};
+        this.bagClass.push(speClass['speClass']);
+      }//console.log(this.bag, speClass, speClass['specType']);//, requiredList);
+    }
+    this.itemRemark = '';
+    if (this.prod_specify[item['prodName']]) {
+    } else {
+      this.getProdDetail(item['prodName']);
+    }
+    this.addToCart = true;
+    console.log('打開addTo');
+
+  }
+  async addToBag(itemSpec) {
+    //console.log('itemSpec', itemSpec);console.log('bag', this.bag);
     if (itemSpec['speClass']) {
       //prod_speClass
     } else {
@@ -556,11 +620,21 @@ export class ShowMenuPage implements OnInit {
     //console.log(bagClass);
     if (this.bag[itemSpec.speClass] == itemSpec) {
       this.bag[itemSpec.speClass] = {};
-      //delete bagClass[itemSpec.speClass];
+      //this.price = this.price - this.specifyList[itemSpec['specName']]['price'];
+      var requClass = this.bagClass.some(classItem => {
+        //console.log(itemSpec.speClass, classItem);
+        return itemSpec.speClass == classItem;
+      });//console.log('requClass', requClass);
+      if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
+      //delete this.bag[itemSpec.speClass];
       //console.log(bagClass);
-
     } else {
       this.bag[itemSpec.speClass] = itemSpec;
+      // if (itemSpec['speClass'] == '價格') {
+      //   this.price = itemSpec['price'];
+      // } else {
+      //   this.price = this.price + this.specifyList[itemSpec['specName']]['price'];
+      // }
       //bagClass[itemSpec.speClass] = itemSpec.speClass;
     }//console.log('bag', this.bag);
     this.checkRequired();
@@ -568,7 +642,8 @@ export class ShowMenuPage implements OnInit {
 
 
   checkRequired() {
-    var required = Object.values(this.bag).every(speClass => {//console.log(Boolean(Object.values(speClass).length));
+    var required = Object.values(this.bag).every(speClass => {
+      //console.log(speClass, Boolean(Object.values(speClass).length));
       return Boolean(Object.values(speClass).length);
     });//console.log(required);
     this.required = required;
@@ -637,14 +712,14 @@ export class ShowMenuPage implements OnInit {
        });      */
       //this.presentToast(cartHasSpec);
     } else {
-      this.presentToast('必選');
+      this.presentToast('必選未選');
     }
     //console.log(name_spec, cartSpec, cartPrice, cartQuan);
   }
 
 
   setDB_itemQuan(method, itemKey, quan, i) {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       //console.log('setDB_itemQuan');
       var path = this.url + '/itemList/' + this.storeId + '/' + itemKey;
       if (method == 'patch') {
@@ -680,7 +755,7 @@ export class ShowMenuPage implements OnInit {
       }//alert(password);
       return password;
     }//alert(JSON.stringify(this.cart_itemId));
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       var id: number = this.cart_itemId.length - 1;
       var itemKey = userIDRandom();
       this.cart_itemId[id]['itemKey'] = itemKey;
@@ -816,7 +891,6 @@ export class ShowMenuPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
         }, {
           text: '清空', cssClass: 'secondary', handler: () => {
-
             var path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
             var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
             this.fetchURL('delete', path, {})
@@ -824,15 +898,14 @@ export class ShowMenuPage implements OnInit {
                 this.fetchURL('delete', this.url + '/cart/' + this.userId + '/' + this.orderkey, {})
                   .then(res => {
                     this.cartTotal = 0;
-                    this.presentCart();
-                    this.getCart();
+                    this.cart_itemId = [];
                     this.changeRef.detectChanges();
+                    this.getCart();
                   }).catch(e => { });
               }).catch(e => { });
-            //this.sumUpTotal();
-            //this.presentCart();
+            this.sumUpTotal();
+            this.presentCart();
             console.log('刪除,關掉cart');
-
           }
         }
       ]
@@ -872,21 +945,14 @@ export class ShowMenuPage implements OnInit {
 
   async goToLogin() {
     const alert = await this.alertController.create({
-      header: '訂購前需登入',//message: msg, subHeader: msg,
+      header: '商家上線',//message: msg, subHeader: msg,
       buttons: [
         {
           text: '繼續瀏覽', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
         }, {
-          text: '前往登入', handler: data => {
-            this.navStorage.setItem('nowUser', {
-              nowUser: this.userId,
-              storeId: this.storeId,
-              shopName: this.shopName,
-              lastPage: 'showMenu',
-              status: 'logout',
-              identity: 'client'
-            });
-            this.router.navigateByUrl('/clientLogin');
+          text: '開始註冊', handler: data => {
+            //window.open('https://lin.ee/2Qy3FEk', '_system');
+            this.router.navigateByUrl('/register');
           }
         }
       ]
@@ -897,9 +963,13 @@ export class ShowMenuPage implements OnInit {
   ionBackdropTap(e) {
     this.cartCard = false;
     this.addToCart = false;
-    this.multipleCard = false;
-    // this.tableCard = false;
+
+    this.shareCard = false;
     this.shopInfoCard = false;
+    this.discountCard = false;
+    this.deliveryCard = false;
+    this.newProdCard = false;
+    this.cardType = false;
     e.target.style.background = '#000';
     //console.log(e, e.target.style.background);
   }
@@ -923,6 +993,7 @@ export class ShowMenuPage implements OnInit {
     });
     toast.present();
   }
+
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {

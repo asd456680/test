@@ -1,39 +1,4 @@
 <!-->
-  <ion-tabs #tabs>
-  <ion-tab label="{{showLabel1}}" icon="{{showIcon1}}" href="{{showUrl1}}" #orderList
-    (ionSelect)="selectTabPage(orderList,tabs)">
-    <ng-container *ngIf="identity=='store'">
-      <ion-router-outlet name="orderList"></ion-router-outlet>
-    </ng-container>
-    <ng-container *ngIf="identity=='client'">
-      <ion-router-outlet name="shopList"></ion-router-outlet>
-    </ng-container>
-  </ion-tab>
-  <ion-tab label="{{showLabel2}}" icon="{{showIcon2}}" href="{{showUrl2}}" #menu (ionSelect)="selectTabPage(menu,tabs)">
-    <ng-container *ngIf="identity=='store'">
-      <ion-router-outlet name="menu"></ion-router-outlet>
-    </ng-container>
-    <ng-container *ngIf="identity=='client'">
-      <ion-router-outlet name="cartList"></ion-router-outlet>
-    </ng-container>
-  </ion-tab>
-  <ion-tab label="{{showLabel3}}" icon="{{showIcon3}}" href="{{showUrl3}}" #report
-    (ionSelect)="selectTabPage(report,tabs)">
-    <ng-container *ngIf="identity=='store'">
-      <ion-router-outlet name="report"></ion-router-outlet>
-    </ng-container>
-    <ng-container *ngIf="identity=='client'">
-      <ion-router-outlet name="orderList"></ion-router-outlet>
-    </ng-container>
-  </ion-tab>
-  <ion-tab label="帳戶" icon="ios-information-circle-outline" href="/tabs/(store:store)" #store
-    (ionSelect)="selectTabPage(store,tabs)">
-    <ion-router-outlet name="store"></ion-router-outlet>
-  </ion-tab>
-</ion-tabs>
-</!-->
-
-
 <ion-tabs #tabs>
   <ion-tab label="{{showLabel1}}" icon="{{showIcon1}}" href="{{showUrl1}}" #orderList
     (ionSelect)="selectTabPage(orderList,tabs)">
@@ -66,7 +31,7 @@
     <ion-router-outlet name="store"></ion-router-outlet>
   </ion-tab>
 </ion-tabs>
-<!-->
+===================================================================
 <ion-tab label="人事" icon="contacts" href="/tabs/(person:person)">
   <ion-router-outlet name="person"></ion-router-outlet>
 </ion-tab>
@@ -79,24 +44,23 @@
 
 
 <!-->
-<ion-tabs>
-  <ion-tab-bar slot="bottom">
-    <ion-tab-button tab="menu">
-      <ion-icon name="ios-book"></ion-icon>
-      <ion-label>菜單</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="orderList">
-      <ion-icon name="ios-list"></ion-icon>
-      <ion-label>訂單</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="report">
-      <ion-icon name="md-pie"></ion-icon>
-      <ion-label>財報</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="store">
-      <ion-icon name="ios-information-circle-outline"></ion-icon>
-      <ion-label>帳戶</ion-label>
-    </ion-tab-button>
-  </ion-tab-bar>
-</ion-tabs>
+
 </!-->
+<ion-tabs #tabs>
+  <ion-tab label="接單" icon="ios-paper" href="/tabs/(orderList:orderList)" #orderList
+    (ionSelect)="selectTabPage(orderList,tabs)">
+    <ion-router-outlet name="orderList"></ion-router-outlet>
+  </ion-tab>
+  <ion-tab label="菜單" icon="ios-book" href="/tabs/(menu:menu)" #menu
+    (ionSelect)="selectTabPage(menu,tabs)">
+    <ion-router-outlet name="menu"></ion-router-outlet>
+  </ion-tab>
+  <ion-tab label="財報" icon="md-pie" href="/tabs/(report:report)" #report
+    (ionSelect)="selectTabPage(report,tabs)">
+    <ion-router-outlet name="report"></ion-router-outlet>
+  </ion-tab>
+  <ion-tab label="帳戶" icon="ios-information-circle-outline" href="/tabs/(store:store)" #store
+    (ionSelect)="selectTabPage(store,tabs)">
+    <ion-router-outlet name="store"></ion-router-outlet>
+  </ion-tab>
+</ion-tabs>

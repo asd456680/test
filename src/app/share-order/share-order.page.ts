@@ -69,9 +69,9 @@ export class ShareOrderPage implements OnInit {
     return orderItem.reduce((count, item) => {
       //console.log(count, item['quan']);
       return count + item['quan'];
-    },0);
+    }, 0);
   }
-  
+
   nowUser = {};
   url = 'http://www.freeshops.co:3000';
   orderKey;
@@ -136,6 +136,7 @@ export class ShareOrderPage implements OnInit {
       //alert(data);
       this.getShopInfo();
       this.getItemList(this.orderKey);
+      this.getAccount();
     }).catch(e => {//無資料
       alert('無資料，請向商家確認明細');
       window.close();
@@ -153,7 +154,7 @@ export class ShareOrderPage implements OnInit {
             const item = data[key];
             if (this.orderKey == item['orderKey']) {
               this.orderItem = item;
-              this.storeId=item['storeId'];
+              this.storeId = item['storeId'];
               resolve(item);
             }
           }
@@ -189,21 +190,6 @@ export class ShareOrderPage implements OnInit {
       console.log('打開card');
     }
   }
-/*
-  getAccount() {
-    if (this.accountList) { } else {
-      this.accountList = [];
-      var path = this.url + '/accountList/' + this.storeId;
-      this.fetchURL('get', path, {})
-        .then(data => {
-          for (const key in data) {
-            var account = data[key];
-            if (account['categoryType'] != 'expense') { this.accountList.push(account); }
-          }
-        }).catch(e => { });
-    }
-  }
-*/
   report = {};
   getAccount() {
     var path = this.url + '/accountList/' + this.storeId;
@@ -212,17 +198,12 @@ export class ShareOrderPage implements OnInit {
         this.accountList = {};
         for (const key in data) {
           var account = data[key];
-          if (account['categoryType'] != 'expense') { this.accountList[account['account']] = account; }
-          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
-            if (account['account'] == '未收帳款') {
-              this.report[account['account']] = '貨到付款';
-            } else { this.report[account['account']] = account['account']; }
-          } else {
-            this.report[account['account']] = account['accounType'];
-          }
+          if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
+          this.report[account['account']] = account['accounType'];
         } console.log('report', this.report);
       }).catch(e => { alert('get' + path); });
   }
+
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
       this.money = '定額';
@@ -270,7 +251,7 @@ export class ShareOrderPage implements OnInit {
       this.bankURL = this.accountList[account]['bankURL'];
       this.bankQR = this.accountList[account]['bankQR'];
       this.bankCode = this.accountList[account]['bankCode'];
-   
+
       this.getAccount();
       console.log('打開card');
     }
@@ -419,45 +400,33 @@ export class ShareOrderPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }

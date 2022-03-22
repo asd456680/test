@@ -1,9 +1,18 @@
 <ion-header>
+  <ion-item lines="none">
+    <ion-note slot="end" style="margin: 0px;">
+      <div id="helpers" (click)="goToLINE()">
+        <img src='assets/images/LINE_outline.jpg'>
+        <div>立即聯繫</div>
+      </div>
+    </ion-note>
+  </ion-item>
+
   <div id="header">
     <img src="assets/images/logo.jpg">
-    <div>自由點_商家</div>
+    <div>商家登入</div>
   </div>
-  <!-->
+  <!--
   <div *ngIf="afAuth.authState | async; let user; else showLogin">
     <h1>Hello {{ user.displayName }} {{user.email}}</h1>
     <h1>{{user.uid}}</h1>
@@ -13,39 +22,61 @@
   </div>
   <ng-template #showLogin>
     </!-->
-    <div id="loginData">
-      <ion-item>
-        <ion-icon name="ios-call"></ion-icon>
-        <ion-input placeholder="手機電話" [(ngModel)]="storeId"></ion-input>
-        <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
-      </ion-item>
-      <ion-item>
-        <ion-icon name="ios-unlock"></ion-icon>
-        <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
-        <ion-button fill='outline' (click)='forgetPwd()'>忘記密碼</ion-button>
-      </ion-item>
-    </div>
-    <ion-button class="loginButton" expand="full" (click)="check_shopInfo()">登入/註冊</ion-button>
-    <div id="loginRemarks">
-      <ion-label>
-        <div>登入即表示您已詳讀</div>
-        <div>並同意「服務條款」及「隱私權政策」</div>
-      </ion-label>
-    </div>
-    
-</ion-header>
-  <!--    <ion-button class="loginButton" expand="full" (click)="goToClientLogin()" color="skyBlue">前往客戶端登入</ion-button>
+  <div id="loginRemarks">
+    <ion-label>
+      <div>預約訂單</div>
+      <div>客人行動掃碼點餐</div>
+      <div>前後場無紙化作業</div>
+    </ion-label>
+  </div>
+  <div id="loginData">
+    <ion-item>
+      <ion-icon name="ios-call"></ion-icon>
+      <ion-input placeholder="手機電話" type="tel" [(ngModel)]="shopPhone"></ion-input>
+      <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
+    </ion-item>
+    <ion-item>
+      <ion-icon name="ios-unlock"></ion-icon>
+      <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
+      <ion-button fill='outline'><a target="_blank" href="https://lin.ee/2Qy3FEk">忘記密碼</a></ion-button>
+    </ion-item>
+  </div>
 
+  <div class="loginButton">
+    <div id="loginBT" (click)="check_shopInfo()">
+      登入
+    </div>
+  </div>
+  <div class="loginButton">
+    <div id="registerBT" (click)="goToRegister()">
+      註冊
+    </div>
+  </div>
+  <!--
+  <ion-item lines="none">
+  </ion-item> <ion-button class="loginButton" (click)="check_shopInfo()">登入</ion-button>
+    <ion-button class="loginButton" (click)="check_shopInfo()">註冊</ion-button>-->
+
+
+
+</ion-header>
+<!--
+  <ion-button class="loginButton" expand="full" (click)="goToClientLogin()" color="skyBlue">前往客戶端登入</ion-button>
 <ion-content>
 {{respond_http}}
 {{respond_http_error}}
   </ng-template>
 </ion-content>
   </!-->
+<ion-footer style="text-align: right;">
 
-
-<ion-footer>
-
+  <!--<ion-button class="loginButton" fill="outline" href="/register" style="font-weight: bold;">註冊 >></ion-button>-->
+  <ion-item lines="none">
+    <ion-label style="text-align: center; font-size: 14px;">
+      <div>註冊登入即表示您已詳讀</div>
+      <div>並同意「服務條款」及「隱私權政策」</div>
+    </ion-label>
+  </ion-item>
   <!-->
   <ion-button class="loginButton" expand="full" (click)="login()">Email登入</ion-button>
   <ion-button class="loginButton" expand="full" (click)="register()">Email註冊</ion-button>

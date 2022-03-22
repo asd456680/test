@@ -68,7 +68,7 @@ export class OrderDetailPage implements OnInit {
   countDrink(orderItem) {
     return Object.values(orderItem).reduce((count, item) => {
       return count + item['quan'];
-    });
+    }, 0);
   }
   nowUser = {};
   url = 'http://www.freeshops.co:3000';
@@ -177,17 +177,17 @@ export class OrderDetailPage implements OnInit {
     }).catch(e => {//無資料
       alert('無資料，請重新下單');
       //this.router.navigateByUrl('/showMenu/store111');
-      this.orderKey = this.route.snapshot.paramMap.get('key');
-      var date = this.route.snapshot.paramMap.get('date');
-      this.days = this.formatDate(date);
-
-      this.identity = 'store';
-      this.userId = 'store111';
-      this.storeId = 'store111';
-      this.initData().then(data => {
-        this.getShopInfo();
-        this.getItemList(this.orderKey);
-      });
+      /* this.orderKey = this.route.snapshot.paramMap.get('key');
+       var date = this.route.snapshot.paramMap.get('date');
+       this.days = this.formatDate(date);
+ 
+       this.identity = 'store';
+       this.userId = 'store111';
+       this.storeId = 'store111';
+       this.initData().then(data => {
+         this.getShopInfo();
+         this.getItemList(this.orderKey);
+       });*/
     });
 
   }
@@ -299,22 +299,14 @@ export class OrderDetailPage implements OnInit {
     } else {
       this.accountList = [];
       var path = this.url + '/accountList/' + this.storeId;
-      this.http.get(path, {}, {})
+
+      this.fetchURL('get', path, {})
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-          for (const key in data) {
+          for (const key in res) {
             var account = res[key];
             if (account['categoryType'] != 'expense') { this.accountList.push(account); }
           }
-        }).catch(e => {
-          this.http_client('get', path, {})
-            .then(res => {
-              for (const key in res) {
-                var account = res[key];
-                if (account['categoryType'] != 'expense') { this.accountList.push(account); }
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+        }).catch(e => { console.log('httpClient_error', e); });
     }
 
   }
@@ -381,20 +373,14 @@ export class OrderDetailPage implements OnInit {
   }
   checkOut() {
     this.checkField().then(body => {
-      console.log(body);
+      //console.log(body);
       var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
 
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.http.patch(path, body, headers)
+      this.fetchURL('patch', path, body)
         .then(res => {
-          var data = Object.values(JSON.parse(res.data));
-        }).catch(e => {
-          this.http_client('patch', path, body)
-            .then(res => {
-              this.presentPayment();
-              this.goBack();
-            }).catch(e => { console.log('httpClient_error', e); });
-        });
+          this.presentPayment();
+          this.goBack();
+        }).catch(e => { console.log('httpClient_error', e); });
     });
 
   }
@@ -409,26 +395,15 @@ export class OrderDetailPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-
             var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
-
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.delete(path, {}, {})
+            this.fetchURL('delete', path, {})
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
                 this.presentToast('成功刪除，返回訂單管理');
                 this.goBack();
               }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => {
-                    this.presentToast('成功刪除，返回訂單管理');
-                    this.goBack();
-                  }).catch(e => {
-                    this.presentToast('刪除失敗，返回訂單管理');
-                    this.goBack();
-                    console.log('httpClient_error', e);
-                  });
-
+                this.presentToast('刪除失敗，返回訂單管理');
+                this.goBack();
+                //console.log('httpClient_error', e);
               });
           }
         }
@@ -487,45 +462,33 @@ export class OrderDetailPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }

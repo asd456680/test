@@ -9,12 +9,12 @@
 }
 //  <div class="graybg1px"></div>
 .yellowButton{
-	--background:#ffd306;
-	background:#ffd306;
+	--background:#32CD32;
+	background:#32CD32;
 }
 .yellowColor{
-	--color:#ffd306;
-	color:#ffd306;
+	--color:#32CD32;
+	color:#32CD32;
 }
 
 //====================三均等====================
@@ -70,7 +70,7 @@
 	font-size: 18px;
 }
 #header{
-	background: #ffd306;
+	background: #32CD32;
 }
 //=============================================
 #duringTime>div{
@@ -97,8 +97,8 @@
 	--color-activated:#222428;
 }
 .cancel{
-	--background: #ffd306;;
-	--background-activated:#ffd306;
+	--background: #32CD32;;
+	--background-activated:#32CD32;
 	--color:#222428;
 	--color-activated:#222428;
 }
@@ -132,7 +132,7 @@
 }
 .selectClass {
 	background: white;
-	color:#ffd306;
+	color:#32CD32;
 	font-weight:bold;
 }
 .cancelClass {

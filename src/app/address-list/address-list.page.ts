@@ -67,6 +67,7 @@ export class AddressListPage implements OnInit {
   identity;
   orderkey;
 
+  DB_custDetail = {};
   custDetail = {};
   searchPhone;
   pageName;
@@ -149,35 +150,31 @@ export class AddressListPage implements OnInit {
         alert('請關閉視窗重新再試');
       });
       //============================================
-    }).catch(() => {//alert(JSON.stringify(data) + '__identity=client');
-      this.navStorage.getItem('nowUser')
-        .then(data => {
-          this.nowUser = data;
-          this.userId = data['nowUser'];
-          this.storeId = data['storeId'];
-          this.status = data['status'];
-          this.identity = data['identity'];
-          this.getCart().then(custKey => {
-            this.getCustAddress(custKey);
-            this.updateDatetime();
-          });
-        }, error => { //無資料//alert('checkLogin > nowUser> error無資料');
-          this.status = 'logout';
-          alert('請關閉視窗重新再試');
-          this.userId = 'jmoq507h';
-          this.storeId = 'store111';
-          this.identity = 'client';
+    }, error => {
+      //alert('請關閉視窗重新再試');
+      //this.goBack();
+      console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
+      /*this.userId = 'store111';
+      this.storeId = 'store111';
+      this.identity = 'store';
+      this.getCart().then(data => {
+        this.getCustList().then(data => {
+          console.log(this.custDetail);
+          this.changeRef.detectChanges();
         });
+        console.log('then');
+        // this.updateDatetime();
+      }).catch(e => {
+      });*/
     });
-
   }
 
 
   getCart() {
-    return new Promise((resolve, reject) => {
-      console.log('getCart_', this.orderkey);
+    return new Promise<void>((resolve, reject) => {
       var path = this.url + '/cart/count/' + this.userId;
       this.fetchURL('get', path, {}).then(res => {
+        console.log('cart/count/' + this.userId, res);
         var data = res[0];
         if (data['count(*)'] == 0) {
           alert('請關閉視窗重新再試');
@@ -185,8 +182,17 @@ export class AddressListPage implements OnInit {
         } else {
           var path = this.url + '/cart/' + this.userId;
           this.fetchURL('get', path, {}).then(res => {
+            console.log(res[0]);
             var data = res[0];
             this.cart = data;
+            this.custKey = data['custKey'];
+            this.phone = data['phone'];
+            this.name = data['name'];
+            this.city = data['city'];
+            this.dist = data['dist'];
+            this.road = data['road'];
+            this.remark = data['remark'];
+
             this.mealStyle = data['mealStyle'];
             this.orderkey = data['orderkey'];
             this.cust = data['custKey'];
@@ -200,54 +206,31 @@ export class AddressListPage implements OnInit {
     });
   }
 
-
-  getCustAddress(custKey) {
-    this.navStorage.getItem('custAddress')
-      .then(data => {
-        this.cust = data;
-        this.custKey = data['custKey'];
-        this.phone = data['phone'];
-        this.name = data['name'];
-        this.city = data['city'];
-        this.dist = data['dist'];
-        this.road = data['road'];
-        this.remark = data['remark'];
-      }, error => {
-        this.fetchURL('get', this.url + '/custDetail/' + this.userId + '/' + custKey, {})
-          .then(res => {
-            var data = res[0];
-            this.cust = data;
-            this.custKey = data['custKey'];
-            this.phone = data['phone'];
-            this.name = data['name'];
-            this.city = data['city'];
-            this.dist = data['dist'];
-            this.road = data['road'];
-            this.remark = data['remark'];
-          }).catch(e => { alert('請輸入客戶資料'); console.log('httpClient_error', e); });
-      });
-  }
-
-
   getCustList() {
-    var path = this.url + '/custDetail/' + this.userId;
-    this.fetchURL('get', path, {})
-      .then(data => {
-        if (Object.values(data).length) { //this.custDetail = data;
-          for (const key in data) {
-            const cust = data[key];
-            this.custDetail[cust['custKey']] = cust;
+    return new Promise<void>((resolve, reject) => {
+      var path = this.url + '/custDetail/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          if (Object.values(data).length) { //this.custDetail = data;
+            for (const key in data) {
+              var cust: {} = data[key];
+              var custkey: string = cust['custKey'];
+              this.custDetail[custkey] = cust;
+              this.DB_custDetail[custkey] = cust;
+            }
+            resolve();
+          } else {
+            this.presentToast('尚未新增客戶');
           }
-        } else {
-          this.presentToast('尚未新增客戶');
-        }
-      }).catch(e => {
+        }).catch(e => {
 
-      });
+        });
+    });
+
   }
 
   editCust(cust) {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       console.log(cust);
       if (cust) {
         if (cust == 'orderOnTheSpot') {
@@ -318,90 +301,84 @@ export class AddressListPage implements OnInit {
 
 
   //================================================================
-  updateAddress() {
+  updateAddress() {// alert('custKey_' + this.custKey);
     if (!this.remark) { this.remark = ''; }
     if (this.phone || this.name) {
       if (!this.name) { this.name = ''; }
-      //alert(''custKey_' + this.custKey);
-      if (this.custKey) {
-        var cartBody: Object = {
-          tableNo: this.table,
-          custKey: this.custKey
+      console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
+      if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
+        var body: Object = {
+          storeId: this.userId,
+          custKey: this.custKey,
+          phone: this.phone,
+          name: this.name,
+          city: this.city,
+          dist: this.dist,
+          road: this.road,
+          remark: this.remark
         };
+        this.fetchURL('patch', this.url + '/custDetail/' + this.storeId + '/' + this.custKey, body)
+          .then(res => {//alert('custKey_patch' + JSON.stringify(body));
+            this.fetchURL('patch', this.url + '/cart/' + this.userId + '/' + this.orderkey, body)
+              .then(res => {
+                this.goBack();
+                //  this.checkLogin2();
+              }).catch(e => { });
+          }).catch(e => { });
       } else {// add & select//alert('"add & select");
-        var custKey = moment().unix();
-        var cartBody: Object = {
-          tableNo: this.table,
-          custKey: custKey
+        var custKey = IDRandom();
+        var body: Object = {
+          storeId: this.userId,
+          custKey: custKey,
+          phone: this.phone,
+          name: this.name,
+          city: this.city,
+          dist: this.dist,
+          road: this.road,
+          remark: this.remark
         };
-        this.checkLogin().then(setDB => {//alert('identity==store');
-          var body: Object = {
-            storeId: this.userId,
-            custKey: custKey,
-            phone: this.phone,
-            name: this.name,
-            city: this.city,
-            dist: this.dist,
-            road: this.road,
-            remark: this.remark
-          };
-          this.cust = body;
-          console.log('updateAddress', this.url + '/custDetail', this.cust, body);
-          //alert(this.status);
-          //if (this.status == 'logged_in') {
-          this.fetchURL('post', this.url + '/custDetail', body)
-            .then(res => {
-            }).catch(e => { console.log('httpClient_error', e); });
-        }).catch(setNav => {//identity==client
-        });
-        //  }
+        //alert('add & select' + JSON.stringify(body));
+        this.fetchURL('post', this.url + '/custDetail', body)
+          .then(res => {
+            var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+            this.fetchURL('patch', path, body)
+              .then(res => {
+                this.goBack();
+                //  this.checkLogin2();
+              }).catch(e => { console.log('httpClient_error', e); });
+          }).catch(e => { console.log('httpClient_error', e); });
       }
-      this.navStorage.setItem('custAddress', {
-        userId: this.userId,
-        storeId: this.storeId,
-        custKey: custKey,
-        phone: this.phone,
-        name: this.name,
-        city: this.city,
-        dist: this.dist,
-        road: this.road,
-        remark: this.remark
-        // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
-      });
-      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-      this.fetchURL('patch', path, cartBody)
-        .then(res => {
-          this.goBack();
-          //  this.checkLogin2();
-        }).catch(e => { console.log('httpClient_error', e); });
+
     } else {
       this.presentToast('電話或姓名至少擇一填入');
+    }
+    function IDRandom() {
+      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
+      var passwordlength = 8
+      var password = ""
+      var n = 0
+      var randomnumber = 0
+      while (n < passwordlength) {
+        n++
+        randomnumber = Math.floor(characters.length * Math.random());
+        password += characters.substring(randomnumber, randomnumber + 1)
+      }//alert(password);
+      return password;
     }
   }
 
   checkLogin2() {
     var path = this.url + '/checkId/logins/' + this.userId;
-    console.log(path);
 
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        if (data[0]['count(*)'] == 1) {
+        console.log(res);
+        if (res[0]['count(*)'] == 1) {
           this.goBack();
         } else {
           this.goBack();//this.goToLogin();
         }
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            console.log(res);
-            if (res[0]['count(*)'] == 1) {
-              this.goBack();
-            } else {
-              this.goBack();//this.goToLogin();
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   async goToLogin() {
     const alert = await this.alertController.create({
@@ -471,16 +448,12 @@ export class AddressListPage implements OnInit {
 
             var path = this.url + '/custDetail/' + this.userId + '/' + key;
 
-            this.http.delete(path, {}, {})
+            this.fetchURL('delete', path, {})
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-                this.getCustList();
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => {
-                    this.getCustList();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+                this.getCustList().then(() => {
+                  this.changeRef.detectChanges();
+                });
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
@@ -664,41 +637,22 @@ export class AddressListPage implements OnInit {
 
   getTable() {
     var path = this.url + '/tableClass/' + this.storeId;
-    this.http.get(path, {}, {})
+    this.fetchURL('get', path, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        data.forEach(item => {
+        Object.values(res).forEach(item => {
           this.tableClassList[item['tableClass']] = item;
         });
         var path = this.url + '/tableList/' + this.storeId;
-        this.http.get(path, {}, {})
+        this.fetchURL('get', path, {})
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            data.forEach(item => {
+            Object.values(res).forEach(item => {
               if (this.tableClassList[item['tableClass']]['tableList']) { } else { this.tableClassList[item['tableClass']]['tableList'] = {}; }
               this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
               console.log(item, this.tableClassList);
               this.nameList.push(item['tableNo']);
             });
-          }).catch(e => { });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            Object.values(res).forEach(item => {
-              this.tableClassList[item['tableClass']] = item;
-            });
-            var path = this.url + '/tableList/' + this.storeId;
-            this.http_client('get', path, {})
-              .then(res => {
-                Object.values(res).forEach(item => {
-                  if (this.tableClassList[item['tableClass']]['tableList']) { } else { this.tableClassList[item['tableClass']]['tableList'] = {}; }
-                  this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
-                  console.log(item, this.tableClassList);
-                  this.nameList.push(item['tableNo']);
-                });
-              }).catch(e => { console.log('httpClient_error', e); });
           }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   chooseTable(item) {
@@ -714,13 +668,8 @@ export class AddressListPage implements OnInit {
       'tableNo': this.table
     };
     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, body, headers)
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-      }).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-      });
+    this.fetchURL('patch', path, body)
+      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
     this.presentTable();
   }
 
@@ -733,22 +682,10 @@ export class AddressListPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            var path = this.url + '/tableClass/' + this.storeId + '/' + oldTableClass;
-            this.http.delete(path, {}, {})
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              });
-            var path = this.url + '/tableList/' + this.storeId + '/' + oldTableClass;
-            this.http.delete(path, {}, {})
-              .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-              });
+            this.fetchURL('delete', this.url + '/tableClass/' + this.storeId + '/' + oldTableClass, {})
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+            this.fetchURL('delete', this.url + '/tableList/' + this.storeId + '/' + oldTableClass, {})
+              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
             // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
             // this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
@@ -792,20 +729,13 @@ export class AddressListPage implements OnInit {
                     'tableClass': data.tableClass,
                     createTime: createTime
                   };
-
                   var path = this.url + '/tableClass';
                   var body: Object = {
                     'storeId': 'store111',
                     'tableClass': data.tableClass,
                   }
-                  var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                  this.http.post(path, body, headers)
-                    .then(res => {
-                      var data = Object.values(JSON.parse(res.data));
-                    }).catch(e => {
-                      this.http_client('post', path, body)
-                        .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                    });
+                  this.fetchURL('post', path, body)
+                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
                   for (var i = startNumber; i <= endNumber; i++) {
                     var tableNumber = data.tableClass + i; console.log(tableNumber);
@@ -820,14 +750,8 @@ export class AddressListPage implements OnInit {
                       'tableClass': data.tableClass,
                       'tableNo': tableNumber
                     }
-                    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                    this.http.post(path, body, headers)
-                      .then(res => {
-                        var data = Object.values(JSON.parse(res.data));
-                      }).catch(e => {
-                        this.http_client('post', this.url + '/tableList', body)
-                          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                      });
+                    this.fetchURL('post', this.url + '/tableList', body)
+                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
                     this.tableUpdate = true;
                     this.ngOnInit(); console.log('addTable');
@@ -966,45 +890,33 @@ export class AddressListPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //  this.http.get(path, {}, headers).then(res => { resolve(res.data); }).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('get' + path); reject(); console.log('httpClient_error', e); });
+        //     });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //  this.http.post(path, body, headers).then(res => {resolve(res.data); }).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('post' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        // this.http.patch(path, body, headers)   .then(res => {  resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patch' + path); reject(); console.log('httpClient_error', e); });
+        //});
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //  this.http.delete(path, {}, headers) .then(res => { resolve(res.data); }).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('delete' + path); reject(); console.log('httpClient_error', e); });
+        //     });
       } else { alert('method不屬於其中'); }
     });
   }

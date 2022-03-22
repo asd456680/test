@@ -18,9 +18,9 @@ const routes: Routes = [
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
 
   { path: 'orderDetail/:date/:key', loadChildren: './order-detail/order-detail.module#OrderDetailPageModule' },
-  //{ path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  //{ path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
-  //{ path: 'addNewExpense/:date/:key', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'addNewExpense', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'addNewExpense/:date', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
+  { path: 'addNewExpense/:date/:key', loadChildren: './add-new-expense/add-new-expense.module#AddNewExpensePageModule' },
   { path: 'addBank/:categoryType/:pageName', loadChildren: './add-bank/add-bank.module#AddBankPageModule' },
   { path: 'analysis', loadChildren: './analysis/analysis.module#AnalysisPageModule' },
   { path: 'storeDetail/:type', loadChildren: './store-detail/store-detail.module#StoreDetailPageModule' },
@@ -38,7 +38,9 @@ const routes: Routes = [
   { path: 'brand', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
   { path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' },
   { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' },
-  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' }
+  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
+  { path: 'line', loadChildren: './line/line.module#LinePageModule' },
+  { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' }
 
 ];
 @NgModule({

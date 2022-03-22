@@ -9,6 +9,21 @@
 }
 //  <div class="graybg1px"></div>
 
+.greenHeader{
+	background: #32CD32;
+}
+.greenHeader>div>#title{
+	color: white;
+}
+.greenHeader>div>#title > div > ion-button {
+	color: white;
+}
+.yellowHeader{
+	background: #ffd306;
+}
+.yellowHeader>div>#title > div > ion-button {
+	color: black;
+}
 //====================三均等====================
 .equalParts > ion-item{
 	--border-style: none;
@@ -46,6 +61,7 @@
 }
 #title > .labelStart {
 	width: 20vw;
+	color: black;
 	//background: yellow;
 }
 #title > .labelMiddle {
@@ -67,23 +83,9 @@
 #title > div > ion-button {
 	font-size: 16px;
 	width: 20vw;
-}
-
-.greenHeader{
-	background: #32CD32;
-}
-.greenHeader>div>#title{
-	color: white;
-}
-.greenHeader>div>#title > div > ion-button {
-	color: white;
-}
-.yellowHeader{
-	background: #ffd306;
-}
-.yellowHeader>div>#title > div > ion-button {
 	color: black;
 }
+
 //======================accountList========================
 .accounTypeList {
 	border-bottom: 1px solid #f4f5f8;
@@ -160,15 +162,23 @@ ion-card > ion-toolbar {
 	--padding-top: 0px;
 	--min-height: 1px;
 }
-
 //====================addSpeCard======================
 #addSpeCard {
 	margin: 0px;
-	height: 74vh;
+	//height: 50vh;
 	margin-left: 3vw;
 	margin-right: 3vw;
+	background: white;
 }
 
+.div_addSpeCard {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 //===================================================
 
 #cardTitle {
@@ -182,8 +192,13 @@ ion-card > ion-toolbar {
 	color: black;
 }
 #cardContent {
-	height: 67vh;
+	//height: 67vh;
 	overflow: scroll;
+}
+#cardButtonList{
+	margin-top: 30px;
+	margin-bottom: 30px;
+	width:100%;
 }
 #cardButton {
 	text-align: center;

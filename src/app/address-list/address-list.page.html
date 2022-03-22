@@ -52,7 +52,7 @@
         </ion-item>
       </ion-item>
       <ion-item id="field">
-          <ion-input placeholder="外送必填＆自取免填" [(ngModel)]="road"></ion-input>
+        <ion-input placeholder="外送必填＆自取免填" [(ngModel)]="road"></ion-input>
       </ion-item>
       <ion-item id="field">
         <div id="fieldLabel">備註</div>
@@ -95,9 +95,9 @@
     <div class="divBlock"> </div>
     <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone"
       placeholder="搜尋電話" typse="tel"></ion-searchbar>
-    <ion-item (click)="editCust('orderOnTheSpot')">
+    <!--<ion-item (click)="editCust('orderOnTheSpot')">
       <div>無資料 / 現場顧客</div>
-    </ion-item>
+    </ion-item>-->
     <ion-item (click)="editCust(false)">
       <div>清空 / 重新選擇</div>
       <ion-note slot="end" style="margin-right:0px;">
@@ -125,6 +125,7 @@
       </ion-item>
     </div>
   </ng-container>
+  <div style="padding-bottom: 10px;"></div>
 </ion-content>
 
 

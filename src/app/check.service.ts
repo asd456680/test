@@ -14,17 +14,26 @@ export class CheckService {
   url = 'http://www.freeshops.co:3000';
 
   checkLogin() {
+    console.log('checkLogin');
     return new Promise<string>((resolve, reject) => {
       this.navStorage.getItem('nowUser')
         .then(nowUser => {  //alert(JSON.stringify(nowUser));//this.nowUser = nowUser;
           if (nowUser['nowUser']) {
-            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
-              if (owerId[0]['identity'] == 'store') {
-                //this.navStorage.remove('nowUser');
-                reject(userIDRandom());
-                //alert('已切換至顧客模式');
+            this.fetchURL('get', this.url + '/checkId/logins/' + nowUser['nowUser'], {}).then(checkId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              if (checkId[0]['count(*)']) {
+                this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+                  if (owerId[0]['identity'] == 'store') {
+                    //this.navStorage.remove('nowUser');
+                    reject(userIDRandom());
+                    //alert('已切換至顧客模式');
+                  } else {
+                    resolve(nowUser['nowUser']);
+                  }
+                }).catch(e => {//alert('請重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
+                  reject(userIDRandom());
+                });
               } else {
-                resolve(nowUser['nowUser']);
+                reject(userIDRandom());
               }
             }).catch(e => {//alert('請重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
               reject(userIDRandom());
@@ -32,7 +41,8 @@ export class CheckService {
           } else {//alert('false nowUser[nowUser]');
             reject(userIDRandom());
           }
-        }, error => { //無資料//alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
+        }, error => { //無資料alert('
+          console.log('checkLogin > nowUser> 無資料' + JSON.stringify(error));
           reject(userIDRandom());
         });
     });

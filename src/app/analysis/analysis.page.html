@@ -29,7 +29,7 @@
       <div (click)="resetTotal('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
       <div (click)="resetTotal('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
       <div (click)="resetTotal('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div>
-      <div (click)="resetTotal('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">自訂</div>
+      <div (click)="resetTotal('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">期間</div>
     </div>
   </div>
 </ion-header>
@@ -103,29 +103,58 @@
       </ion-item>
     </ion-list>
     <ion-list id='listProd' *ngIf="menuList; else noMenuList;">
-      <ion-item class="listItem" *ngFor="let prod of orderByTime(menuList)" button detail="false">
-        <ion-thumbnail id="prodImg">
-          <img src="assets/images/breakfast.jpg">
-        </ion-thumbnail>
-        <ion-label>
-          <!-->[ngClass]="item.deleted ?'':'deletedItem'"</!-->
-          <div id="itemName">{{prod.prodName}}</div>
-          <div id="quan">{{prod.quan}}件
-            <div id="percent" *ngIf="prod.quan!=0; else item0;">{{percent(prod.quan,menuClass[className]['quan'])}}%
+      <ng-container *ngFor="let prod of orderByTime(menuList)">
+        <ion-item class="listItem" *ngIf="prod.className==className" button detail="false">
+          <ion-thumbnail id="prodImg">
+            <img src="assets/images/breakfast.jpg">
+          </ion-thumbnail>
+          <ion-label>
+            <!-->[ngClass]="item.deleted ?'':'deletedItem'"</!-->
+            <div id="itemName">{{prod.prodName}}</div>
+
+            <div id="quan">
+              <span style="font-size: 12px;">已完成 </span>
+              <ng-container>{{prod.finished.quan}}件
+                <div id="percent" *ngIf="prod.finished.quan!=0; else item0;">
+                  <span style="color:gray;">{{percent(prod.finished.quan,menuClass[className]['quan'])}}% </span>
+                </div>
+                <ng-template #item0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </ng-container>
+              <ng-container><span> ${{prod.finished.amount}}</span>
+                <div id="percent" *ngIf="prod.finished.amount!=0; else item0;">
+                  <span style="color:gray;">{{percent(prod.finished.amount,menuClass[className]['amount'])}}% </span>
+                </div>
+                <ng-template #item0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </ng-container>
             </div>
-            <ng-template #item0>
-              <div id="percent">0%</div>
-            </ng-template>
-          </div>
-          <div id="quan">${{prod.amount}}
-            <div id="percent" *ngIf="prod.amount!=0; else item0;">
-              {{percent(prod.amount,menuClass[className]['amount'])}}%</div>
-            <ng-template #item0>
-              <div id="percent">0%</div>
-            </ng-template>
-          </div>
-        </ion-label>
-      </ion-item>
+
+            <div id="quan">
+              <span style="font-size: 12px;">未完成 </span>
+              <ng-container>{{prod.unFinished.quan}}件
+                <div id="percent" *ngIf="prod.unFinished.quan!=0; else item0;">
+                  <span style="color:gray;">{{percent(prod.unFinished.quan,menuClass[className]['quan'])}}% </span>
+                </div>
+                <ng-template #item0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </ng-container>
+              <ng-container><span> ${{prod.unFinished.amount}}</span>
+                <div id="percent" *ngIf="prod.unFinished.amount!=0; else item0;">
+                  <span style="color:gray;">{{percent(prod.unFinished.amount,menuClass[className]['amount'])}}% </span>
+                </div>
+                <ng-template #item0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </ng-container>
+            </div>
+
+          </ion-label>
+        </ion-item>
+      </ng-container>
     </ion-list>
     <ng-template #noMenuList>
       <ion-list id='listProd'>

@@ -1,7 +1,18 @@
 <ion-header>
-  <div id="header" [ngClass]="pageName=='addNewExpense' ?'yellowHeader' :'greenHeader'">
+  <div id="header">
     <div class="equalParts">
-      <ion-item id="title">
+      <ion-item id="title" *ngIf="transferCard" style="opacity: 0.7;">
+        <div class="labelStart">
+          <ion-button fill="clear" disabled>
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>新增/編輯/顯示收款方式</ion-label>
+        </div>
+        <div class="labelEnd"></div>
+      </ion-item>
+      <ion-item id="title" *ngIf="!transferCard">
         <div class="labelStart">
           <ion-button fill="clear" (click)="goBack()">
             <ion-icon name="ios-arrow-back"></ion-icon>
@@ -10,164 +21,188 @@
         <div class="labelMiddle">
           <ion-label>新增/編輯/顯示收款方式</ion-label>
         </div>
-        <div class="labelEnd">
-
-        </div>
+        <div class="labelEnd"></div>
       </ion-item>
     </div>
   </div>
 </ion-header>
 
+<!--========================================================================================-->
+<!---->
+<!--========================================================================================-->
 <ion-content>
   <ion-item lines="none">
     <ion-label>收款方式</ion-label>
   </ion-item>
+  <!--==============================================================-->
   <div padding class='accounTypeList'>
-    <div padding class='accounTypeList'>
-      <div id="divAccounType" *ngIf="accountList">
-        <ng-container *ngFor="let account of orderByTime(accountList)">
-          <ng-container *ngIf="(categoryType=='income'&&(account.account)=='餐後'); else showButton;"></ng-container>
-          <ng-template #showButton>
-            <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'"
-              *ngIf="account.accounType=='收款方式'" (press)="editAccount(account)">
-              <!-- (click)="selectAccount(account)"-->
+    <ng-container *ngIf="accounType">
+      <div padding class='accounTypeList'>
+        <ion-label>linePay</ion-label>
+        <div id="divAccounType" *ngIf="accountList">
+          <ng-container *ngFor="let account of orderByTime(accountList)">
+            <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'"
+              *ngIf="account.accounType=='linePay'" (click)="editAccount(account)" (press)="editAccount(account)">
               {{account.account}}
             </ion-button>
-          </ng-template>
-        </ng-container>
-        <ion-button class="cancel" (click)="addAccount('收款方式')">
-          <ion-icon name="ios-add"></ion-icon>
-        </ion-button>
+          </ng-container>
+        </div>
       </div>
-    </div>
+      <!--==============================================================-->
+      <div padding class='accounTypeList'>
+        <ion-label>現金</ion-label>
+        <div id="divAccounType" *ngIf="accountList">
+          <ng-container *ngFor="let account of orderByTime(accountList)">
+            <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'" *ngIf="account.accounType=='現金'"
+              (click)="editAccount(account)" (press)="editAccount(account)">
+              {{account.account}}
+            </ion-button>
+          </ng-container>
+          <ion-button class="cancel" (click)="addAccount('現金')">
+            <ion-icon name="ios-add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
 
-    <!--========================================================================================-->
-    <ng-container *ngIf="accounType">
+      <!--==============================================================-->
       <ng-container *ngFor="let type of objectValues(accounType)">
-        <div padding class='accounTypeList'>
-          <ion-label (press)="editAccounType(type)">
-            {{type.showName}}
-            <ion-icon name="md-create" (click)="editAccounType(type)"></ion-icon>
-          </ion-label>
-          <div id="divAccounType" *ngIf="accountList">
-            <ng-container *ngFor="let account of orderByTime(accountList)">
-              <ng-container *ngIf="categoryType!='transfer';">
-                <ion-button
-                  *ngIf="account.accounType==type.accounType&&(account.categoryType==categoryType||account.categoryType=='share')"
-                  [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'" (press)="editAccount(account)">
-                  <!-- (click)="selectAccount(account)"-->
+        <ng-container *ngIf="type.accounType!='現金' && type.accounType!='linePay'">
+          <div padding class='accounTypeList'>
+            <ion-label (press)="editAccounType(type)">
+              {{type.showName}}
+              <ion-icon name="md-create" (click)="editAccounType(type)"></ion-icon>
+            </ion-label>
+            <div id="divAccounType" *ngIf="accountList">
+              <ng-container *ngFor="let account of orderByTime(accountList)">
+                <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'"
+                  *ngIf="account.accounType==type.accounType" (click)="editAccount(account)"
+                  (press)="editAccount(account)">
                   {{account.account}}
                 </ion-button>
               </ng-container>
-            </ng-container>
-            <ion-button class="cancel" (click)="addAccount(type.accounType)">
-              <ion-icon name="ios-add"></ion-icon>
-            </ion-button>
+              <ion-button class="cancel" (click)="addAccount(type.accounType)">
+                <ion-icon name="ios-add"></ion-icon>
+              </ion-button>
+            </div>
           </div>
-        </div>
+        </ng-container>
       </ng-container>
     </ng-container>
   </div>
-  <!--   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
-  <div padding class='accounTypeList'>
-    <ion-label>收款方式</ion-label>
-    <div id="divAccounType" *ngIf="accountList">
-      <ng-container *ngFor="let account of orderByTime(accountList)">
-        <ng-container *ngIf="(categoryType=='income'&&(account.account)=='未收帳款'); else showButton;">
-          <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'" *ngIf="account.accounType=='收款方式'"
-            (click)="selectAccount(account)">
-            {{account.account}}
-          </ion-button>
-        </ng-container>
-         <ng-template #showButton>
-          <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'" *ngIf="account.accounType=='收款方式'"
-            (click)="selectAccount(account)">
-            {{account.account}}
-          </ion-button>
-        </ng-template>
-      </ng-container>
-    </div>
+  <div id="remind">
+    <ion-label> ________ 長按項目 進行編輯 ________ </ion-label>
   </div>
-  <ng-container *ngIf="accounType">
-    <ng-container *ngFor="let type of orderByTime(accounType)">
-      <div padding class='accounTypeList'>
-        <ion-label> {{type.showName}} </ion-label>
-        <div id="divAccounType" *ngIf="accountList">
-          <ng-container *ngFor="let account of orderByTime(accountList)">
-            <ng-container *ngIf="categoryType!='transfer';">
-              <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'"
-                *ngIf="account.accounType==type.accounType&&(account.categoryType==categoryType||account.categoryType=='share')"
-                (click)="selectAccount(account)">
-                {{account.account}}
-              </ion-button>
-            </ng-container>
+
+  <!--============================addSpeCard==================================-->
+</ion-content>
+<div *ngIf='transferCard' [ngClass]="transferCard ?'div_addSpeCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3)); background: #f5f5f59c;">
+  <ion-card id="addSpeCard">
+    <div class="equalParts">
+      <ion-item id="cardTitle" lines="none">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">{{cardTitle}}</div>
+        <div class="labelEnd" (click)="presentTransfer()">
+          <ion-button fill="clear">
+            <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </div>
+    <ng-container *ngIf="oldAccount['accounType']=='linePay'||oldAccount['accounType']=='現金'; else otherPay;">
+      <div id="cardContent">
+        <ng-container *ngIf="oldAccount['accounType']=='現金';">
+          <ion-item>
+            <ion-label>帳戶名稱</ion-label>
+            <ion-input placeholder="收銀台B/員工C" [(ngModel)]="account"></ion-input>
+          </ion-item>
+        </ng-container>
+        <ng-container *ngIf="oldAccount['account']=='linePay';">
+          <ion-item lines="none" style="text-align: center; color: #f04141;">
+            <ion-label>請先申請成為LINE Pay合作店家</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label>帳戶名稱</ion-label>
+            <ion-input placeholder="linePay" [(ngModel)]="account" value="'linePay'" readonly="ture"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label>收款網址</ion-label>
+            <ion-input placeholder="linePay收款網址" [(ngModel)]="bankURL"></ion-input>
+          </ion-item>
+          <!--<ion-item><ion-label>上傳QRCode</ion-label><ion-input [(ngModel)]="bankQR"></ion-input></ion-item>-->
+        </ng-container>
+        <ng-container *ngIf="oldAccount['account']=='linePayMoney';">
+          <ion-item>
+            <ion-label>帳戶名稱</ion-label>
+            <ion-input placeholder="linePayMoney" [(ngModel)]="account" value="'linePayMoney'" readonly="ture">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label>好友連結</ion-label>
+            <ion-input placeholder="收款好友的連結" [(ngModel)]="bankURL"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label>動作說明</ion-label>
+            <ion-input placeholder="加LINE好友，完成手機轉帳" [(ngModel)]="remark"></ion-input>
+          </ion-item>
+          <!--<ion-item><ion-label>上傳QRCode</ion-label><ion-input [(ngModel)]="bankQR"></ion-input></ion-item>-->
+        </ng-container>
+        <div id="cardButtonList">
+          <div id="cardButton">
+            <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
+          </div>
+          <ng-container *ngIf="account">
+            <div id="cardButton" *ngIf="oldAccount['accounType']=='現金';">
+              <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
+            </div>
+            <div id="cardButton">
+              <ion-button (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+            </div>
           </ng-container>
         </div>
       </div>
     </ng-container>
-  </ng-container>-->
-  <!--========================================================================================-->
-  <!---->
-  <div id="remind">
-    <ion-label> ________ 長按項目 進行編輯 ________ </ion-label>
-  </div>
-</ion-content>
 
-<!--============================addSpeCard==================================-->
-<ion-card *ngIf='transferCard' id="addSpeCard">
-  <div class="equalParts">
-    <ion-item id="cardTitle" lines="none">
-      <div class="labelStart"></div>
-      <div class="labelMiddle">{{cardTitle}}</div>
-      <div class="labelEnd" (click)="presentTransfer()">
-        <ion-button fill="clear">
-          <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
-        </ion-button>
+    <ng-template #otherPay>
+      <div id="cardContent">
+        <ion-item>
+          <ion-label>帳戶名稱</ion-label>
+          <ion-input placeholder="郵局/國泰" [(ngModel)]="account"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label>銀行代碼</ion-label>
+          <ion-input placeholder="700" [(ngModel)]="bankCode"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label>匯款帳號</ion-label>
+          <ion-input placeholder="匯款帳號" [(ngModel)]="accountNo"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label>收款網址</ion-label>
+          <ion-input placeholder="選填" [(ngModel)]="bankURL"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label>動作說明</ion-label>
+          <ion-input placeholder="選填" [(ngModel)]="remark"></ion-input>
+        </ion-item>
+        <!--<ion-item> <ion-label>上傳QRCode</ion-label> <ion-input [(ngModel)]="bankQR"></ion-input> </ion-item>-->
+        <div id="cardButtonList">
+          <div id="cardButton">
+            <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
+          </div>
+          <ng-container *ngIf="cardButtonName=='完成編輯'">
+            <div id="cardButton">
+              <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
+            </div>
+            <div id="cardButton">
+              <ion-button (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+            </div>
+          </ng-container>
+        </div>
       </div>
-    </ion-item>
-  </div>
-  <div id="cardContent">
-    <ion-item>
-      <ion-label>帳戶名稱</ion-label>
-      <ion-input placeholder="郵局/國泰/linePay" [(ngModel)]="account"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label>銀行代碼</ion-label>
-      <ion-input placeholder="700" [(ngModel)]="bankCode"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label>匯款帳號</ion-label>
-      <ion-input placeholder="匯款帳號" [(ngModel)]="accountNo"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label>收款網址</ion-label>
-      <ion-input placeholder="選填" [(ngModel)]="bankURL"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-label>動作說明</ion-label>
-      <ion-input placeholder="選填" [(ngModel)]="remark"></ion-input>
-    </ion-item>
-    <!--<ion-item>
-      <ion-label>上傳QRCode</ion-label>
-      <ion-input [(ngModel)]="bankQR"></ion-input>
-    </ion-item>-->
-
-
-    <div id="cardButton">
-      <ion-button (click)="addTransfer()">{{cardButtonName}}</ion-button>
-    </div>
-    <ng-container *ngIf="account">
-      <div id="cardButton">
-        <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
-      </div>
-      <div id="cardButton">
-        <ion-button (click)="showHideTransfer(false)">{{buttonName}}收款方式</ion-button>
-      </div>
-    </ng-container>
-  </div>
-</ion-card>
-
+    </ng-template>
+  </ion-card>
+</div>
 
 <ion-footer *ngIf="!transferCard">
   <ion-button expand="full" [ngClass]="pageName=='addNewExpense' ?'yellowFooter' :'greenFooter'" (click)="goBack()">

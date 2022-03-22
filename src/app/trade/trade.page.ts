@@ -29,6 +29,7 @@ import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { AngularFireAuth } from 'angularfire2/auth';
 import { promise } from 'protractor';
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-trade',
@@ -149,7 +150,7 @@ export class TradePage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage,
+    private platform: Platform,private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , public afAuth: AngularFireAuth
@@ -167,6 +168,7 @@ export class TradePage implements OnInit {
   }
 
   ionViewWillEnter() {
+    this.platform.ready().then(() => {
     this.navStorage.getItem('nowUser').then(
       data => {//alert(JSON.stringify(data));
         this.identity = data['identity'];
@@ -177,12 +179,13 @@ export class TradePage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-        this.userId = 'obb9p446';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.initData();
-        //  this.router.navigateByUrl('/login'); console.log('goToLogin');
+         /*  this.userId = '3ljq6d8l';
+         this.storeId = 'store111';
+         this.identity = 'client';
+         this.initData();
+         //  */  this.router.navigateByUrl('/cs/'+this.storeId); console.log('goToLogin');alert('請關閉視窗重新再試'); window.close();
       });
+    });
 
   }
 
@@ -222,7 +225,7 @@ export class TradePage implements OnInit {
   }
 
   getOrder() {
-    return new Promise<Object>((resovle, reject) => {
+    return new Promise<void>((resovle, reject) => {
       var path = this.url + '/orderList/client/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
@@ -239,10 +242,9 @@ export class TradePage implements OnInit {
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
 
-    this.http.get(path, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        data.forEach(item => {
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        Object.values(res).forEach(item => {
           if (item['feeKey'] == 'deliveryFee') {
             this.fee['deliveryFee'] = item['fee'];
           }
@@ -253,22 +255,7 @@ export class TradePage implements OnInit {
             this.fee['freeShipping'] = item['fee'];
           }
         });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {//console.log(res);
-            Object.values(res).forEach(item => {
-              if (item['feeKey'] == 'deliveryFee') {
-                this.fee['deliveryFee'] = item['fee'];
-              }
-              if (item['feeKey'] == 'serviceFee') {
-                this.fee['serviceFee'] = item['fee'];
-              }
-              if (item['feeKey'] == 'freeShipping') {
-                this.fee['freeShipping'] = item['fee'];
-              }
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   openItemDetail(orderItem) {
@@ -325,44 +312,32 @@ export class TradePage implements OnInit {
         }, {
           text: '確定', handler: data => {
             var today = moment().format('YYYY-MM-DD');
-            console.log(this.orderList);
+            //console.log(this.orderList);
             Object.keys(this.orderList['new']).forEach(date__ => {
-              console.log(date__);
+              //console.log(date__);
               if (date__ < today) {
                 if (this.status == 'cancel') {
                   Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
                     var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
                     delete this.orderList['cancel'][date__];
-                    this.http.delete(path, {}, {})
-                      .then(res => { }).catch(e => {
-                        this.http_client('delete', path, {})
-                          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                      });
+                    this.fetchURL('delete', path, {})
+                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
                   });
                 } else {
                   Object.values(this.orderList['new'][date__]).forEach(orderKey => {
                     var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                    console.log(orderKey, path);
+                    //console.log(orderKey, path);
                     var body: Object = {
                       status: 'cancel'
                     };
-                    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                    this.http.patch(path, body, headers)
+
+                    this.fetchURL('patch', path, body)
                       .then(res => {
-                        var data = Object.values(JSON.parse(res.data));
                         var temp = this.orderList['new'][date__];
                         if (this.orderList['cancel']) { } else { this.orderList['cancel'] = {}; }
                         this.orderList['cancel'][date__] = temp;
                         delete this.orderList['new'][date__];
-                      }).catch(e => {
-                        this.http_client('patch', path, body)
-                          .then(res => {
-                            var temp = this.orderList['new'][date__];
-                            if (this.orderList['cancel']) { } else { this.orderList['cancel'] = {}; }
-                            this.orderList['cancel'][date__] = temp;
-                            delete this.orderList['new'][date__];
-                          }).catch(e => { console.log('httpClient_error', e); });
-                      });
+                      }).catch(e => { console.log('httpClient_error', e); });
                   });
                 }
               } else { }
@@ -395,11 +370,10 @@ export class TradePage implements OnInit {
             var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
             var body: Object = {
               'status': newStatus
-            }
-            var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-            this.http.patch(path, body, headers)
+            };
+            this.fetchURL('patch', path, body)
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
+                //console.log(this.orderList);
                 var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                 if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
                 if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
@@ -407,23 +381,9 @@ export class TradePage implements OnInit {
                 delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                 if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                 if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                console.log(this.orderList);
+                //console.log(this.orderList);
                 this.changeRef.detectChanges();
-              }).catch(e => {
-                this.http_client('patch', path, body)
-                  .then(res => {
-                    console.log(this.orderList);
-                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                    console.log(this.orderList);
-                    this.changeRef.detectChanges();
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
@@ -484,50 +444,27 @@ export class TradePage implements OnInit {
   }
 
   getTable() {
-    var path = this.url + '/tableClass/' + this.storeId;
-
-    this.http.get(path, {}, {})
+    this.fetchURL('get', this.url + '/tableClass/' + this.storeId, {})
       .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        Object.values(data).forEach(item => {
+        Object.values(res).forEach(item => {
           //  this.tableClassList[item['tableClass']] = {};
           this.tableClassList[item['tableClass']] = item;
         });
-        var path = this.url + '/tableList/' + this.storeId;
-        this.http.get(path, {}, {})
+        this.fetchURL('get', this.url + '/tableList/' + this.storeId, {})
           .then(res => {
-            var data = Object.values(JSON.parse(res.data));
-            Object.values(data).forEach(item => {
+            Object.values(res).forEach(item => {
               this.tableClassList[item['tableClass']]['tableList'] = {};
               this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
               console.log(item, this.tableClassList);
               this.nameList.push(item['tableNo']);
             });
           }).catch(e => { console.log('httpClient_error', e); });
-      }).catch(e => {
-        this.http_client('get', path, {})
-          .then(res => {
-            Object.values(res).forEach(item => {
-              //  this.tableClassList[item['tableClass']] = {};
-              this.tableClassList[item['tableClass']] = item;
-            });
-            var path = this.url + '/tableList/' + this.storeId;
-            this.http_client('get', path, {})
-              .then(res => {
-                Object.values(res).forEach(item => {
-                  this.tableClassList[item['tableClass']]['tableList'] = {};
-                  this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
-                  console.log(item, this.tableClassList);
-                  this.nameList.push(item['tableNo']);
-                });
-              }).catch(e => { console.log('httpClient_error', e); });
-          }).catch(e => { console.log('httpClient_error', e); });
-      });
+      }).catch(e => { console.log('httpClient_error', e); });
   }
 
   chooseTable(item) {
     this.chooseItem = item;
-    console.log(item);
+    //console.log(item);
   }
   selectTable() {
     this.table = this.chooseItem;
@@ -535,19 +472,13 @@ export class TradePage implements OnInit {
     var body: Object = {
       'tableNo': this.table
     }
-    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-    this.http.patch(path, body, headers)
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-      }).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-      });
+    this.fetchURL('patch', path, body)
+      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
     this.presentTable(false);
   }
 
   async deleteTable(oldTableClass) {
-    console.log(oldTableClass);
+    //console.log(oldTableClass);
     const alert = await this.alertController.create({
       header: '確定刪除「' + oldTableClass + '」區域？',
       buttons: [
@@ -555,30 +486,18 @@ export class TradePage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
-            var path = this.url + '/tableClass/' + this.storeId + '/' + oldTableClass;
-            this.http.delete(path, {}, {})
+            this.fetchURL('delete', this.url + '/tableClass/' + this.storeId + '/' + oldTableClass, {})
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => {
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
-            var path = this.url + '/tableList/' + this.storeId + '/' + oldTableClass;
-            this.http.delete(path, {}, {})
+              }).catch(e => { console.log('httpClient_error', e); });
+            this.fetchURL('delete', this.url + '/tableList/' + this.storeId + '/' + oldTableClass, {})
               .then(res => {
-                var data = Object.values(JSON.parse(res.data));
-              }).catch(e => {
-                this.http_client('delete', path, {})
-                  .then(res => {
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
+              }).catch(e => { console.log('httpClient_error', e); });
 
             // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
             // this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
             this.tableUpdate = true;
             this.ngOnInit();
-            console.log('deleteTable', this.tableUpdate);
+            //console.log('deleteTable', this.tableUpdate);
           }
         }
       ]
@@ -621,15 +540,10 @@ export class TradePage implements OnInit {
                   var body: Object = {
                     'storeId': 'store111',
                     'tableClass': data.tableClass,
-                  }
-                  var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                  this.http.post(path, body, headers)
-                    .then(res => {
-                      var data = Object.values(JSON.parse(res.data));
-                    }).catch(e => {
-                      this.http_client('post', path, body)
-                        .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                    });
+                  };
+
+                  this.fetchURL('post', path, body)
+                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
                   for (var i = startNumber; i <= endNumber; i++) {
                     var tableNumber = data.tableClass + i; console.log(tableNumber);
@@ -644,17 +558,10 @@ export class TradePage implements OnInit {
                       'tableClass': data.tableClass,
                       'tableNo': tableNumber
                     }
-                    console.log(body);
 
                     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                    this.http.post(path, body, headers)
-                      .then(res => {
-                        var data = Object.values(JSON.parse(res.data));
-                      }).catch(e => {
-                        this.http_client('post', this.url + '/tableList', body)
-                          .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                      });
-                    console.log(this.tableClassList);
+                    this.fetchURL('post', this.url + '/tableList', body)
+                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
                     this.tableUpdate = true;
                     this.ngOnInit(); console.log('addTable');
@@ -675,45 +582,33 @@ export class TradePage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        this.http.get(path, {}, headers)
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('get', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'post') {
-        this.http.post(path, body, headers)
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('post', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+        //  });
       } else if (method == 'patch') {
-        this.http.patch(path, body, headers)
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('patch', path, body)
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else if (method == 'delete') {
-        this.http.delete(path, {}, headers)
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
           .then(res => {
-            resolve(res.data);
-          }).catch(e => {
-            this.http_client('delete', path, {})
-              .then(res => {
-                resolve(res);
-              }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-          });
+            resolve(res);
+          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+        //   });
       } else { alert('method不屬於其中'); }
     });
   }
@@ -821,15 +716,8 @@ export class TradePage implements OnInit {
   /*
   getCustDetail() {
     var path = this.url + '/custDetail/' + this.userId;
-    this.http.get(path, {}, {})
-      .then(res => {
-        var data = Object.values(JSON.parse(res.data));
-        for (const key in data) {
-          const custItem = data[key];
-          this.custDetail[custItem['custKey']] = custItem;
-        }
-      }).catch(e => {
-        this.http_client('get', path, {})
+  
+        this.fetchURL('get', path, {})
           .then(res => {
             for (const key in res) {
               const custItem = res[key];
@@ -837,7 +725,6 @@ export class TradePage implements OnInit {
             }
             console.log(this.custDetail);
           }).catch(e => { console.log('httpClient_error', e); });
-      });
   } */
 }
 

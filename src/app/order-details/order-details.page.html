@@ -1,7 +1,7 @@
 <ion-header>
   <div id="header">
     <div class="equalParts">
-      <ion-item id="title">
+      <ion-item id="title" *ngIf="!payCard">
         <div class="labelStart">
           <ion-button fill="clear" (click)="goToShowMenu()">
             <ion-icon name="ios-arrow-back"></ion-icon>回菜單
@@ -11,11 +11,23 @@
           <ion-label>訂單明細</ion-label>
         </div>
         <div class="labelEnd">
-          <ion-button (click)="goToTrade()">
-            歷史訂單
-          </ion-button>
+          <!--<ion-button (click)="goToTrade()">歷史訂單</ion-button>-->
         </div>
       </ion-item>
+      <ion-item id="title" *ngIf="payCard" style="opacity: 0.7;">
+        <div class="labelStart">
+          <ion-button fill="clear" disabled>
+            <ion-icon name="ios-arrow-back"></ion-icon>回菜單
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>訂單明細</ion-label>
+        </div>
+        <div class="labelEnd">
+          <!--<ion-button (click)="goToTrade()">歷史訂單</ion-button>-->
+        </div>
+      </ion-item>
+
     </div>
   </div>
 </ion-header>
@@ -23,17 +35,35 @@
 <ion-content>
   <div *ngIf="orderItem">
     <div style="text-align: center;" padding>
-      <div style="font-size: 30px; border: 3px solid black; padding:2vw;">
-        回傳此頁及付款證明
+      <div style="font-size: 30px;  padding:2vw;">
+        <!--border: 3px solid black;>-->
+        {{orderItem.numberPlate}} {{orderItem.mealStyle}}
       </div>
     </div>
-    <ion-item id="mealBar">
+    <ion-item id="mealBar" *ngIf="lineURL; else callPhone;" (click)="goline()">
       <ion-label>
-        <ion-button>
-          {{orderItem.numberPlate}} {{orderItem.mealStyle}}
-        </ion-button>
+        <div>
+          <div id="lineButton">
+            <img src='assets/images/LINE_logo.png'>
+            <div>回傳訂單</div>
+          </div>
+        </div>
       </ion-label>
     </ion-item>
+    <ng-template #callPhone>
+      <ion-item id="mealBar">
+        <ion-label>
+          <div>
+            <a href="tel:{{shopPhone}}">
+              <div id="lineButton">
+                <img src='assets/images/LINE_logo.png'>
+                <div>回傳訂單</div>
+              </div>
+            </a>
+          </div>
+        </ion-label>
+      </ion-item>
+    </ng-template>
     <div class="graybgpadding"></div>
     <!--===========================================================-->
     <div id="divPadding">
@@ -174,7 +204,19 @@
         <ion-item id="custData">
           <div class="labelStart">付款方式:</div>
           <div class="labelMiddle">
-            <div>{{orderItem.payment}}</div>
+            <div>
+              <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                  貨到付款
+                </ng-container>
+                <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                  現金
+                </ng-container>
+              </ng-container>
+              <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                {{orderItem.payment}}
+              </ng-container>
+            </div>
           </div>
           <!--<div class="labelEnd"></div>
           <div class="labelEnd"><ion-button (click)="presentPayCard()">付款</ion-button></div>-->
@@ -183,7 +225,7 @@
           </ion-note>
         </ion-item>
       </div>
-      <div class="equalParts">
+      <!--<div class="equalParts">
         <ion-item id="custData">
           <div class="labelStart">發票開立:</div>
           <div class="labelMiddle">
@@ -195,7 +237,7 @@
             <ion-button fill="clear"></ion-button>
           </ion-note>
         </ion-item>
-      </div>
+      </div>-->
     </div>
   </div>
   <ion-item lines="none">
@@ -223,163 +265,134 @@
 <!--========================================-->
 
 <!--======================================payCard========================================-->
-<div *ngIf='payCard' [ngClass]="payCard ?'div_payCard':''">
+<div *ngIf='payCard' [ngClass]="payCard ?'div_payCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3));">
   <ion-card id="payCard">
-    <div class="equalParts">
-      <ion-item id="cardTitle" (click)="presentPayCard(false)">
-        <div class="labelStart"></div>
-        <div class="labelMiddle">付款資訊</div>
-        <div class="labelEnd">
-          <!--   <ion-button fill="clear">
-          <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
-        </ion-button>-->
-        </div>
-      </ion-item>
-    </div>
+    <!--<ion-item id="cardTitle">
+      <ion-button fill="clear" (click)="presentPayCard(false)">
+        <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
+      </ion-button>
+    </ion-item>-->
+    <!-- <div class="equalParts"></div> -->
     <!--========================================================================================-->
     <div id="cardContent">
-      <div id="calc" *ngIf="paymenType=='轉帳'">
-        <ion-item id="payStyle">
-          <ion-label>付款總額</ion-label>
-          <ion-label style="color: #f04141; font-weight: bold; text-align: right; font-size: 30px;">$ {{cartTotal}}
-          </ion-label>
-        </ion-item>
-        <div class="graybg"></div>
-        <!--========================================================================================-->
-        <ng-container *ngIf="payment=='linepay'; else otherPay;">
+      <div id="calc">
+        <ng-container *ngIf="paymenType!='現金'">
           <ion-item id="payStyle">
-            <ion-label>{{payment}}</ion-label>
-          </ion-item>
-          <ion-item lines="none" id="payDetail_label">
-            收款網址
-          </ion-item>
-          <ion-item id="payDetail" lines="none">
-            <ion-label>{{remark}}</ion-label>
-            <ion-note slot="end">
-              <a target="_blank" href="{{bankURL}}">
-                <ion-button size="default">前往</ion-button>
-              </a>
-            </ion-note>
+            <!--<ion-label>付款總額</ion-label>-->
+            <ion-label id="price">$ {{cartTotal}}
+            </ion-label>
           </ion-item>
           <div class="graybg"></div>
-          <div style="display: flex; justify-content: center;">
-            <img style="width: 70vw;" src='assets/images/IMG_2336.jpg'>
-          </div>
-          <!--<div id="payLabel">
-          <ion-item>
-            <ion-label> 1. 使用linePayMoney，完成個人linepay轉帳</ion-label>
-          </ion-item>
-          <ion-item>
-            <ion-label> 2. 回傳付款證明</ion-label>
-          </ion-item>
-        </div>-->
-        </ng-container>
-        <!--========================================================================================-->
-        <ng-template #otherPay>
-          <ng-container *ngIf="bankURL">
+          <!--========================================================================================-->
+          <ng-container *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney'; else otherPay;">
+            <ion-item id="payStyle">
+              <ion-label>{{payment}}</ion-label>
+            </ion-item>
+            <!-- <ion-item lines="none" id="payDetail_label">收款網址</ion-item> -->
             <ion-item id="payDetail" lines="none">
-              <ion-label>{{remark}}</ion-label>
+              <ion-label style="color: #f04141;">{{remark}}</ion-label>
+              <!-- <ion-note slot="end"><a target="_blank" href="{{bankURL}}"><ion-button size="default">前往</ion-button></a></ion-note> -->
+            </ion-item>
+            <div class="graybg"></div>
+            <div style="display: flex; justify-content: center;">
+              <img style="width: 260px; height:200px;" src='assets/images/IMG_2337.jpg'>
+            </div>
+          </ng-container>
+          <!--========================================================================================-->
+          <ng-template #otherPay>
+            <ion-item id="payStyle">
+              <ion-label>{{payment}}</ion-label>
+            </ion-item>
+            <ion-item lines="none" id="payDetail_label">
+              銀行代碼
+            </ion-item>
+            <ion-item id="payDetail">
+              <div>{{bankCode}}</div>
               <ion-note slot="end">
-                <a target="_blank" href="{{bankURL}}">
-                  <ion-button size="default">前往</ion-button>
-                </a>
+                <ion-button fill="clear"></ion-button>
               </ion-note>
             </ion-item>
-            <!--
             <ion-item lines="none" id="payDetail_label">
-            收款網址
+              收款帳號
             </ion-item>
-            <ion-item lines="none">
-            <ion-label>{{bankURL}}</ion-label>
-            <ion-note slot="end">
-              <a target="_blank" href="{{bankURL}}">
-                <ion-button>前往</ion-button>
-              </a>
-            </ion-note>
-            </ion-item>-->
-          </ng-container>
-
+            <ion-item id="payDetail">
+              <div>{{accountNo}}</div>
+              <ion-note slot="end">
+                <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+                </ion-button>
+              </ion-note>
+            </ion-item>
+            <ng-container *ngIf="bankURL">
+              <ion-item lines="none" id="payDetail_label">
+                收款網址
+              </ion-item>
+              <ion-item lines="none">
+                <ng-container *ngIf="remark">
+                  <ion-label>{{remark}}</ion-label>
+                </ng-container>
+                <ng-container *ngIf="!remark">
+                  <a target="_blank" href="{{bankURL}}">
+                    <div>{{bankURL}}</div>
+                  </a>
+                </ng-container>
+                <ion-note slot="end" (click)="goToURL()">
+                  <ion-button>前往</ion-button>
+                </ion-note>
+              </ion-item>
+            </ng-container>
+            <div class="graybg"></div>
+          </ng-template>
+          <!--========================================================================================-->
+        </ng-container>
+        <ng-container *ngIf="paymenType=='現金'">
           <ion-item id="payStyle">
-            <ion-label>{{payment}}</ion-label>
+            <ion-label id="price">$ {{cartTotal}}</ion-label>
           </ion-item>
-          <ion-item lines="none" id="payDetail_label">
-            銀行代碼
-          </ion-item>
-          <ion-item id="payDetail">
-            <ion-label>{{bankCode}}</ion-label>
-          </ion-item>
-          <ion-item lines="none" id="payDetail_label">
-            收款帳號
-          </ion-item>
-          <ion-item id="payDetail">
-            <ion-label>{{accountNo}}</ion-label>
-            <ion-note slot="end">
-              <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
-              </ion-button>
-            </ion-note>
-          </ion-item>
-
           <div class="graybg"></div>
-          <!--<ion-item id="payStyle">
-          <div class="labelStart">
-          <ion-label>收款網址</ion-label>
-           </div>
-            <div class="labelMiddle">
-             <ion-label>{{bankURL}}</ion-label>
-            </div>
-            <div class="labelEnd">
-          <a target="_blank" href="{{bankURL}}">
-            <ion-button>前往</ion-button>
-          </a>
+          <div id="payLabel">
+            <ion-item>
+              <ion-label>請準備現金貨到付款</ion-label>
+            </ion-item>
+          </div> <!-- -->
+          <!--<div padding (click)='checkMeal()'>
+              <div style="border: 1px solid gray;">
+                <ion-label style="text-align: center; color: black;">
+                  變更付款方式
+                </ion-label>
+              </div>
+            </div>-->
+        </ng-container>
+        <div style="margin-top:5vh; margin-bottom:5vh; padding-left: 5vw;padding-right: 5vw;">
+          <ng-container *ngIf="paymenType!='現金'">
+            <ng-container
+              *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney';  else otherPay_footer;">
+              <ng-container *ngIf="payment=='linePayMoney';">
+                <ion-button expand='full' style="--height:50px;" (click)="goToURL()">
+                  加LINE好友，完成手機轉帳</ion-button>
+              </ng-container>
+              <ng-container *ngIf="payment=='linepay'||payment=='linePay';">
+                <ion-button expand='full' style="--height:50px;" (click)="goToURL()">
+                  前往LINE付款</ion-button>
+              </ng-container>
+            </ng-container>
+            <ng-template #otherPay_footer>
+              <ion-button expand='full' style="--height:50px;" class="btn" data-clipboard-action="copy"
+                data-clipboard-target="#target" (click)="copyNclose()">
+                複 製 帳 號
+              </ion-button>
+            </ng-template>
+          </ng-container>
+          <ng-container *ngIf="paymenType=='現金'">
+            <ion-button class="greenButton" style="--height:50px;" expand='full' (click)="presentPayCard()">
+              現 金 付 款
+            </ion-button>
+          </ng-container>
         </div>
-         </ion-item>
-        <div class="graybg"></div>
-        <div id="payLabel">
-          <ion-item>
-            <ion-label> 1. 請使用網路銀行或實體ATM將金額轉入以上帳戶</ion-label>
-          </ion-item>
-          <ion-item>
-            <ion-label> 2. 回傳付款證明</ion-label>
-          </ion-item>-->
-          <!--<ion-item>
-          <ion-label> 3. 付款完成後即可送出訂單</ion-label>
-        </ion-item>
-        </div>-->
-        </ng-template>
       </div>
-      <!--========================================================================================-->
-      <div id="calc" *ngIf="payment=='貨到付款'">
-        <ion-item id="payStyle">
-          <ion-label>付款總額</ion-label>
-          <ion-label style="color: #f04141; font-weight: bold; text-align: right; font-size: 30px;">$ {{cartTotal}}
-          </ion-label>
-        </ion-item>
-        <div class="graybg"></div>
-        <div id="payLabel">
-          <ion-item>
-            <ion-label> 1. 請準備現金貨到付款</ion-label>
-          </ion-item>
-        </div> <!-- -->
-      </div>
-      <!--<div padding (click)='checkMeal()'>
-      <div style="border: 1px solid gray;">
-        <ion-label style="text-align: center; color: black;">
-          變更付款方式
-        </ion-label>
-      </div>
-      </div>-->
     </div>
-    <textarea id="target" class="target" readonly="true" value="{{accountNo}}"></textarea>
-    <textarea id="target1" class="target" readonly="true" value="{{bankURL}}"></textarea>
-    <!--  <div>style="padding-left: 2vw;padding-right: 2vw;">
-      <ion-button class="greenButton" expand='full' (click)='presentPayCard()'>
-        確定
-      </ion-button>
-    </div>-->
-    <ion-item id="cardFooter" lines="none" (click)="presentPayCard()">
-      <ion-label>確定</ion-label>
-    </ion-item>
-
-    <!--<div style="padding-bottom: 2vh;"></div>-->
   </ion-card>
+  <textarea id="target" class="target" readonly="true" value="{{accountNo}}"></textarea>
+  <textarea id="target1" class="target" readonly="true" value="{{bankURL}}"></textarea>
+
 </div>
