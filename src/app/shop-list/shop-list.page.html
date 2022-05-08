@@ -1,8 +1,34 @@
 <ion-header>
-  <div id="header">
+  <div id="header" class="whiteHeader">
     <div class="equalParts">
-      <ion-item id="title">
+      <ion-item id="title" (click)="presentToast('其他地區即將開放')" button detailIcon="ios-arrow-down">
+        <ion-icon name="ios-pin" color="limegreen"></ion-icon>
+        <ion-label>
+          <span style="color: #32CD32;">快速點餐 | 木柵政大 (文山區開放中)</span>
+        </ion-label>
+        <!--         
+        <div id="pickAddress" (click)="presentToast('文山區開放中')">
+          <span style="padding-right: 10px;">區域</span>
+          <ion-item button detailIcon="ios-arrow-down" lines="none"> !--(click)="chooseCity()"--
+            <div *ngIf="!city">縣市</div>
+            <div>{{city}}</div>
+          </ion-item>
+          <ion-item button detailIcon="ios-arrow-down" lines="none">!-- (click)="chooseDist()" --
+            <div *ngIf="!dist">鄉/鎮/區</div>
+            <div>{{dist}}</div>
+          </ion-item>
+        </div> -->
+      </ion-item>
+      <!--<ion-button fill="clear" (click)="goToShopList()"><ion-icon name="ios-home"></ion-icon></ion-button>      
+        <ion-button (click)="goToOrderList()">追蹤訂單</ion-button>-->
+      <!--<ion-button fill="clear" (click)="presentShopInfo()">
+          <ion-icon name="ios-home"></ion-icon>
+        </ion-button>-->
+      <ion-item lines="none" style="--padding-start:0px;">
         <div id="mealStyleBar">
+          <!-- <ion-button fill="outline" (click)="presentShopInfo()">
+            <div>店舖資訊</div>
+          </ion-button> -->
           <div [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'" (click)="changeMeal('自取')">
             <ion-icon name="ios-basket"></ion-icon>
             <div>自取</div>
@@ -16,80 +42,14 @@
             <div>外送</div>
           </div>
         </div>
+        <ion-note slot="end" (click)="downloadApp()" style="color:#32CD32; font-weight: bold;">
+          <div>商家註冊</div>
+        </ion-note>
       </ion-item>
-
-      <div id="pickAddress">
-        <span style="padding-right: 10px;">區域</span>
-        <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down" lines="none">
-          <div *ngIf="!city">縣市</div>
-          <div>{{city}}</div>
-        </ion-item>
-        <ion-item (click)="chooseDist()" button detailIcon="ios-arrow-down" lines="none">
-          <div *ngIf="!dist">鄉/鎮/區</div>
-          <div>{{dist}}</div>
-        </ion-item>
-      </div>
     </div>
-    <!--
-      <ng-container *ngIf="custAddress; else noName;">
-        <ion-item id="mealDetail" (click)="goToAddressList()" detail>
-          <ion-icon name="ios-pin"></ion-icon>
-          <ion-label>{{custAddress.city}}{{custAddress.dist}}{{custAddress.road}}</ion-label>
-        </ion-item>
-      </ng-container>
-      <ng-template #noName>
-        <ion-item id="mealDetail" (click)="goToAddressList()" detail>
-          <ion-icon name="ios-pin"></ion-icon>
-          <div class="fieldRed">選擇訂餐資訊</div>
-        </ion-item>
-      </ng-template>-->
-    <!--
-    <div id="mealStyleOption">
-      <div class="equalParts">
-        <ion-item id="mealDetailBar" (click)="goToAddressList()" detail>
-          <ng-container *ngFor="let userDB of shopList | async; let i = index;">
-            <ng-container *ngIf="userDB['userId']==userId">
-              <ng-container *ngIf="userDB.hasOwnProperty('cartDetail'); else noCartDT;">
-                <ion-item style="margin-right:20px;" *ngIf="mealStyle!='內用'; else stayIn;" id="mealDetail" detail detailIcon="ios-arrow-down">
-                  <ion-icon name="ios-timer"></ion-icon>
-                  <ion-label *ngIf="userDB.cartDetail.date_ == today_">
-                    <ng-container>立即取餐</ng-container>
-                    <ng-container *ngIf="userDB.cartDetail.time == today_">立即取餐</ng-container>
-                  </ion-label>
-                  <ion-label *ngIf="userDB.cartDetail.date_ != today_">{{showMonDate(userDB.cartDetail.date)}}, {{userDB.cartDetail.time}}</ion-label>
-                </ion-item>
-                <ion-item id="mealDetail" *ngIf="userDB.cartDetail.hasOwnProperty('address'); else noName;">
-                  <ion-icon name="ios-pin"></ion-icon>
-                  <ion-label>{{userDB.cartDetail.address.phone}} {{userDB.cartDetail.address.name}}</ion-label>
-                </ion-item>
-              </ng-container>
-
-              <ng-template #noCartDT>
-                <ion-item style="margin-right:20px;" *ngIf="mealStyle!='內用'else stayIn;" id="mealDetail" detail detailIcon="ios-arrow-down">
-                  <ion-icon name="ios-timer"></ion-icon>
-                  <ion-label>立即取餐</ion-label>
-                </ion-item>
-                <ng-container *ngIf="userDB.hasOwnProperty('cartDetail'); else noName;"></ng-container>
-              </ng-template>
-              <ng-template #stayIn>
-                <ion-item style="margin-right:20px;" id="mealDetail">
-                  <ion-icon name="ios-timer"></ion-icon>
-                  <ion-label>立即取號內用</ion-label>
-                </ion-item>
-              </ng-template>
-              <ng-template #noName>
-                <ion-item id="mealDetail" (click)="goToAddressList()">
-                  <ion-icon name="ios-pin"></ion-icon>
-                  <div class="fieldRed">輸入訂餐資訊</div>
-                </ion-item>
-              </ng-template>
-            </ng-container>
-          </ng-container>
-        </ion-item>
-      </div>
-    </div>-->
   </div>
 </ion-header>
+
 
 <ion-content>
   <ng-container *ngIf="shopArea[city]&&shopArea[city][dist]">

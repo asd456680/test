@@ -38,6 +38,7 @@ import { AngularFireStorage } from '@angular/fire/storage';
 
 import { Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 @Component({
   selector: 'app-store-detail',
@@ -138,7 +139,7 @@ export class StoreDetailPage implements OnInit {
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private imagePicker: ImagePicker, private crop: Crop, private file: File
     , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
-
+    private iab: InAppBrowser
   ) { }
   setDeli: string;
 
@@ -187,8 +188,8 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-      /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';
-        this.userId = 'x01f5l4t';
+      /* this.storeId = 'store111';//'store111';//'x01f5l4t';
+        this.userId = 'store111';
         this.identity = 'store';
         this.initData();
         //    */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login');console.log('goToLogin');
@@ -991,6 +992,10 @@ export class StoreDetailPage implements OnInit {
   selectPage() {      //ion-checkbox (ionChange)="selectPage()"
 
     // console.log(this.menuPage, this.orderListPage, this.reportPage, this.personPage, this.storePage);
+  }
+  goToLINE() {
+    this.iab.create('http://line.me/ti/g/wGo-nd-ZUq');
+    // window.open('http://line.me/ti/g/wGo-nd-ZUq');
   }
   //======================================================================
 

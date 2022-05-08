@@ -61,7 +61,7 @@
     --padding-start: 0px;
     padding-left: 0px;
     padding-right: 0px;
-    padding-top: 10px;
+    padding-top: 5px;
 }
 
 #title > .labelStart {
@@ -420,24 +420,12 @@ ion-card > ion-toolbar {
 
 #footer {
     --min-height: 7vh;
-    --padding-start: 0px;
-    --inner-padding-end: 0px;
+
+    //--padding-start: 0px;
+    //--inner-padding-end: 0px;
 
     //background: white;
     //border-top: 1px solid #d7d8da;
-}
-
-#footer > .labelStart {
-    width: 20vw;
-    text-align: right;
-}
-
-#footer > .labelMiddle {
-    width: 30vw;
-    font-size: 30px;
-    font-weight: bold;
-    text-align: right;
-    color: #f04141;
 }
 
 #money {
@@ -445,23 +433,21 @@ ion-card > ion-toolbar {
     display: inline-block;
 }
 
-#footer > .labelEnd {
-    width: 50vw;
-    text-align: center;
-    padding-right: 3vw;
+#footer > ion-note > a > ion-button {
+    font-size: 20px;
 }
 
-#footer > .labelEnd > div {
-    border-radius: 40px;
-    border: 3px solid #32cd32;
-    color: #32cd32;
-    display: inline-block;
-    text-align: center;
-    padding: 1.5vh;
-    height: 6vh;
-    width: 35vw;
-    font-weight: bold;
-}
+// #footer > .labelEnd > div {
+//     border-radius: 40px;
+//     border: 3px solid #32cd32;
+//     color: #32cd32;
+//     display: inline-block;
+//     text-align: center;
+//     padding: 1.5vh;
+//     height: 6vh;
+//     width: 35vw;
+//     font-weight: bold;
+// }
 
 //==============================================
 

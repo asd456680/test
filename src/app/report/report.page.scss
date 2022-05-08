@@ -18,10 +18,12 @@
     --color:#32CD32;
     color: #32CD32;
 }
-ion-content{
+
+ion-content {
     --background:white;
     background: white;
 }
+
 //====================三均等====================
 .equalParts > ion-item {
     --border-style: none;
@@ -85,7 +87,8 @@ ion-content{
     --padding-start:0px;
     --inner-padding-end:0px;
     --border-style: none;
-    padding-top: 14px;
+    color: #32cd32;
+    //padding-top: 14px;
 }
 
 #title > .labelMiddle {
@@ -122,7 +125,7 @@ ion-content{
 }
 
 #titleIcon {
-    color: black;
+    color: #32cd32;
     font-size: 30px;
     padding: 8px;
     display: flex;
@@ -140,13 +143,16 @@ ion-content{
 }
 
 #header {
-    background: #32CD32;
+    background: white;
+    border-bottom: 0.5px solid #d7d8da;
+    color: #32cd32;
 }
 
 #weeks {
     text-align: center;
-    background: #32CD32;
+    //background: #32CD32;
     font-size: 8px;
+    color: black;
 }
 
 #week {
@@ -160,6 +166,7 @@ ion-content{
     //overflow: hidden;
     height: 72vw;
     background: white;
+
     //height:40vh;
     text-align: center;
 

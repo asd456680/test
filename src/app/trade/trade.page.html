@@ -26,89 +26,62 @@
   </ion-refresher>
 
   <ng-container *ngIf="identity=='client'">
-    <!--============================客戶端===========================-->
     <ng-container *ngIf="orderList_client; else noOrder;">
-      <div class="blockCorner equalParts" *ngFor="let orderItem of orderByClientTime(orderList_client)">
-        <!--<ion-item id="logoBar" (click)="goToDetail(orderItem)">
-          <img *ngIf="orderItem.shopLogo; else showDefaultPhoto" [src]="orderItem.shopLogo">
-          <ng-template #showDefaultPhoto>
-            <img id="defaultPhoto" src='assets/images/logo.jpg'>
-          </ng-template>{{orderItem.shopName}}
-          <ion-note slot="end" color="danger">{{report[orderItem.payment]}} / {{statusCN[orderItem.status]}}</ion-note>
+      <ng-container *ngFor="let orderItem of orderByClientTime(orderList_client)">
+        <div class="blockCorner equalParts">
+          <ion-item id="logoBar" (click)="goToDetail(orderItem)">
+            <ion-icon name="ios-home"></ion-icon>
+            <ion-label>{{orderItem.shopName}} | {{orderItem.date.substring(5)}} {{(orderItem.time).substring(0,5)}}
+            </ion-label>
+            <ion-note slot="end" color="dark">{{statusCN[orderItem.status]}}</ion-note>
           </ion-item>
-          <ion-item id="mealBar" (click)="goToDetail(orderItem)">
-          <ion-label>
-            {{orderItem.numberPlate}}{{orderItem.mealStyle}} {{orderItem.tableNo}}
-          </ion-label>
-          <ion-note slot="end" color="dark">
-            ${{orderItem.subtotal}}
-          </ion-note>
+          <ion-item (click)="goToDetail(orderItem)">
+            <ion-label style="font-size: 30px; font-weight: bold;">
+              {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+              <ng-container *ngIf="orderItem.mealStyle=='內用'">
+                <ng-container *ngIf="orderItem.tableNo!='選擇桌號'">{{orderItem.tableNo}}</ng-container>
+              </ng-container>
+            </ion-label>
+            <ion-note slot="end" color="dark">
+              {{report[orderItem.payment]}} | ${{orderItem.subtotal}}
+            </ion-note>
           </ion-item>
-          <ion-item id="buttonBar">
-          <ion-label>{{orderItem.date}} {{(orderItem.time).substring(0,5)}}</ion-label>
-          <ion-note slot="end">
-            <ion-button fill="outline" (click)="changeStatusTo(orderItem,'已取消')"
-              *ngIf="statusCN[orderItem.status]=='新訂單';else contactStore;">退單</ion-button>
-            <ng-template #contactStore>
-              <ion-button fill="outline">聯絡店家</ion-button>
-            </ng-template>
-            ======================================================================
-            <ion-button *ngIf="statusCN[orderItem.status]=='已完成';else stayIn;" (click)="presentToast('功能未開放')">再下一單
-            </ion-button>
-            <ng-template #stayIn>
-              <ion-button *ngIf="orderItem.mealStyle=='內用';else otherMealStyle;" (click)="presentTable(orderItem)">選擇桌號
-              </ion-button>
-              <ng-template #otherMealStyle>
-                <ion-button (click)="goToDetail(orderItem)">查看訂單</ion-button>
-              </ng-template>
-            </ng-template>
-            ======================================================================
-          </ion-note>
-          </ion-item>
-          <div class="graybg"></div>-->
-        <ion-item id="mealBar" (press)="goToShareOrder(orderItem)">
-          <div class="labelStart width_25vw">
-            {{orderItem.numberPlate}}{{orderItem.mealStyle}}
-            <div style="font-size: 16px;">{{statusCN[orderItem.status]}}</div>
-          </div>
-          <div class="labelMiddle">
-            <ng-container>
-              <div id="phone">
-                <ion-label style="font-weight: bold; font-size: 16px;">{{orderItem.shopName}}</ion-label>
-              </div>
-              <div style="color:gary;">
-                <ng-container *ngIf="report[orderItem.payment]=='現金'">
-                  <ng-container *ngIf="orderItem.mealStyle=='外送'">
-                    貨到付款
-                  </ng-container>
-                  <ng-container *ngIf="orderItem.mealStyle!='外送'">
-                    現金
-                  </ng-container>
-                </ng-container>
-                <ng-container *ngIf="report[orderItem.payment]!='現金'">
-                  {{orderItem.payment}}
-                </ng-container> | NT${{orderItem.subtotal}}
-              </div>
-              <div style="color:gary;">{{orderItem.date}} {{(orderItem.time).substring(0,5)}}</div>
-            </ng-container>
-          </div>
-          <!--=============================icon receivable & more==============================-->
-          <!--
-          <a href="tel:{{orderItem.phone}}">
-            <ion-button *ngIf="orderItem.status!='success'">聯絡店家</ion-button>
-          </a>
-          <ion-button *ngIf="orderItem.status=='success'" (click)="presentToast('未開放此功能')">重新下單</ion-button>
-          <ion-note slot="end" style="background:#32CD32;height:100%;">
-            <ion-icon style="color: black; vertical-align: middle;" name="ios-arrow-forward"></ion-icon>
-          </ion-note>        
-          -->
-          <ion-note slot="end">
-            <ion-button size="default" (click)="goToDetail(orderItem)">明細</ion-button>
-          </ion-note>
-        </ion-item>
-
-      </div>
+        </div>
+      </ng-container>
     </ng-container>
+    <!--=======================================================-->
+    <!-- <ng-container *ngIf="orderList_client; else noOrder;">
+      <ion-item id="mealBar" (press)="goToShareOrder(orderItem)">
+        <div class="labelStart width_25vw">
+          {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+          <div style="font-size: 16px;">{{statusCN[orderItem.status]}}</div>
+        </div>
+        <div class="labelMiddle">
+          <ng-container>
+            <div id="phone">
+              <ion-label style="font-weight: bold; font-size: 16px;">{{orderItem.shopName}}</ion-label>
+            </div>
+            <div style="color:gary;">
+              <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                  貨到付款
+                </ng-container>
+                <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                  現金
+                </ng-container>
+              </ng-container>
+              <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                {{orderItem.payment}}
+              </ng-container> | NT${{orderItem.subtotal}}
+            </div>
+            <div style="color:gary;">{{orderItem.date}} {{(orderItem.time).substring(0,5)}}</div>
+          </ng-container>
+        </div>
+        <ion-note slot="end">
+          <ion-button size="default" (click)="goToDetail(orderItem)">明細</ion-button>
+        </ion-note>
+      </ion-item>
+    </ng-container> -->
     <ng-template #noOrder>
       <div id="remind">
         <ion-label>

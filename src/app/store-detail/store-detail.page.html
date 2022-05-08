@@ -220,10 +220,18 @@
         </ion-label>
       </ion-item>
       <ion-item>
+        <div [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">註冊帳號</div>
+        <ion-label id="inputLabel">
+          <input id="field" placeholder="登入帳號/店鋪手機" [(ngModel)]="shopPhone" type="tel" enterkeyhint="done"
+            #shopPhoneInput disabled>
+        </ion-label>
+
+      </ion-item>
+      <ion-item>
         <div [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">店舖電話</div>
         <ion-label id="inputLabel">
-          <input id="field" placeholder="0911-111-111" [(ngModel)]="shopPhone" type="tel" enterkeyhint="done"
-            #shopPhoneInput>
+          <input id="field" placeholder="02 2345 6789" [(ngModel)]="homePhone" type="tel" enterkeyhint="done"
+            #homePhoneInput>
         </ion-label>
 
       </ion-item>
@@ -298,7 +306,7 @@
 
   <!--=============================立即聯繫================================-->
   <ng-container *ngIf="pageType == 'service'">
-    <ion-item id="service" detail>
+    <ion-item id="service" detail (click)="goToLINE()">
       <div>
         <img src='assets/images/LINE_outline.jpg'>
         <div>有問題嗎？立即聯繫</div>

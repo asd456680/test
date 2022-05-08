@@ -54,17 +54,68 @@
 //----------------header-------------------
 #title {
     --border-style: none;
-	--min-height:1px;
-    --padding-top:10px; //    --padding-start: 0px;
-    font-weight: bold;
-    text-align: center;
-    color: #32CD32;
+    --inner-padding-end: 15px;
+
+    //--padding-start: 10px;
+    //padding-left: 10px;
+    padding-right: 0px;
+    padding-top: 5px;
+
+    //padding-bottom: 14px;
+    //color: #32cd32;
 }
 
-#header {
-    background: white;
-    border-bottom: 1px solid #d7d8da;
+#title > ion-button {
+    font-size: 20px;
+    --padding-start:0px;
 }
+
+#title > ion-label {
+    font-weight: bold;
+    font-size: 18px;
+    margin-right: 0px;
+   // margin-left: 3px;
+}
+
+#titleIcon {
+    height: 30px;
+    width: 30px;
+}
+#header {
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.whiteHeader {
+    background: white;
+}
+
+.grayHeader {
+    background: #f5f5f58f;
+}
+
+#mealStyleBar {
+    //width: 90%;
+    overflow-y: scroll;
+    display: flex;
+    margin-left: 10px;
+}
+
+#mealStyleBar > div {
+    --height: 35px;
+    --width: 50px;
+
+    	/*margin-right: 10px;
+    	--height: 35px;
+        --width: 60px;*/
+    margin-right: 5px;
+    font-size: 14px;
+}
+
+#mealStyleBar > div> ion-img {
+    height: 20px;
+    width: 20px;
+}
+
 
 #pickAddress {
 	display: flex;
@@ -83,7 +134,7 @@
     height: 18vw;
     width: 100%;
     display: flex;
-    justify-content: center;
+    //justify-content: center;
 }
 
 #mealStyleBar > div {

@@ -16,7 +16,9 @@ export class FetchService {
   constructor(private http: HTTP, private httpClient: HttpClient) { }
 
   url = 'http://www.freeshops.co:3000';
+}
 
+/*
   getNewOrder(storeId): Observable<any[]> {
     return this.httpClient.get<any[]>(this.url + '/orderList/new/' + storeId + '/new')
     .pipe(
@@ -31,7 +33,7 @@ export class FetchService {
 
 
 
-/*
+
 
   searchHeroes(term: string): Observable<any[]> {
     if (!term.trim()) {
@@ -75,7 +77,7 @@ save(): void {
 deleteHero (hero: Hero | number): Observable<Hero> {
   const id = typeof hero === 'number' ? hero : hero.id;
   const url = `${this.heroesUrl}/${id}`;
- 
+
   return this.http.delete<Hero>(url, httpOptions);
 }
 delete(hero: Hero): void {
@@ -83,4 +85,4 @@ delete(hero: Hero): void {
   this.heroService.deleteHero(hero).subscribe();
 }
  */
-}
+// }

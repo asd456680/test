@@ -122,12 +122,12 @@ export class AddNewSpecPage implements OnInit {
           this.initData();
           //============================================
         }, error => {
-          /*this.presentLoading(2000, '取得資料中...');
-         console.log(error);
+          /*  this.presentLoading(2000, '取得資料中...');
+          console.log(error);
           this.identity = 'store';
           this.storeId = 'x01f5l4t';//x01f5l4t
           this.initData();
-          //*/ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          // */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -535,15 +535,17 @@ export class AddNewSpecPage implements OnInit {
             this.fetchURL('delete', path, {})
               .then(res => {
                 delete this.speClassList[speClassName];
-                var path = this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + speClassName;
-                this.fetchURL('delete', path, {})
-                  .then(res => {
-                    console.log(this.prod_speClass);
-                    delete this.prod_speClass[speClassName];
-                    this.presentToast('已刪除');
-                    this.updateData();
-                    this.changeRef.detectChanges();
-                  }).catch(e => { console.log('httpClient_error', e); });
+                delete this.prod_speClass[speClassName];
+                console.log(this.prod_speClass[speClassName]);
+                if (this.prod_speClass[speClassName]) {
+                  this.fetchURL('delete', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + speClassName, {})
+                    .then(res => {
+                      console.log(this.prod_speClass);
+                    }).catch(e => { console.log('httpClient_error', e); });
+                }
+                this.presentToast('已刪除');
+                this.updateData();
+                this.changeRef.detectChanges();
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }
@@ -621,10 +623,15 @@ export class AddNewSpecPage implements OnInit {
       if (type == 'saveProd') {
         if (this.prodName) {
           var classList = {};
+          console.log(this.speClassList)
           for (const key in this.speClassList) {
             console.log(this.prod_speClass[key], Boolean(this.prod_speClass[key]));
-            if (Object.values(this.prod_speClass[key]).length) {
-              classList[key] = true;
+            if (this.prod_speClass[key]) {
+              if (Object.values(this.prod_speClass[key]).length) {
+                classList[key] = true;
+              } else {
+                classList[key] = false;
+              }
             } else {
               classList[key] = false;
             }
@@ -639,7 +646,7 @@ export class AddNewSpecPage implements OnInit {
           var checkClass = Object.values(classList).every(classItem => {
             return Boolean(classItem);
           });
-          console.log(checkClass);
+          console.log('checkClass', checkClass);
 
           if (Object.values(this.prod_specify).length) {
             if (checkClass) {
@@ -838,7 +845,6 @@ export class AddNewSpecPage implements OnInit {
 
   pickerImages() {
     this.presentToast('未啟用');
-    /*
     if (this.prodName) {
       var options = { maximumImagesCount: 1, quality: 50 };
       this.imagePicker.getPictures(options).then(
@@ -850,7 +856,8 @@ export class AddNewSpecPage implements OnInit {
         err => { console.log(err); });
     } else {
       this.presentToast('輸入品名');
-    }*/
+    }    /*
+*/
   }
 
   cropImage(imgPath) {

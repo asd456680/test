@@ -139,18 +139,24 @@ export class TradePage implements OnInit {
   orderKey;
 
   //=-------------------------------------------------=
+  // statusCN = {
+  //   new: '新訂單',
+  //   prepare: '準備中',
+  //   success: '已完成',
+  //   cancel: '已取消'
+  // }
   statusCN = {
-    new: '新訂單',
-    prepare: '準備中',
+    new: '進行中',
+    prepare: '進行中',
     success: '已完成',
     cancel: '已取消'
-  }
-
+  };
+  moment=moment;
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private platform: Platform,private navStorage: NativeStorage,
+    private platform: Platform, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , public afAuth: AngularFireAuth
@@ -169,22 +175,22 @@ export class TradePage implements OnInit {
 
   ionViewWillEnter() {
     this.platform.ready().then(() => {
-    this.navStorage.getItem('nowUser').then(
-      data => {//alert(JSON.stringify(data));
-        this.identity = data['identity'];
-        this.userId = data['nowUser'];
-        this.storeId = data['storeId'];
-        this.status = data['status'];
-        this.initData();
-        //============================================
-      }, error => {
-        console.log(error);
-         /*  this.userId = '3ljq6d8l';
-         this.storeId = 'store111';
-         this.identity = 'client';
-         this.initData();
-         //  */  this.router.navigateByUrl('/cs/'+this.storeId); console.log('goToLogin');alert('請關閉視窗重新再試'); window.close();
-      });
+      this.navStorage.getItem('nowUser').then(
+        data => {//alert(JSON.stringify(data));
+          this.identity = data['identity'];
+          this.userId = data['nowUser'];
+          this.storeId = data['storeId'];
+          this.status = data['status'];
+          this.initData();
+          //============================================
+        }, error => {
+          console.log(error);
+          /*  this.userId = '5udihppm';
+          this.storeId = 'store111';
+          this.identity = 'client';
+          this.initData();
+          //     */  this.router.navigateByUrl('/cs/'+this.storeId); console.log('goToLogin');alert('請關閉視窗重新再試'); window.close();
+        });
     });
 
   }

@@ -42,6 +42,7 @@
         "@ionic/pro": "2.0.3",
         "@ionic/storage": "^2.2.0",
         "@line/liff": "^2.15.0",
+        "add": "2.0.6",
         "angularfire2": "^5.1.1",
         "angularx-qrcode": "^1.5.3",
         "cached-path-relative": "^1.0.2",

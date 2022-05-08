@@ -180,7 +180,7 @@ export class OrderDetailsPage implements OnInit {
         this.status = data['status'];
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
         this.initData().then(data => {
-          console.log('ngOnInit_initData',data);
+          console.log('ngOnInit_initData', data);
           this.getShopInfo();
           this.getItemList(this.orderKey);
           this.getAccount().then(data => {
@@ -192,29 +192,27 @@ export class OrderDetailsPage implements OnInit {
             this.presentPayCard();
           });
         }).catch(e => {//無資料
-          this.router.navigateByUrl('/showMenu/store111');
-          alert('請關閉視窗，重新下單');
+          this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-        this.router.navigateByUrl('/showMenu/store111');
-          alert('請關閉視窗，重新下單');
         //console.log('無資料199');console.log(this.userId,this.orderKey);
-        // this.storeId = 'store111';
-        // this.userId = "3ljq6d8l";
-        // this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-        // this.initData().then(data => {//alert(data);
-        //   this.getShopInfo();
-        //   this.getItemList(this.orderKey);
-        //   this.getAccount().then(data => {
-        //     if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
-        //     if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
-        //     if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
-        //     if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
-        //     if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
-        //     this.presentPayCard();
-        //     //this.router.navigateByUrl('/showMenu/store111');
-        //   });
-        // });
+ /*       this.storeId = 'store111';
+        this.userId = "5udihppm";
+        this.orderKey = this.route.snapshot.paramMap.get('orderkey');
+        this.initData().then(data => {//alert(data);
+          this.getShopInfo();
+          this.getItemList(this.orderKey);
+          this.getAccount().then(data => {
+            if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
+            if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
+            if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
+            if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+            if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
+            this.presentPayCard();
+            //this.router.navigateByUrl('/showMenu/store111');
+          });
+        });
+        //  */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
 
         /* this.router.navigateByUrl('/trade');
         //alert('無資料，請重新下單');/
@@ -266,7 +264,8 @@ export class OrderDetailsPage implements OnInit {
     var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
     //alert('getItemList__path' + path);
     this.fetchURL('get', path, {})
-      .then(data => {console.log('getItemList',data);
+      .then(data => {
+        console.log('getItemList', data);
         //alert('itemList' + JSON.stringify(JSON.parse(res.data)));
         this.itemList = data;
         this.changeRef.detectChanges();

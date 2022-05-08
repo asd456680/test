@@ -5,7 +5,7 @@ import { NavController } from '@ionic/angular';
 import { AngularFireDatabase } from '@angular/fire/database';
 import { AngularFireAuth } from 'angularfire2/auth';
 
-import { Router } from '@angular/router';
+import { Data, Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
 
@@ -23,9 +23,14 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import 'rxjs/add/observable/interval';
 import 'rxjs/add/operator/mergeMapTo';
 import 'rxjs/add/operator/map';
-import { Platform } from '@ionic/angular';
 
+import { Platform } from '@ionic/angular';
+import { AppVersion } from '@ionic-native/app-version/ngx';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 //=====================================
+import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
+import * as moment from 'moment';
+
 
 @Component({
   selector: 'app-store',
@@ -49,7 +54,8 @@ export class StorePage implements OnInit {
     private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    public platform: Platform
+    public platform: Platform, private appVersion: AppVersion, private iab: InAppBrowser
+    , private push: Push
 
   ) { }
 
@@ -78,7 +84,9 @@ export class StorePage implements OnInit {
             .then(data => {
               this.shopName = data[0]['shopName'];
             });
-          //============================================
+          this.appVersion.getVersionNumber().then(value => {//比對version
+            this.version = value;
+          });          //============================================
           //this.checkPageEncrypt();
           //============================================
         }, error => {
@@ -91,7 +99,7 @@ export class StorePage implements OnInit {
               console.log(data);
               this.shopName = data[0]['shopName'];
             });
-       
+          this.getDeviceToken();
           //    */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
@@ -129,15 +137,42 @@ export class StorePage implements OnInit {
   }
 
 
+  version = '1.0.0';
+
+
+
   logout() {
     if (this.identity == 'store') {
       this.router.navigateByUrl('/login');
       this.navStorage.remove('shopInfo');
+
+      const options: PushOptions = {
+        android: {},
+        ios: {
+          alert: 'true',
+          badge: true,
+          sound: 'true'
+        },
+        windows: {},
+        browser: {
+          pushServiceURL: 'http://push.api.phonegap.com/v1/push'
+        }
+      }
+      const pushObject: PushObject = this.push.init(options);
+
+      pushObject.on('registration').subscribe((data: Data) => {
+        console.log('registrationId', data.registrationId);
+
+        this.fetchURL('delete', this.url + '/deviceToken/' + this.storeId + '/' + data.registrationId, {})
+          .then(res => { this.presentToast('已刪除此設備'); })
+          .catch(e => { console.log(e); });
+      });
+
+
     } else {
       this.navStorage.remove('nowUser');
       this.router.navigateByUrl('/clientLogin');
     }
-    //this.afAuth.auth.signOut();
   }
   goToMenu() {
     this.router.navigateByUrl('/tabs/(menu:menu)');

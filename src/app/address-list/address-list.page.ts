@@ -92,14 +92,14 @@ export class AddressListPage implements OnInit {
 
   //==========================
 
-  cust;
-  custKey;
-  phone;
-  name;
-  city;
-  dist;
-  road;
-  remark;
+  cust = {};
+  custKey = '';
+  phone = '';
+  name = '';
+  city = '';
+  dist = '';
+  road = '';
+  custRemark = '';
   //page = 'add';
   nowUser;
 
@@ -153,8 +153,8 @@ export class AddressListPage implements OnInit {
     }, error => {
       //alert('請關閉視窗重新再試');
       //this.goBack();
-      console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
-      /*this.userId = 'store111';
+     /* console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
+      this.userId = 'store111';
       this.storeId = 'store111';
       this.identity = 'store';
       this.getCart().then(data => {
@@ -165,7 +165,7 @@ export class AddressListPage implements OnInit {
         console.log('then');
         // this.updateDatetime();
       }).catch(e => {
-      });*/
+      });   */
     });
   }
 
@@ -191,7 +191,7 @@ export class AddressListPage implements OnInit {
             this.city = data['city'];
             this.dist = data['dist'];
             this.road = data['road'];
-            this.remark = data['remark'];
+            this.custRemark = data['custRemark'];
 
             this.mealStyle = data['mealStyle'];
             this.orderkey = data['orderkey'];
@@ -235,13 +235,19 @@ export class AddressListPage implements OnInit {
       if (cust) {
         if (cust == 'orderOnTheSpot') {
           this.cust = 'orderOnTheSpot';
+          this.custKey = 'orderOnTheSpot';
           this.name = '現場顧客';
           this.phone = '';
           this.city = '';
           this.dist = '';
           this.road = '';
-          this.custKey = 'orderOnTheSpot';
-          this.remark = '';
+          this.Rd = '';
+          this.Ln = '';
+          this.Aly = '';
+          this.No = '';
+          this.No2 = '';
+          this.Floor = '';
+          this.custRemark = '';
           resolve();
         } else {
           this.cust = cust;
@@ -251,27 +257,45 @@ export class AddressListPage implements OnInit {
           this.city = cust['city'];
           this.dist = cust['dist'];
           this.road = cust['road'];
-          this.remark = cust['remark'];
+          this.Rd = cust['Rd'];
+          this.Ln = cust['Ln'];
+          this.Aly = cust['Aly'];
+          this.No = cust['No'];
+          this.No2 = cust['No2'];
+          this.Floor = cust['Floor'];
+          this.custRemark = cust['custRemark'];
           resolve();
         }
       } else {//清空
         this.cust = false;
+        this.custKey = 'clear';
         this.phone = '';
         this.name = '';
         this.city = '';
         this.dist = '';
         this.road = '';
-        this.custKey = 'clear';
-        this.remark = '';
+        this.Rd = '';
+        this.Ln = '';
+        this.Aly = '';
+        this.No = '';
+        this.No2 = '';
+        this.Floor = '';
+        this.custRemark = '';
         this.searchBlur(false);
         resolve();
       }
     });
   }
 
-
+  Rd;
+  Ln;
+  Aly;
+  No;
+  No2;
+  Floor;
+  Floor2;
   saveAddress(cust) {
-    console.log('saveAddress', cust);
+    console.log(cust);
     if (cust) {
       this.cust = cust;
       this.custKey = cust['custKey'];
@@ -280,42 +304,75 @@ export class AddressListPage implements OnInit {
       this.city = cust['city'];
       this.dist = cust['dist'];
       this.road = cust['road'];
+      this.Rd = cust['Rd'];
+      this.Ln = cust['Ln'];
+      this.Aly = cust['Aly'];
+      this.No = cust['No'];
+      this.No2 = cust['No2'];
+      this.Floor = cust['Floor'];
+      this.custRemark = cust['custRemark'];
     }
-    if (this.mealStyle == '外送') {
-      console.log(Boolean(this.city), this.dist, this.road);
-      if (this.city && this.dist && this.road) {
-        this.updateAddress();
+    if (this.Rd) {
+      if (this.No2 && this.No2 != '0') {
+        if (this.Aly && this.Aly != '0') {
+          if (this.Ln && this.Ln != '0') {
+            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+          } else {
+            this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
+          }
+        } else {
+          if (this.Ln && this.Ln != '0') {
+            this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+          } else {
+            this.road = this.Rd + this.No + '號之' + this.No2;
+          }
+        }
       } else {
-        this.presentToast('外送需輸入地址');
+        if (this.Aly && this.Aly != '0') {
+          if (this.Ln && this.Ln != '0') {
+            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+          } else {
+            this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+          }
+        } else {
+          if (this.Ln && this.Ln != '0') {
+            this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+          } else {
+            this.road = this.Rd + this.No + '號';
+          }
+        }
       }
-    } else if (this.mealStyle == '內用') {
-      if (this.table && this.table != '選擇桌號 / 排位取號') {
-        this.updateAddress();
-      } else {
-        this.presentToast('選擇桌號 / 排位取號');
-      }
-    } else {
+      console.log(this.road);
       this.updateAddress();
+
+    } else {
+      this.road = '';
+      this.presentToast('輸入外送地址');
     }
+
   }
-
-
   //================================================================
   updateAddress() {// alert('custKey_' + this.custKey);
-    if (!this.remark) { this.remark = ''; }
+    if (!this.custRemark) { this.custRemark = ''; }
     if (this.phone || this.name) {
       if (!this.name) { this.name = ''; }
       console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
       if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
         var body: Object = {
-          storeId: this.userId,
-          custKey: this.custKey,
-          phone: this.phone,
-          name: this.name,
-          city: this.city,
-          dist: this.dist,
-          road: this.road,
-          remark: this.remark
+          'storeId': this.userId,
+          'custKey': this.custKey,
+          'phone': this.phone,
+          'name': this.name,
+          'city': this.city,
+          'dist': this.dist,
+          'road': this.road,
+          'custRemark': this.custRemark,
+          'Rd': this.Rd,
+          'Ln': this.Ln,
+          'Aly': this.Aly,
+          'No': this.No,
+          'No2': this.No2,
+          'Floor': this.Floor
         };
         this.fetchURL('patch', this.url + '/custDetail/' + this.storeId + '/' + this.custKey, body)
           .then(res => {//alert('custKey_patch' + JSON.stringify(body));
@@ -328,14 +385,20 @@ export class AddressListPage implements OnInit {
       } else {// add & select//alert('"add & select");
         var custKey = IDRandom();
         var body: Object = {
-          storeId: this.userId,
-          custKey: custKey,
-          phone: this.phone,
-          name: this.name,
-          city: this.city,
-          dist: this.dist,
-          road: this.road,
-          remark: this.remark
+          'storeId': this.userId,
+          'custKey': this.custKey,
+          'phone': this.phone,
+          'name': this.name,
+          'city': this.city,
+          'dist': this.dist,
+          'road': this.road,
+          'custRemark': this.custRemark,
+          'Rd': this.Rd,
+          'Ln': this.Ln,
+          'Aly': this.Aly,
+          'No': this.No,
+          'No2': this.No2,
+          'Floor': this.Floor
         };
         //alert('add & select' + JSON.stringify(body));
         this.fetchURL('post', this.url + '/custDetail', body)
@@ -420,6 +483,12 @@ export class AddressListPage implements OnInit {
   async chooseCustAction(cust) {
     const actionSheet = await this.actionSheetController.create({
       buttons: [
+        {
+          text: '選擇', icon: 'ios-checkmark-circle-outline', handler: () => {
+            this.saveAddress(cust);
+            this.showButton = '選擇用戶';
+          }
+        },
         {
           text: '編輯', icon: 'md-create', handler: () => {
             this.editCust(cust);

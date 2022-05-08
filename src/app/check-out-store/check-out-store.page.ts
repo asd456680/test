@@ -188,7 +188,7 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
- /*
+/* 
         this.userId = 'x01f5l4t';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
@@ -296,28 +296,44 @@ export class CheckOutStorePage implements OnInit {
     if (this.cart['custRemark']) { this.custRemark = this.cart['custRemark']; }
 
     if (this.mealStyle == '外送') {
-      if (this.No2 && this.No2 != '0') {
-        if (this.Aly && this.Aly != '0') {
-          this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-        } else {
-          if (this.Ln && this.Ln != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+      if (this.Rd) {
+        if (this.No2 && this.No2 != '0') {
+          if (this.Aly && this.Aly != '0') {
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+            } else {
+              this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
+            }
           } else {
-            this.road = this.Rd + this.No + '號之' + this.No2;
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+            } else {
+              this.road = this.Rd + this.No + '號之' + this.No2;
+            }
+          }
+        } else {
+          if (this.Aly && this.Aly != '0') {
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+            } else {
+              this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+            }
+          } else {
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+            } else {
+              this.road = this.Rd + this.No + '號';
+            }
           }
         }
+        console.log(this.road);
       } else {
-        if (this.Aly && this.Aly != '0') {
-          this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-        } else {
-          if (this.Ln && this.Ln != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-          } else {
-            this.road = this.Rd + this.No + '號';
-          }
-        }
+        this.road = '';
+        this.presentToast('輸入外送地址');
       }
-    } else { }
+    } else {
+      this.road = '';
+    }
     if (this.road) {
       if (this.road == 'NaN號') { this.road = ''; }
     }
@@ -519,34 +535,27 @@ export class CheckOutStorePage implements OnInit {
       console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
       if (this.mealStyle == '內用') {
-        if (this.phone) {
-          if (this.table && this.table != '選擇桌號') {// / 排位取號') {
-            this.checkPayment();
-          } else {
-            this.presentToast('選擇桌號');// / 排位取號');
-          }
+        if (this.table && this.table != '選擇桌號') {// / 排位取號') {
+          this.checkPayment();
         } else {
-          this.presentToast('電話必填');
+          this.presentToast('選擇桌號');// / 排位取號');
         }
+        // if (this.phone) {} else {  this.presentToast('電話必填');}
+      } else if (this.mealStyle == '自取') {
+        this.checkPayment();
       } else {
         if (this.showDate != '選擇出餐時間') {
           if (this.phone) {
-            if (this.mealStyle == '外送') {
-              if (this.dist) {
-                if (this.road && this.road != 'NaN號' && this.road != '') {
-                  this.checkPayment();
-                } else {
-                  this.presentToast('輸入外送地址');
-                }
+            if (this.dist) {
+              if (this.road && this.road != 'NaN號' && this.road != '') {
+                this.checkPayment();
               } else {
-                this.presentToast('選擇縣市');
+                this.presentToast('輸入外送地址');
               }
             } else {
-              if (this.table && this.table != '選擇桌號 ') { // / 排位取號') {
-                //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
-              }
-              this.checkPayment();
+              this.presentToast('選擇縣市');
             }
+
           } else {
             this.presentToast('電話必填');
           }
@@ -804,7 +813,7 @@ export class CheckOutStorePage implements OnInit {
       header: '桌號名稱',
       subHeader: '輸入起始編號 及 結束編號',
       message: '(請勿使用「/ . % #」，可能造成未知的錯誤)',
-      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名, 例：A' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號, 例：1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號, 例：5' }],
+      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名, 例：A' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號, 例：1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號, 例：5' }],
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
@@ -1140,7 +1149,7 @@ export class CheckOutStorePage implements OnInit {
         'city': this.city,
         'dist': this.dist,
         'road': this.road,
-        'custRemark': this.remark
+        'custRemark': this.custRemark
       })
         .then(data => {
         }).catch(e => { });

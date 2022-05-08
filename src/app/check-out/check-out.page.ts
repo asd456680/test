@@ -106,7 +106,7 @@ export class CheckOutPage implements OnInit {
   No2;
   Floor;
   Floor2;
-  custRemark='';
+  custRemark = '';
   //===============================
   //============invote==============
 
@@ -201,12 +201,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-       /* this.userId = 'x01f5l4t';
-        this.storeId = 'x01f5l4t';
+          /*this.userId = 'store111';
+        this.storeId = 'store111';
         this.identity = 'client';
         this.orderkey = '1641195121163';
         this.initData();
-        //   */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        // */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -496,7 +496,11 @@ export class CheckOutPage implements OnInit {
       if (this.Rd) {
         if (this.No2 && this.No2 != '0') {
           if (this.Aly && this.Aly != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+            } else {
+              this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
+            }
           } else {
             if (this.Ln && this.Ln != '0') {
               this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
@@ -506,7 +510,11 @@ export class CheckOutPage implements OnInit {
           }
         } else {
           if (this.Aly && this.Aly != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+            if (this.Ln && this.Ln != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+            } else {
+              this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+            }
           } else {
             if (this.Ln && this.Ln != '0') {
               this.road = this.Rd + this.Ln + '巷' + this.No + '號';
@@ -719,8 +727,14 @@ export class CheckOutPage implements OnInit {
               };
               var path = this.url + '/orderList';
               this.fetchURL('post', path, body)
-                .then(data => {
-                  this.presentToast('成功送出訂單');
+                .then(async data => {
+                  const toast = await this.toastController.create({
+                    position: 'middle',  //default:"bottom" | "middle" | "top"
+                    message: '成功送出訂單',
+                    duration: 8000,
+                    cssClass: 'toastBlack'
+                  });
+                  toast.present();
                   //======================================================
                   var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
                   this.fetchURL('delete', path, {})

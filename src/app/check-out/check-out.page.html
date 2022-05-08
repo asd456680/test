@@ -202,7 +202,7 @@
     <ion-item id="field">
       <div id="fieldLabel">姓名</div>
       <ion-label id="inputLabel">
-        <input placeholder="徐大名" [(ngModel)]="name">
+        <input placeholder="訂購人姓名 / line名稱" [(ngModel)]="name">
       </ion-label>
     </ion-item>
     <ion-item id="field" *ngIf="mealStyle=='外送'">
@@ -234,7 +234,7 @@
       </ion-item>
     </ng-container>
     <ng-container *ngIf="mealStyle=='自取'">
-      <ion-item id="field">
+      <ion-item id="field" lines="none">
         <div id="fieldLabel"></div>
         <ion-label id="inputLabel">
           <!-- addressList -->
@@ -255,6 +255,47 @@
     <ion-item id="field" lines="none">
     </ion-item>
   </div>
+  <div class="blockCorner">
+    <ion-item id="field" lines="none">
+      <div id="fieldLabel">付款</div>
+      <div style="width:80vw;">
+        <ng-container *ngIf="accountList">
+          <ng-container *ngFor="let acc of orderByTime(accountList)">
+            <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
+              [ngClass]="payment==acc.account ?'select' :'cancel'">
+              <!--<ng-container *ngIf="report[acc.account]=='轉帳'">{{acc.account}}</ng-container>
+              <ng-container *ngIf="report[acc.account]!='轉帳'">{{report[acc.account]}}</ng-container>-->
+              <ng-container *ngIf="report[acc.account]!='現金'">{{acc.account}}</ng-container>
+              <ng-container *ngIf="report[acc.account]=='現金'">
+                <ng-container *ngIf="mealStyle=='外送'">貨到付款</ng-container>
+                <ng-container *ngIf="mealStyle!='外送'">現金</ng-container>
+              </ng-container>
+            </ion-button>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ion-item>
+  </div>
+
+  <!-- <ion-item id="electronic">
+        <div class="labelStart">
+          <ion-label>發票：</ion-label>
+        </div>
+        <div class="labelMiddle">
+          <div id="electronicNumber">
+            <ion-button [ngClass]="invote=='paper' ?'select' :'cancel'" fill="outline" (click)="changeInvote('paper')">
+              紙本 </ion-button>
+            <ion-button [ngClass]="invote=='electronic' ?'select' :'cancel'" fill="outline"
+              (click)="changeInvote('electronic')">載具</ion-button>
+          </div>
+          <div id="electronicNumber" *ngIf="invote=='electronic'">
+            <ion-label id="inputLabel">
+        <input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼">
+          <input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true">
+        </ion-label>  </div>
+        </div>
+      </ion-item>-->
+
   <!--==================================itemDetail====================================-->
   <div class="blockCorner">
     <div *ngIf="cart_itemId">
@@ -324,51 +365,7 @@
     </div>
   </div>
   <!--<div class="graybg"></div>-->
-  <div class="blockCorner">
-    <div class="equalParts">
-      <ion-item id="payStyle">
-        <div class="labelStart">
-          <ion-label>
-            <ng-container>付款：</ng-container>
-          </ion-label>
-        </div>
-        <div class="labelMiddle" style="width: 75vw;">
-          <ng-container *ngIf="accountList">
-            <ng-container *ngFor="let acc of orderByTime(accountList)">
-              <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
-                [ngClass]="payment==acc.account ?'select' :'cancel'">
-                <!--<ng-container *ngIf="report[acc.account]=='轉帳'">{{acc.account}}</ng-container>
-              <ng-container *ngIf="report[acc.account]!='轉帳'">{{report[acc.account]}}</ng-container>-->
-                <ng-container *ngIf="report[acc.account]!='現金'">{{acc.account}}</ng-container>
-                <ng-container *ngIf="report[acc.account]=='現金'">
-                  <ng-container *ngIf="mealStyle=='外送'">貨到付款</ng-container>
-                  <ng-container *ngIf="mealStyle!='外送'">現金</ng-container>
-                </ng-container>
-              </ion-button>
-            </ng-container>
-          </ng-container>
-        </div>
-      </ion-item>
-      <!-- <ion-item id="electronic">
-        <div class="labelStart">
-          <ion-label>發票：</ion-label>
-        </div>
-        <div class="labelMiddle">
-          <div id="electronicNumber">
-            <ion-button [ngClass]="invote=='paper' ?'select' :'cancel'" fill="outline" (click)="changeInvote('paper')">
-              紙本 </ion-button>
-            <ion-button [ngClass]="invote=='electronic' ?'select' :'cancel'" fill="outline"
-              (click)="changeInvote('electronic')">載具</ion-button>
-          </div>
-          <div id="electronicNumber" *ngIf="invote=='electronic'">
-            <ion-label id="inputLabel">
-        <input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼">
-          <input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true">
-        </ion-label>  </div>
-        </div>
-      </ion-item>-->
-    </div>
-  </div>
+
 </ion-content>
 
 

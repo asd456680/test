@@ -42,7 +42,19 @@ input {
 :-moz-placeholder { /* Firefox 18- */
     color: gray;
 }
+.newOrderToast{
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
 
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
 .toastBlack {
     --background: #222422;
     --color:white;

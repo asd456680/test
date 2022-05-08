@@ -1,69 +1,75 @@
-<ion-header>
+<!-- <ion-header>
   <div id="header">
     <div class="equalParts">
       <ion-item id="title" *ngIf="!payCard">
         <div class="labelStart">
           <ion-button fill="clear" (click)="goToShowMenu()">
-            <ion-icon name="ios-arrow-back"></ion-icon>回菜單
+            <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
         <div class="labelMiddle">
-          <ion-label>訂單明細</ion-label>
+          <ion-label></ion-label>
         </div>
         <div class="labelEnd">
-          <!--<ion-button (click)="goToTrade()">歷史訂單</ion-button>-->
+          <ion-button (click)="goToTrade()">歷史訂單</ion-button>
         </div>
       </ion-item>
       <ion-item id="title" *ngIf="payCard" style="opacity: 0.7;">
         <div class="labelStart">
           <ion-button fill="clear" disabled>
-            <ion-icon name="ios-arrow-back"></ion-icon>回菜單
+            <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
         <div class="labelMiddle">
-          <ion-label>訂單明細</ion-label>
+          <ion-label></ion-label>
         </div>
         <div class="labelEnd">
-          <!--<ion-button (click)="goToTrade()">歷史訂單</ion-button>-->
+          <ion-button (click)="goToTrade()">歷史訂單</ion-button>
         </div>
       </ion-item>
-
     </div>
   </div>
-</ion-header>
+</ion-header> -->
 
 <ion-content>
   <div *ngIf="orderItem">
-    <div style="text-align: center;" padding>
+    <ion-item id="title" lines="none">
+      <div>
+        <ion-button fill="clear" (click)="goToShowMenu()">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+    <div style="text-align: center; padding-top: 0px;" padding>
       <div style="font-size: 30px;  padding:2vw;">
         <!--border: 3px solid black;>-->
         {{orderItem.numberPlate}} {{orderItem.mealStyle}}
       </div>
-    </div>
-    <ion-item id="mealBar" *ngIf="lineURL; else callPhone;" (click)="goline()">
-      <ion-label>
-        <div>
-          <div id="lineButton">
-            <img src='assets/images/LINE_logo.png'>
-            <div>回傳訂單</div>
-          </div>
-        </div>
-      </ion-label>
-    </ion-item>
-    <ng-template #callPhone>
-      <ion-item id="mealBar">
+      <ion-item id="mealBar" *ngIf="lineURL; else callPhone;" (click)="goline()">
         <ion-label>
           <div>
-            <a href="tel:{{shopPhone}}">
-              <div id="lineButton">
-                <img src='assets/images/LINE_logo.png'>
-                <div>回傳訂單</div>
-              </div>
-            </a>
+            <div id="lineButton">
+              <img src='assets/images/LINE_logo.png'>
+              <div>聯繫店鋪</div>
+            </div>
           </div>
         </ion-label>
       </ion-item>
-    </ng-template>
+      <ng-template #callPhone>
+        <ion-item id="mealBar">
+          <ion-label>
+            <div>
+              <a href="tel:{{shopPhone}}">
+                <div id="lineButton">
+                  <img src='assets/images/LINE_logo.png'>
+                  <div>回傳訂單</div>
+                </div>
+              </a>
+            </div>
+          </ion-label>
+        </ion-item>
+      </ng-template>
+    </div>
     <div class="graybgpadding"></div>
     <!--===========================================================-->
     <div id="divPadding">
@@ -243,19 +249,20 @@
   <ion-item lines="none">
   </ion-item>
   <ion-item *ngIf="orderItem" lines="none" id="footer">
-    <div class="labelStart">
+    <!-- <div class="labelStart">
       <ion-label></ion-label>
     </div>
     <div class="labelMiddle">
       <ion-label> </ion-label>
     </div>
-    <div class="labelEnd">
-      <div>
-        <a href="tel:{{shopPhone}}">
+    <div class="labelEnd">    </div> -->
+    <ion-note slot="end">
+      <a href="tel:{{shopPhone}}">
+        <ion-button fill="outline">
           取消訂單
-        </a>
-      </div>
-    </div>
+        </ion-button>
+      </a>
+    </ion-note>
   </ion-item>
   <ion-item lines="none">
   </ion-item>

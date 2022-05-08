@@ -39,7 +39,7 @@ export class LoginPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
- , private iab: InAppBrowser ) { }
+    , private iab: InAppBrowser) { }
 
   shopPhone;
   storeId;
@@ -68,24 +68,39 @@ export class LoginPage implements OnInit {
 
   check_shopInfo() {
     if (this.shopPhone) {
-      if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
-        var path = this.url + '/shopInfo/sp/' + this.shopPhone;
-        this.fetchURL('get', path, {})
-          .then(res => {
-            if (res[0]['count(*)'] == 1 || res[13] == 1) {
-              this.login();
-            } else {
-              this.goToRegister();
-            }
-          }).catch(e => { console.log('httpClient_error', e); });
-
+      if (this.shopPhone.substring(0, 2) == '09') {
+        if (this.shopPhone.length == 10) {
+          this.DB_login();
+        } else {
+          this.presentToast('請輸入正確的手機格式');
+        }
       } else {
-        this.presentToast('請輸入正確的手機格式');
+        if (this.shopPhone.substring(0, 1) == '0') {
+          if (this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
+            this.DB_login();
+          } else {
+            this.presentToast('請輸入正確的電話格式，字數不正確');
+          }
+        } else {
+          this.presentToast('須為0開頭。市話請加上區碼');
+        }
       }
     } else {
       this.verifyEmail = false;
       this.presentToast('請輸入帳號');
     }
+  }
+  DB_login() {
+    var path = this.url + '/shopInfo/sp/' + this.shopPhone;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        if (res[0]['count(*)'] == 1 || res[13] == 1) {
+          this.login();
+        } else {
+          this.goToRegister();
+        }
+      }).catch(e => { console.log('httpClient_error', e); });
+
   }
 
   checkIdentity(userDB) {
@@ -125,7 +140,8 @@ export class LoginPage implements OnInit {
 
   login() {
     if (this.shopPhone) {
-      if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
+      if ((this.shopPhone.substring(0, 1)) == '0' && this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
+        //if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
         if (this.userPwd) {
           var path = this.url + '/shopInfo/logins';
           var body: Object = {
@@ -252,10 +268,10 @@ export class LoginPage implements OnInit {
     });
     toast.present();
   }
-  goToLINE(){
+  goToLINE() {
     this.iab.create('http://line.me/ti/g/wGo-nd-ZUq');
     //window.open('http://line.me/ti/g/wGo-nd-ZUq');
-}
+  }
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {
@@ -266,14 +282,14 @@ export class LoginPage implements OnInit {
           .then(res => {
             resolve(res);
           }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-          //});
+        //});
       } else if (method == 'post') {
         //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('post', path, body)
           .then(res => {
             resolve(res);
           }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-          //});
+        //});
       } else if (method == 'patch') {
         //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('patch', path, body)

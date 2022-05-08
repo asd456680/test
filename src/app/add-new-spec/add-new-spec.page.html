@@ -30,7 +30,10 @@
           (ionBlur)="checkProdName(prodName)">
       </ion-label>
       <ng-template #hasProdName>
-        <div id="prodName">{{prodName}}</div>
+        <div id="prodName" style="display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        align-content: center;height:100%">{{prodName}}</div>
       </ng-template>
     </ion-item>
     <ion-item class="fieldLabel">

@@ -21,6 +21,7 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import * as moment from 'moment';
 import { e } from '@angular/core/src/render3';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 
 @Component({
@@ -37,7 +38,7 @@ export class ShopListPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private picker: PickerController
     , private http: HTTP, private httpClient: HttpClient, private navStorage: NativeStorage
-    , private changeRef: ChangeDetectorRef
+    , private changeRef: ChangeDetectorRef, private iab: InAppBrowser
     // this.changeRef.detectChanges();
   ) { }
 
@@ -389,7 +390,9 @@ export class ShopListPage implements OnInit {
     }
   }
 
-
+  downloadApp() {
+    this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
+  }
 
   logout() {
     //this.afAuth.auth.signOut();

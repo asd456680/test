@@ -81,10 +81,10 @@ export class EditSpecPage implements OnInit {
           this.className = data['className'];
           this.initData();
         }, error => {
-          console.log(error);
-         /* this.storeId = 'x01f5l4t';//x01f5l4t
+         /* console.log(error);
+          this.storeId = 'x01f5l4t';//x01f5l4t
           this.initData();
-          //  */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //   */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -290,19 +290,26 @@ export class EditSpecPage implements OnInit {
         {
           text: '刪除', handler: data => {
             console.log(oldSpec);
-
-            delete this.specifyList[oldSpec['specName']];
-            var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
-            this.fetchURL('delete', path, {})
+            this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
               .then(res => {
-                console.log(path, res);
-                this.updateData();
+                console.log(path, res, Object.values(res).length);
+                if (Object.values(res).length && Object.values(res).length > 1) {
+                  delete this.specifyList[oldSpec['specName']];
+                  var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
+                  this.fetchURL('delete', path, {})
+                    .then(res => {
+                      console.log(path, res);
+                      this.updateData();
+                    }).catch(e => { console.log('httpClient_error', e); });
+
+                  this.fetchURL('delete', this.url + '/prod_speClass/delete/spec/' + this.storeId + '/' + oldSpec['specName'], {})
+                    .then(res => {
+                      console.log(path, res);
+                    }).catch(e => { console.log('httpClient_error', e); });
+                } else { this.presentToast('至少保留一組細項'); }
               }).catch(e => { console.log('httpClient_error', e); });
 
-            this.fetchURL('delete', this.url + '/prod_speClass/delete/spec/' + this.storeId + '/' + oldSpec['specName'], {})
-              .then(res => {
-                console.log(path, res);
-              }).catch(e => { console.log('httpClient_error', e); });
+
 
           }
         }

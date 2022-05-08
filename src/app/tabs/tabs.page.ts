@@ -331,47 +331,47 @@ export class TabsPage implements OnInit {
   }
   patchToken(token) {
     var updateDevice = {};
-    console.log(updateDevice, Boolean(Object.values(updateDevice).length))
-    console.log(this.url + '/deviceToken/' + this.nowUser);
-
+    //console.log(updateDevice, Boolean(Object.values(updateDevice).length))
+    //console.log(this.url + '/deviceToken/' + this.nowUser);
     this.fetchURL('get', this.url + '/deviceToken/' + this.nowUser, {})
       .then(list => {//此帳號有一個以上的token
         console.log('此帳號有一個以上的token', list);
         //console.log('list_', JSON.stringify(list));
-        checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
-          console.log('isToken_', isToken, Boolean(isToken));
-          if (isToken) {//比對是否有此裝置
-            this.appVersion.getVersionNumber().then(value => {//比對version
-              this.fetchURL('get', this.url + '/shopInfo/2/' + this.nowUser, {}).then(shopInfo => {
-                console.log('shopInfo', JSON.stringify(shopInfo));
-                console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
-                if (shopInfo[0]['version'] > value) {
-                  this.router.navigateByUrl('/updateApp');
-                  this.updataApp('有新版本，請前往更新');
+        this.fetchURL('get', this.url + '/deviceToken/' + this.nowUser + '/' + token, {})
+          .then(isToken => {
+            //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
+            //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
+            if (isToken[0]['count(*)']) {//比對是否有此裝置
+              this.appVersion.getVersionNumber().then(value => {//比對version
+                this.fetchURL('get', this.url + '/shopInfo/2/' + this.nowUser, {}).then(shopInfo => {
+                  //console.log('shopInfo', JSON.stringify(shopInfo));
+                  //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
+                  if (shopInfo[0]['version'] > value) {
+                    this.router.navigateByUrl('/updateApp');
+                    //this.updataApp('有新版本，請前往更新');
+                  }
+                }).catch(e => { console.log('getshopInfo_error', e); });
+                //console.log('getVersionNumber', isToken['version'] == value);
+                updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
+                if (isToken['version'] == value) {
+                  this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
+                } else {
+                  updateDevice['version'] = value;
+                  this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
                 }
-              }).catch(e => { console.log('getshopInfo_error', e); });
-              console.log('getVersionNumber', isToken['version'] == value);
-              updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
-              if (isToken['version'] == value) {
-                this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser, updateDevice).then(res => { }).catch(e => { });
-              } else {
-                updateDevice['version'] = value;
-                this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser, updateDevice).then(res => { }).catch(e => { });
-              }
-            });
-          } else {//此token未註冊
-            console.log('此token未註冊');
-            this.registerToken(token);
-          }
-        });
-        function checkT(list) {
-          return new Promise<Object>((resolve, reject) => {
-            //console.log(Object.values(list))
-            var isToken = Object.values(list).find(item => token == item['token']);
-            console.log('checkT isToken_', isToken, JSON.stringify(isToken));
-            resolve(isToken);
+              });
+            } else {//此token未註冊
+              console.log('此token未註冊');
+              this.registerToken(token);
+            }
           });
-        }
+        // function checkT(list) {
+        //   return new Promise<Object>((resolve, reject) => {//console.log(Object.values(list))
+        //     var isToken = Object.values(list).find(item => token == item['token']);
+        //     //console.log('checkT isToken_', isToken, JSON.stringify(isToken));
+        //     resolve(isToken);
+        //   });
+        // }
       }).catch(e => {///此帳號無token
         console.log('此帳號無token');
         this.registerToken(token);

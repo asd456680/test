@@ -112,36 +112,55 @@ export class RegisterPage implements OnInit {
 
   register() {
     if (this.shopPhone) {
-      if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
-        if (this.shopName) {
-          var path = this.url + '/shopInfo/sp/' + this.shopPhone;
-          this.fetchURL('get', path, {})
-            .then(res => {
-              if (res[0]['count(*)'] == 1) {
-                this.presentToast('電話已註冊，請回上頁登入');
-              } else {
-                this.createDefaultData().then(async () => {
-                  await Promise.all([this.setDB_menu(), this.setDB_prodSpec(), this.setDB_specifyList(),//])//, //, //])
-                  this.setDB_accounType(), this.setDB_accountList(), this.setDB_fee(), this.setDB_category()])
-                    .then(() => {
-                      //this.presentToast('新增預設資料');
-                      this.login();
-                    });
-                });
-              }
-            }).catch(e => { console.log('httpClient_error', e); });
-          //this.router.navigateByUrl('/storeDetail/shopInfo)');
+      if (this.shopPhone.substring(0, 2) == '09') {
+        if (this.shopPhone.length == 10) {
+          if (this.shopName) {
+            this.DB_register();
+          } else {
+            this.presentToast('輸入店名')
+          }
         } else {
-          this.presentToast('輸入店名')
+          this.presentToast('請輸入正確的手機格式');
         }
       } else {
-        this.presentToast('請輸入正確的手機格式');
+        if (this.shopPhone.substring(0, 1) == '0') {
+          if (this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
+            if (this.shopName) {
+              this.DB_register();
+            } else {
+              this.presentToast('輸入店名')
+            }
+          } else {
+            this.presentToast('請輸入正確的電話格式，字數不正確');
+          }
+        } else {
+          this.presentToast('須為0開頭。市話請加上區碼');
+        }
       }
     } else {
       this.presentToast('輸入電話');
     }
   }
+  DB_register() {
+    var path = this.url + '/shopInfo/sp/' + this.shopPhone;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        if (res[0]['count(*)'] == 1) {
+          this.presentToast('電話已註冊，請回上頁登入');
+        } else {
+          this.createDefaultData().then(async () => {
+            await Promise.all([this.setDB_menu(), this.setDB_prodSpec(), this.setDB_specifyList(),//])//, //, //])
+            this.setDB_accounType(), this.setDB_accountList(), this.setDB_fee(), this.setDB_category()])
+              .then(() => {
+                //this.presentToast('新增預設資料');
+                this.login();
+              });
+          });
+        }
+      }).catch(e => { console.log('httpClient_error', e); });
+    //this.router.navigateByUrl('/storeDetail/shopInfo)');
 
+  }
   createDefaultData() {
     function IDRandom() {
       var characters = "0123456789abcdefghijklmnopqrstuvwxyz"

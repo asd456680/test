@@ -7,6 +7,9 @@ import { IonicModule } from '@ionic/angular';
 
 import { TestCPage } from './test-c.page';
 
+import { NgxQRCodeModule } from 'ngx-qrcode2';  //import this
+
+
 const routes: Routes = [
   {
     path: '',
@@ -18,7 +21,7 @@ const routes: Routes = [
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule,
+    IonicModule,NgxQRCodeModule,
     RouterModule.forChild(routes)
   ],
   declarations: [TestCPage]

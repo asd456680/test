@@ -40,7 +40,8 @@ const routes: Routes = [
   { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' },
   { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'line', loadChildren: './line/line.module#LinePageModule' },
-  { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' }
+  { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' },
+  { path: 'deliverOrder', loadChildren: './deliver-order/deliver-order.module#DeliverOrderPageModule' }
 
 ];
 @NgModule({

@@ -33,7 +33,6 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Push } from '@ionic-native/push/ngx';
 import { AppVersion } from '@ionic-native/app-version/ngx';
 
-
 const firebaseConfig = {
   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
   authDomain: "easypos-app.firebaseapp.com",
@@ -43,6 +42,7 @@ const firebaseConfig = {
   messagingSenderId: "513261524052",
   appId: "1:513261524052:web:b32afc4b6fa7476c2609c1"
 };
+
 @NgModule({
   declarations: [AppComponent],
   entryComponents: [],

@@ -54,7 +54,7 @@ export class ReportPage implements OnInit {
 
   canlen = {};
 
-  weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  weekdays = ['日', '一', '二', '三', '四', '五', '六'];
   showMoment = moment();
   showDay = moment(this.showMoment).format('DD');
   showMon = moment(this.showMoment).format('MM');
@@ -126,9 +126,9 @@ export class ReportPage implements OnInit {
         }, error => {
           console.log(error);
           this.presentToast('網路不穩，請嘗試重開或刷新');
-            /* this.storeId = 'x01f5l4t';//x01f5l4t
+           /* this.storeId = 'x01f5l4t';//x01f5l4t
           this.initData();
-          // */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //  */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }

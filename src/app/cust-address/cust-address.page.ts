@@ -103,7 +103,7 @@ export class CustAddressPage implements OnInit {
   city;
   dist;
   road;
-  remark;
+  custRemark;
   //page = 'add';
   nowUser;
 
@@ -154,14 +154,16 @@ export class CustAddressPage implements OnInit {
         });
         //============================================
       }).catch(() => {//alert(JSON.stringify(data) + '__identity=client');
-        alert('請關閉視窗重新再試');//identity=store
-        this.status = 'logout';
-        /*this.userId = 'hed572n7';
-        this.storeId = 'store111';
-        this.identity = 'client';
+       /*    this.userId = 'x01f5l4t';
+        this.storeId = 'x01f5l4t';
+        this.identity = 'store';
         this.orderkey = 'v7yjkqzj';
-        this.getFee();
-        this.updateDatetime();*/
+        this.getCart().then(custKey => {
+          this.getCustAddress(custKey);
+          this.updateDatetime();
+          this.getFee();
+        });
+        //     */ alert('請關閉視窗重新再試');
       });
     });
   }
@@ -205,7 +207,7 @@ export class CustAddressPage implements OnInit {
         this.city = data['city'];
         this.dist = data['dist'];
         this.road = data['road'];
-        this.remark = data['remark'];
+        this.custRemark = data['custRemark'];
         this.changeRef.detectChanges();
       }, error => {
         this.fetchURL('get', this.url + '/custDetail/' + this.userId + '/' + custKey, {})
@@ -218,7 +220,7 @@ export class CustAddressPage implements OnInit {
             this.city = data['city'];
             this.dist = data['dist'];
             this.road = data['road'];
-            this.remark = data['remark'];
+            this.custRemark = data['custRemark'];
           }).catch(e => { alert('請輸入客戶資料'); console.log('httpClient_error', e); });
       });
   }
@@ -239,7 +241,7 @@ export class CustAddressPage implements OnInit {
           }
         }
         this.showDeli = this.setDeli.split('\n');
-       //alert(this.showDeli);
+        //alert(this.showDeli);
       }).catch(e => { console.log('httpClient_error', e); });
   }
 
@@ -262,7 +264,7 @@ export class CustAddressPage implements OnInit {
   }
 
   editCust(cust) {
-    return new Promise<object>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       console.log(cust);
       if (cust) {
         if (cust == 'orderOnTheSpot') {
@@ -273,7 +275,7 @@ export class CustAddressPage implements OnInit {
           this.dist = '';
           this.road = '';
           this.custKey = 'orderOnTheSpot';
-          this.remark = '';
+          this.custRemark = '';
           resolve();
         } else {
           this.cust = cust;
@@ -283,7 +285,7 @@ export class CustAddressPage implements OnInit {
           this.city = cust['city'];
           this.dist = cust['dist'];
           this.road = cust['road'];
-          this.remark = cust['remark'];
+          this.custRemark = cust['custRemark'];
           resolve();
         }
       } else {//清空
@@ -294,7 +296,7 @@ export class CustAddressPage implements OnInit {
         this.dist = '';
         this.road = '';
         this.custKey = 'clear';
-        this.remark = '';
+        this.custRemark = '';
         this.searchBlur(false);
         resolve();
       }
@@ -334,7 +336,7 @@ export class CustAddressPage implements OnInit {
 
   //================================================================
   updateAddress() {
-    if (!this.remark) { this.remark = ''; }
+    if (!this.custRemark) { this.custRemark = ''; }
     if (this.phone) {
       if (!this.name) { this.name = ''; }
       //alert(''custKey_' + this.custKey);
@@ -358,7 +360,7 @@ export class CustAddressPage implements OnInit {
             city: this.city,
             dist: this.dist,
             road: this.road,
-            remark: this.remark
+            custRemark: this.custRemark
           };
           this.cust = body;
           console.log('updateAddress', this.url + '/custDetail', this.cust, body);
@@ -380,7 +382,7 @@ export class CustAddressPage implements OnInit {
         city: this.city,
         dist: this.dist,
         road: this.road,
-        remark: this.remark
+        custRemark: this.custRemark
         // }).then(() => { this.navStorage.getItem('custAddress').then(data => alert(JSON.stringify(data)));
       });
       var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
