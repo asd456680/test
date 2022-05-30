@@ -125,8 +125,8 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-          this.presentToast('網路不穩，請嘗試重開或刷新');
-           /* this.storeId = 'x01f5l4t';//x01f5l4t
+          /* this.presentToast('網路不穩，請嘗試重開或刷新');
+          this.storeId = 'store111';//x01f5l4t
           this.initData();
           //  */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
@@ -363,9 +363,55 @@ export class ReportPage implements OnInit {
     var date = this.showYear + this.showMon + this.showDay;
     this.router.navigateByUrl('/addNewExpense/' + date + '/' + recordItem['reportKey']);
   }
-  goToOrderDetail(orderItem) {
-    var date = this.showYear + this.showMon + this.showDay;
-    this.router.navigateByUrl('/orderDetail/' + date + '/' + orderItem['orderKey']);
+  async goToOrderDetail(orderItem) {
+    console.log(orderItem);
+    const actionSheet = await this.actionSheetController.create({
+      header: '管理' + orderItem['numberPlate'] + orderItem['mealStyle'],
+      buttons: [
+        {
+          text: '查看訂單', icon: 'ios-eye', handler: () => {
+            var date = this.showYear + this.showMon + this.showDay;
+            this.router.navigateByUrl('/orderDetail/' + date + '/' + orderItem['orderKey']);
+          }
+        },
+        {
+          text: '刪除訂單', icon: 'ios-trash', handler: () => {
+            this.deleteOrder(orderItem);
+          }
+        },
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
+      ]
+    });
+    await actionSheet.present();
+  }
+  async deleteOrder(orderItem) {
+    const alert = await this.alertController.create({
+      header: '刪除後將無法復原，確定刪除訂單？',
+      buttons: [
+        {
+          text: '取消', cssClass: 'secondary', handler: () => {
+
+          }
+        }, {
+          text: '確定', handler: data => {
+            console.log(orderItem['order'])
+            this.loading.create({ message: '正在刪除中，請勿關閉畫面或離開此頁' }).then((response) => { response.present(); });
+            this.fetchURL('delete', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], {}).then(v => {
+              this.fetchURL('delete', this.url + '/itemList/order/' + this.storeId + '/' + orderItem['orderKey'], {}).then(v => {
+              }).catch((err) => { console.log(err); });
+              this.loading.dismiss().then((response) => {
+                this.presentToast('刪除成功，請重新整理');
+                this.ngOnInit().then(v => { this.changeRef.detectChanges(); });
+              }).catch((err) => {
+                console.log(err);
+                this.presentToast('未知的問題，請重新再試一次');
+              });
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
   goToWorkShift() {
     this.router.navigateByUrl('/workShift');

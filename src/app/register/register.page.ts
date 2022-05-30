@@ -42,7 +42,7 @@ export class RegisterPage implements OnInit {
   userPwd;
   shopName;
   shopPhone: string;
-
+  shopType = '';
   version = '002';
 
   url = 'http://www.freeshops.co:3000';
@@ -126,7 +126,11 @@ export class RegisterPage implements OnInit {
         if (this.shopPhone.substring(0, 1) == '0') {
           if (this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
             if (this.shopName) {
-              this.DB_register();
+              if (this.shopType) {
+                this.DB_register();
+              } else {
+                this.presentToast('選擇類型');
+              }
             } else {
               this.presentToast('輸入店名')
             }
@@ -141,6 +145,15 @@ export class RegisterPage implements OnInit {
       this.presentToast('輸入電話');
     }
   }
+  pickerShopType(type) {
+    // if (this.shopType == type) {
+    //   this.shopType = '';
+    //   this.presentToast('選擇店別');
+    // } else {
+      this.shopType = type;
+    // }
+  }
+
   DB_register() {
     var path = this.url + '/shopInfo/sp/' + this.shopPhone;
     this.fetchURL('get', path, {})
@@ -185,7 +198,7 @@ export class RegisterPage implements OnInit {
         'shopPhone': this.shopPhone,
         'version': this.version,
         'identity': 'store',
-        'shopType': 'fresh' //生鮮fresh 熟食Deli
+        'shopType': this.shopType //生鮮fresh 熟食Deli
       };
       this.fetchURL('post', this.url + '/shopInfo', body)
         .then(res => {

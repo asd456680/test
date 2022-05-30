@@ -44,6 +44,11 @@
       <ion-icon name="ios-call"></ion-icon>
       <ion-input type="text" placeholder="輸入電話" [(ngModel)]="shopPhone"></ion-input>
     </ion-item>-->
+    <div style="width: 100%; display: flex; justify-content: space-evenly;">
+      <ion-button (click)="pickerShopType('restaurant')" [ngClass]="shopType=='restaurant' ?'select':'cancel'">餐飲
+      </ion-button>
+      <ion-button (click)="pickerShopType('fresh')" [ngClass]="shopType=='fresh' ?'select':'cancel'">生鮮</ion-button>
+    </div>
   </div>
   <div id="registerButton">
     <ion-button size="large" (click)="register()">

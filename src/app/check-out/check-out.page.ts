@@ -196,17 +196,17 @@ export class CheckOutPage implements OnInit {
         this.userId = data['nowUser'];
         this.storeId = data['storeId'];
         this.status = data['status'];
-        this.shopName = data['shopName'];
+        //this.shopName = data['shopName'];
         //============================================
         this.initData();
         //============================================
       }).catch(error => {
-          /*this.userId = 'store111';
+        /* this.userId = 'store111';
         this.storeId = 'store111';
         this.identity = 'client';
-        this.orderkey = '1641195121163';
+        this.orderkey = '16411951211dddd63';
         this.initData();
-        // */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //   */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -362,7 +362,9 @@ export class CheckOutPage implements OnInit {
               }
             }
           }
-        } else { }
+        } else {
+          if (this.road == 'NaN號') { this.road = ''; }
+        }
         if (this.road) {
           if (this.road == 'NaN號') { this.road = ''; }
         }
@@ -494,32 +496,36 @@ export class CheckOutPage implements OnInit {
   saveAddress() {
     if (this.mealStyle == '外送') {
       if (this.Rd) {
-        if (this.No2 && this.No2 != '0') {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
-            }
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.No + '號之' + this.No2;
-            }
-          }
+        if (this.Rd.includes('號')) {
+          this.road = this.Rd;
         } else {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+          if (this.No2 && this.No2 != '0') {
+            if (this.Aly && this.Aly != '0') {
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+              } else {
+                this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
+              }
             } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+              } else {
+                this.road = this.Rd + this.No + '號之' + this.No2;
+              }
             }
           } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+            if (this.Aly && this.Aly != '0') {
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+              } else {
+                this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+              }
             } else {
-              this.road = this.Rd + this.No + '號';
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+              } else {
+                this.road = this.Rd + this.No + '號';
+              }
             }
           }
         }

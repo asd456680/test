@@ -66,6 +66,8 @@ export class ShopListPage implements OnInit {
 
   today_ = moment().format("YYYY-MM-DD");
 
+  shopType = 'restaurant';
+
   userId;
   storeId;
   status;
@@ -119,15 +121,17 @@ export class ShopListPage implements OnInit {
   }
   shopArea = {};
   shopArea_verify = {};
+  freshList = {};
   initData() {
     var path = this.url + '/shopInfo';
     this.fetchURL('get', path, {})
       .then(res => {
-        console.log(res);
+        //console.log(res);
         for (const key in res) {
           const shopList = res[key];
           if (shopList['showInBrand']) {
             if (shopList['online']) {
+              console.log(shopList['shopName'])
               var storeId = shopList['storeId'];
               this.shopList[storeId] = {};
               //this.shopList['shopOnline']['online']=shopList['online'];
@@ -143,6 +147,7 @@ export class ShopListPage implements OnInit {
               this.shopList[storeId]['openingHours'] = shopList['openingHours'];
               this.shopList[storeId]['closingTime'] = shopList['closingTime'];
               this.shopList[storeId]['address'] = shopList['city'] + ' ' + shopList['dist'] + ' ' + shopList['road'];
+
               if (this.shopArea[shopList['city']]) { } else { this.shopArea[shopList['city']] = {} }
               if (this.shopArea[shopList['city']][shopList['dist']]) { } else { this.shopArea[shopList['city']][shopList['dist']] = {} }
               this.shopArea[shopList['city']][shopList['dist']][storeId] = this.shopList[storeId];
@@ -177,7 +182,9 @@ export class ShopListPage implements OnInit {
     //this.getCart();
     console.log('ngOnInit');
   }
-
+  changeType(type) {
+    this.shopType = type;
+  }
 
 
   ionViewWillEnter() { console.log('ionViewWillEnter'); }

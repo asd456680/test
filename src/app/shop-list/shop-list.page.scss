@@ -74,13 +74,15 @@
     font-weight: bold;
     font-size: 18px;
     margin-right: 0px;
-   // margin-left: 3px;
+
+    // margin-left: 3px;
 }
 
 #titleIcon {
     height: 30px;
     width: 30px;
 }
+
 #header {
     border-bottom: 1px solid #f5f5f5;
 }
@@ -111,76 +113,108 @@
     font-size: 14px;
 }
 
-#mealStyleBar > div> ion-img {
+#mealStyleBar > div > ion-img {
     height: 20px;
     width: 20px;
 }
 
-
 #pickAddress {
-	display: flex;
+    display: flex;
     justify-content: center;
     align-items: center;
     font-size: 14px;
 }
 
 #pickAddress > ion-item {
-	font-size: 14px;
-	--padding-start: 0px;
+    font-size: 14px;
+    --padding-start: 0px;
 }
 
 //===============mealStyleBar====================
+
 #mealStyleBar {
-    height: 18vw;
-    width: 100%;
+    background: white;
+
+    //padding-left: 10vw;
+    //padding-right: 10vw;
     display: flex;
-    //justify-content: center;
 }
 
-#mealStyleBar > div {
-    //border-bottom: 1px solid #d7d8da;
-    width: 15vw;
-    height: 15vw;
-    margin: 1.5vw;
-    border-radius: 10px;
+#mealStyle {
     display: inline-block;
-    border: 1px solid white;
-}
-
-#mealStyleBar > div > ion-img {
-    display: inline-block;
-    padding-top: 2vw;
-    height: 30px;
-    width: inherit;
-}
-
-#mealStyleBar > div > ion-icon {
-    display: inline-block;
-    padding-top: 2vw;
-    font-size: 23px;
-    width: inherit;
-    color: black;
-}
-
-#mealStyleBar > div > div {
     text-align: center;
-    font-size: 12px;
-    margin-top: -3%;
+    border-radius: 10px;
+    width: 28vw;
+    height: 16vw;
+    margin-right: 2vw;
+    margin-left: 2vw;
+    padding-top: 2vw;
+
+    //------ion-note-------
+    //margin:0px;
+}
+
+#mealStyleImg {
+    display: inline-block;
+    margin-right: 2vw;
+    padding-left: 2vw;
+    height: 23px;
+    width: 23px;
+}
+
+#mealStyle > ion-icon {
+    display: inline-block;
+    margin-right: 2vw;
+    padding-left: 2vw;
+    font-size: 25px;
+
+    //width: inherit;
     color: black;
+}
+
+#mealStyle > ion-label {
+    margin: 0px;
+    color: gray;
 }
 
 .selectMealStyle {
-    display: inline-block;
-
-    //color: white;
-    background: #32CD32;
+    // background: #32cd32;
+    --background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
 }
 
 .cancelMealStyle {
-    display: inline-block;
+    // background: #f4f5f8;
+    // color: gray;
+    --background: #f4f5f8;
+    --background-activated: #f4f5f8;
+    color: black;
+}
 
-    //color: #32CD32;
-    background: #f4f5f8;
+.disableMealStyle {
+    // background: #f4f5f8;
+    // color: gray;
+    --color-activated: black;
+    font-size: 13px;
+    opacity: 0.3;
+}
+
+#timeButton {
+    --height:35px;
+    --width:50px;
+}
+
+.select {
+    --background: #32CD32;
+    --background-activated: #32CD32;
+    color: white;
+}
+
+.cancel {
+    --background: #f4f5f8;
+    --background-activated: #f4f5f8;
+    color: black;
 }
 
 #mealStyleOption {
@@ -358,4 +392,17 @@ ion-card > ion-toolbar {
     background: #f4f5f8;
     --background-activated: #32CD32;
     color: black;
+}
+
+//================================================
+#dateBar {
+    font-size: 14px;
+    font-weight: bold;
+    background: #f5f5f5;
+    color: black;
+    padding-right: 10px;
+    --padding-start: 10px;
+    --inner-padding-end: 0px;
+    --min-height: 30px;
+    --border-style: none;
 }

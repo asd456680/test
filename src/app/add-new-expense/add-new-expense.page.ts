@@ -99,9 +99,9 @@ export class AddNewExpensePage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-        /*this.storeId = 'x01f5l4t';//store111';
+       /* this.storeId = 'x01f5l4t';//store111';
         this.initData();
-        //   */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //    */  this.router.navigateByUrl('/login'); console.log('goToLogin');
 
       });
   }
@@ -173,6 +173,7 @@ export class AddNewExpensePage implements OnInit {
   changeType(type) {
     this.categoryType = type;
     this.getCategory().then(categoryList => {
+      console.log(this.categoryList)
       if (this.pageType != 'editPage') {
         this.showCategory = Object.values(this.categoryList[this.categoryType])[0]['category'];
       } else { }
@@ -203,11 +204,13 @@ export class AddNewExpensePage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
+            this.loading.create({ message: '請勿關閉視窗，正在刪除...' }).then((response) => { response.present(); });
             var path = this.url + '/reportRecord/' + this.storeId + '/' + this.reportKey
             this.fetchURL('delete', path, {})
               .then(res => {
+                this.loading.dismiss().then((response) => { }).catch((err) => { console.log('Error occured : ', err); });
+                this.goToReport();
               }).catch(e => { console.log('httpClient_error', e); });
-            this.goToReport();
           }
         }
       ]
@@ -232,7 +235,11 @@ export class AddNewExpensePage implements OnInit {
               categoryType: this.categoryType
             }
             this.fetchURL('post', path, body)
-              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+              .then(res => {
+                // if (this.categoryList[this.categoryType]) { } else { this.categoryList[this.categoryType] = {}; }
+                this.categoryList[this.categoryType][data.category] = body;
+                this.changeRef.detectChanges();
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }
       ]
@@ -244,25 +251,32 @@ export class AddNewExpensePage implements OnInit {
     const alert = await this.alertController.create({
       header: '編輯類別', //subHeader: '兩個字以內',
       inputs: [
-        { name: 'category', type: 'text', value: category },
+        { name: 'category', type: 'text', value: category.category },
       ],
       buttons: [
         {
           text: '確定', handler: data => {
-            var path = this.url + '/categoryList/' + this.storeId + '/' + category;
+            var path = this.url + '/categoryList/' + this.storeId + '/' + category.category;
             var body: Object = {
               storeId: this.storeId,
               'category': data.category,
               categoryType: this.categoryType
             }
             this.fetchURL('patch', path, body)
-              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+              .then(res => {
+                delete this.categoryList[this.categoryType][category.category];
+                this.categoryList[this.categoryType][data.category] = body;
+                this.changeRef.detectChanges();
+              }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '刪除', handler: () => {
-            var path = this.url + '/categoryList/' + this.storeId + '/' + category;
+            var path = this.url + '/categoryList/' + this.storeId + '/' + category.category;
             this.fetchURL('delete', path, {})
-              .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+              .then(res => {
+                delete this.categoryList[this.categoryType][category.category];
+                this.changeRef.detectChanges();
+               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }

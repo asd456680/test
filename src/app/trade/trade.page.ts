@@ -185,7 +185,7 @@ export class TradePage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-          /*  this.userId = '5udihppm';
+           /* this.userId = '5udihppm';
           this.storeId = 'store111';
           this.identity = 'client';
           this.initData();

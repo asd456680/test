@@ -34,6 +34,9 @@
 .greenBG > .labelMiddle {
     color: #32cd32;
 }
+.darkGreen{
+    color:#30ae30;
+}
 
 .blockCorner {
     //border: 1px solid white;
@@ -406,9 +409,13 @@ ion-content {
     font-weight: bold;
 }
 
-#specName {
-    color: #32cd32;//gray;
-    font-size: 15px;
+.specName {
+    color: #30ae30;
+    font-size: 18px;
+}
+.biggerSpecName{
+    color: #30ae30;//green//#238d23;//gray;
+    //font-size: 15px;
 }
 
 .itemDetailList {

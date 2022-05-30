@@ -42,7 +42,7 @@ export class CheckService {
             reject(userIDRandom());
           }
         }, error => { //無資料alert('
-          console.log('checkLogin > nowUser> 無資料' + JSON.stringify(error));
+          //console.log('checkLogin > nowUser> 無資料' + JSON.stringify(error));
           reject(userIDRandom());
         });
     });

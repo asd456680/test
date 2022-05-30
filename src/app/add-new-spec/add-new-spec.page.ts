@@ -71,7 +71,6 @@ export class AddNewSpecPage implements OnInit {
   identity;
   lastPage;
 
-
   showImageSrc;
   className: string;
   prodName: string;
@@ -113,8 +112,7 @@ export class AddNewSpecPage implements OnInit {
     this.platform.ready().then(() => {
       this.navStorage.getItem('shopInfo').then(
         data => {
-          this.presentLoading(2000, '取得資料中...');
-          console.log(data);
+          //console.log(data);
           this.storeId = data['nowUser'];
           this.status = data['status'];
           this.identity = data['identity'];
@@ -122,10 +120,10 @@ export class AddNewSpecPage implements OnInit {
           this.initData();
           //============================================
         }, error => {
-          /*  this.presentLoading(2000, '取得資料中...');
+          /* //this.presentLoading(2000, '取得資料中...');
           console.log(error);
           this.identity = 'store';
-          this.storeId = 'x01f5l4t';//x01f5l4t
+          this.storeId = 'store111';//x01f5l4t';//x01f5l4t
           this.initData();
           // */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
@@ -135,7 +133,10 @@ export class AddNewSpecPage implements OnInit {
   initData() {
     this.className = this.route.snapshot.paramMap.get('className');
     this.prodName = this.route.snapshot.paramMap.get('itemName');
-    if (this.prodName) { this.page = 'edit'; } else { this.page = 'addProd'; }
+    //this.prodId = this.route.snapshot.paramMap.get('itemName');
+    if (this.prodName) {
+      this.page = 'edit'; this.presentLoading(1000, '取得資料中...');
+    } else { this.page = 'addProd'; }
     // addProd:  /className  edit:  /className/prodName
     this.getProd();
   }
@@ -146,7 +147,7 @@ export class AddNewSpecPage implements OnInit {
     var path = this.url + '/menuList/' + this.storeId;
 
     this.fetchURL('get', path, {})
-      .then(data => {
+      .then(data => {  //console.log(data);
         for (const key in data) {
           const prod = data[key];
           prodNameList.push(prod['prodName']);
@@ -176,7 +177,7 @@ export class AddNewSpecPage implements OnInit {
             const spec = data[key];
             this.specifyList[spec['specName']] = spec;
           }
-          console.log('this.specifyList', this.specifyList);
+          //console.log('this.specifyList', this.specifyList);
           resolve();
         }).catch(e => { console.log(e); resolve(); });
     });
@@ -190,7 +191,7 @@ export class AddNewSpecPage implements OnInit {
             this.speClassList[spec['speClass']] = spec;
             this.prod_speClass[spec['speClass']] = {};
           }
-          console.log('this.speClassList_', this.speClassList);
+          //console.log('this.speClassList_', this.speClassList);
           resolve();
         }).catch(e => { console.log(e); resolve(); });
     });
@@ -200,19 +201,18 @@ export class AddNewSpecPage implements OnInit {
       this.get_specifyList().then(() => {
         this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName, {})
           .then(data => {
-            console.log('prod_speClass_', data);
+            //console.log('prod_speClass_', data);
             //this.prod_speClass = data;
             for (const key in data) {
               const item = data[key];
-              console.log(item);
+              //console.log(item);
               if (this.prod_speClass[item['speClass']]) {
                 this.prod_speClass[item['speClass']][item['specName']] = item;
                 this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
               }
               //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
-              console.log(this.prod_speClass);
             }
-            console.log('this.prod_speClass_', this.prod_speClass);
+            //console.log('this.prod_speClass_', this.prod_speClass);
             resolve();
           }).catch(e => { console.log(e); resolve(); });
       });
@@ -226,14 +226,16 @@ export class AddNewSpecPage implements OnInit {
             const spec = data[key];
             this.prod_specify[spec['specName']] = spec;
           }
-          console.log('this.prod_specify_', this.prod_specify);
+          //console.log('this.prod_specify_', this.prod_specify);
           resolve();
         }).catch(e => { console.log(e); resolve(); });
     });
   }
   getProdDetail() {
     return new Promise<void>((resolve, reject) => {//console.log('getProdDetail');
-      this.fetchURL('get', this.url + '/menuList/' + this.storeId + '/' + this.prodName, {})
+      let path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+      //let path=this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
+      this.fetchURL('get', path, {})
         .then(data => {
           var prod = data[0];
           console.log('prod', prod);
@@ -246,8 +248,8 @@ export class AddNewSpecPage implements OnInit {
 
   //======================================================================================
   async addSpec(itemSpeClass) {
-    console.log(itemSpeClass, this.prodName);
-    if (this.prodName) {
+    //console.log(itemSpeClass, this.prodName);
+    if (this.prodName){//prodId) {
       const alert = await this.alertController.create({
         header: '新增細項',
         subHeader: '請勿使用「/ . % #」，可能造成未知的錯誤',
@@ -269,7 +271,7 @@ export class AddNewSpecPage implements OnInit {
                 if (itemSpeClass == '價格') {
                   newSpec = {
                     'storeId': this.storeId,
-                    'prodName': this.prodName,
+                    'prodName': this.prodName,//prodId,
                     'specName': data.specName,
                     'price': parseInt(data.price),
                   };
@@ -306,7 +308,7 @@ export class AddNewSpecPage implements OnInit {
     }
   }
   async editSpec(oldSpec: Object) {
-    console.log(oldSpec);
+    //console.log(oldSpec);
     var specName = oldSpec['specName'];
     var spec;
     if (oldSpec.hasOwnProperty('speClass')) {
@@ -314,7 +316,7 @@ export class AddNewSpecPage implements OnInit {
     } else {
       spec = oldSpec;
     }
-    console.log('spec', spec);
+    //console.log('spec', spec);
     const alert = await this.alertController.create({
       header: specName,
       inputs: [
@@ -338,18 +340,18 @@ export class AddNewSpecPage implements OnInit {
 
             this.fetchURL('patch', path, body)
               .then(res => {
-                console.log(path, res);
+                //console.log(path, res);
                 this.updateData();
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '刪除', handler: data => {
-            console.log(spec);
+            //console.log(spec);
             this.deleteSpec(spec);
           }
         }, {
           text: '售完/開賣', handler: data => {
-            console.log('spec', spec);
+            //console.log('spec', spec);
             if (spec['stopSelling'] == 0) { spec['stopSelling'] = 1; } else { spec['stopSelling'] = 0; }
 
             if (oldSpec.hasOwnProperty('speClass')) {
@@ -359,14 +361,14 @@ export class AddNewSpecPage implements OnInit {
               this.prod_specify[specName]['stopSelling'] = spec['stopSelling'];
               var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + specName;
             }
-            console.log(path);
+            //console.log(path);
             var body: Object = {
               'stopSelling': spec['stopSelling']
             }
 
             this.fetchURL('patch', path, body)
               .then(res => {
-                console.log(path, res);
+                //console.log(path, res);
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
@@ -376,7 +378,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   async sellSpec(oldSpec: Object) {
-    console.log(oldSpec);
+    //console.log(oldSpec);
     var specName = oldSpec['specName'];
     var spec;
     if (oldSpec.hasOwnProperty('speClass')) {
@@ -384,7 +386,7 @@ export class AddNewSpecPage implements OnInit {
     } else {
       spec = oldSpec;
     }
-    console.log('spec', spec);
+    //console.log('spec', spec);
     const alert = await this.alertController.create({
       header: specName,
       inputs: [
@@ -408,13 +410,13 @@ export class AddNewSpecPage implements OnInit {
 
             this.fetchURL('patch', path, body)
               .then(res => {
-                console.log(path, res);
+                //console.log(path, res);
                 this.updateData();
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
           text: '售完/開賣', handler: data => {
-            console.log('spec', spec);
+            //console.log('spec', spec);
             if (spec['stopSelling'] == 0) { spec['stopSelling'] = 1; } else { spec['stopSelling'] = 0; }
 
             if (oldSpec.hasOwnProperty('speClass')) {
@@ -424,14 +426,14 @@ export class AddNewSpecPage implements OnInit {
               this.prod_specify[specName]['stopSelling'] = spec['stopSelling'];
               var path = this.url + '/prod_specify/' + this.storeId + '/' + this.prodName + '/' + specName;
             }
-            console.log(path);
+            //console.log(path);
             var body: Object = {
               'stopSelling': spec['stopSelling']
             }
 
             this.fetchURL('patch', path, body)
               .then(res => {
-                console.log(path, res);
+                //console.log(path, res);
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
@@ -440,7 +442,7 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
   deleteSpec(oldSpec) {
-    console.log(oldSpec);
+    //console.log(oldSpec);
     if (oldSpec.hasOwnProperty('speClass')) {
       delete this.specifyList[oldSpec['specName']];
       var path = this.url + '/specifyList/' + this.storeId + '/' + oldSpec['specName'];
@@ -450,13 +452,13 @@ export class AddNewSpecPage implements OnInit {
     }
     this.fetchURL('delete', path, {})
       .then(res => {
-        console.log(path, res);
+        //console.log(path, res);
         this.updateData();
       }).catch(e => { console.log('httpClient_error', e); });
   }
   //=================================================================
   goToEditSpec(oldSpeClass) {
-    console.log(this.page);
+    //console.log(this.page);
     if (this.prodName) {
       if (this.page == 'addProd') {
         var path = this.url + '/menuList';
@@ -469,19 +471,20 @@ export class AddNewSpecPage implements OnInit {
         }
         this.fetchURL('post', path, body)
           .then(res => {
-            console.log(path, res);
+            //console.log(path, res);
             this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
           }).catch(e => { console.log('httpClient_error', e); });
 
       } else {
         var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+        //var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
         var body: Object = {
           'descript': this.descript,
           'updateField': 1
         };
         this.fetchURL('patch', path, body)
           .then(res => {
-            console.log(path, res);
+            //console.log(path, res);
             this.router.navigateByUrl('/editSpec/' + oldSpeClass + '/' + this.prodName);
           }).catch(e => { console.log('httpClient_error', e); });
       }
@@ -516,7 +519,7 @@ export class AddNewSpecPage implements OnInit {
             };
             this.updateData();
             this.presentAddSpeCard();
-            console.log(this.speClassList);
+            //console.log(this.speClassList);
           }).catch(e => { console.log('httpClient_error', e); });
       }
     } else {
@@ -536,11 +539,11 @@ export class AddNewSpecPage implements OnInit {
               .then(res => {
                 delete this.speClassList[speClassName];
                 delete this.prod_speClass[speClassName];
-                console.log(this.prod_speClass[speClassName]);
+                //console.log(this.prod_speClass[speClassName]);
                 if (this.prod_speClass[speClassName]) {
                   this.fetchURL('delete', this.url + '/prod_speClass/' + this.storeId + '/' + this.prodName + '/' + speClassName, {})
                     .then(res => {
-                      console.log(this.prod_speClass);
+                      //console.log(this.prod_speClass);
                     }).catch(e => { console.log('httpClient_error', e); });
                 }
                 this.presentToast('已刪除');
@@ -576,12 +579,15 @@ export class AddNewSpecPage implements OnInit {
     const alert = await this.alertController.create({
       header: '放棄編輯此商品？',
       buttons: [
-        { text: '繼續編輯', role: 'cancel', handler: () => { console.log('Cancel'); } },
+        {
+          text: '繼續編輯', role: 'cancel', handler: () => { console.log('Cancel'); }
+        },
         {
           text: '離開', cssClass: 'secondary', handler: data => {
             this.checkSpec('saveProd').then(() => {
               this.updateData();
               this.router.navigateByUrl('/tabs/(menu:menu)');
+              this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
             }).catch(e => {
               if (e['type'] == '至少一組細項') {
                 var classList = e['error'];
@@ -593,8 +599,9 @@ export class AddNewSpecPage implements OnInit {
                       var path = this.url + '/speClassList/' + this.storeId + '/' + this.prodName + '/' + key
                       this.fetchURL('delete', path, {})
                         .then(res => {
-                          console.log(path, res);
+                          //console.log(path, res);
                           this.updateData();
+                          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
                           this.router.navigateByUrl('/tabs/(menu:menu)');
                         }).catch(e => { console.log('httpClient_error', e); });
                     }
@@ -602,11 +609,15 @@ export class AddNewSpecPage implements OnInit {
                 }
               } else if (e['type'] == '輸入價格') {
                 var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName
+                //var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId
+                this.loading.create({ message: '未輸入價格，將刪除此產品...' }).then((response) => { response.present(); });
                 this.fetchURL('delete', path, {})
                   .then(res => {
+                    this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                    this.router.navigateByUrl('/tabs/(menu:menu)');
                   }).catch(e => { console.log('httpClient_error', e); });
-                this.router.navigateByUrl('/tabs/(menu:menu)');
               } else {
+                this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
                 this.router.navigateByUrl('/tabs/(menu:menu)');
               }
             })
@@ -623,9 +634,9 @@ export class AddNewSpecPage implements OnInit {
       if (type == 'saveProd') {
         if (this.prodName) {
           var classList = {};
-          console.log(this.speClassList)
+          //console.log(this.speClassList)
           for (const key in this.speClassList) {
-            console.log(this.prod_speClass[key], Boolean(this.prod_speClass[key]));
+            //console.log(this.prod_speClass[key], Boolean(this.prod_speClass[key]));
             if (this.prod_speClass[key]) {
               if (Object.values(this.prod_speClass[key]).length) {
                 classList[key] = true;
@@ -635,7 +646,7 @@ export class AddNewSpecPage implements OnInit {
             } else {
               classList[key] = false;
             }
-          } console.log(classList);
+          } //console.log(classList);
           /*for (const key in this.prod_speClass) {
             const element = this.prod_speClass[key];
             console.log(element);
@@ -644,10 +655,10 @@ export class AddNewSpecPage implements OnInit {
             }
           } console.log(classList);*/
           var checkClass = Object.values(classList).every(classItem => {
+            //console.log(classItem, Boolean(classItem));
             return Boolean(classItem);
           });
-          console.log('checkClass', checkClass);
-
+          //console.log('checkClass', checkClass);
           if (Object.values(this.prod_specify).length) {
             if (checkClass) {
               if (this.showImageSrc) { this.uploadImage(this.showImageSrc); }
@@ -736,7 +747,7 @@ export class AddNewSpecPage implements OnInit {
               this.checkMinPrice();
             }).catch(e => { });
         }).catch(e => {
-          console.log(e);
+          //console.log(e);
         });
       } else { //編輯商品或進過editSpec後的editPage
 
@@ -766,7 +777,7 @@ export class AddNewSpecPage implements OnInit {
         this.presentToast('輸入商品名稱');
       } else {
         var required = this.prodNameList.some(name => { return name == prodName; });
-        console.log('checkprodName', required);
+        //console.log('checkprodName', required);
         if (required) {
           this.presentToast('已存在此名稱');
           this.prodName = '';
@@ -777,43 +788,64 @@ export class AddNewSpecPage implements OnInit {
       }
     });
   }
+  // patchAllSpec() {
+  //   return new Promise<void>((resolve, reject) => {
+  //     if (this.prodName == this.prodId) {
+  //       resolve();
+  //     } else {
+  //       this.fetchURL('patch',this.url+'/prod_speClass/'+this.prodName,this.prod_speClass).then(res=>{
+
+  //       })
+  //     }
+  //   });
+  // }
+
   checkMinPrice() {
-    console.log('checkMinPrice');
+    this.loading.create({ message: '正在保存...' }).then((response) => { response.present(); });
+    //console.log('checkMinPrice');
     //  if (this.prodName) {
-    var spec = this.prod_specify;
-    var minPrice;
-    for (const key in spec) {
-      const spe = spec[key];
-      var now = spe['price'];
-      if (!minPrice) { minPrice = now; }
-      if (now < minPrice) { minPrice = now; }
-      console.log(now, minPrice);
-    }
-    if (this.minPrice != minPrice) {
-      console.log(this.minPrice, minPrice);
-      var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
-      var body: Object = {
-        'minPrice': parseInt(minPrice),
-        'descript': this.descript,
-        'updateField': 1
-      };
-      this.fetchURL('patch', path, body)
-        .then(data => {
-          this.presentToast('成功保存');
-          this.router.navigateByUrl('/tabs/(menu:menu)');
-        }).catch(e => { });
-    } else {
-      var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
-      var body: Object = {
-        'descript': this.descript,
-        'updateField': 1
-      };
-      this.fetchURL('patch', path, body)
-        .then(data => {
-          this.presentToast('成功保存');
-          this.router.navigateByUrl('/tabs/(menu:menu)');
-        }).catch(e => { });
-    }
+    //this.patchAllSpec().then(res => {
+      var spec = this.prod_specify;
+      var minPrice;
+      for (const key in spec) {
+        const spe = spec[key];
+        var now = spe['price'];
+        if (!minPrice) { minPrice = now; }
+        if (now < minPrice) { minPrice = now; }
+        //console.log(now, minPrice);
+      }
+      if (this.minPrice != minPrice) {
+        //console.log(this.minPrice, minPrice);
+        var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+        //var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
+        var body: Object = {
+          'prodName': this.prodName,//prodId,
+          'minPrice': parseInt(minPrice),
+          'descript': this.descript,
+          'updateField': 1
+        };
+        this.fetchURL('patch', path, body)
+          .then(data => {
+            this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            this.presentToast('成功保存');
+            this.router.navigateByUrl('/tabs/(menu:menu)');
+          }).catch(e => { });
+      } else {
+        var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+        //      var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
+        var body: Object = {
+          'prodName': this.prodName,//prodId,
+          'descript': this.descript,
+          'updateField': 1
+        };
+        this.fetchURL('patch', path, body)
+          .then(data => {
+            this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            this.presentToast('成功保存');
+            this.router.navigateByUrl('/tabs/(menu:menu)');
+          }).catch(e => { });
+      }
+    //});
     //} else { this.checkSpec('backButton');}
   }
 
@@ -832,6 +864,7 @@ export class AddNewSpecPage implements OnInit {
 
   updateData() {
     var path = this.url + '/menuList/' + this.storeId + '/' + this.prodName;
+    //var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
     var body: Object = {
       'updateField': 1
     };
@@ -845,7 +878,7 @@ export class AddNewSpecPage implements OnInit {
 
   pickerImages() {
     this.presentToast('未啟用');
-    if (this.prodName) {
+   /*  if (this.prodName) {
       var options = { maximumImagesCount: 1, quality: 50 };
       this.imagePicker.getPictures(options).then(
         results => {
@@ -856,7 +889,7 @@ export class AddNewSpecPage implements OnInit {
         err => { console.log(err); });
     } else {
       this.presentToast('輸入品名');
-    }    /*
+    }   
 */
   }
 
@@ -882,7 +915,7 @@ export class AddNewSpecPage implements OnInit {
     var that = this;
     this.presentLoading(5000, '上傳中.....');
     return new Promise<any>((resolve, reject) => {
-      var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
+      //var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
       // var storageRef = this.afStorage.ref(itemDBAddress);
       this.encodeImageUri(imageURI, function (image64) {
         var updateTack //= storageRef.putString(image64, 'data_url');
@@ -905,7 +938,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   getImageSrc() {
-    var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
+    //var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
     /*  this.afStorage.ref(itemDBAddress)
         .getDownloadURL().forEach(url => {
           console.log('url: ', url);
@@ -925,7 +958,7 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
         }, {
           text: '確定', handler: data => {
-            var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
+            //var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
             /*    this.afStorage.ref(itemDBAddress).delete();
                 this.afDB.list(itemDBAddress + '/photo').remove();*/
             this.showImageSrc = false;

@@ -81,10 +81,10 @@ export class EditSpecPage implements OnInit {
           this.className = data['className'];
           this.initData();
         }, error => {
-         /* console.log(error);
+       /*  console.log(error);
           this.storeId = 'x01f5l4t';//x01f5l4t
           this.initData();
-          //   */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //    */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });

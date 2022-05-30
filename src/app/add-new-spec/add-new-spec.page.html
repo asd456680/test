@@ -27,7 +27,7 @@
       <div>商品名稱</div>
       <ion-label id="inputLabel">
         <input *ngIf="page=='addProd'; else hasProdName;" id="prodName" placeholder="輸入商品名稱" [(ngModel)]="prodName"
-          (ionBlur)="checkProdName(prodName)">
+        (ionBlur)="checkProdName(prodName)">
       </ion-label>
       <ng-template #hasProdName>
         <div id="prodName" style="display: flex;
@@ -70,7 +70,9 @@
         <div id="editSpecButton" [ngClass]="itemSpec.stopSelling==0  ?'':'stopSelling'" class="specButton">
           <div>{{itemSpec.specName}}</div>
           <div class="spec_opt">
-            <div class="spec_opt" id="spec_name" (click)="goToEditSpec(itemClass.speClass)">${{itemSpec.price}}</div>
+            <div class="spec_opt" id="spec_name">
+              <!--(click)="goToEditSpec(itemClass.speClass)"-->${{itemSpec.price}}
+            </div>
             <div class="spec_opt" id="spec_setting" (click)="editSpec(itemSpec)">
               <ion-icon name="ios-more"></ion-icon>
             </div>

@@ -192,7 +192,7 @@ export class StoreDetailPage implements OnInit {
         this.userId = 'store111';
         this.identity = 'store';
         this.initData();
-        //    */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login');console.log('goToLogin');
+        //    */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -266,11 +266,13 @@ export class StoreDetailPage implements OnInit {
       }).catch(e => { console.log('httpClient_error', e); });
   }
   getInfo(pageType) {
+    var method = 'get';
     if (pageType == 'discount' || pageType == 'deliver' || pageType == 'newProd') {
       this.getFee();
     } else {
       if (pageType == 'shopOnline') {
         var path = this.url + '/shopInfo/2/' + this.storeId; //資訊
+        var method = 'post';
         this.getOnline();
       } else if (pageType == 'QRcode') {
         this.getFee();
@@ -286,7 +288,7 @@ export class StoreDetailPage implements OnInit {
       } else if (pageType == 'service') {
       } else {
       }
-      this.fetchURL('get', path, {})
+      this.fetchURL(method, path, {})
         .then(res => {
           console.log(res);
           var item = res[0];

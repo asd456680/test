@@ -24,6 +24,13 @@
             </ng-container>
             <ng-container *ngIf="status=='new'">
               <div>
+                <!--style="display: flex;">
+                <div class="showNote" id="titleIcon" (click)="bigFont()">
+                  <ion-icon name="ios-add-circle-outline"></ion-icon>
+                  <ion-label>
+                    <ng-container>文字放大</ng-container>
+                  </ion-label>
+                </div>-->
                 <div class="showNote" id="titleIcon" (click)="changeView()">
                   <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
                   <ion-label>
@@ -266,7 +273,8 @@
                       <ion-checkbox></ion-checkbox>
                       <div class="labelMiddle"> x {{item.quan}}</div>
                       <div class="labelStart" id="prodName">{{item.prodName}}
-                        <div id="specName">
+                        <div class="specName">
+                          <!--[ngClass]="fontType=='standard' ?'specName' :'biggerSpecName'">-->
                           ({{item.specName}})
                           <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
                         </div>
@@ -349,26 +357,27 @@
                     <ion-item id="custData">
                       <div class="labelStart">客戶資訊:</div>
                       <div class="labelMiddle">{{orderItem.name}} |
-                        <a href="tel:{{orderItem.phone}}">
+                        <a href="tel:{{orderItem.phone}}" class="darkGreen">
                           {{orderItem.phone}}
                         </a>
                       </div>
-                      <ion-note slot="end">
-                        <ion-button fill="clear">
-                          <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#targetphone"
+                          (click)="copyphone(orderItem)" size="small">
+                          複製
                         </ion-button>
                       </ion-note>
                     </ion-item>
                     <ion-item id="custData">
                       <div class="labelStart">收餐地址:</div>
-                      <div class="labelMiddle" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                      <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
                         {{orderItem.tableNo}}
                         <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
                       </div>
                       <ng-template #showAddress>
                         <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
-                          (click)="copy()" *ngIf="orderItem && orderItem.road; else noAddress;">
-                          <a target="_blank"
+                          (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                          <a target="_blank" class="darkGreen"
                             href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
                             {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}} <ng-container
                               *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
@@ -383,7 +392,7 @@
                       </ng-template>
                       <ion-note slot="end" style="margin: 0px;">
                         <ng-container *ngIf="orderItem;">
-                          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#targetphone"
                             (click)="copy(orderItem)" size="small">
                             複製
                           </ion-button>
@@ -409,13 +418,13 @@
                       <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
                       <ion-note slot="end" style="margin: 0px;">
                         <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1"
-                          (click)="copy1()">分享</ion-button>
+                          (click)="copy_pre(orderItem)">分享</ion-button>
                       </ion-note>
                     </ion-item>
                     <ion-item id="custData" *ngIf="orderItem.lalaOrderId">
                       LALA訂單編號: {{orderItem.lalaOrderId}}
                       <ion-note slot="end" style="margin: 0px;">
-                        <ion-button data-clipboard-action="copy" class="btn2" data-clipboard-target="#target2"
+                        <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
                           (click)="deleteLALA(orderItem)" style="--background:#f16622; --background-activated:#f16622;">
                           取消LALA</ion-button>
                       </ion-note>
@@ -423,9 +432,9 @@
                   </div>
                 </div>
                 <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
-                <textarea id="target1" class="target" readonly="true"
-                  value="www.freeshops.co/order/{{orderItem.identity}}/{{orderItem.orderKey}}"></textarea>
+                <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
                 <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+                <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
               </div>
             </div>
           </ng-container>
@@ -533,7 +542,8 @@
                       *ngFor="let item of objectValues(itemList[orderItem.orderKey]);  let i = index;">
                       <div class="labelMiddle"> x {{item.quan}}</div>
                       <div class="labelStart" id="prodName">{{item.prodName}}
-                        <div id="specName">
+                        <div class="specName">
+                          <!--[ngClass]="fontType=='standard' ?'specName':'biggerSpecName'"<!--id="specName">-->
                           ({{item.specName}})
                           <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
                         </div>
@@ -614,26 +624,27 @@
                     <ion-item id="custData">
                       <div class="labelStart">客戶資訊:</div>
                       <div class="labelMiddle">{{orderItem.name}} |
-                        <a href="tel:{{orderItem.phone}}">
+                        <a href="tel:{{orderItem.phone}}" class="darkGreen">
                           {{orderItem.phone}}
                         </a>
                       </div>
-                      <ion-note slot="end">
-                        <ion-button fill="clear">
-                          <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#targetphone"
+                          (click)="copyphone(orderItem)" size="small">
+                          複製
                         </ion-button>
                       </ion-note>
                     </ion-item>
                     <ion-item id="custData">
                       <div class="labelStart">收餐地址:</div>
-                      <div class="labelMiddle" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                      <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
                         {{orderItem.tableNo}}
                         <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
                       </div>
                       <ng-template #showAddress>
                         <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
-                          (click)="copy()" *ngIf="orderItem && orderItem.road; else noAddress;">
-                          <a target="_blank"
+                          (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                          <a target="_blank" class="darkGreen"
                             href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
                             {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}
                             <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
@@ -664,15 +675,15 @@
                       <div class="labelStart">下單時間:</div>
                       <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
                       <ion-note slot="end" style="margin: 0px;">
-                        <ion-button data-clipboard-action="copy" class="btn1" data-clipboard-target="#target1"
-                          (click)="copy1()">分享</ion-button>
+                        <ion-button data-clipboard-target="#target1" class="btn1" data-clipboard-action="copy"
+                          (click)="copy_pre(orderItem)">分享</ion-button>
                       </ion-note>
                     </ion-item>
                     <ion-item id="custData" *ngIf="orderItem.lalaOrderId">
                       <div class="labelStart">LALA訂單編號:</div>
                       <div class="labelMiddle">{{orderItem.lalaOrderId}}</div>
                       <ion-note slot="end" style="margin: 0px;">
-                        <ion-button data-clipboard-action="copy" class="btn2" data-clipboard-target="#target2"
+                        <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
                           (click)="deleteLALA(orderItem.lalaOrderId)"
                           style="--background:#f16622; --background-activated:#f16622;">取消LALA</ion-button>
                       </ion-note>
@@ -680,9 +691,9 @@
                   </div>
                 </div>
                 <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
-                <textarea id="target1" class="target" readonly="true"
-                  value="www.freeshops.co/order/{{orderItem.identity}}/{{orderItem.orderKey}}"></textarea>
+                <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
                 <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+                <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
               </div>
             </div>
           </div>

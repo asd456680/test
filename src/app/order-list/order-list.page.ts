@@ -160,15 +160,23 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-         /*  this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+          /* this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //           */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //        */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }
 
+  fontType = 'standard';
+  bigFont() {
+    if (this.fontType == 'standard') {
+      this.fontType = 'bigger';
+    } else {
+      this.fontType = 'standard';
+    }
+  }
   shopInfo;
   getShopInfo() {
     var path = this.url + '/shopInfo/2/' + this.storeId;
@@ -399,7 +407,7 @@ export class OrderListPage implements OnInit {
           subHeader: '若司機已接單，請聯繫LALA客服取消',
           buttons: [{
             text: '取消LALA', cssClass: 'secondary', handler: () => {
-              this.deleteLALA(orderItem['lalaOrderId']);
+              this.deleteLALA(orderItem);
             }
           }, {
             text: '追蹤LALA', handler: data => {/**/
@@ -417,15 +425,12 @@ export class OrderListPage implements OnInit {
     const alert = await this.alertController.create({
       header: '若司機已接單，請聯繫LALA客服取消',
       buttons: [{
-        text: '略過', cssClass: 'secondary', handler: () => {
-        }
-      }, {
         text: '取消LALA', handler: data => {
           this.fetchURL('delete', this.url + '/order/' + orderItem['lalaOrderId'], {})
             .then(res => {
               if (res['success']) {
                 this.presentToast('已取消LALA配送，請回「新訂單」確認');// console.log(res);
-                var path = this.url + '/orderList/' + this.storeId + '/' + this.orderItem['orderKey'];
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
                 var body: Object = {
                   'status': 'new',
                   'lalaOrderId': '',
@@ -444,6 +449,9 @@ export class OrderListPage implements OnInit {
                 this.copy2();
               }
             }).catch(e => { console.error(e); })
+        }
+      }, {
+        text: '略過', cssClass: 'secondary', handler: () => {
         }
       }]
     });
@@ -660,51 +668,31 @@ export class OrderListPage implements OnInit {
 
   patchToken(token) {
     var updateDevice = {};
-    //console.log(updateDevice, Boolean(Object.values(updateDevice).length))
-    //console.log(this.url + '/deviceToken/' + this.nowUser);
-    // this.fetchURL('get', this.url + '/deviceToken/' + this.storeId, {})
-    //   .then(lista => {//此帳號有一個以上的token
-    //     console.log('此帳號有一個以上的token', list);
-    //     //console.log('list_', JSON.stringify(list));
-        this.fetchURL('get', this.url + '/deviceToken/' + this.storeId + '/' + token, {})
-          .then(isToken => {
-            //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
-            //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
-            if (isToken[0]['count(*)']) {//比對是否有此裝置
-              this.appVersion.getVersionNumber().then(value => {//比對version
-                this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
-                  //console.log('shopInfo', JSON.stringify(shopInfo));
-                  console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
-                  if (shopInfo[0]['version'] > value) {
-                    this.router.navigateByUrl('/updateApp');
-                    this.updataApp('有新版本，請前往更新');
-                  }
-                }).catch(e => { console.log('getshopInfo_error', e); });
-                //console.log('getVersionNumber', isToken['version'] == value);
-                updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
-                if (isToken['version'] == value) {
-                  this.fetchURL('patch', this.url + '/deviceToken/' + this.storeId + '/' + token, updateDevice).then(res => { }).catch(e => { });
-                } else {
-                  updateDevice['version'] = value;
-                  this.fetchURL('patch', this.url + '/deviceToken/' + this.storeId + '/' + token, updateDevice).then(res => { }).catch(e => { });
-                }
-              });
-            } else {//此token未註冊
-              console.log('此token未註冊');
-              this.registerToken(token);
+    this.fetchURL('get', this.url + '/deviceToken/' + this.storeId + '/' + token, {})
+      .then(isToken => {
+        if (isToken[0]['count(*)']) {//比對是否有此裝置
+          this.appVersion.getVersionNumber().then(value => {//比對version
+            this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
+              //console.log('shopInfo', JSON.stringify(shopInfo));
+              //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
+              if (shopInfo[0]['version'] > value) {
+                this.router.navigateByUrl('/updateApp');
+                this.updataApp('有新版本，請前往更新');
+              }
+            }).catch(e => { console.log('getshopInfo_error', e); });
+            updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
+            if (isToken['version'] == value) {
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.storeId + '/' + token, updateDevice).then(res => { }).catch(e => { });
+            } else {
+              updateDevice['version'] = value;
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.storeId + '/' + token, updateDevice).then(res => { }).catch(e => { });
             }
           });
-        // function checkT(list) {
-        //   return new Promise<Object>((resolve, reject) => {//console.log(Object.values(list))
-        //     var isToken = Object.values(list).find(item => token == item['token']);
-        //     //console.log('checkT isToken_', isToken, JSON.stringify(isToken));
-        //     resolve(isToken);
-        //   });
-        // }
-      // }).catch(e => {///此帳號無token
-      //   console.log('此帳號無token');
-      //   this.registerToken(token);
-      // });
+        } else {//此token未註冊
+          console.log('此token未註冊');
+          this.registerToken(token);
+        }
+      });
   }
   registerToken(token) {
     console.log('registerToken');
@@ -971,7 +959,6 @@ export class OrderListPage implements OnInit {
                 resovle();
               }).catch(e => { console.log('httpClient_error', e); });
           } else {
-            if (this.status == 'new') { this.notiInterval = 0; }
             if (this.orderList[this.status]) {
               delete this.orderList[this.status];
             }
@@ -1084,7 +1071,6 @@ export class OrderListPage implements OnInit {
           this.fetchURL('patch', path, body)
             .then(res => {
               this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification'] = 0;
-              clearInterval(this.notiInterval);
               //console.log(this.orderList);
               this.changeRef.detectChanges();
             }).catch(e => { console.log('httpClient_error', e); });
@@ -1180,7 +1166,7 @@ export class OrderListPage implements OnInit {
           if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
           //console.log(this.orderList);
           this.changeRef.detectChanges();
-          this.notiInterval = this.notiInterval - 1;
+          //this.notiInterval = this.notiInterval + 1;
         }).catch(e => { console.log('httpClient_error', e); });
     } else if (newStatus == 'deliver') {
       const alert = await this.alertController.create({
@@ -1191,7 +1177,13 @@ export class OrderListPage implements OnInit {
             text: '商家自配送', cssClass: 'secondary', handler: () => {
               this.patchOrder(orderItem);
             }
-          }, {
+          },
+          // {
+          //   text: '呼叫社區送', cssClass: 'secondary', handler: () => {
+          //     this.patchOrder(orderItem);
+          //   }
+          // }, 
+          {
             text: '使用拉拉外送', handler: data => {
               if (this.shopInfo['lalaStatus']) {
                 this.presentDeliver(orderItem);
@@ -1283,6 +1275,7 @@ export class OrderListPage implements OnInit {
                   if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                   if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
                   //console.log(this.orderList);
+                  if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
                   this.changeRef.detectChanges();
                 }).catch(e => { console.log('httpClient_error', e); });
             }
@@ -1367,17 +1360,23 @@ export class OrderListPage implements OnInit {
 
   address;
   copy(orderItem) {
+    // console.log(orderItem['city'] + orderItem['dist'] + orderItem['road']);
     this.address = orderItem['city'] + orderItem['dist'] + orderItem['road'];
     var clipboard = new ClipboardJS('.btn');
     this.presentToast('成功複製');
   }
-  copy1() {
-    var clipboard = new ClipboardJS('.btn1');
+
+  targetphone;
+  copyphone(orderItem) {
+    // console.log(orderItem['phone']);
+    this.targetphone = orderItem['phone']
+    var clipboard = new ClipboardJS('.copyphone');
     this.presentToast('成功複製');
   }
 
   shareOrder;
   copy_pre(orderItem) {
+    // console.log(orderItem);
     this.shareOrder = 'www.freeshops.co/order/' + orderItem['identity'] + '/' + orderItem['orderKey'];
     var clipboard = new ClipboardJS('.btn1');
     this.presentToast('成功複製');
