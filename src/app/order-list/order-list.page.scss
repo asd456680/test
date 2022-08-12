@@ -34,8 +34,9 @@
 .greenBG > .labelMiddle {
     color: #32cd32;
 }
-.darkGreen{
-    color:#30ae30;
+
+.darkGreen {
+    color: #30ae30;
 }
 
 .blockCorner {
@@ -88,8 +89,19 @@ ion-content {
     text-align: center;
 }
 
-#title > .labelStart {
-    text-align: left;
+#title > .labelStart {}
+
+#titleButton {
+    /*--height: 40px;
+    --width: 70px;
+    margin-right: 10px;*/
+    --height: 35px;
+    --width: 50px;
+    margin-right: 5px;
+}
+
+#title > .labelMiddle {
+    width: 30vw;
 }
 
 #title > .labelEnd > div {
@@ -113,16 +125,16 @@ ion-content {
     font-size: 25px;
 }
 
-#header {
-}
-.whiteBG{
+#header {}
+
+.whiteBG {
     background: white;
-
 }
-.grayBG{
+
+.grayBG {
     background: gray;
-
 }
+
 .showNote {
     color: #32cd32;
     display: flex;
@@ -413,8 +425,9 @@ ion-content {
     color: #30ae30;
     font-size: 18px;
 }
-.biggerSpecName{
-    color: #30ae30;//green//#238d23;//gray;
+
+.biggerSpecName {
+    color: #30ae30; //green//#238d23;//gray;
     //font-size: 15px;
 }
 
@@ -521,7 +534,6 @@ ion-card > ion-toolbar {
 #deliverCard > #cardContent {
     height: 64vh;
     overflow: scroll;
-
 }
 
 #deliverCard > #cardFooter {
@@ -858,3 +870,24 @@ ion-item-divider > ion-label {
 }
 
 //========================================================
+ion-footer {
+    padding-bottom: 0px;
+}
+#footer{
+    --inner-padding-end:0px;
+}
+#footer > ion-note{
+    margin: 0px;
+}
+#footer > ion-note > div {
+    background: #32cd32;
+    color: white;
+    width: 34vw;
+    text-align: center;
+    // border: 1px solid #32cd32;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+        height: 7vh;
+
+}

@@ -12,20 +12,19 @@
           <div>商家列表</div>
         </div>
         <ion-label>快速點餐</ion-label> -->
-        <ng-container *ngIf="shopInfo; else closebrand;">
-          <ng-container *ngIf="shopInfo.dist=='文山區'; else closebrand;">
+        <!-- <ng-container *ngIf="showBrand; else closebrand;">
+         <ng-container *ngIf="shopInfo.dist=='文山區'; else closebrand;">
             <ion-icon class="greenIcon" name="ios-arrow-back" (click)="goToShopList()"></ion-icon>
-            <!-- <img id="titleIcon" (click)="goToShopList()" src="assets/images/logo.png"> -->
             <ion-label style="color:#32CD32;" (click)="goToShopList()">商家列表
             </ion-label>
           </ng-container>
         </ng-container>
-        <ng-template #closebrand>
-          <img id="titleIcon" src="assets/images/logo.png">
-          <ion-label>快速點餐
-            <ng-container *ngIf="shopInfo"> | {{shopInfo.shopName}}</ng-container>
-          </ion-label>
-        </ng-template>
+        <ng-template #closebrand> -->
+        <img id="titleIcon" src="assets/images/logo.png" (click)="goToShopList()">
+        <ion-label>快速點餐
+          <ng-container *ngIf="shopName"> | {{shopName}}</ng-container>
+        </ion-label>
+        <!-- </ng-template> -->
         <ion-note slot="end" (click)="downloadApp()" style="color:#32CD32; font-weight: bold;">
           <div>商家註冊</div>
         </ion-note>
@@ -38,7 +37,7 @@
       <ion-item lines="none" style="--padding-start:0px;">
         <div id="mealStyleBar">
           <ion-button fill="outline" (click)="presentShopInfo()">
-            <div>店舖</div>
+            <div>聯繫</div>
           </ion-button>
           <!-- <ion-button fill="outline" (click)="presentDiscount()">
             <div>公告</div>
@@ -82,12 +81,11 @@
     *ngIf='cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||discountCard||deliveryCard||newProdCard'
     (ionBackdropTap)='ionBackdropTap($event)'>
   </ion-backdrop>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+  <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
     </ion-refresher-content>
-  </ion-refresher>
+  </ion-refresher> -->
   <div id="menu">
-
     <ng-container *ngIf="menuType=='grid'">
       <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass)">
         <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>
@@ -126,7 +124,7 @@
           <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
             button detail="false">
             <ion-thumbnail id="prodImg">
-              <img id="defaultPhoto" *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+              <img *ngIf="picture[item['prodId']]; else showDefaultPhoto" [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
               <ng-template #showDefaultPhoto>
                 <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
               </ng-template>

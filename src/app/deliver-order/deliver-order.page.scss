@@ -34,8 +34,9 @@
 .greenBG > .labelMiddle {
     color: #32cd32;
 }
-.darkGreen{
-    color:#30ae30;
+
+.darkGreen {
+    color: #30ae30;
 }
 
 .blockCorner {
@@ -91,12 +92,15 @@ ion-content {
 #title > .labelStart {
     text-align: left;
 }
-#title > .labelMiddle{
-text-align: center;
+
+#title > .labelMiddle {
+    text-align: center;
 }
-#title > .labelEnd{
-    width:30vw;
+
+#title > .labelEnd {
+    width: 30vw;
 }
+
 #title > div {
     text-align: right;
     display: inline-block;
@@ -118,16 +122,16 @@ text-align: center;
     font-size: 25px;
 }
 
-#header {
-}
-.whiteBG{
+#header {}
+
+.whiteBG {
     background: white;
-
 }
-.grayBG{
+
+.grayBG {
     background: gray;
-
 }
+
 .showNote {
     color: #32cd32;
     display: flex;
@@ -147,10 +151,19 @@ text-align: center;
 }
 
 //================================================
-#statusList > div {
+.statusList > div {
     display: inline-block;
     text-align: center;
     width: 33vw;
+    height: 8vw; //11vw;
+    //padding-top: 2vw;
+    padding-bottom: 2vw;
+}
+
+.superStatusList > div {
+    display: inline-block;
+    text-align: center;
+    width: 25vw;
     height: 8vw; //11vw;
     //padding-top: 2vw;
     padding-bottom: 2vw;
@@ -240,12 +253,12 @@ text-align: center;
 #mealBar {
     --padding-start: 0px;
     --inner-padding-end: 0px;
-    --min-height: 18vh;
+    --min-height: 20vh;
     --border-style: none;
 }
 
 #mealBar > div {
-    max-height: 16vh;
+    //max-height: 16vh;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
@@ -295,10 +308,10 @@ text-align: center;
 #address > div {
     width: 98%;
     height: 100%;
-    max-height: 7vh;
+    //max-height: 7vh;
     margin-bottom: 7px;
     overflow: hidden;
-    font-size: 14px;
+    font-size: 18px;//14px;
 }
 
 #mealBar > ion-note {
@@ -419,8 +432,9 @@ text-align: center;
     color: #30ae30;
     font-size: 18px;
 }
-.biggerSpecName{
-    color: #30ae30;//green//#238d23;//gray;
+
+.biggerSpecName {
+    color: #30ae30; //green//#238d23;//gray;
     //font-size: 15px;
 }
 
@@ -527,7 +541,6 @@ ion-card > ion-toolbar {
 #deliverCard > #cardContent {
     height: 64vh;
     overflow: scroll;
-
 }
 
 #deliverCard > #cardFooter {

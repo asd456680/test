@@ -136,10 +136,10 @@ export class AnalysisPage implements OnInit {
           this.setReportAccount();
           //============================================
         }, error => {
-     /*  this.storeId = 'x01f5l4t';//x01f5l4t
+         /*  this.storeId = 'store111';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //    */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //      */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -331,7 +331,7 @@ export class AnalysisPage implements OnInit {
   }
 
   showList(className) {
-    console.log('showList', className);
+    console.log('showList', className,this.period);
     this.className = className; //console.log(this.className);
     var path = this.url + '/menuList/' + this.storeId;
     this.fetchURL('get', path, {})
@@ -413,13 +413,15 @@ export class AnalysisPage implements OnInit {
           this.menuList[itemName['prodName']]['unFinished']['amount'] = 0;
           this.menuList[itemName['prodName']]['unFinished']['amountPercent'] = 0;
         });
+        console.log(this.menuList);
+        console.log(this.menuClass);
         resolve();
       }
     });
   }
 
   resetTotal(period) {
-    console.log('resetTotal');
+    console.log('resetTotal',period);
     this.period = period;
     this.wait_resetTotal().then(v => {
       this.changeDuringTime();
@@ -434,6 +436,14 @@ export class AnalysisPage implements OnInit {
       this.end = this.start;
       this.duringTime(this.start);
       this.presentLoading(500);
+    } else if (this.period == 'yesterday') {
+      var startDay = moment().subtract(1, 'day');
+      console.log(startDay.format('YYYY-MM-DD'));
+      this.start = startDay.format('YYYY-MM-DD');
+      this.end = this.start;
+      console.log(this.start)
+      this.duringTime(this.start);
+      this.presentLoading(500);
     } else if (this.period == 'thisMon') {
       var daysInMonth = today.daysInMonth();
       this.start = today.format('YYYY-MM-') + '01';
@@ -441,10 +451,10 @@ export class AnalysisPage implements OnInit {
       this.duringTime(today.format('YYYY-MM'));
       this.presentLoading(500);
     } else if (this.period == 'thisYear') {
-      this.start = today.format('YYYY') + '-01-01';
-      this.end = today.format('YYYY') + '-12-31'
-      this.duringTime(today.format('YYYY'));
-      this.presentLoading(500);
+      // this.start = today.format('YYYY') + '-01-01';
+      // this.end = today.format('YYYY') + '-12-31'
+      // this.duringTime(today.format('YYYY'));
+      // this.presentLoading(500);
     } else if (this.period == 'thisWeek') {
       var startDayWeekday = today.weekday();
       var startDay = moment().subtract(startDayWeekday, 'day');
@@ -452,7 +462,11 @@ export class AnalysisPage implements OnInit {
       this.end = startDay.add(6, 'day').format('YYYY-MM-DD');
       this.calcDuringTime();
     } else if (this.period == 'custom') {
-      this.datetimePicker();
+      //this.datetimePicker();
+      this.startDate();
+    }else{
+      console.log(this.period, this.start, this.end);
+      this.calcDuringTime();
     }
     console.log(this.period, this.start, this.end);
   }
@@ -509,12 +523,13 @@ export class AnalysisPage implements OnInit {
   }
 
   calcOrderTotal(keyList) {
-    console.log('calcOrderTotal', keyList); console.log(this.accountIncome, this.report[keyList['payment']], keyList['payment']);
+    //console.log('calcOrderTotal', keyList); console.log(this.accountIncome, this.report[keyList['payment']], keyList['payment']);
     if (this.analysisType == 'sale') {//console.log('report', this.report);
       this.income += keyList['subtotal']; //console.log(this.income);
       this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
       if (this.report[keyList['payment']] == '現金') { this.cash_surplus += keyList['subtotal']; }// console.log('cash_surplus', this.cash_surplus); 
       this.setPayDetail('order', 'income', this.report[keyList['payment']], keyList);
+      this.changeRef.detectChanges();
     } else if (this.analysisType == 'income') {//console.log('report', this.report);//console.log('status_已完成', other);
       if (keyList['mealStyle'] == '外送') {
         this.delivery += keyList['subtotal'];
@@ -528,7 +543,6 @@ export class AnalysisPage implements OnInit {
       }
 
       var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
-
       this.fetchURL('get', path, {})
         .then(res => {
           for (const key in res) {
@@ -538,7 +552,7 @@ export class AnalysisPage implements OnInit {
             this.orderQuan++;
           }
         }).catch(e => { console.log('httpClient_error', e); });
-
+        this.changeRef.detectChanges();
       //console.log(this.quan / this.orderQuan);
     } else {
       var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
@@ -546,8 +560,10 @@ export class AnalysisPage implements OnInit {
         .then(res => {
           for (const key in res) {
             var item = res[key];
+            // console.log(item);
             this.quan += item['quan'];
             this.amount += item['quan'] * item['price'];
+            
             this.menuClass[item['className']]['quan'] += item['quan'];
             this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
             if (this.className == item['className']) {
@@ -561,7 +577,8 @@ export class AnalysisPage implements OnInit {
               }
             }
           }
-          console.log(this.amount, this.quan);
+          //console.log(this.menuClass,this.amount, this.quan);
+          this.changeRef.detectChanges();
           /*var itemList = res[key]; console.log('itemList', itemList);
             this.quan += itemList['quan'];
             this.amount += itemList['quan'] * itemList['price'];
@@ -747,7 +764,64 @@ export class AnalysisPage implements OnInit {
     }
   }
 
-  async datetimePicker() {
+  // async datetimePicker() {
+  //   var startMon = [];
+  //   var endMon = [];
+  //   for (var i = 0; i < 12; i++) {
+  //     if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+  //     //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+  //     //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+  //     startMon[i] = { text: d, value: d };//console.log(day[i]);
+  //     endMon[i] = { text: d, value: d };//console.log(day[i]);
+  //   }
+  //   var endDay = [];
+  //   var startDay = [];
+  //   for (var i = 0; i < 31; i++) {
+  //     if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+  //     startDay[i] = { text: d, value: d };//console.log(day[i]);
+  //     endDay[i] = { text: d, value: d };//console.log(day[i]);
+  //   }
+  //   var startYear = [];
+  //   var endYear = [];
+  //   var thisYear = parseInt(moment().format('YYYY'));
+  //   var years = 2020;
+  //   console.log('years', years);
+  //   for (let i = 0; i < 6; i++) {
+  //     startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+  //     endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+  //   }
+
+  //   const picker = await this.picker.create({
+  //     cssClass:'pickerFont',
+  //     columns: [
+  //       { name: 'startYear', options: startYear },
+  //       { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
+  //       //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
+  //       // { name: 'endYear', options: endYear },
+  //       // { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
+  //     ],
+  //     buttons: [{
+  //       text: '取消', handler: () => { }
+  //     }, {
+  //       text: '確定起始日期', handler: data => {
+  //         this.period = '';
+  //         if (data.startMons.value <= data.endMons.value) {
+  //           this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+  //           this.end = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+  //         } else {
+  //           this.start = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+  //           this.end = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+  //         }
+  //         //this.ngOnInit();
+  //         //this.changeDuringTime('pickerDate');
+  //         this.calcDuringTime();
+  //       }
+  //     }]
+  //   });
+  //   picker.onDidDismiss();
+  //   await picker.present();
+  // }
+  initDateTime() {
     var startMon = [];
     var endMon = [];
     for (var i = 0; i < 12; i++) {
@@ -756,7 +830,6 @@ export class AnalysisPage implements OnInit {
       //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
       startMon[i] = { text: d, value: d };//console.log(day[i]);
       endMon[i] = { text: d, value: d };//console.log(day[i]);
-
     }
     var endDay = [];
     var startDay = [];
@@ -774,32 +847,105 @@ export class AnalysisPage implements OnInit {
       startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
       endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
     }
+  }
 
-
-    const picker = await this.picker.create({
-      cssClass:'pickerFont',
+  async startDate() {
+    var startMon = [];
+    var endMon = [];
+    for (var i = 0; i < 12; i++) {
+      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+      //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      startMon[i] = { text: d, value: d };//console.log(day[i]);
+      endMon[i] = { text: d, value: d };//console.log(day[i]);
+    }
+    var endDay = [];
+    var startDay = [];
+    for (var i = 0; i < 31; i++) {
+      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+      startDay[i] = { text: d, value: d };//console.log(day[i]);
+      endDay[i] = { text: d, value: d };//console.log(day[i]);
+    }
+    var startYear = [];
+    var endYear = [];
+    var thisYear = parseInt(moment().format('YYYY'));
+    var years = 2021;
+    console.log('years', years);
+    for (let i = 0; i < 6; i++) {
+      startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+      endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+    } const picker = await this.picker.create({
+      cssClass: 'pickerFont',
       columns: [
         { name: 'startYear', options: startYear },
         { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
-        //  { name: 'space2', options: [{ text: '-', value: '-' }] }, 
-        { name: 'endYear', options: endYear },
-        { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
-        // { name: 'space3', options: [{ text: '', value: '' }] }
+        //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
+        // { name: 'endYear', options: endYear },
+        // { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
       ],
       buttons: [{
         text: '取消', handler: () => { }
       }, {
-        text: '確定', handler: data => {
+        text: '確定起始日期', handler: data => {
+          this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+          console.log(this.start);
+          this.endDate();
+        }
+      }]
+    });
+    picker.onDidDismiss();
+    await picker.present();
+  }
+  async endDate() {
+    var startMon = [];
+    var endMon = [];
+    for (var i = 0; i < 12; i++) {
+      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+      //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+      startMon[i] = { text: d, value: d };//console.log(day[i]);
+      endMon[i] = { text: d, value: d };//console.log(day[i]);
+    }
+    var endDay = [];
+    var startDay = [];
+    for (var i = 0; i < 31; i++) {
+      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+      startDay[i] = { text: d, value: d };//console.log(day[i]);
+      endDay[i] = { text: d, value: d };//console.log(day[i]);
+    }
+    var startYear = [];
+    var endYear = [];
+    var thisYear = parseInt(moment().format('YYYY'));
+    var years = 2021;
+    console.log('years', years);
+    for (let i = 0; i < 6; i++) {
+      startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+      endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+    }
+    const picker = await this.picker.create({
+      cssClass: 'pickerFont',
+      columns: [
+        // { name: 'startYear', options: startYear },
+        // { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
+        //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
+        { name: 'endYear', options: endYear },
+        { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
+      ],
+      buttons: [{
+        text: '取消', handler: () => { }
+      }, {
+        text: '確定結束日期', handler: data => {
           this.period = '';
-          if (data.startMons.value <= data.endMons.value) {
-            this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
-            this.end = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
-          } else {
-            this.start = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
-            this.end = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
-          }
+          // if (data.startMons.value <= data.endMons.value) {
+          // this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+          this.end = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+          // } else {
+          //   this.start = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+          //   this.end = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+          // }
           //this.ngOnInit();
           //this.changeDuringTime('pickerDate');
+          console.log(this.end);
           this.calcDuringTime();
         }
       }]
@@ -807,6 +953,9 @@ export class AnalysisPage implements OnInit {
     picker.onDidDismiss();
     await picker.present();
   }
+
+
+
   goToReport() {
     this.router.navigateByUrl('/tabs/(report:report)');
   }

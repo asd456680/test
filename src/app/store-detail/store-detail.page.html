@@ -25,44 +25,7 @@
 <ion-content #content [scrollEvents]="true" (ionScroll)="logScrolling($event)" (ionScrollEnd)="logScrollEnd($event)">
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
 
-  <!--=============================店舖公告================================-->
-  <ng-container *ngIf="pageType == 'discount'">
-    <ion-item-divider>店舖公告</ion-item-divider>
-    <ion-item>
-      <ion-label>請勿輸入表情符號或非法文字。</ion-label>
-    </ion-item>
-    <ion-item>
-      <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="discount" placeholder="營業狀況或特色商品...">
-      </textarea>
-      <!--<ion-label id="inputLabel">
-        <input id="field" placeholder="免運條件" [(ngModel)]="freeShippingConditions">
-        <ion-item>
-      <ion-label id="inputLabel">
-        <input [(ngModel)]="discount" placeholder="營業狀況或特色商品...">
-    </ion-item>-->
-    </ion-item>
-    <!--<ion-button (click)="presentToast('功能未開放')">
-      隱藏公告(即不顯示在菜單頁)
-    </ion-button>-->
-  </ng-container>
 
-  <!--=============================運費規則================================-->
-  <ng-container *ngIf="pageType == 'deliver'">
-    <ion-item-divider>運費規則</ion-item-divider>
-    <ion-item>
-      <ion-label>請勿輸入表情符號或非法文字。</ion-label>
-    </ion-item>
-    <ion-item>
-      <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli" placeholder="滿300，一公里免運">
-      </textarea>
-      <!--<div style="text-align:right;">
-      <ion-button (click)="previewDeli()">預覽</ion-button>
-      </div>-->
-    </ion-item>
-    <!--<ion-button (click)="presentToast('功能未開放')">
-      隱藏(即不顯示在菜單頁)
-    </ion-button>-->
-  </ng-container>
   <!--=============================更改密碼================================-->
   <ng-container *ngIf="pageType == 'modifyPSW'">
     <ion-item-divider>更改密碼</ion-item-divider>
@@ -93,7 +56,7 @@
     <ion-list>
       <!--=========線上接單=========-->
       <ion-list>
-        <ion-item-divider>線上接單</ion-item-divider>
+        <div class="itemTitle">線上接單</div><!-- <ion-item-divider>線上接單</ion-item-divider> -->
         <ion-item lines="none">
           <ion-label>開啟客戶端點餐功能</ion-label>
         </ion-item>
@@ -144,12 +107,32 @@
               <input id="field" type="tel" placeholder="60" [(ngModel)]="deliveryFee">
             </ion-label>
           </ion-item>
-          <ion-item>
+          <ion-item lines="none">
             <ion-label [ngClass]="!freeShipping ?'fieldUnfilled' :'fieldReady'">免運額度</ion-label>
             <ion-label id="inputLabel">
               <input id="field" type="tel" placeholder="200" [(ngModel)]="freeShipping">
             </ion-label>
           </ion-item>
+          <!--=============================運費規則================================-->
+          <!-- <ng-container *ngIf="pageType == 'deliver'"> -->
+          <div class="itemTitle">運費規則</div>
+          <!-- <ion-item-divider>運費規則</ion-item-divider> -->
+          <ion-item>
+            <ion-label>請勿輸入表情符號或非法文字。</ion-label>
+          </ion-item>
+          <ion-item lines="none">
+            <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli" placeholder="滿300，一公里免運">
+      </textarea>
+            <!--<div style="text-align:right;">
+      <ion-button (click)="previewDeli()">預覽</ion-button>
+      </div>-->
+          </ion-item>
+          <!--<ion-button (click)="presentToast('功能未開放')">
+      隱藏(即不顯示在菜單頁)
+    </ion-button>-->
+          <!-- </ng-container> -->
+          <!--=====================================================================-->
+
           <!--
             <ion-item>
               <div style="height:100%;">
@@ -164,29 +147,28 @@
       </ion-list>
       <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
       <textarea id="target1" class="target" readonly="true" value="{{storeUrl}}"></textarea>
-      <div style="height: 8vh; background: #d7d8da;
-        display: flex;padding-left: 16px; font-size: 20px; font-weight: bold;
-        align-items: center;">
-        <div>{{shopName}}點餐網址</div>
-      </div>
-      <!--<ion-item lines="none">
+      <ion-list>
+        <div class="itemTitle">
+          <div>{{shopName}}點餐網址</div>
+        </div>
+        <!--<ion-item lines="none">
           <ion-label>分享店舖</ion-label>
         </ion-item>-->
-      <div id="QRBox">
-        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
-      </div>
-      <div id="shopUrl">
-        <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
-          <div>{{shopName}}客戶端</div>
-        </ion-item>
-        <ion-item>
-          <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
-          <ion-note slot="end">
-            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">分享
-            </ion-button>
-          </ion-note>
-        </ion-item>
-        <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
+        <div id="QRBox">
+          <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L"></ngx-qrcode>
+        </div>
+        <div id="shopUrl">
+          <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
+            <div>{{shopName}}客戶端</div>
+          </ion-item>
+          <ion-item>
+            <a href="{{inputShopUrl}}">{{inputShopUrl}}</a>
+            <ion-note slot="end">
+              <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">分享
+              </ion-button>
+            </ion-note>
+          </ion-item>
+          <!-- <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
           <div>{{shopName}}商家端</div>
         </ion-item>
         <ion-item>
@@ -195,8 +177,9 @@
             <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target1" (click)="copy()">分享
             </ion-button>
           </ion-note>
-        </ion-item>
-      </div>
+        </ion-item> -->
+        </div>
+      </ion-list>
     </ion-list>
   </ng-container>
 
@@ -301,6 +284,28 @@
           </div>
         </div>
       </ng-template>-->
+      <!--=============================店舖公告================================-->
+      <!-- <ng-container *ngIf="pageType == 'discount'"> -->
+      <ion-item-divider>店舖公告</ion-item-divider>
+      <ion-item>
+        <ion-label>請勿輸入表情符號或非法文字。</ion-label>
+      </ion-item>
+      <ion-item>
+        <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="discount" placeholder="營業狀況或特色商品...">
+      </textarea>
+        <!--<ion-label id="inputLabel">
+        <input id="field" placeholder="免運條件" [(ngModel)]="freeShippingConditions">
+        <ion-item>
+      <ion-label id="inputLabel">
+        <input [(ngModel)]="discount" placeholder="營業狀況或特色商品...">
+    </ion-item>-->
+      </ion-item>
+      <!--<ion-button (click)="presentToast('功能未開放')">
+      隱藏公告(即不顯示在菜單頁)
+      </ion-button>-->
+      <!-- </ng-container> -->
+      <!--=====================================================================-->
+
     </ion-list>
   </ng-container>
 
@@ -312,6 +317,11 @@
         <div>有問題嗎？立即聯繫</div>
       </div>
     </ion-item>
+  </ng-container>
+
+  <!--=============================註銷帳戶================================-->
+  <ng-container *ngIf="pageType == 'cancelAccount'">
+
   </ng-container>
 
   <!--=============================發票與金流作業================================-->
@@ -453,6 +463,7 @@
   <!--=============================================================-->
   <!--=============================================================-->
   <div style="padding-bottom: 10px;">
+
     <ng-container *ngIf="pageType=='QRcode'; else otherPage;">
       <ng-container *ngIf="online">
         <ion-button class="yellowButton" expand="full" (click)='checkField()'>
@@ -461,10 +472,13 @@
       </ng-container>
     </ng-container>
     <ng-template #otherPage>
+      <ion-button *ngIf="pageType=='cancelAccount'"fill="outline" expand="full" (click)='deleteClient()'>
+        <ion-label>註銷帳號</ion-label>
+      </ion-button>
       <ion-button *ngIf="pageType!='printArea'&&pageType!='freeshop'&&pageType!='service'" class="yellowButton"
         expand="full" (click)='checkField()'>
         <ion-label>
-          <ng-container *ngIf="pageType=='shopOnline'; else saveButton;">保存</ng-container>
+          <ng-container *ngIf="pageType=='cancelAccount'; else saveButton;">取消</ng-container>
           <ng-template #saveButton>保存</ng-template>
         </ion-label>
       </ion-button>
@@ -582,7 +596,7 @@
     </div>
     <div class="equalParts">
       <ion-item id="cardFooter">
-       
+
       </ion-item>
     </div>
   </ion-card>

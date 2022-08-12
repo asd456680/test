@@ -23,6 +23,7 @@ import { ChangeDetectorRef } from '@angular/core';
 
 import { CheckService } from '../check.service'
 
+
 @Component({
   selector: 'app-address-list',
   templateUrl: './address-list.page.html',
@@ -153,19 +154,19 @@ export class AddressListPage implements OnInit {
     }, error => {
       //alert('請關閉視窗重新再試');
       //this.goBack();
-     /*  console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
-      this.userId = 'store111';
-      this.storeId = 'store111';
-      this.identity = 'store';
-      this.getCart().then(data => {
-        this.getCustList().then(data => {
-          console.log(this.custDetail);
-          this.changeRef.detectChanges();
-        });
-        console.log('then');
-        // this.updateDatetime();
-      }).catch(e => {
-      });     */
+      /*   console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
+          this.userId = 'store111';
+          this.storeId = 'store111';
+          this.identity = 'store';
+          this.getCart().then(data => {
+            this.getCustList().then(data => {
+              console.log(this.custDetail);
+              this.changeRef.detectChanges();
+            });
+            console.log('then');
+            // this.updateDatetime();
+          }).catch(e => {
+          });       */
     });
   }
 
@@ -191,6 +192,12 @@ export class AddressListPage implements OnInit {
             this.city = data['city'];
             this.dist = data['dist'];
             this.road = data['road'];
+            this.Rd = data['Rd'];
+            this.Ln = data['Ln'];
+            this.Aly = data['Aly'];
+            this.No = data['No'];
+            this.No2 = data['No2'];
+            this.Floor = data['Floor'];
             this.custRemark = data['custRemark'];
 
             this.mealStyle = data['mealStyle'];
@@ -363,6 +370,29 @@ export class AddressListPage implements OnInit {
       if (!this.name) { this.name = ''; }
       console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
       if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
+
+        this.navStorage.getItem('cart').then(cart => {
+          return new Promise<Object>((resolve, reject) => {
+            cart['custKey'] = this.custKey;
+            cart['phone'] = this.phone;
+            cart['name'] = this.name;
+            cart['city'] = this.city;
+            cart['dist'] = this.dist;
+            cart['road'] = this.road;
+            cart['custRemark'] = this.custRemark;
+            cart['Rd'] = this.Rd;
+            cart['Ln'] = this.Ln;
+            cart['Aly'] = this.Aly;
+            cart['No'] = this.No;
+            cart['No2'] = this.No2;
+            cart['Floor'] = this.Floor;
+            resolve(cart);
+          });
+        }).then(cart => {
+          console.log('then=>then',cart);
+          this.navStorage.setItem('cart', cart);
+        });
+
         var body: Object = {
           'storeId': this.userId,
           'custKey': this.custKey,

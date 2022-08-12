@@ -13,9 +13,12 @@
             <div>模式</div>
           </ion-button>
           <ion-button fill="outline" (click)="presentShopInfo()">
-            <div>店鋪</div>
+            <div>聯繫</div>
           </ion-button>
-         <!-- <ion-button fill="outline" (click)="presentDiscount()">
+          <!-- <ion-button fill="outline" (click)="clickrefresh()">
+            <div>更新</div>
+          </ion-button> -->
+          <!-- <ion-button fill="outline" (click)="presentDiscount()">
             <div>公告</div>
           </ion-button>
            <ion-button fill="outline" (click)="presentDeliver()">
@@ -43,7 +46,7 @@
           </div>
           <!-- <a href="http://line.me/ti/g/wGo-nd-ZUq"> -->
           <div id="helpers" (click)="goToLINE()">
-            <img src='assets/images/LINE_outline.jpg'>
+            <img src='assets/images/LINE_outline.jpg' (click)="goToLINE()">
             <div>使用詢問</div>
           </div>
           <!-- </a> -->
@@ -59,10 +62,10 @@
     (ionBackdropTap)='ionBackdropTap($event)'>
   </ion-backdrop>
 
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+  <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
     </ion-refresher-content>
-  </ion-refresher>
+  </ion-refresher> -->
   <!-->//position:absolute會在backdrop後面 所以會無法click card
   <ion-backdrop (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <a target="_blank" href="https://www.facebook.com/dailyfarmersnccu">
@@ -118,14 +121,16 @@
     <ng-container *ngIf="menuType=='grid'">
       <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass); let i = index;">
         <div style="display: flex;">
-          <ion-label style="margin-bottom: 5px;">{{classItem.className}}
-            <ng-container *ngIf="!slot; else slot_class;">
-              <ion-icon name="md-create" (click)="editClass(classItem)"></ion-icon>
-            </ng-container>
-            <ng-template #slot_class>
-              <ion-icon name="md-arrow-round-down" (click)="slotClass(classItem,i)"></ion-icon>
-            </ng-template>
-          </ion-label>
+          <ng-container *ngIf="!slot; else slot_class;">
+            <ion-label style="margin-bottom: 5px;" (click)="editClass(classItem)">{{classItem.className}}
+              <ion-icon name="md-create"></ion-icon>
+            </ion-label>
+          </ng-container>
+          <ng-template #slot_class>
+            <ion-label style="margin-bottom: 5px;" (click)="slotClass(classItem,i)">{{classItem.className}}
+              <ion-icon name="md-arrow-round-down"></ion-icon>
+            </ion-label>
+          </ng-template>
           <ng-container *ngIf="i==0;">
             <ng-container *ngIf="slot">
               <ion-button size="small" (click)="presentSlot()">
@@ -215,7 +220,11 @@
             <ion-thumbnail id="prodImg" (click)="chooseProductAction(item)">
               <div id="imgIcon">
                 <ion-icon name="md-create"></ion-icon>
-                <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+                <img *ngIf="picture[item['prodId']]; else showDefaultPhoto" [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
+                <!-- [src]="'data:image/jpeg;base64,'+blobToBase64(new Blob(item.picture.data)).toString().split(';base64,')[1]"> -->
+                <!-- {{blobToBase64(new Blob(item.picture.data)).toString().split(';base64,')[1]}} -->
+                <!-- [src]="picture[item.prodName]"> -->
+                <!-- <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo"> -->
                 <ng-template #showDefaultPhoto>
                   <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
                 </ng-template>
@@ -455,7 +464,7 @@
       <ion-item id="shopInfoLabel" (click)="presentDeliver()" detail>
         <div>免運額度</div>
         <ion-label *ngIf="fee">
-            滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
+          滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
         </ion-label>
       </ion-item>
       <ion-item id="shopInfoLabel" (click)="presentDiscount()" detail>
@@ -476,7 +485,7 @@
             <ion-label>運費資訊</ion-label>
           </div>
           <div class="labelEnd">
-            <ion-button fill="clear" href="/storeDetail/deliver">
+            <ion-button fill="clear" href="/storeDetail/QRcode">
               <ion-icon name="ios-settings" id="cardTitleIcon"></ion-icon>
             </ion-button>
           </div>
@@ -502,7 +511,7 @@
             <ion-label>店舖公告</ion-label>
           </div>
           <div class="labelEnd">
-            <ion-button fill="clear" href="/storeDetail/discount">
+            <ion-button fill="clear" href="/storeDetail/shopOnline">
               <ion-icon name="ios-settings" id="cardTitleIcon"></ion-icon>
             </ion-button>
           </div>
@@ -599,8 +608,7 @@
         <ion-item lines="none">
 
           <a href="http://www.freeshops.co/cs/{{storeId}}">http://www.freeshops.co/cs/{{storeId}}</a>
-          <textarea id="target" class="target" readonly="true"
-            value="http://www.freeshops.co/cs/{{storeId}}"></textarea>
+          <textarea id="target" class="target" readonly="true" value="{{shopUrl}}"></textarea>
           <ion-note slot="end">
             <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
             </ion-button>

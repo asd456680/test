@@ -303,7 +303,7 @@ ion-card > ion-toolbar {
 
 #footer {
 	--min-height: 7vh;
-	--padding-start: 0px;
+	// --padding-start: 0px;
 	--inner-padding-end: 0px;
 	background: white;
 	border-top: 1px solid #d7d8da;
@@ -333,9 +333,10 @@ ion-card > ion-toolbar {
 	border: 1px solid #32cd32;
 	background: #32cd32;
 	color: white;
-	display: inline-block;
-	text-align: center;
-	padding: 1.5vh;
+	display: flex;
+    justify-content: center;
+    align-items: center;
+	//display: inline-block;text-align: center;padding: 1.5vh;
 	height: 6vh;
 	width: 35vw;
 }

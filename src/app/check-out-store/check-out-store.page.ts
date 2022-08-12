@@ -188,13 +188,17 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-/* 
-        this.userId = 'x01f5l4t';
-        this.storeId = 'x01f5l4t';
+    /* this.userId = 'store111';//faf3zmd8';
+        this.storeId = 'store111';
+        this.identity = 'client';
+        this.orderkey = '16411951211dddd63';*/
+     /*
+         this.userId = 'store111';
+        this.storeId = 'store111';
         this.identity = 'store';
-        this.orderkey = '1646896381055';
+        this.orderkey = '1657683665026';
         this.initData();
-        //          */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //        */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
         //this.goToMenu();
 
       });
@@ -268,7 +272,7 @@ export class CheckOutStorePage implements OnInit {
     this.navStorage.getItem('itemList')
       .then(data => {
         this.cart_itemId = data;
-        console.log('getItem_itemList',this.cart_itemId);
+        console.log('getItem_itemList', this.cart_itemId);
         this.cartTotal = 0; this.DB_cartTotal = 0;// var cartTotal = 0;
         for (const key in this.cart_itemId) {
           const itemId = this.cart_itemId[key];
@@ -521,6 +525,19 @@ export class CheckOutStorePage implements OnInit {
       'Floor': this.Floor,
       'custRemark': this.custRemark
     });
+    if (this.Floor) {
+      if (this.custRemark) {
+        var fl_remark = this.Floor + '樓 ' + this.custRemark;
+      } else {
+        var fl_remark = this.Floor + '樓 ';
+      }
+    } else {
+      if (this.custRemark) {
+        var fl_remark: string = this.custRemark;
+      } else {
+        var fl_remark: string = '';
+      }
+    }
     var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
     this.fetchURL('patch', path, {
       'name': this.name,
@@ -534,8 +551,47 @@ export class CheckOutStorePage implements OnInit {
       'No': this.No,
       'No2': this.No2,
       'Floor': this.Floor,
-      'custRemark': this.custRemark
+      'custRemark': fl_remark
     }).then(res => { }).catch(e => { console.log('httpClient_error', e); });
+   
+    let custKey = moment().toString();
+    this.saveToCustDetail(this.url + '/custDetail', {
+      'storeId':this.storeId,
+      'custKey': custKey,
+      'name': this.name,
+      'phone': this.phone,
+      'city': this.city,
+      'dist': this.dist,
+      'road': this.road,
+      'Rd': this.Rd,
+      'Ln': this.Ln,
+      'Aly': this.Aly,
+      'No': this.No,
+      'No2': this.No2,
+      'Floor': this.Floor,
+      'custRemark': this.custRemark
+    });
+  }
+  saveToCustDetail(path, body) {
+    return new Promise<void>((resolve, rejects) => {
+      if (body['phone']) {
+        this.fetchURL('get', this.url + '/custDetail/' + body['phone'], {}).then(res => {
+          if (res[0]['count(*)']) {
+            this.fetchURL('patch', path, body)
+              .then(res => {
+                resolve();
+              }).catch(e => { });
+          } else {
+            this.fetchURL('post', path, body)
+              .then(res => {
+                resolve();
+              }).catch(e => { });
+          }
+        });
+      } else {
+        resolve();
+      }
+    });
   }
 
   changeMeal(mealStyle) {

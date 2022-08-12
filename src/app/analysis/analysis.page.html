@@ -25,10 +25,11 @@
       </ion-item>
     </div>
     <div id="duringTime" *ngIf="analysisType!='payDetail'">
+      <div (click)="resetTotal('yesterday')" [ngClass]="period=='yesterday' ?'selectPeriod' :'cancelPeriod'">昨日</div>
       <div (click)="resetTotal('today')" [ngClass]="period=='today' ?'selectPeriod' :'cancelPeriod'">本日</div>
       <div (click)="resetTotal('thisWeek')" [ngClass]="period=='thisWeek' ?'selectPeriod' :'cancelPeriod'">本週</div>
       <div (click)="resetTotal('thisMon')" [ngClass]="period=='thisMon' ?'selectPeriod' :'cancelPeriod'">本月</div>
-      <div (click)="resetTotal('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div>
+      <!-- <div (click)="resetTotal('thisYear')" [ngClass]="period=='thisYear' ?'selectPeriod' :'cancelPeriod'">本年</div> -->
       <div (click)="resetTotal('custom')" [ngClass]="period=='custom' ?'selectPeriod' :'cancelPeriod'">期間</div>
     </div>
   </div>
@@ -122,7 +123,11 @@
                   <div id="percent">0%</div>
                 </ng-template>
               </ng-container>
-              <ng-container><span> ${{prod.finished.amount}}</span>
+            </div>
+            <div id="quan">
+              <span style="color: white;font-size: 12px;">已完成 </span>
+              <ng-container>
+                ${{prod.finished.amount}}
                 <div id="percent" *ngIf="prod.finished.amount!=0; else item0;">
                   <span style="color:gray;">{{percent(prod.finished.amount,menuClass[className]['amount'])}}% </span>
                 </div>
@@ -142,7 +147,10 @@
                   <div id="percent">0%</div>
                 </ng-template>
               </ng-container>
-              <ng-container><span> ${{prod.unFinished.amount}}</span>
+            </div>
+            <div id="quan">
+              <span style="color: white;font-size: 12px;">未完成 </span>
+              <ng-container>${{prod.unFinished.amount}}
                 <div id="percent" *ngIf="prod.unFinished.amount!=0; else item0;">
                   <span style="color:gray;">{{percent(prod.unFinished.amount,menuClass[className]['amount'])}}% </span>
                 </div>

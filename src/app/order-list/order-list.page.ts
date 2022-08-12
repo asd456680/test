@@ -160,13 +160,34 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-          /* this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
-          this.storeId = 'x01f5l4t';
+        /*  this.userId = 'store111';//'x01f5l4t';//'store111'
+          this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //        */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
+  }
+  checkDelete(slidingItem, item, i, orderItem) {
+    // console.log(slidingItem, item, i, orderItem);
+    // console.log(this.orderList)
+    // console.log(this.itemList[orderItem['orderKey']][i]);
+    // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal']);
+    // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price']);
+
+    this.loading.create({ message: '已刪除...' }).then((response) => {
+      response.present();
+      this.fetchURL('delete', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], {}).then(res => {
+        delete this.itemList[orderItem['orderKey']][i];
+        let newPrice = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price'];
+        this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], { 'subtotal': newPrice }).then(res => {
+          this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
+          this.changeRef.detectChanges();
+        });
+      });
+      this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+    });
+    slidingItem.close();
   }
 
   fontType = 'standard';
@@ -253,11 +274,7 @@ export class OrderListPage implements OnInit {
       "specialRequests": JSON.stringify(this.specialRequests)
     };
 
-    this.loading.create({
-      message: '取得報價中...'
-    }).then((response) => {
-      response.present();
-    });
+    this.loading.create({ message: '取得報價中...' }).then((response) => { response.present(); });
     this.fetchURL('post', this.url + '/quotation', body)
       .then(res => {
         this.loading.dismiss().then((response) => { }).catch((err) => {
@@ -331,18 +348,14 @@ export class OrderListPage implements OnInit {
         "name": this.shopInfo['shopName'],
         "phone": '+886' + (this.shopInfo['shopPhone']).substring(1)
       };
-
       var recipients = [
         {
           "stopId": this.lala[this.orderItem['orderKey']][this.carType]['stops'][1]['stopId'],
           "name": this.orderItem['name'],
           "phone": '+886' + (phone).substring(1),
+          "remarks": this.orderItem['custRemark']
         }
       ];
-
-      if (this.orderItem['custRemark']) {
-        recipients['remarks'] = this.orderItem['custRemark'];
-      }
       console.log(recipients);
       let body = {
         "quotationId": this.lala[this.orderItem['orderKey']][this.carType]['id'],
@@ -353,11 +366,7 @@ export class OrderListPage implements OnInit {
         "paymentMethod": "CASH"
       }
 
-      this.loading.create({
-        message: '處理中...'
-      }).then((response) => {
-        response.present();
-      });
+      this.loading.create({ message: '處理中...' }).then((response) => { response.present(); });
       this.fetchURL('post', this.url + '/order/' + this.lala[this.orderItem['orderKey']][this.carType]['id'], body)
         .then(res => {
           console.log(res['data']);
@@ -448,7 +457,11 @@ export class OrderListPage implements OnInit {
                 this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
                 this.copy2();
               }
-            }).catch(e => { console.error(e); })
+            }).catch(e => {
+              console.error(e);
+              this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
+              this.copy2();
+            })
         }
       }, {
         text: '略過', cssClass: 'secondary', handler: () => {
@@ -1202,6 +1215,31 @@ export class OrderListPage implements OnInit {
         message: message,
         buttons: [
           {
+            text: '回新訂單', cssClass: 'secondary', handler: () => {
+              console.log('回新訂單');
+              newStatus = 'new';
+              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+              var body: Object = {
+                'status': newStatus
+              }
+              this.fetchURL('patch', path, body)
+                .then(res => {
+                  //console.log(this.orderList);
+                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                  console.log(this.orderList);
+                  if (this.status == 'new') { this.notiInterval = this.notiInterval + 1; }
+                  this.changeRef.detectChanges();
+                }).catch(e => { console.log('httpClient_error', e); });
+            }
+          },
+          { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
+          {
             text: '未付款', cssClass: 'secondary', handler: () => {
               console.log('未付款');
               var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
@@ -1357,13 +1395,13 @@ export class OrderListPage implements OnInit {
     // var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
     // this.afDB.list(DBorderDay + '/new/' + id['key'] + '/other').set('reserve', '已預約');
   }
-
   address;
   copy(orderItem) {
     // console.log(orderItem['city'] + orderItem['dist'] + orderItem['road']);
     this.address = orderItem['city'] + orderItem['dist'] + orderItem['road'];
     var clipboard = new ClipboardJS('.btn');
-    this.presentToast('成功複製');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
   }
 
   targetphone;
@@ -1371,17 +1409,72 @@ export class OrderListPage implements OnInit {
     // console.log(orderItem['phone']);
     this.targetphone = orderItem['phone']
     var clipboard = new ClipboardJS('.copyphone');
-    this.presentToast('成功複製');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
   }
 
-  shareOrder;
-  copy_pre(orderItem) {
+  shareOrder: string;
+  copy_pre(orderItem) {//target1
     // console.log(orderItem);
-    this.shareOrder = 'www.freeshops.co/order/' + orderItem['identity'] + '/' + orderItem['orderKey'];
+    this.shareOrder =
+      "姓名: " + orderItem['name'] + '\n' +
+      "電話: " + orderItem['phone'] + '\n' +
+      "地址: " + orderItem['city'] + orderItem['dist'] + orderItem['road'] + '\n' +
+      "(" + orderItem['custRemark'] + ")" + '\n' +
+      'http://www.freeshops.co/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+    console.log(this.shareOrder);
     var clipboard = new ClipboardJS('.btn1');
-    this.presentToast('成功複製');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
   }
 
+  copyMore() {
+    for (const key in this.moreOrderList) {
+      const item = this.moreOrderList[key];
+      this.moreOrder +=
+        "姓名: " + item['name'] + '\n' +
+        "電話: " + item['phone'] + '\n' +
+        "地址: " + item['city'] + item['dist'] + item['road'] + '\n' +
+        "(" + item['custRemark'] + ")" + '\n' +
+        'http://www.freeshops.co/order/' + item['storeId'] + '/' + item['orderKey'] +
+        '\n' + '\n';
+    };
+    console.log(this.moreOrder);
+    //this.changeRef.detectChanges();
+    // console.log(orderItem['city'] + orderItem['dist'] + orderItem['road']);
+    var clipboard = new ClipboardJS('.btnmore');
+    this.presentLoading(3000).then(res => { this.presentToast('成功複製'); this.openShare(); });
+    // this.presentToast('成功複製');
+  }
+
+  checkMore(orderKey) {
+    return Object.values(this.moreOrderList).some(item => { return item == orderKey; });
+  }
+
+  shareMore = false;
+  moreOrderList = {};//'';
+  moreOrder = '';
+  selectMore(orderItem) {
+    this.moreOrder = '';
+    console.log(orderItem);
+    if (this.moreOrderList[orderItem['orderKey']]) {
+      delete this.moreOrderList[orderItem['orderKey']]
+    } else {
+      this.moreOrderList[orderItem['orderKey']] = orderItem;
+    }
+    console.log(this.moreOrderList, Object.values(this.moreOrderList).length);
+
+    //this.changeRef.detectChanges();
+  }
+  openShare() {
+    if (this.shareMore) {
+      this.shareMore = false;
+      this.moreOrderList = {};
+      this.moreOrder = '';
+    } else {
+      this.shareMore = true;
+    }
+  }
   /*
     async chooseAddressAction(orderItem) {
       console.log(orderItem);
@@ -1436,7 +1529,7 @@ export class OrderListPage implements OnInit {
 
   goToShareOrder(orderItem) {
     var key = orderItem['orderKey'];
-    this.router.navigateByUrl('/order/' + orderItem['identity'] + '/' + key);
+    this.router.navigateByUrl('/order/' + orderItem['storeId'] + '/' + key);
   }
 
   goToDetail(orderItem) {
@@ -1541,9 +1634,13 @@ export class OrderListPage implements OnInit {
   //============================datetime====================================
   deliverTime = '即刻';
   selectDeliverTime(time: string) {
+    this.carType = undefined;
+    this.lala = {}
     this.deliverTime = time;
     if (time == '預約') {
       this.lalaDatePicker();
+    } else {
+      this.showDate = '';
     }
   }
 

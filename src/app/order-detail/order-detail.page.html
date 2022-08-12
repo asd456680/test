@@ -17,9 +17,9 @@
             </ion-label>
           </ng-template>
         </div>
-        <!--<div class="labelEnd">
-          <ion-button (click)="refresh()">重新整理</ion-button>
-        </div>-->
+        <div class="labelEnd">
+          <!-- <ion-button size="small" fill="outline" (click)="deleteOrder()">刪除訂單</ion-button> -->
+        </div>
       </ion-item>
     </div>
   </div>
@@ -109,7 +109,25 @@
           <div class="labelStart">訂單明細:</div>
         </ion-item>
       </div>
-      <div class="equalParts">
+      <div class="equalParts" *ngIf="itemClass">
+        <ng-container *ngFor="let iClass of objectValues(itemClass);  let i = index;">
+          <ion-item id="itemDetail">
+            <span style="font-size: 24px;  font-weight:bold">{{objectKeys(itemClass)[i]}}</span>
+          </ion-item>
+          <ng-container *ngFor="let item of objectValues(iClass);">
+            <ion-item id="itemDetail" class="greenIcon">
+              <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
+              <div class="labelStart" id="prodName">{{item.prodName}}
+                <div id="specName">({{item.specName}})
+                  <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                </div>
+              </div>
+              <div class="labelEnd">${{item.quan*item.price}}</div>
+            </ion-item>
+          </ng-container>
+        </ng-container>
+      </div>
+      <!-- <div class="equalParts" *ngIf="itemList">
         <ion-item id="itemDetail" class="greenIcon" *ngFor="let item of objectValues(itemList);  let i = index;">
           <div class="labelStart" id="prodName">{{item.prodName}}
             <div id="specName">
@@ -120,7 +138,7 @@
           <div class="labelMiddle"> x {{item.quan}}</div>
           <div class="labelEnd">${{item.quan*item.price}}</div>
         </ion-item>
-      </div>
+      </div> -->
       <div class="equalParts">
         <ion-item id="itemDetail">
           <div class="labelStart">服務費</div>
@@ -156,7 +174,7 @@
         </ion-item>
       </div>
       <div class="equalParts">
-        <ion-item id="itemDetail">
+        <ion-item id="itemDetail" *ngIf="itemList">
           <div class="labelStart"></div>
           <div class="labelMiddle">{{countDrink(itemList)}}件</div>
           <div class="labelEnd">${{orderItem.subtotal}}</div>
@@ -185,7 +203,7 @@
           <div class="labelEnd"></div>
         </ion-item>
       </div>
-      <div class="equalParts">
+      <!-- <div class="equalParts">
         <ion-item id="custData">
           <div class="labelStart">發票開立:</div>
           <div class="labelMiddle">
@@ -194,7 +212,7 @@
           </div>
           <div class="labelEnd"></div>
         </ion-item>
-      </div>
+      </div> -->
     </div>
   </div>
 </ion-content>
@@ -234,7 +252,7 @@
         </div>
       </ion-item>
     </div>
-    <div class="equalParts">
+    <!-- <div class="equalParts">
       <ion-item id="electronic">
         <div class="labelStart">
           <ion-label>發票：</ion-label>
@@ -247,11 +265,11 @@
           </div>
           <div id="electronicNumber" *ngIf="invote=='electronic'">
             <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼"></ion-input>
-            <!--  <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>-->
+            // <ion-input [(ngModel)]="electronicNumber" placeholder="輸入載具號碼" clearInput="true"></ion-input>
           </div>
         </div>
       </ion-item>
-    </div>
+    </div> -->
     <!--========================================================================================-->
     <div id="calc">
       <ion-item id="income">
@@ -333,12 +351,12 @@
   <ng-container *ngIf="statusCN[orderItem.status]=='已完成';else otherStatus;">
     <ion-item lines="none" id="footer" *ngIf='!payCard; else sendButton;'>
       <div class="labelStart">
-        <ion-label></ion-label>
+          <ion-button size="small" fill="outline" (click)="deleteOrder()">刪除訂單</ion-button>
       </div>
       <div class="labelMiddle">
         <ion-label> </ion-label>
       </div>
-      <div class="labelEnd" *ngIf="orderItem.payment!='未收帳款'; else receivable;">
+      <div class="labelEnd" *ngIf="orderItem.payStatus; else receivable;">
         <div>已結帳</div>
       </div>
       <ng-template #receivable>

@@ -88,7 +88,8 @@ export class ShowMenuPage implements OnInit {
 
   className: string;
   prodName: string;
-
+  showBrand = false;
+  picture = {};
   //===========addToCart===============
   item_specify = {};
   specifyList = {};
@@ -177,9 +178,10 @@ export class ShowMenuPage implements OnInit {
     this.platform.ready().then(() => {
       this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
-        this.getShopInfo().then(shopInfo => { //console.log(shopInfo);
-          this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
-        });
+        this.checkShopInfo().then(data => { });
+        // this.getShopInfo().then(shopInfo => { //console.log(shopInfo);
+        //   this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+        // });
         this.navStorage.setItem('nowUser', {
           storeId: this.storeId,
           nowUser: this.userId,
@@ -201,9 +203,10 @@ export class ShowMenuPage implements OnInit {
         this.register();
         this.getCart();
         this.getDB_menu();
-        this.getShopInfo().then(shopInfo => {//console.log(shopInfo);
-          this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
-        });
+        this.checkShopInfo().then(data => { });
+        // this.getShopInfo().then(shopInfo => { //console.log(shopInfo);
+        //   this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+        // });
       });
     });
   }
@@ -334,26 +337,38 @@ export class ShowMenuPage implements OnInit {
   }
   //========================================================================================
   getDB_menu() {
-    var path = this.url + '/menuList/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(data => {
-        this.DB_menuList = data;
-        this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
-          .then(res => {
-            this.orderByTime(res).forEach(item => {
-              this.menuClass[item['className']] = item;
+    this.loading.create({ message: '取得菜單中...' }).then((response) => {
+      response.present();
+      var path = this.url + '/menuList/showMenu/' + this.storeId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          this.DB_menuList = data;
+          this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
+            .then(res => {//console.log(res);
+              this.orderByTime(res).forEach(item => { this.menuClass[item['className']] = item; });
+              this.showList(this.orderByTime(res)[0]['className']).then(v => {
+                this.loading.dismiss();//.then(() => { this.presentToast('圖片載入失敗，請重新整理') });//.then(res => { console.log(res); })
+                this.changeRef.detectChanges();
+                console.log('showList');
+              })
+            }).catch(e => {
+              //this.loading.dismiss().then(() => { 
+              this.presentToast('網路不穩請重新嘗試'); //});//.then(res => { console.log(res); })
             });
-            this.loading.create({ message: '取得菜單中...' }).then((response) => { response.present(); });
-
-            this.showList(data[0]['className']).then(v => {
-              setTimeout(() => {
-                this.loading.dismiss().catch(e => { this.presentToast('網路不穩請重新嘗試') });//.then(res => { console.log(res); })
-              }, 2000);
+        }).then(() => {
+          this.fetchURL('get', this.url + '/menuList/showPic/' + this.storeId, {})
+            .then(data => {
+              Object.values(data).forEach(item => {
+                this.picture[item['prodId']] = item['picture'];
+              }); //console.log('showPic', data); console.log('this.picture', this.picture);
               this.changeRef.detectChanges();
-              console.log('showList');
-            })
-          }).catch(e => { });
-      }).catch(e => { });
+            }).catch(e => {
+              this.loading.dismiss().then(() => { this.presentToast('圖片載入失敗，請重新整理') });//.then(res => { console.log(res); })
+            });
+        }).catch(e => {
+          this.loading.dismiss().catch(() => { this.presentToast('網路不穩請重新嘗試') });//.then(res => { console.log(res); })
+        });
+    });
   }
 
   presentAddToCart(item) {
@@ -643,9 +658,7 @@ export class ShowMenuPage implements OnInit {
   }
 
   presentShareCard() {
-    this.getShopInfo().then(shopInfo => {
-      this.shopName = shopInfo[0]['shopName'];
-      //this.storeUrl = "http://www.freeshops.co/";
+    if (this.shopName) {
       this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
       if (this.shareCard) {
         this.shareCard = false;
@@ -654,12 +667,39 @@ export class ShowMenuPage implements OnInit {
         this.shareCard = true;
         console.log('打開cart');
       }
-    });
+    } else {
+      this.getShopInfo().then(shopInfo => {
+        this.shopName = shopInfo[0]['shopName'];
+        //this.storeUrl = "http://www.freeshops.co/";
+        this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
+        if (this.shareCard) {
+          this.shareCard = false;
+          console.log('關掉cart');
+        } else {
+          this.shareCard = true;
+          console.log('打開cart');
+        }
+      });
+    }
   }
 
   copy() {
     var clipboard = new ClipboardJS('.btn');
     this.presentToast('成功複製');
+  }
+
+
+  checkShopInfo() {
+    return new Promise<object>((resolve, reject) => {
+      this.fetchURL('get', this.url + '/shopInfo/showInbrand/' + this.storeId, {})
+        .then(res => {
+          console.log(res);
+          this.showBrand = res[0]['showInBrand'];
+          this.shopName = res[0]['shopName'];
+          if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
+          resolve(res);
+        }).catch(e => { });
+    });
   }
 
   getShopInfo() {
@@ -848,7 +888,7 @@ export class ShowMenuPage implements OnInit {
 
 
   setDB_itemQuan(method, itemKey, quan, i) {
-    return new Promise<void>((resolve, reject) => {      
+    return new Promise<void>((resolve, reject) => {
       //console.log('setDB_itemQuan');
       var path = this.url + '/itemList/' + this.storeId + '/' + itemKey;
       if (method == 'patch') {

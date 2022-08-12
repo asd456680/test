@@ -91,7 +91,7 @@ export class StorePage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-          /* this.storeId = 'store111';
+            /*this.storeId = 'store111';
           this.userId = 'store111';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
@@ -99,8 +99,8 @@ export class StorePage implements OnInit {
               console.log(data);
               this.shopName = data[0]['shopName'];
             });
-          this.getDeviceToken();
-          //    */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+         // this.getDeviceToken();
+          //   */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }

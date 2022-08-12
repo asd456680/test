@@ -66,7 +66,7 @@ export class DeliverOrderPage implements OnInit {
   storeId;
   identity;
   userId;
-  status = 'wait';
+  status = 'new';//'wait';
   orderList = {};
   orderList_client;
 
@@ -121,6 +121,88 @@ export class DeliverOrderPage implements OnInit {
     var percent = Math.round((one / two) * 1000) / 10;
     return percent;
   }
+
+  orderByTime(prop: string) {
+    if (this.slotOrder) {
+      var spec = Object.values(prop).sort(function (one, two) {
+        if (one['slot'] == two['slot']) {
+          if (one['date'] == two['date']) {
+            if (one['time'] == two['time']) {
+              return one['numberPlate'] > two['numberPlate'] ? 1 : -1;
+            }
+            return one['time'] > two['time'] ? 1 : -1;
+          }
+          return one['date'] < two['date'] ? 1 : -1;
+        }
+        return one['slot'] > two['slot'] ? 1 : -1;
+      });
+      return spec;
+    } else {
+      var spec = Object.values(prop).sort(function (one, two) {
+        if (one['date'] == two['date']) {
+          if (one['time'] == two['time']) {
+            return one['numberPlate'] > two['numberPlate'] ? 1 : -1;
+          }
+          return one['time'] > two['time'] ? 1 : -1;
+        }
+        return one['date'] < two['date'] ? 1 : -1;
+      });
+      return spec;
+    }
+  }
+  slotOrder(prop) {
+    let hasProp = Object.values(prop).some(item => {
+      let order: Object = item;
+      console.log(order.hasOwnProperty('slot'));
+      return order.hasOwnProperty('slot');
+    });
+    return hasProp;
+  }
+
+
+  slotDown(orderItem, i, idLast) {
+    console.log('idLast', idLast, orderItem['numberPlate'], orderItem['slot'], i);
+    // console.log('slotDown' , orderItem);
+    // console.log(new Date().getTime());//.toString());//.toISOString());
+
+    if (idLast) {
+      for (let i = 0; i < Object.values(this.orderList['new'][orderItem['date']]).length; i++) {
+        const element = Object.values(this.orderList['new'][orderItem['date']])[i];
+        if (element['orderKey'] == orderItem['orderKey']) {
+          this.orderList['new'][orderItem['date']][element['orderKey']]['slot'] = 0;//new Date().getTime();
+        } else {
+          this.orderList['new'][orderItem['date']][element['orderKey']]['slot'] += 1;
+        }
+        console.log(element['orderKey'] == orderItem['orderKey'])
+        console.log(element['numberPlate'], element['slot'], '=>', i + 1);
+        console.log('slotDown', this.orderList['new'][orderItem['date']][element['orderKey']]['slot']);
+      }
+    } else {
+      this.orderList['new'][orderItem['date']][orderItem['orderKey']]['slot'] += 1;//new Date().getTime();
+      console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['slot']);
+    }
+    console.log(this.orderList['new'][orderItem['date']]);
+    this.changeRef.detectChanges();
+
+  }
+  slotBT = false;
+  presentSlot(thisDay) {
+    this.slotOrder(thisDay);
+    console.log('thisDay', thisDay);
+    for (let i = 0; i < Object.values(thisDay).length; i++) {
+      const key = Object.values(thisDay)[i];
+      console.log(key['orderKey']);
+      this.orderList['new'][key['date']][key['orderKey']]['slot'] = i;
+      console.log(this.orderList['new'][key['date']][key['orderKey']]['slot']);
+      //  console.log(this.orderList['new'][key['date']][key['orderKey']]);
+      // console.log(this.orderList);
+    }
+    this.slotOrder(thisDay);
+    if (this.slotBT) { this.slotBT = false; } else { this.slotBT = true; }
+    this.changeRef.detectChanges();
+
+  }
+
   //============deliverCard==============
   deliverCard = false;
   //==========================
@@ -152,7 +234,7 @@ export class DeliverOrderPage implements OnInit {
     this.platform.ready().then(() => {
       this.navStorage.getItem('shopInfo').then(
         data => {
-          this.deliverId = data['deliverId'];
+          this.deliverId = data['storeId'];
           this.identity = data['identity'];
           this.userId = data['nowUser'];
           this.storeId = data['storeId'];
@@ -166,9 +248,76 @@ export class DeliverOrderPage implements OnInit {
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //       /* */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //    /*     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
+  }
+
+  openNoti = false;
+  notiInterval: number;
+  initData() {
+    console.log('initData');
+    this.localNotifications.requestPermission();
+    this.showStatus('new');
+    this.setReportAccount();
+    this.getDeviceToken();
+    this.getDeliverInfo();
+    //this.getShopInfo()//.then(res => { console.log(res['data']); this.getFee();})
+
+    // setInterval(() => {//20秒檢查一次
+    //   //this.fetchURL('get', this.url + '/orderList/wait/' + this.status, {})
+    //   var body = {
+    //     'city': '台北市',
+    //     'mealStyle': '外送',
+    //   }
+    //   this.fetchURL('get', this.url + '/orderList/alldeliver', {})
+    //     .then(async data => {
+    //       // console.log(Object.values(data).length)
+    //       console.log("order_setInterval", moment().format('HH:mm:ss'), Object.values(data).length);//data[0]['count(*)']);
+    //       //TabsPage.prototype.setBadge(data[0]['count(*)']);
+    //       console.log(this.notiInterval, Object.values(data).length);//data[0]['count(*)']);data[0]['count(*)']);
+    //       if (this.notiInterval) {
+    //         if (this.notiInterval == Object.values(data).length) {//data[0]['count(*)']);data[0]['count(*)']) {
+    //         } else {
+    //           this.showNotification(this.notiInterval, '有待接單，請下拉更新');
+    //         }
+    //       } else {
+
+    //       }
+    //     });
+    // }, 60000);//6000);//120000);
+
+  }
+  showAnalysis() {
+    if (this.pageType == "product") {
+      this.pageType = "orderList";
+    } else {
+      this.pageType = "product";
+    }
+  }
+
+  changeView() {
+    if (this.pageType == 'orderList') {
+      //this.pageType = 'kitchen';
+      // } else if (this.pageType == 'kitchen') {
+      this.pageType = 'groupBuying';
+    } else if (this.pageType == 'groupBuying') {
+      this.pageType = 'orderList';
+    } else {
+      this.pageType = 'orderList';
+    }
+    this.getOrder();
+    this.changeRef.detectChanges();
+  }
+
+  deliverInfo;
+  getDeliverInfo() {
+    var path = this.url + '/deliverInfo/2/' + this.deliverId;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        this.deliverInfo = res[0];
+        console.log('deliverInfo', this.deliverInfo);
+      }).catch(e => { console.log('httpClient_error', e); });
   }
   shopInfo;
   getShopInfo() {
@@ -178,7 +327,518 @@ export class DeliverOrderPage implements OnInit {
         this.shopInfo = res[0];
         console.log('shopInfo', this.shopInfo);
       }).catch(e => { console.log('httpClient_error', e); });
+  }
 
+  showNotification(id, text) {
+    this.localNotifications.schedule({
+      id: id,
+      text: text,
+      sound: 'file://assets/sounds/bubble1.caf',
+      data: { secret: 'key_data' }
+    });
+  }
+  showStatus(status) {
+    this.presentDeliver(false);
+    console.log(status);
+    this.status = status;
+    if (this.openDetail) { this.openDetail = []; }
+    this.getOrder().then(() => {
+      console.log(this.orderList, Object.values(this.orderList), Boolean(Object.values(this.orderList)), Object.values(this.orderList).length, Boolean(Object.values(this.orderList).length));
+      if (this.status == 'cancel') {
+        //console.log(this.orderList['cancel']);
+        var item: any[] = Object.values(this.orderList['cancel']).sort(function (one, two) {
+          if (one['date'] == two['date']) {
+            return one['time'] < two['time'] ? 1 : -1;
+          } else {
+            //console.log(one['date'], two['date'], one['date'] > two['date']);
+          }
+          return one['date'] > two['date'] ? 1 : -1;
+        });
+      }
+      this.changeRef.detectChanges();
+    });
+  }
+  checkPageStatus(orderItem) {
+    if (this.identity == 'store') {
+      if (this.status == 'new') {
+        this.openItemDetail(orderItem);
+      } else if (this.status == 'wait') {
+        this.openItemDetail(orderItem);
+      } else if (this.status == 'prepare') {
+
+      } else if (this.status == 'deliver') {
+        this.openItemDetail(orderItem);
+      } else if (this.status == 'success') {
+        this.openItemDetail(orderItem);
+        //this.goToDetail(orderItem);
+      } else if (this.status == 'cancel') {
+        this.openItemDetail(orderItem);
+        //this.goToDetail(orderItem);
+      } else { }
+    } else {
+      this.goToDetail(orderItem);
+    }
+  }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+
+  ionViewWillEnter() { console.log('ionViewWillEnter'); }
+
+  report = {};
+  setReportAccount() {
+    var path = this.url + '/accountList/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        for (const key in res) {
+          var account = res[key];
+          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+            if (account['account'] == '未收帳款') {
+              this.report[account['account']] = '貨到付款';
+            } else { this.report[account['account']] = account['account']; }
+          } else {
+            this.report[account['account']] = account['accounType'];
+          }
+        } //console.log('report', this.report);
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+  refresh() {
+    this.changeRef.detectChanges();
+  }
+
+  order_group;
+
+  getOrder() {
+    this.today = moment().format('YYYY-MM-DD');
+    if (this.status == 'new') { } else { this.pageType = 'orderList'; }
+    console.log('getOrder', moment().format('HH:mm:ss'), this.pageType);
+    return new Promise<void>((resovle, reject) => {
+      this.order_group = {};
+      this.orderList = {};
+      var body = {
+        'city': '台北市',
+        'mealStyle': '外送',
+      }
+      this.fetchURL('get', this.url + '/orderList/alldeliver', {})
+        // this.fetchURL('get', this.url + '/orderList/waitcount/' + this.status, {})
+        .then(data => {
+          if (this.status == 'new') { this.notiInterval = Object.values(data).length; }
+
+          for (const key in data) {
+            const orderItem = data[key];
+            this.getFee(orderItem['storeId']); //console.log(this.fee, this.fee[orderItem['storeId']]);// this.getFee(orderItem['storeId']).then(fee => {
+            //   orderItem['fee'] = fee;
+            // });
+            this.fetchURL('get', this.url + '/shopInfo/2/' + orderItem['storeId'], {})
+              .then(data => { //console.log(orderItem);
+                orderItem['shopInfo'] = data[0];
+              });
+            if (orderItem['status'] == 'success') {
+              if (orderItem['date'] == this.today) {
+                if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                  this.orderList[orderItem['status']][orderItem['date']] = {};
+                }
+                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+              }
+            } else if (orderItem['status'] == 'cancel') {
+              if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+              if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                this.orderList[orderItem['status']][orderItem['date']] = {};
+              }
+              this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+            } else {
+              this.getItemList('prepare', orderItem);
+              if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+              if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                this.orderList[orderItem['status']][orderItem['date']] = {};
+              }
+              this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+              if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
+                this.showNotification(this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['numberPlate'], '有等待確認訂單，請點擊接單');
+              }
+            }
+            //console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
+          }
+          resovle();
+        }).catch(e => { console.log('httpClient_error', e); });
+    });
+  }
+
+  fee = {};
+  getFee(storeId) {
+    // return new Promise<object>((resolve, reject) => {
+    if (this.fee.hasOwnProperty(storeId)) { } else {
+      this.fee[storeId] = {};
+      var path = this.url + '/fee/' + storeId;
+      this.fetchURL('get', path, {})
+        .then(res => {//console.log(res);
+          Object.values(res).forEach(item => {
+            if (item['feeKey'] == 'deliveryFee') {
+              this.fee[storeId]['deliveryFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'serviceFee') {
+              this.fee[storeId]['serviceFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'freeShipping') {
+              this.fee[storeId]['freeShipping'] = item['fee'];
+            }
+            // resolve(fee);
+          });
+        }).catch(e => { console.log('httpClient_error', e); });
+    }
+    // });
+  }
+
+  openItemDetail(orderItem) {
+    //console.log(orderItem, this.openDetail, orderItem.orderKey, this.status);
+    var alreadyOpen = this.openDetail.some(item => item == orderItem['orderKey']);
+    //console.log(alreadyOpen);console.log(this.openDetail);
+    if (alreadyOpen) {
+      this.openDetail = this.openDetail.filter(item => item != orderItem['orderKey']);
+    } else {
+      this.openDetail.push(orderItem['orderKey']);
+      this.getItemList(orderItem['status'], orderItem);
+    }
+
+  }
+  getItemList(status, orderItem) {
+    //console.log(this.itemList, this.openDetail, orderItem)
+    if (status == 'prepare') {
+      //if (this.itemList_prepare[orderItem['orderKey']]) {} else { 
+      var prod_quan = 0;
+      var spec_quan = 0;
+      var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+      this.fetchURL('get', path, {})
+        .then(res => {
+          // console.log(res);
+          for (let i = 0; i < Object.values(res).length; i++) {
+            const element = res[i];
+            if (this.order_group[orderItem['date']]) { } else {
+              this.order_group[orderItem['date']] = {};
+            }
+            if (this.order_group[orderItem['date']][res[i]['prodName']]) { } else {
+              this.order_group[orderItem['date']][res[i]['prodName']] = {};
+              prod_quan = 0;
+              this.order_group[orderItem['date']][res[i]['prodName']]['quan'] = 0;
+              this.order_group[orderItem['date']][res[i]['prodName']]['prodName'] = res[i]['prodName'];
+              this.order_group[orderItem['date']][res[i]['prodName']]['specList'] = {};
+            }
+            prod_quan = this.order_group[orderItem['date']][res[i]['prodName']]['quan'];
+            prod_quan += res[i]['quan'];
+            if (this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]) { } else {
+              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']] = {};
+              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['specName'] = res[i]['specName'];
+              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'] = 0;
+            }
+
+            spec_quan = this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'];
+            spec_quan += res[i]['quan'];
+            this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'] = spec_quan;
+
+            //this.order_group[orderItem['date']][res[i]['prodName']]['itemList'][res[i]['itemKey']] = res[i];
+            this.order_group[orderItem['date']][res[i]['prodName']]['quan'] = prod_quan;
+
+            //this.itemList_prepare[res[i]['itemKey']] = res[i];
+            if (this.itemList_prepare[res[i]['orderKey']]) { } else { this.itemList_prepare[res[i]['orderKey']] = {}; }
+            this.itemList_prepare[res[i]['orderKey']][res[i]['itemKey']] = res[i];
+          }
+          //console.log(this.order_group);
+          //console.log('itemList', this.itemList)
+          //console.log('itemList_prepare', this.itemList_prepare);
+          this.changeRef.detectChanges();
+        }).catch(e => { console.log('httpClient_error', e); });
+      //  }
+    } else {
+      //console.log(this.orderList['new'][orderItem['date']])
+      if (status == 'new' || status == 'wait') {
+        //this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification'] = true;
+        if (this.orderList[status][orderItem['date']][orderItem['orderKey']]['notification']) {
+          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+          var body: Object = {
+            'notification': 0
+          }
+          this.fetchURL('patch', path, body)
+            .then(res => {
+              this.orderList[status][orderItem['date']][orderItem['orderKey']]['notification'] = 0;
+              //console.log(this.orderList);
+              this.changeRef.detectChanges();
+            }).catch(e => { console.log('httpClient_error', e); });
+        }
+      }
+      if (this.itemList[orderItem['orderKey']]) {
+      } else {
+        var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+        this.fetchURL('get', path, {})
+          .then(res => {
+            this.itemList[orderItem['orderKey']] = res;
+            //console.log('itemList', res);
+            this.changeRef.detectChanges();
+          }).catch(e => { console.log('httpClient_error', e); });
+      }
+    }
+  }
+
+  async checkHistoryOrder() {
+    if (this.status == 'cancel') {
+      var msg = '刪除訂單？';
+    } else if (this.status == 'new') {
+      var msg = '刪除超時訂單？';
+    } else { }
+    const alert = await this.alertController.create({
+      header: msg,//message: msg, subHeader: msg,
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            //console.log(this.orderList);
+            console.log('取消');
+          }
+        }, {
+          text: '確定', handler: data => {
+            var today = moment().format('YYYY-MM-DD');
+            //console.log(this.orderList);
+            if (this.status == 'cancel') {
+              Object.keys(this.orderList['cancel']).forEach(date__ => {
+                Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
+                  var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
+                  delete this.orderList['cancel'][date__];
+                  this.fetchURL('delete', path, {})
+                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+                  this.fetchURL('delete', this.url + '/itemList/' + this.storeId + '/' + this.orderKey['orderKey'], {})
+                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+                });
+              });
+            } else {
+              Object.keys(this.orderList['new']).forEach(date__ => {
+                //console.log(date__);
+                if (date__ < today) {
+                  Object.values(this.orderList['new'][date__]).forEach(orderKey => {
+                    var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
+                    //console.log(orderKey, path);
+                    var body: Object = {
+                      status: 'cancel'
+                    };
+                    this.fetchURL('patch', path, body)
+                      .then(res => {
+                        var temp = this.orderList['new'][date__];
+                        if (this.orderList['cancel']) { } else { this.orderList['cancel'] = {}; }
+                        this.orderList['cancel'][date__] = temp;
+                        delete this.orderList['new'][date__];
+                      }).catch(e => { console.log('httpClient_error', e); });
+                  });
+                } else { }
+              });
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  async changeStatusTo(orderItem, newStatus) {//console.log(orderItem, newStatus);
+    //外送員   接單 退單 完成外送
+    if (newStatus == 'new' || newStatus == 'prepare') {
+      //外送員退單
+      var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+      var body: Object = {
+        'status': newStatus
+      }
+      this.fetchURL('patch', path, body)
+        .then(res => {
+          //console.log(this.orderList);
+          var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+          if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+          this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+          delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+          if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+          //console.log(this.orderList);
+          this.changeRef.detectChanges();
+          //this.notiInterval = this.notiInterval + 1;
+        }).catch(e => { console.log('httpClient_error', e); });
+    } else if (newStatus == 'deliver') {
+      //外送員接單
+      const alert = await this.alertController.create({
+        header: '確認接單？',
+        message: '運費請與商家聯繫',
+        buttons: [
+          {
+            text: '取消', cssClass: 'secondary', handler: () => {
+              //this.patchOrder(orderItem, 'deliver');
+            }
+          }, {
+            text: '確定', handler: () => {
+              // this.patchOrder(orderItem, 'wait');
+              this.patchOrder(orderItem, 'deliver');
+            }
+          },
+        ]
+      });
+      await alert.present();
+    } else if (newStatus == 'success') {
+      //外送員外送完成
+      if (this.status == 'new') { var headerMSG = '僅超級管理者 可以直接完成' } else { var headerMSG = '' }
+      const alert = await this.alertController.create({
+        header: '完成外送 並 選擇客戶付款進度',
+        message: headerMSG,
+        buttons: [
+          {
+            text: '未付款', cssClass: 'secondary', handler: () => {
+              console.log('未付款');
+              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+              var body: Object = {
+                'status': newStatus,
+                'payStatus': 0
+              }
+              this.fetchURL('patch', path, body)
+                .then(res => {
+                  //console.log(this.orderList);
+                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                  console.log(this.orderList);
+                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                  this.changeRef.detectChanges();
+                }).catch(e => { console.log('httpClient_error', e); });
+            }
+          }, {
+            text: '已付款', handler: data => {
+              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+              var body: Object = {
+                'status': newStatus,
+                'payStatus': 1
+              }
+              this.fetchURL('patch', path, body)
+                .then(res => {
+                  //console.log(this.orderList);
+                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                  console.log(this.orderList);
+                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                  this.changeRef.detectChanges();
+                }).catch(e => { console.log('httpClient_error', e); });
+            }
+          }
+        ]
+      });
+      await alert.present();
+    } else {
+      var message = '';
+      if (newStatus == 'cancel') { var headerMsg = '取消訂單，請聯絡顧客！'; }
+      else { var headerMsg = '例外狀況！！！！！！請截圖'; }
+      const alert = await this.alertController.create({
+        header: headerMsg,
+        message: message,
+        buttons: [
+          {
+            text: '退單', cssClass: 'secondary', handler: () => {
+              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+              var body: Object = {
+                'status': newStatus
+              }
+              this.fetchURL('patch', path, body)
+                .then(res => {
+                  //console.log(this.orderList);
+                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                  //console.log(this.orderList);
+                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                }).catch(e => { console.log('httpClient_error', e); });
+            }
+          }, {
+            text: '修改時間', handler: data => {
+              this.presentToast('修改出貨時間');
+              this.orderItem = orderItem;
+              this.datetimePicker();
+            }
+          }
+        ]
+      });
+      await alert.present();
+    }
+  }
+
+  patchOrder(orderItem, newStatus) {
+    var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+    var body: Object = {
+      'status': newStatus
+      , 'deliverId': this.deliverId
+    }
+    this.fetchURL('patch', path, body)
+      .then(res => {
+        //console.log(this.orderList);
+        var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+        if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+        if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+        this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+        delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+        if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+        if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+        console.log(this.orderList);
+        this.changeRef.detectChanges();
+        //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+        if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+        this.presentDeliver(false);
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+
+  async changePayStatus(orderItem) {
+    const alert = await this.alertController.create({
+      header: '付款進度',
+      buttons: [{
+        text: '未付款', cssClass: 'secondary', handler: () => {
+          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+          var body: Object = {
+            'payStatus': 0
+          }
+          this.fetchURL('patch', path, body)
+            .then(res => {
+              console.log('未付款');
+              this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['payStatus'] = 0;
+              this.changeRef.detectChanges();
+            });
+        }
+      }, {
+        text: '已付款', handler: data => {
+          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+          var body: Object = {
+            'payStatus': 1
+          }
+          this.fetchURL('patch', path, body)
+            .then(res => {
+              console.log('已付款');
+              this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['payStatus'] = 1;
+              this.changeRef.detectChanges();
+            });
+        }
+      }]
+    });
+    await alert.present();
+
+  }
+
+  changeReserve(id) {
+    // var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
+    // this.afDB.list(DBorderDay + '/new/' + id['key'] + '/other').set('reserve', '已預約');
   }
   lala = {};
   quotations() {
@@ -370,6 +1030,7 @@ export class DeliverOrderPage implements OnInit {
     });
     await alert.present();  /* */
   }
+  //target2
   copy2() {
     var clipboard = new ClipboardJS('.btn2');
     var goLALA = setTimeout(() => {
@@ -445,56 +1106,6 @@ export class DeliverOrderPage implements OnInit {
   }
   //================================================
 
-  openNoti = false;
-  notiInterval: number;
-  initData() {
-    console.log('initData');
-    this.localNotifications.requestPermission();
-    this.showStatus('wait');
-    this.getFee();
-    this.setReportAccount();
-    this.getDeviceToken();
-    //this.getShopInfo()//.then(res => { console.log(res['data']); })
-    setInterval(() => {//20秒檢查一次
-      this.fetchURL('get', this.url + '/orderList/wait/' + this.status, {})
-        .then(async data => {
-          console.log("order_setInterval", moment().format('HH:mm:ss'), data[0]['count(*)']);
-          //TabsPage.prototype.setBadge(data[0]['count(*)']);
-          console.log(this.notiInterval, data[0]['count(*)']);
-          if (this.notiInterval) {
-            if (this.notiInterval == data[0]['count(*)']) {
-            } else {
-              this.showNotification(this.notiInterval, '有待接單，請下拉更新');
-            }
-          } else {
-
-          }
-        });
-    }, 60000);//6000);//120000);
-
-  }
-  showAnalysis() {
-    if (this.pageType == "product") {
-      this.pageType = "orderList";
-    } else {
-      this.pageType = "product";
-    }
-  }
-
-  changeView() {
-    if (this.pageType == 'orderList') {
-      //this.pageType = 'kitchen';
-      // } else if (this.pageType == 'kitchen') {
-      this.pageType = 'groupBuying';
-    } else if (this.pageType == 'groupBuying') {
-      this.pageType = 'orderList';
-    } else {
-      this.pageType = 'orderList';
-    }
-    this.getOrder();
-    this.changeRef.detectChanges();
-  }
-
   getDeviceToken() {
     this.push.hasPermission()
       .then((res: any) => {
@@ -549,26 +1160,19 @@ export class DeliverOrderPage implements OnInit {
         this.registerToken(token);
       });
   }
-
-
   patchToken(token) {
     var updateDevice = {};
-
     this.fetchURL('get', this.url + '/deviceToken/' + this.storeId + '/' + token, {})
       .then(isToken => {
-        //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
-        //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
         if (isToken[0]['count(*)']) {//比對是否有此裝置
           this.appVersion.getVersionNumber().then(value => {//比對version
-            this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
-              //console.log('shopInfo', JSON.stringify(shopInfo));
-              console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
-              if (shopInfo[0]['version'] > value) {
+            this.fetchURL('get', this.url + '/deliverInfo/2/' + this.storeId, {}).then(deliverInfo => {
+              // console.log(deliverInfo[0]['version'] > value, deliverInfo[0]['version'], value)
+              if (deliverInfo[0]['version'] > value) {
                 this.router.navigateByUrl('/updateApp');
-                this.updataApp('有新版本，請前往更新');
+                //this.updataApp('有新版本，請前往更新');
               }
             }).catch(e => { console.log('getshopInfo_error', e); });
-            //console.log('getVersionNumber', isToken['version'] == value);
             updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
             if (isToken['version'] == value) {
               this.fetchURL('patch', this.url + '/deviceToken/' + this.storeId + '/' + token, updateDevice).then(res => { }).catch(e => { });
@@ -596,8 +1200,6 @@ export class DeliverOrderPage implements OnInit {
       });
     });
   }
-
-
   async updataApp(msg) {
     const alert = await this.alertController.create({
       header: msg,//message: msg, subHeader: msg,
@@ -617,535 +1219,39 @@ export class DeliverOrderPage implements OnInit {
     await alert.present();
   }
 
-  showNotification(id, text) {
-    this.localNotifications.schedule({
-      id: id,
-      text: text,
-      sound: 'file://assets/sounds/bubble1.caf',
-      data: { secret: 'key_data' }
-    });
-  }
-  showStatus(status) {
-    this.presentDeliver(false);
-    console.log(status);
-    this.status = status;
-    if (this.openDetail) { this.openDetail = []; }
-    this.getOrder().then(() => {
-      //console.log(this.orderList, Object.values(this.orderList), Boolean(Object.values(this.orderList)), Object.values(this.orderList).length, Boolean(Object.values(this.orderList).length));
-      if (this.status == 'cancel') {
-        //console.log(this.orderList['cancel']);
-        var item: any[] = Object.values(this.orderList['cancel']).sort(function (one, two) {
-          if (one['date'] == two['date']) {
-            return one['time'] < two['time'] ? 1 : -1;
-          } else {
-            //console.log(one['date'], two['date'], one['date'] > two['date']);
-          }
-          return one['date'] > two['date'] ? 1 : -1;
-        });
-      }
-      this.changeRef.detectChanges();
-    });
-  }
-  checkPageStatus(orderItem) {
-    if (this.identity == 'store') {
-      if (this.status == 'new') {
-        this.openItemDetail(orderItem);
-      } else if (this.status == 'wait') {
-        this.openItemDetail(orderItem);
-      } else if (this.status == 'prepare') {
-
-      } else if (this.status == 'deliver') {
-        this.openItemDetail(orderItem);
-      } else if (this.status == 'success') {
-        this.openItemDetail(orderItem);
-        //this.goToDetail(orderItem);
-      } else if (this.status == 'cancel') {
-        this.openItemDetail(orderItem);
-        //this.goToDetail(orderItem);
-      } else { }
-    } else {
-      this.goToDetail(orderItem);
-    }
-  }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
-  ionViewWillLeave() { console.log('ionViewWillLeave'); }
-  ionViewDidLeave() { console.log('ionViewDidLeave'); }
-
-  ionViewWillEnter() { console.log('ionViewWillEnter'); }
-
-  report = {};
-  setReportAccount() {
-    var path = this.url + '/accountList/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        for (const key in res) {
-          var account = res[key];
-          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
-            if (account['account'] == '未收帳款') {
-              this.report[account['account']] = '貨到付款';
-            } else { this.report[account['account']] = account['account']; }
-          } else {
-            this.report[account['account']] = account['accounType'];
-          }
-        } //console.log('report', this.report);
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-  refresh() {
-    this.changeRef.detectChanges();
-  }
-
-  order_group;
-
-  getOrder() {
-    this.today = moment().format('YYYY-MM-DD');
-    if (this.status == 'new') { } else { this.pageType = 'orderList'; }
-    console.log('getOrder', moment().format('HH:mm:ss'), this.pageType);
-    return new Promise<void>((resovle, reject) => {
-
-      this.orderList = {};
-
-      this.fetchURL('get', this.url + '/orderList/waitcount/' + this.status, {})
-        .then(data => {
-          console.log(data[0]['count(*)']);
-          //if (this.status == 'new') { this.notiInterval = data[0]['count(*)']; }
-          if (this.status == 'wait') { this.notiInterval = data[0]['count(*)']; }
-          if (data[0]['count(*)']) {
-            this.order_group = {};
-            this.fetchURL('get', this.url + '/orderList/wait/' + this.status, {})
-              .then(data => {
-                console.log(data);
-                for (const key in data) {
-                  const orderItem = data[key];//console.log(orderItem['storeId'], orderItem);
-                  this.fetchURL('get', this.url + '/shopInfo/2/' + orderItem['storeId'], {})
-                    .then(data => { //console.log(orderItem);
-                      orderItem['shopInfo'] = data[0];
-                    });
-                  if (orderItem['status'] == 'success') {
-                    if (orderItem['date'] == this.today) {
-                      if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                      if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                        this.orderList[orderItem['status']][orderItem['date']] = {};
-                      }
-                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                    }
-                  } else if (orderItem['status'] == 'cancel') {
-                    if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                    if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                      this.orderList[orderItem['status']][orderItem['date']] = {};
-                    }
-                    this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                  } else {
-                    this.getItemList('prepare', orderItem);
-                    if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                    if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                      this.orderList[orderItem['status']][orderItem['date']] = {};
-                    }
-                    this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-                    if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
-                      this.showNotification(this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['numberPlate'], '有等待確認訂單，請點擊接單');
-                    }
-                  }
-                  //console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
-                }
-                resovle();
-              }).catch(e => { console.log('httpClient_error', e); });
-          } else {
-            if (this.orderList[this.status]) {
-              delete this.orderList[this.status];
-            }
-            this.presentToast('目前無訂單');
-          }
-        }).catch(e => { });
-      // }
-    });
-  }
-
-  fee = {};
-  getFee() {
-    var path = this.url + '/fee/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {//console.log(res);
-        Object.values(res).forEach(item => {
-          if (item['feeKey'] == 'deliveryFee') {
-            this.fee['deliveryFee'] = item['fee'];
-          }
-          if (item['feeKey'] == 'serviceFee') {
-            this.fee['serviceFee'] = item['fee'];
-          }
-          if (item['feeKey'] == 'freeShipping') {
-            this.fee['freeShipping'] = item['fee'];
-          }
-        });
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-
-  openItemDetail(orderItem) {
-    //console.log(orderItem, this.openDetail, orderItem.orderKey, this.status);
-    var alreadyOpen = this.openDetail.some(item => item == orderItem['orderKey']);
-    //console.log(alreadyOpen);console.log(this.openDetail);
-    if (alreadyOpen) {
-      this.openDetail = this.openDetail.filter(item => item != orderItem['orderKey']);
-    } else {
-      this.openDetail.push(orderItem['orderKey']);
-      this.getItemList(orderItem['status'], orderItem);
-    }
-
-  }
-  getItemList(status, orderItem) {
-    //console.log(this.itemList, this.openDetail, orderItem)
-    if (status == 'prepare') {
-      //if (this.itemList_prepare[orderItem['orderKey']]) {} else { 
-      var prod_quan = 0;
-      var spec_quan = 0;
-      var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-      this.fetchURL('get', path, {})
-        .then(res => {
-          console.log(res);
-          for (let i = 0; i < Object.values(res).length; i++) {
-            const element = res[i];
-            if (this.order_group[orderItem['date']]) { } else {
-              this.order_group[orderItem['date']] = {};
-            }
-            if (this.order_group[orderItem['date']][res[i]['prodName']]) { } else {
-              this.order_group[orderItem['date']][res[i]['prodName']] = {};
-              prod_quan = 0;
-              this.order_group[orderItem['date']][res[i]['prodName']]['quan'] = 0;
-              this.order_group[orderItem['date']][res[i]['prodName']]['prodName'] = res[i]['prodName'];
-              this.order_group[orderItem['date']][res[i]['prodName']]['specList'] = {};
-            }
-            prod_quan = this.order_group[orderItem['date']][res[i]['prodName']]['quan'];
-            prod_quan += res[i]['quan'];
-            if (this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]) { } else {
-              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']] = {};
-              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['specName'] = res[i]['specName'];
-              this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'] = 0;
-            }
-
-            spec_quan = this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'];
-            spec_quan += res[i]['quan'];
-            this.order_group[orderItem['date']][res[i]['prodName']]['specList'][res[i]['specName']]['quan'] = spec_quan;
-
-            //this.order_group[orderItem['date']][res[i]['prodName']]['itemList'][res[i]['itemKey']] = res[i];
-            this.order_group[orderItem['date']][res[i]['prodName']]['quan'] = prod_quan;
-
-            //this.itemList_prepare[res[i]['itemKey']] = res[i];
-            if (this.itemList_prepare[res[i]['orderKey']]) { } else { this.itemList_prepare[res[i]['orderKey']] = {}; }
-            this.itemList_prepare[res[i]['orderKey']][res[i]['itemKey']] = res[i];
-          }
-          //console.log(this.order_group);
-          //console.log('itemList', this.itemList)
-          //console.log('itemList_prepare', this.itemList_prepare);
-          this.changeRef.detectChanges();
-        }).catch(e => { console.log('httpClient_error', e); });
-      //  }
-    } else {
-      //console.log(this.orderList['new'][orderItem['date']])
-      if (status == 'new' || status == 'wait') {
-        //this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification'] = true;
-        if (this.orderList[status][orderItem['date']][orderItem['orderKey']]['notification']) {
-          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-          var body: Object = {
-            'notification': 0
-          }
-          this.fetchURL('patch', path, body)
-            .then(res => {
-              this.orderList[status][orderItem['date']][orderItem['orderKey']]['notification'] = 0;
-              //console.log(this.orderList);
-              this.changeRef.detectChanges();
-            }).catch(e => { console.log('httpClient_error', e); });
-        }
-      }
-      if (this.itemList[orderItem['orderKey']]) {
-      } else {
-        var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-        this.fetchURL('get', path, {})
-          .then(res => {
-            this.itemList[orderItem['orderKey']] = res;
-            //console.log('itemList', res);
-            this.changeRef.detectChanges();
-          }).catch(e => { console.log('httpClient_error', e); });
-      }
-    }
-  }
-
-  async checkHistoryOrder() {
-    if (this.status == 'cancel') {
-      var msg = '刪除訂單？';
-    } else if (this.status == 'new') {
-      var msg = '刪除超時訂單？';
-    } else { }
-    const alert = await this.alertController.create({
-      header: msg,//message: msg, subHeader: msg,
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
-            //console.log(this.orderList);
-            console.log('取消');
-          }
-        }, {
-          text: '確定', handler: data => {
-            var today = moment().format('YYYY-MM-DD');
-            //console.log(this.orderList);
-            if (this.status == 'cancel') {
-              Object.keys(this.orderList['cancel']).forEach(date__ => {
-                Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
-                  var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                  delete this.orderList['cancel'][date__];
-                  this.fetchURL('delete', path, {})
-                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                  this.fetchURL('delete', this.url + '/itemList/' + this.storeId + '/' + this.orderKey['orderKey'], {})
-                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                });
-              });
-            } else {
-              Object.keys(this.orderList['new']).forEach(date__ => {
-                //console.log(date__);
-                if (date__ < today) {
-                  Object.values(this.orderList['new'][date__]).forEach(orderKey => {
-                    var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                    //console.log(orderKey, path);
-                    var body: Object = {
-                      status: 'cancel'
-                    };
-                    this.fetchURL('patch', path, body)
-                      .then(res => {
-                        var temp = this.orderList['new'][date__];
-                        if (this.orderList['cancel']) { } else { this.orderList['cancel'] = {}; }
-                        this.orderList['cancel'][date__] = temp;
-                        delete this.orderList['new'][date__];
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
-                } else { }
-              });
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  async changeStatusTo(orderItem, newStatus) {//console.log(orderItem, newStatus);
-    //外送員   接單 退單 完成外送
-    if (newStatus == 'new' || newStatus == 'prepare') {
-      //外送員退單
-      var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-      var body: Object = {
-        'status': newStatus
-      }
-      this.fetchURL('patch', path, body)
-        .then(res => {
-          //console.log(this.orderList);
-          var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-          if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-          if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-          this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-          delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-          if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-          if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-          //console.log(this.orderList);
-          this.changeRef.detectChanges();
-          //this.notiInterval = this.notiInterval + 1;
-        }).catch(e => { console.log('httpClient_error', e); });
-    } else if (newStatus == 'deliver') {
-      //外送員接單
-      const alert = await this.alertController.create({
-        header: '確認接單？',
-        message: '運費請與商家聯繫',
-        buttons: [
-          {
-            text: '取消', cssClass: 'secondary', handler: () => {
-              //this.patchOrder(orderItem, 'deliver');
-            }
-          }, {
-            text: '確定', handler: () => {
-              // this.patchOrder(orderItem, 'wait');
-              this.patchOrder(orderItem, 'deliver');
-            }
-          },
-        ]
-      });
-      await alert.present();
-    } else if (newStatus == 'success') {
-      //外送員外送完成
-      const alert = await this.alertController.create({
-        header: '完成外送 並 選擇客戶付款進度',
-        message: message,
-        buttons: [
-          {
-            text: '未付款', cssClass: 'secondary', handler: () => {
-              console.log('未付款');
-              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus,
-                'payStatus': 0
-              }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  console.log(this.orderList);
-                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          }, {
-            text: '已付款', handler: data => {
-              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus,
-                'payStatus': 1
-              }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  console.log(this.orderList);
-                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          }
-        ]
-      });
-      await alert.present();
-    } else {
-      var message = '';
-      if (newStatus == 'cancel') { var headerMsg = '取消訂單，請聯絡顧客！'; }
-      else { var headerMsg = '例外狀況！！！！！！請截圖'; }
-      const alert = await this.alertController.create({
-        header: headerMsg,
-        message: message,
-        buttons: [
-          {
-            text: '退單', cssClass: 'secondary', handler: () => {
-              var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus
-              }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  //console.log(this.orderList);
-                  //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          }, {
-            text: '修改時間', handler: data => {
-              this.presentToast('修改出貨時間');
-              this.orderItem = orderItem;
-              this.datetimePicker();
-            }
-          }
-        ]
-      });
-      await alert.present();
-    }
-  }
-
-  patchOrder(orderItem, newStatus) {
-    var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-    var body: Object = {
-      'status': newStatus
-      , 'deliverId': this.deliverId
-    }
-    this.fetchURL('patch', path, body)
-      .then(res => {
-        //console.log(this.orderList);
-        var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-        if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-        if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-        this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-        delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-        if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-        if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-        console.log(this.orderList);
-        this.changeRef.detectChanges();
-        //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-        if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
-        this.presentDeliver(false);
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-
-
-  async changePayStatus(orderItem) {
-    const alert = await this.alertController.create({
-      header: '付款進度',
-      buttons: [{
-        text: '未付款', cssClass: 'secondary', handler: () => {
-          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-          var body: Object = {
-            'payStatus': 0
-          }
-          this.fetchURL('patch', path, body)
-            .then(res => {
-              console.log('未付款');
-              this.orderList['success'][orderItem['date']][orderItem['orderKey']]['payStatus'] = 0;
-              this.changeRef.detectChanges();
-            });
-        }
-      }, {
-        text: '已付款', handler: data => {
-          var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-          var body: Object = {
-            'payStatus': 1
-          }
-          this.fetchURL('patch', path, body)
-            .then(res => {
-              console.log('已付款');
-              this.orderList['success'][orderItem['date']][orderItem['orderKey']]['payStatus'] = 1;
-              this.changeRef.detectChanges();
-            });
-        }
-      }]
-    });
-    await alert.present();
-
-  }
-
-  changeReserve(id) {
-    // var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
-    // this.afDB.list(DBorderDay + '/new/' + id['key'] + '/other').set('reserve', '已預約');
-  }
-
   address;
-  copy(orderItem) {
+  copy(orderItem) {//target
+    // console.log(orderItem['city'] + orderItem['dist'] + orderItem['road']);
     this.address = orderItem['city'] + orderItem['dist'] + orderItem['road'];
     var clipboard = new ClipboardJS('.btn');
-    this.presentToast('成功複製');
-  }
-  copy1() {
-    var clipboard = new ClipboardJS('.btn1');
-    this.presentToast('成功複製');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
   }
 
-  shareOrder;
-  copy_pre(orderItem) {
-    this.shareOrder = 'www.freeshops.co/order/' + orderItem['identity'] + '/' + orderItem['orderKey'];
-    var clipboard = new ClipboardJS('.btn1');
-    this.presentToast('成功複製');
+  targetphone;
+  copyphone(orderItem) {//targetphone
+    this.targetphone = orderItem['phone'];
+    //console.log(this.targetphone);
+    var clipboard = new ClipboardJS('.copyphone');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
   }
+
+  shareOrder: string;
+  copy_pre(orderItem) {//target1
+    // console.log(orderItem);
+    this.shareOrder =
+      "姓名: " + orderItem['name'] + '\n' +
+      "電話: " + orderItem['phone'] + '\n' +
+      "地址: " + orderItem['city'] + orderItem['dist'] + orderItem['road'] + '\n' +
+      "(" + orderItem['custRemark'] + ")" + '\n' +
+      'http://www.freeshops.co/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+    console.log(this.shareOrder);
+    var clipboard = new ClipboardJS('.btn1');
+    this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
+    // this.presentToast('成功複製');
+  }
+
 
   goToAnalysis() {
     this.router.navigateByUrl('/analysis');
@@ -1210,18 +1316,6 @@ export class DeliverOrderPage implements OnInit {
       return Object.keys(one) > Object.keys(two) ? 1 : -1;
     });
     return item;
-  }
-  orderByTime(prop: string) { //console.log(prop);
-    var spec = Object.values(prop).sort(function (one, two) {
-      if (one['date'] == two['date']) {
-        if (one['time'] == two['time']) {
-          return one['numberPlate'] > two['numberPlate'] ? 1 : -1;
-        }
-        return one['time'] > two['time'] ? 1 : -1;
-      }
-      return one['date'] < two['date'] ? 1 : -1;
-    });
-    return spec;
   }
   orderByCreateTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {

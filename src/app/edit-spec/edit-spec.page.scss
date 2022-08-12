@@ -23,6 +23,14 @@
     color: #f04141;
 }
 
+.grayBG {
+    background: #f4f5f8;
+}
+
+.whiteBG {
+    background: white;
+}
+
 //====================三均等====================
 .equalParts > ion-item {
     --border-style: none;
@@ -58,10 +66,7 @@
 //----------------header-------------------
 #title {
     --border-style: none;
-    --padding-start: 0px;
-    padding-left: 0px;
-    padding-right: 0px;
-    padding-top: 10px;
+    
 }
 
 #title > .labelStart {
@@ -104,7 +109,7 @@
 }
 
 #header {
-    background: white;
+    // background: white;
     border-bottom: 1px solid #d7d8da;
 }
 
@@ -221,14 +226,73 @@ ion-card > ion-toolbar {
     --min-height:1px;
 }
 
+.div_Card {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end; //center;
+    justify-content: center;
+    background: #f5f5f58f;
+}
+
 //====================addSpeCard======================
+
+.twoEqualParts {
+    display: inline-flex;
+    //color: black;
+    //border: 1px solid gray;
+    border-radius: 5px;
+    width: 30vw;    //30%;
+    height: 40px;
+    margin-right: 5px;
+}
+
+.grayfont {
+    color: gray;
+    border: 1px solid #f5f5f5;
+}
+
+.blackfont {
+    color: black;
+    border: 1px solid gray;
+}
+
+.endIcon {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.endIcon > ion-icon {
+    font-size: 20px;
+    margin-left: 20px;
+}
+
 #addSpeCard {
     margin: 0px;
     height: 74vh;
     margin-left: 3vw;
     margin-right: 3vw;
+    background: white;
 }
 
+#addSpeCard > #cardContent {
+    height: 67vh;
+}
+#addSpeCard > #cardButton {
+    height: 50px; //9%;//7vh;
+    background: #32cd32;
+    color: white;
+    font-size: 17px;
+}
+
+#addSpeCard > #cardButton > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
 //====================syncCard======================
 #syncCard {
     margin: 0px;
@@ -290,6 +354,7 @@ ion-card > ion-toolbar {
     padding: 2vw;
     width: 27vw;
     min-height: 12vw;
+
     //text-align: center;
     vertical-align: top;
     display: inline-block;
@@ -298,14 +363,17 @@ ion-card > ion-toolbar {
 .spec_opt {
     display: flex;
 }
+
 #spec_name {
     justify-content: flex-start;
     width: 100%;
 }
+
 #spec_setting {
     justify-content: flex-end;
     align-items: center;
 }
+
 #editSpecButton {
     background: #f4f5f8;
     --background: #f4f5f8;
@@ -357,20 +425,17 @@ ion-card > ion-toolbar {
 //==============================================
 
 ion-footer {
-	margin-top: 10px;
-	margin-bottom: 20px;
-	background: white;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    background: white;
 }
 
-
-
 #footerButton {
-	border-radius: 10px;
+    border-radius: 10px;
     margin-left: 5vw;
     margin-right: 5vw;
     height: 40px;
     width: 40vw;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;

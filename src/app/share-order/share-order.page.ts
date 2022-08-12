@@ -26,6 +26,8 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { Clipboard } from '@ionic-native/clipboard/ngx';
+import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-share-order',
@@ -38,7 +40,7 @@ export class ShareOrderPage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage,
+    private platform: Platform, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private clipboard: Clipboard
@@ -85,7 +87,7 @@ export class ShareOrderPage implements OnInit {
   orderItem;
   itemList;
   shopPhone;
-
+  lineURL;
   //===========payCard========
   payCard = false;
 
@@ -94,6 +96,7 @@ export class ShareOrderPage implements OnInit {
 
   payment;
   paymenType;
+  cartTotal;
   total;
   invote;
 
@@ -130,47 +133,68 @@ export class ShareOrderPage implements OnInit {
   }
 
   ngOnInit() {
-    this.userId = this.route.snapshot.paramMap.get('userId');
-    this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-    this.initData().then(data => {
-      //alert(data);
-      this.getShopInfo();
-      this.getItemList(this.orderKey);
-      this.getAccount();
-    }).catch(e => {//無資料
-      alert('無資料，請向商家確認明細');
-      window.close();
+    this.platform.ready().then(() => {
+      this.userId = this.route.snapshot.paramMap.get('userId');
+      this.orderKey = this.route.snapshot.paramMap.get('orderkey');
+      this.initData().then(data => {
+        //alert(data);
+        this.getShopInfo();
+        this.getItemList(this.orderKey);
+        this.getAccount().then(data => {
+          if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
+          if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
+          if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
+          if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
+          if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
+          this.presentPayCard();
+        });
+      }).catch(e => {//無資料
+        alert('無資料，請向商家確認明細');
+        window.close();
+      });
     });
     //============================================
   }
 
   initData() {
+    // console.log(this.userId + '/' + this.orderKey)
     return new Promise<Object>((resolve, reject) => {
-      var path = this.url + '/orderList/client/' + this.userId;
+      var path = this.url + '/orderList/' + this.userId + '/' + this.orderKey;
+      // var path = this.url + '/orderList/client/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
-          console.log(data);
+          // console.log(data);
           for (const key in data) {
             const item = data[key];
             if (this.orderKey == item['orderKey']) {
               this.orderItem = item;
               this.storeId = item['storeId'];
+              this.payment = item['payment'];
+              this.cartTotal = item['subtotal'];
               resolve(item);
             }
           }
-          console.log(this.orderItem);
+          // console.log(this.orderItem);
         }).catch(e => { reject(); });
     });
   }
-
+  itemClass = {};
   getItemList(orderKey) {
-    console.log(this.itemList, orderKey)
+    // console.log(this.itemList, orderKey)
     var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
     //alert('getItemList__path' + path);
     this.fetchURL('get', path, {})
       .then(data => {
         //alert('itemList' + JSON.stringify(JSON.parse(res.data)));
         this.itemList = data;
+        this.itemClass = {};
+        Object.values(data).forEach(item => {
+          if (this.itemClass[item['className']]) { } else { this.itemClass[item['className']] = {}; }
+          if (this.itemClass[item['className']][item['itemKey']]) { } else { this.itemClass[item['className']][item['itemKey']] = {}; }
+          this.itemClass[item['className']][item['itemKey']] = item;
+        });
+        console.log(this.itemClass);
+        this.changeRef.detectChanges();
         //this.presentToast('getItemList'+ this.itemList);
         //alert('itemList' + JSON.stringify(this.itemList));
         //alert('this.orderItem__' + this.orderItem['identity'] + '___' + JSON.stringify(this.orderItem));
@@ -178,30 +202,22 @@ export class ShareOrderPage implements OnInit {
       }).catch(e => {
         // this.changeRef.detectChanges();
       });
-
-  }
-  presentPayment() {
-    if (this.payCard) {
-      this.payCard = false;
-      console.log('關掉card');
-    } else {
-      this.payCard = true;
-      this.getAccount();
-      console.log('打開card');
-    }
   }
   report = {};
   getAccount() {
-    var path = this.url + '/accountList/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(data => {
-        this.accountList = {};
-        for (const key in data) {
-          var account = data[key];
-          if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
-          this.report[account['account']] = account['accounType'];
-        } console.log('report', this.report);
-      }).catch(e => { alert('get' + path); });
+    return new Promise<void>((resolve, reject) => {
+      var path = this.url + '/accountList/' + this.storeId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          this.accountList = {};
+          for (const key in data) {
+            var account = data[key];
+            if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
+            this.report[account['account']] = account['accounType'];
+          }// console.log('report', this.report);
+        }).catch(e => { });
+    });
+
   }
 
   Rmoney(m) {
@@ -228,35 +244,42 @@ export class ShareOrderPage implements OnInit {
   }
 
 
-  changePay(acc) {
-    this.payment = acc['account'];
-    this.paymenType = acc['accounType'];
-    console.log(acc, this.paymenType);
-    if (this.paymenType == '現金') {
-      this.change = 0;
+  checkPayment() {
+    if (this.payment) { } else {
+      this.presentToast('請選擇付款方式');
     }
+    console.log('checkPayment');
   }
+
   bankCode
   accountNo
   bankURL
   bankQR
   remark
-  presentPayCard(account) {
+  presentPayCard() {
     if (this.payCard) {
       this.payCard = false;
       console.log('關掉card');
     } else {
       this.payCard = true;
-      this.accountNo = this.accountList[account]['accountNo'];
-      this.bankURL = this.accountList[account]['bankURL'];
-      this.bankQR = this.accountList[account]['bankQR'];
-      this.bankCode = this.accountList[account]['bankCode'];
-
-      this.getAccount();
-      console.log('打開card');
+      this.paymenType = this.report[this.payment]
+      console.log(this.payment, this.paymenType, this.report, '打開card');
     }
   }
-
+  copy() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('複製成功');
+  }
+  copyNclose() {
+    var clipboard = new ClipboardJS('.btn');
+    this.presentToast('複製成功').then(() => {
+      this.presentPayCard();
+    });
+  }
+  copy1() {
+    var clipboard = new ClipboardJS('.btn1');
+    this.presentToast('複製成功');
+  }
 
   changeInvote(invote) {
     this.invote = invote;
@@ -320,14 +343,6 @@ export class ShareOrderPage implements OnInit {
     });
     await alert.present();
   }
-
-  checkPayment() {
-    if (this.payment) { } else {
-      this.presentToast('請選擇付款方式');
-    }
-    console.log('checkPayment');
-  }
-
   async presentToast(message) {
     const toast = await this.toastController.create({
       position: 'middle',
@@ -337,7 +352,30 @@ export class ShareOrderPage implements OnInit {
     });
     toast.present();
   }
+  goline() {
+    window.open(this.lineURL);
+  }
+  goToURL() {
+    if (this.bankURL) {
+      window.open(this.bankURL);
+    } else {
+      if (this.lineURL) {
+        window.open(this.lineURL);
+      } else {
+      }
+    }
+    this.presentPayCard();
+  }
 
+  goToShowMenu() {
+    console.log('goToShowMenu');
+    this.router.navigateByUrl('/cs/' + this.storeId);
+  }
+
+  goToTrade() {
+    console.log('goToTrade');
+    this.router.navigateByUrl('/trade');// + this.storeId);
+  }
   goBack() {
     this.navCtrl.goBack();
     this.payCard = false;
@@ -372,9 +410,11 @@ export class ShareOrderPage implements OnInit {
       .then(res => {
         var data = res[0];
         this.shopPhone = data['shopPhone'];
+        this.lineURL = data['lineURL'];
+        console.log(this.lineURL);
         //resolve(data);
       }).catch(e => {
-        alert('get' + path);
+        // alert('get' + path);
       });//});
     this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
       .then(data => {
@@ -390,7 +430,7 @@ export class ShareOrderPage implements OnInit {
           }
         });
       }).catch(e => {
-        alert('get' + path);
+        // alert('get' + path);
       });
   }
 

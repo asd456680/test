@@ -129,7 +129,7 @@ export class OrderDetailsPage implements OnInit {
 
   refresh() {
     this.initData().then(() => {
-      this.getItemList(this.orderKey);
+      this.getItemList(this.orderItem);
     });
   }
 
@@ -176,13 +176,14 @@ export class OrderDetailsPage implements OnInit {
         this.nowUser = data;
         this.identity = data['identity'];
         this.userId = data['nowUser'];
-        this.storeId = data['storeId'];
+        // this.storeId = data['storeId'];
         this.status = data['status'];
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-        this.initData().then(data => {
+        this.initData().then(orderItem => {
+          this.storeId =orderItem['storeId'];
           console.log('ngOnInit_initData', data);
           this.getShopInfo();
-          this.getItemList(this.orderKey);
+          this.getItemList(orderItem);
           this.getAccount().then(data => {
             if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
             if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
@@ -195,24 +196,25 @@ export class OrderDetailsPage implements OnInit {
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-        //console.log('無資料199');console.log(this.userId,this.orderKey);
- /*       this.storeId = 'store111';
-        this.userId = "5udihppm";
+        console.log('無資料199');console.log(this.userId,this.orderKey);
+     /* this.storeId = 'x01f5l4t';
+        this.userId = "3zb2cbmi";
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-        this.initData().then(data => {//alert(data);
+        this.initData().then(orderItem => {//alert(data);
           this.getShopInfo();
-          this.getItemList(this.orderKey);
+          this.getItemList(orderItem);//this.orderKey);
           this.getAccount().then(data => {
             if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
             if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
             if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
             if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
             if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
-            this.presentPayCard();
+            // this.presentPayCard();
             //this.router.navigateByUrl('/showMenu/store111');
           });
         });
-        //  */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
+
+        //    */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
 
         /* this.router.navigateByUrl('/trade');
         //alert('無資料，請重新下單');/
@@ -240,35 +242,57 @@ export class OrderDetailsPage implements OnInit {
   }
   initData() {
     return new Promise<Object>((resolve, reject) => {
-      var path = this.url + '/orderList/client/' + this.userId;
-      this.fetchURL('get', path, {})
-        .then(data => {
-          console.log(data);
-          for (const key in data) {
-            const item = data[key];
-            if (this.orderKey == item['orderKey']) {
-              this.orderItem = item;
-              this.payment = item['payment'];
-              this.cartTotal = item['subtotal'];
-              console.log(this.payment);
-              resolve(item);
-            }
-          }
-          console.log(this.orderItem);
-        }).catch(e => { reject(); });
+     /* this.navStorage.getItem('orderDetail')
+        .then(orderItem => {
+          //console.log(orderItem);
+          // for (const key in data) {
+          //   const item = data[key];
+          //   if (this.orderKey == item['orderKey']) {
+          this.orderItem = orderItem;
+          this.payment = orderItem['payment'];
+          this.cartTotal = orderItem['subtotal'];
+          //console.log(this.payment);
+          resolve(orderItem);
+          // }
+          // }
+          //console.log(this.orderItem);
+        }).catch(e => {*/
+          // var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
+          var path = this.url + '/orderList/trade/client/' + this.userId;
+          this.fetchURL('get', path, {})
+            .then(data => {
+              //console.log(data);
+              for (const key in data) {
+                const item = data[key];
+                if (this.orderKey == item['orderKey']) {
+                  this.orderItem = item;
+                  this.payment = item['payment'];
+                  this.cartTotal = item['subtotal'];
+                  //console.log(this.payment);
+                  resolve(item);
+                }
+              }
+              //console.log(this.orderItem);
+            }).catch(e => { reject(); });
+        // });
     });
   }
-
-  getItemList(orderKey) {
-    console.log(this.itemList, orderKey)
-    var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
+  itemClass = {};
+  getItemList(orderItem) {
+    // console.log(this.itemList, orderKey)
+    var path = this.url + '/itemList/order/' + this.storeId + '/' + orderItem['orderKey'];
     //alert('getItemList__path' + path);
     this.fetchURL('get', path, {})
       .then(data => {
-        console.log('getItemList', data);
         //alert('itemList' + JSON.stringify(JSON.parse(res.data)));
         this.itemList = data;
-        this.changeRef.detectChanges();
+        this.itemClass = {};
+        Object.values(data).forEach(item => {
+          if (this.itemClass[item['className']]) { } else { this.itemClass[item['className']] = {}; }
+          if (this.itemClass[item['className']][item['itemKey']]) { } else { this.itemClass[item['className']][item['itemKey']] = {}; }
+          this.itemClass[item['className']][item['itemKey']] = item;
+        });
+        console.log(this.itemClass);
         //this.presentToast('getItemList'+ this.itemList);
         //alert('itemList' + JSON.stringify(this.itemList));
         //alert('this.orderItem__' + this.orderItem['identity'] + '___' + JSON.stringify(this.orderItem));
@@ -291,8 +315,8 @@ export class OrderDetailsPage implements OnInit {
             if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
             this.report[account['account']] = account['accounType'];
           } resolve();
-          console.log('report', this.report);
-        }).catch(e => { alert('get' + path); });
+          //console.log('report', this.report);
+        }).catch(e => { });
     });
   }
 
@@ -316,7 +340,7 @@ export class OrderDetailsPage implements OnInit {
     } else {
       this.payCard = true;
       this.paymenType = this.report[this.payment]
-      console.log(this.payment, this.paymenType, this.report, '打開card');
+      //console.log(this.payment, this.paymenType, this.report, '打開card');
     }
   }
   copy() {

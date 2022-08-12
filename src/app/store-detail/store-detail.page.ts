@@ -188,11 +188,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-      /* this.storeId = 'store111';//'store111';//'x01f5l4t';
+        /*  this.storeId = 'store111';//'store111';//'x01f5l4t';
         this.userId = 'store111';
         this.identity = 'store';
         this.initData();
-        //    */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //     */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -209,8 +209,8 @@ export class StoreDetailPage implements OnInit {
       this.pageName = '店鋪營業設定';
     } else if (pageType == 'QRcode') {
       this.pageName = '線上點餐管理';
-    } else if (pageType == 'discount') {
-      this.pageName = '店舖公告';
+      // } else if (pageType == 'discount') {
+      //   this.pageName = '店舖公告';
     } else if (pageType == 'deliver') {
       this.pageName = '運費規則';
     } else if (pageType == 'newProd') {
@@ -219,6 +219,8 @@ export class StoreDetailPage implements OnInit {
       this.pageName = '更改密碼';
     } else if (pageType == 'showInBrand') {
       this.pageName = '申請商家曝光';
+    } else if (pageType == 'cancelAccount') {
+      this.pageName = '註銷帳號';
 
     } else if (pageType == 'invoicePayflow') {
       this.pageName = '發票與金流作業';
@@ -273,6 +275,7 @@ export class StoreDetailPage implements OnInit {
       if (pageType == 'shopOnline') {
         var path = this.url + '/shopInfo/2/' + this.storeId; //資訊
         var method = 'post';
+        this.getFee();
         this.getOnline();
       } else if (pageType == 'QRcode') {
         this.getFee();
@@ -286,6 +289,8 @@ export class StoreDetailPage implements OnInit {
         var path = this.url + '/clientInfo/' + this.userId;
       } else if (pageType == 'freeshop') {
       } else if (pageType == 'service') {
+      } else if (pageType == 'cancelAccount') {
+        // this.pageName = '註銷帳號';
       } else {
       }
       this.fetchURL(method, path, {})
@@ -302,7 +307,7 @@ export class StoreDetailPage implements OnInit {
             this.road = item['road'];
             if (item['openingHours']) { this.openingHours = item['openingHours']; }
             if (item['closingTime']) { this.closingTime = item['closingTime']; }
-            this.ownerID = item['ownerID'];
+            this.ownerID = item['ownerId'];
             this.ownerName = item['ownerName'];
             this.showImageSrc = item['shopLogo'];
           } else if (pageType == 'QRcode') {
@@ -312,7 +317,8 @@ export class StoreDetailPage implements OnInit {
             this.storePage = item['storePage'];
           } else if (pageType == 'invoicePayflow') {
           } else if (pageType == 'showInBrand') {
-
+          } else if (pageType == 'cancelAccount') {
+            // this.pageName = '註銷帳號';
 
           } else if (pageType == 'bonus') {
           } else if (pageType == 'printArea') {
@@ -353,35 +359,63 @@ export class StoreDetailPage implements OnInit {
         }
       });
   }
-  deleteClient() {
-    this.presentToast('未啟用');
+
+  async deleteClient() {
+    const alert = await this.alertController.create({
+      header: '將無法回復資料，請確認註銷。',
+      buttons: [{
+        text: '註銷', cssClass: 'secondary', handler: () => {
+          this.checkDelete();
+        }
+      }, {
+        text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+      }]
+    });
+    await alert.present();
   }
 
+  async checkDelete() {
+    const alert = await this.alertController.create({
+      header: '資料將永久刪除',
+      buttons: [{
+        text: '確定', cssClass: 'secondary', handler: () => {
+          this.fetchURL('delete', this.url + '/shopInfo/' + this.storeId, {})
+            .then(data => {
+              this.presentToast('已註銷此帳戶');
+            });
+        }
+      }, {
+        text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+      }]
+    });
+    await alert.present();
+  }
   checkField() {
     var pageType = this.pageType;
     if (pageType == 'shopOnline') {
       if (this.shopName && this.shopPhone && this.ownerID && this.ownerName && this.road && this.city && this.dist) {
         this.online = true;
         this.save('shopInfo');
+        this.save('discount');
         this.unfilled = false;
       } else {
         this.unfilled = true;
         this.presentToast('必填欄位未填');
       }
-    } else if (pageType == 'deliver') {
-      this.save(pageType);
-    } else if (pageType == 'discount') {
-      // if (this.DB_discount) {
-      this.save(pageType);
-      /*} else {
-           this.fetchURL('post', this.url + '/fee', {
-             'storeId': this.storeId,
-             'fee': 0,
-             'feeName': '店舖公告',
-             'feeKey': 'discount',
-             'freeShippingConditions': this.discount
-           }).then(data => { this.presentToast('新增成功') }).catch(e => { });
-      }*/
+      // } else if (pageType == 'deliver') {
+      //   this.save(pageType);
+      // } else if (pageType == 'discount') {
+      //   // if (this.DB_discount) {
+      //   this.save(pageType);
+      //   /*} else {
+      //        this.fetchURL('post', this.url + '/fee', {
+      //          'storeId': this.storeId,
+      //          'fee': 0,
+      //          'feeName': '店舖公告',
+      //          'feeKey': 'discount',
+      //          'freeShippingConditions': this.discount
+      //        }).then(data => { this.presentToast('新增成功') }).catch(e => { });
+      //   }*/
     } else if (pageType == 'newProd') {
     } else if (pageType == 'modifyPSW') {
       if (this.newPsw == this.checkPsw) {
@@ -395,7 +429,7 @@ export class StoreDetailPage implements OnInit {
 
     } else if (pageType == 'QRcode') {
       this.save('shopOnline');
-
+      this.save('deliver');
       //  var feeList = ['serviceFee', 'deliveryFee', 'freeShipping', 'deliveryArea'];
       if (this.freeShipping == 0) {
         var feeName = '滿額免運';
@@ -442,6 +476,8 @@ export class StoreDetailPage implements OnInit {
       this.save(pageType);
     } else if (pageType == 'freeshop') {
     } else if (pageType == 'service') {
+    } else if (pageType == 'cancelAccount') {
+      this.navCtrl.goBack();
     } else { }
   }
 
@@ -506,6 +542,7 @@ export class StoreDetailPage implements OnInit {
       }
     } else if (pageType == 'QRcode') {
     } else if (pageType == 'showInBrand') {
+    } else if (pageType == 'cancelAccount') {
 
     } else if (pageType == 'encrypt') {/*
       var DBsetting = this.userId + '/setting/encrypt';

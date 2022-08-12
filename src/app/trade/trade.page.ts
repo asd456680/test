@@ -116,7 +116,7 @@ export class TradePage implements OnInit {
   userId;
   status = 'new';
   orderList = {};
-  orderList_client;
+  orderList_client = {};
 
   //custDetail = {};
 
@@ -151,7 +151,7 @@ export class TradePage implements OnInit {
     success: '已完成',
     cancel: '已取消'
   };
-  moment=moment;
+  moment = moment;
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
@@ -185,11 +185,19 @@ export class TradePage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-           /* this.userId = '5udihppm';
+           /*
+          this.userId = '3zb2cbmi';
           this.storeId = 'store111';
           this.identity = 'client';
           this.initData();
-          //     */  this.router.navigateByUrl('/cs/'+this.storeId); console.log('goToLogin');alert('請關閉視窗重新再試'); window.close();
+          //  
+        
+          if (this.storeId) {
+            this.router.navigateByUrl('/cs/' + this.storeId); console.log('goToLogin'); alert('請關閉視窗重新再試'); window.close();
+          } else {
+            this.router.navigateByUrl('/brand'); console.log('goToLogin'); alert('請關閉視窗重新再試'); window.close();
+          } */
+          //   /* */
         });
     });
 
@@ -230,16 +238,36 @@ export class TradePage implements OnInit {
       }).catch(e => { console.log('httpClient_error', e); });
   }
 
+  showStatus(status) {
+    //console.log(status);
+    this.status = status;
+    if (this.openDetail) { this.openDetail = false; }
+    this.loading.create({ message: '正在取得歷史訂單...' })
+      .then((response) => {
+        response.present();
+        this.getOrder().then(() => {//console.log('getOrder().then')
+          this.changeRef.detectChanges();
+        }).catch(e => {// console.log('getOrder().catch')
+          this.presentToast('請致電向商家確認訂單狀態。');
+        })
+      });
+  }
   getOrder() {
     return new Promise<void>((resovle, reject) => {
-      var path = this.url + '/orderList/client/' + this.userId;
+      var path = this.url + '/orderList/trade/client/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
-          console.log(data);
+          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          //console.log(data);
           this.orderList_client = data;
           resovle();
-          console.log(this.orderByClientTime(data));
-        }).catch(e => { this.orderList_client = false; console.log('httpClient_error', e); });
+          //console.log(this.orderByClientTime(data));
+        }).catch(e => {
+          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          this.orderList_client = false;
+          reject();
+          //console.log('httpClient_error', e);
+        });
     });
 
   }
@@ -271,28 +299,28 @@ export class TradePage implements OnInit {
         this.openDetail = false;
       } else {
         this.openDetail = orderItem['orderKey'];
-        this.getItemList('new', orderItem['orderKey']);
+        this.getItemList('new', orderItem);
       }
     } else {
       this.openDetail = orderItem['orderKey'];
-      this.getItemList('new', orderItem['orderKey']);
+      this.getItemList('new', orderItem);
     } console.log('openDetail', this.openDetail);
   }
 
-  getItemList(status, orderKey) {
-    console.log(this.itemList, this.openDetail, orderKey)
-    if (this.itemList[orderKey]) {
+  getItemList(status, orderItem) {
+    console.log(this.itemList, this.openDetail, orderItem['orderKey'])
+    if (this.itemList[orderItem['orderKey']]) {
     } else {
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + orderKey;
+      var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
       this.fetchURL('get', path, {})
         .then(res => {
           if (status == 'prepare') {
-            this.itemList_prepare[orderKey] = res;
+            this.itemList_prepare[orderItem['orderKey']] = res;
             console.log('itemList_prepare', res);
             this.changeRef.detectChanges();
 
           } else {
-            this.itemList[orderKey] = res;
+            this.itemList[orderItem['orderKey']] = res;
             console.log('itemList', res);
             this.changeRef.detectChanges();
 
@@ -302,115 +330,11 @@ export class TradePage implements OnInit {
   }
 
 
-
-
-  async checkHistoryOrder() {
-    if (this.status == 'cancel') {
-      var msg = '刪除訂單？';
-    } else if (this.status == 'new') {
-      var msg = '刪除超時訂單？';
-    } else { }
-    const alert = await this.alertController.create({
-      header: msg,//message: msg, subHeader: msg,
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
-        }, {
-          text: '確定', handler: data => {
-            var today = moment().format('YYYY-MM-DD');
-            //console.log(this.orderList);
-            Object.keys(this.orderList['new']).forEach(date__ => {
-              //console.log(date__);
-              if (date__ < today) {
-                if (this.status == 'cancel') {
-                  Object.values(this.orderList['cancel'][date__]).forEach(orderKey => {
-                    var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                    delete this.orderList['cancel'][date__];
-                    this.fetchURL('delete', path, {})
-                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                  });
-                } else {
-                  Object.values(this.orderList['new'][date__]).forEach(orderKey => {
-                    var path = this.url + '/orderList/' + this.storeId + '/' + orderKey['orderKey'];
-                    //console.log(orderKey, path);
-                    var body: Object = {
-                      status: 'cancel'
-                    };
-
-                    this.fetchURL('patch', path, body)
-                      .then(res => {
-                        var temp = this.orderList['new'][date__];
-                        if (this.orderList['cancel']) { } else { this.orderList['cancel'] = {}; }
-                        this.orderList['cancel'][date__] = temp;
-                        delete this.orderList['new'][date__];
-                      }).catch(e => { console.log('httpClient_error', e); });
-                  });
-                }
-              } else { }
-            });
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  async changeStatusTo(orderItem, newStatus) {
-    console.log(orderItem, newStatus);
-    var message = '';
-    if (newStatus == 'cancel') { var headerMsg = '取消訂單？'; }
-    else if (newStatus == 'prepare') {
-      var headerMsg = '開始準備？';
-      message = '你已詳細閱讀 使用條款，客戶可能棄單的風險';
-    }
-    else if (newStatus == 'success') { var headerMsg = '全部完成？'; }
-    else { var headerMsg = '例外狀況！！！！！！請截圖'; }
-
-    const alert = await this.alertController.create({
-      header: headerMsg,
-      message: message,
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
-        }, {
-          text: '確定', handler: data => {
-            var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-            var body: Object = {
-              'status': newStatus
-            };
-            this.fetchURL('patch', path, body)
-              .then(res => {
-                //console.log(this.orderList);
-                var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                //console.log(this.orderList);
-                this.changeRef.detectChanges();
-              }).catch(e => { console.log('httpClient_error', e); });
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-
   changeReserve(id) {
     // var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
     // this.afDB.list(DBorderDay + '/new/' + id['key'] + '/other').set('reserve', '已預約');
   }
 
-  showStatus(status) {
-    //console.log(status);
-    this.status = status;
-    if (this.openDetail) { this.openDetail = false; }
-    this.getOrder().then(() => {
-      this.changeRef.detectChanges();
-    });
-
-  }
   checkPageStatus(orderItem) {
     if (this.identity == 'store') {
       if (this.status == 'new') {
@@ -428,160 +352,6 @@ export class TradePage implements OnInit {
 
   }
 
-  //=-------------------tableCard--------------------=
-  presentTable(orderItem) {
-    console.log(orderItem);
-    if (orderItem) {
-      if (this.tableCard) {
-        this.tableCard = false;
-        console.log('關掉card');
-      } else {
-        if (!this.chooseItem) { this.chooseItem = '排位取號'; }
-        this.table = orderItem['tableNo'];
-        this.orderKey = orderItem['orderKey'];
-        this.tableCard = true;
-        this.getTable();
-        console.log('打開card');
-      }
-    } else {
-      this.tableCard = false;
-      console.log('關掉card');
-    }
-  }
-
-  getTable() {
-    this.fetchURL('get', this.url + '/tableClass/' + this.storeId, {})
-      .then(res => {
-        Object.values(res).forEach(item => {
-          //  this.tableClassList[item['tableClass']] = {};
-          this.tableClassList[item['tableClass']] = item;
-        });
-        this.fetchURL('get', this.url + '/tableList/' + this.storeId, {})
-          .then(res => {
-            Object.values(res).forEach(item => {
-              this.tableClassList[item['tableClass']]['tableList'] = {};
-              this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
-              console.log(item, this.tableClassList);
-              this.nameList.push(item['tableNo']);
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-
-  chooseTable(item) {
-    this.chooseItem = item;
-    //console.log(item);
-  }
-  selectTable() {
-    this.table = this.chooseItem;
-    var path = this.url + '/cart/' + this.storeId + '/' + this.orderKey;
-    var body: Object = {
-      'tableNo': this.table
-    }
-    this.fetchURL('patch', path, body)
-      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-    this.presentTable(false);
-  }
-
-  async deleteTable(oldTableClass) {
-    //console.log(oldTableClass);
-    const alert = await this.alertController.create({
-      header: '確定刪除「' + oldTableClass + '」區域？',
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            this.fetchURL('delete', this.url + '/tableClass/' + this.storeId + '/' + oldTableClass, {})
-              .then(res => {
-              }).catch(e => { console.log('httpClient_error', e); });
-            this.fetchURL('delete', this.url + '/tableList/' + this.storeId + '/' + oldTableClass, {})
-              .then(res => {
-              }).catch(e => { console.log('httpClient_error', e); });
-
-            // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
-            // this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
-            this.tableUpdate = true;
-            this.ngOnInit();
-            //console.log('deleteTable', this.tableUpdate);
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  async addTable() {
-    const alert = await this.alertController.create({
-      header: '桌號名稱',
-      message: '輸入起始編號 及 結束編號',
-      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            if (!data.tableClass || !data.endNumber || !data.startNumber) {
-              if (!data.tableClass) { this.presentToast('區域未命名'); }
-              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
-              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
-            } else {
-
-              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
-              console.log('validaTable', validaTable, 'nameList', this.nameList);
-              if (validaTable) {
-                this.presentToast('區域名稱已存在');
-              } else {
-                var startNumber = parseInt(data.startNumber);
-                var endNumber = parseInt(data.endNumber);
-                if (startNumber > endNumber) {
-                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
-                } else {
-                  var createTime = moment().format('YYYYMMDDHHmmss');
-                  this.tableClassList[data.tableClass] = {
-                    'tableClass': data.tableClass,
-                    createTime: createTime
-                  };
-
-                  var path = this.url + '/tableClass';
-                  var body: Object = {
-                    'storeId': 'store111',
-                    'tableClass': data.tableClass,
-                  };
-
-                  this.fetchURL('post', path, body)
-                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-
-                  for (var i = startNumber; i <= endNumber; i++) {
-                    var tableNumber = data.tableClass + i; console.log(tableNumber);
-                    this.tableClassList[data.tableClass]['tableList'] = {};
-                    this.tableClassList[data.tableClass]['tableList'][tableNumber] = {
-                      'tableClass': data.tableClass,
-                      'tableNo': tableNumber,
-                      createTime: createTime
-                    };
-                    var body: Object = {
-                      'storeId': 'store111',
-                      'tableClass': data.tableClass,
-                      'tableNo': tableNumber
-                    }
-
-                    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-                    this.fetchURL('post', this.url + '/tableList', body)
-                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-
-                    this.tableUpdate = true;
-                    this.ngOnInit(); console.log('addTable');
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-
 
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
@@ -592,28 +362,28 @@ export class TradePage implements OnInit {
         this.http_client('get', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'post') {
         //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('post', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //  });
       } else if (method == 'patch') {
         //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('patch', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'delete') {
         //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('delete', path, {})
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else { alert('method不屬於其中'); }
     });
@@ -628,8 +398,8 @@ export class TradePage implements OnInit {
         try {
           this.httpClient.get(proxy + path)
             .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {
@@ -638,7 +408,7 @@ export class TradePage implements OnInit {
           this.httpClient.post(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'patch') {
@@ -647,7 +417,7 @@ export class TradePage implements OnInit {
           this.httpClient.patch(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'delete') {
@@ -656,13 +426,14 @@ export class TradePage implements OnInit {
           this.httpClient.delete(proxy + path, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else {
 
     }
   }
+
 
 
 
@@ -687,19 +458,22 @@ export class TradePage implements OnInit {
   }
   goToShareOrder(orderItem) {
     var key = orderItem['orderKey'];
-    this.router.navigateByUrl('/order/' + orderItem['identity'] + '/' + key);
+    this.router.navigateByUrl('/order/' + orderItem['storeId'] + '/' + key);
   }
 
   goToDetail(orderItem) {
-    if (this.identity == 'store') {
-      console.log(orderItem);
-      var key = orderItem['orderKey'];
-      var format = this.dateFormat(orderItem.date);
-      this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
-    } else {
-      var key = orderItem['orderKey'];
-      this.router.navigateByUrl('/orderDetails/' + key);
-    }
+    // if (this.identity == 'store') {
+    //   console.log(orderItem);
+    //   var key = orderItem['orderKey'];
+    //   var format = this.dateFormat(orderItem.date);
+    //   this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
+    // } else {
+    console.log(orderItem);
+    var key = orderItem['orderKey'];
+    // this.router.navigateByUrl('/order/' + orderItem['storeId'] + '/' + key);
+    this.router.navigateByUrl('/orderDetails/' + key); //+ orderItem['identity']);
+    this.navStorage.setItem('orderDetail', orderItem);
+    // }
   }
   goToScheduleOrder() {
     console.log('scheduleOrder');

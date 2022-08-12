@@ -20,6 +20,8 @@ import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
+import { FileTransfer, FileUploadOptions, FileTransferObject } from '@awesome-cordova-plugins/file-transfer/ngx';
+
 import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 
 //import { BLE } from '@ionic-native/ble/ngx';
@@ -64,7 +66,8 @@ const firebaseConfig = {
     StatusBar,
     SplashScreen,
     NativeStorage,
-    ImagePicker, Crop, File,
+    ImagePicker, Crop,
+    File, FileTransfer,
     LocalNotifications,
     //FCM,
     //Firebase,

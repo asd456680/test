@@ -16,6 +16,88 @@ export class FetchService {
   constructor(private http: HTTP, private httpClient: HttpClient) { }
 
   url = 'http://www.freeshops.co:3000';
+  
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
+
 }
 
 /*

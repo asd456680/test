@@ -15,7 +15,7 @@
 }
 
 .greenIcon {
-    color: #32cd32;
+    color: #30ae30;
 }
 
 .dangerData {
@@ -149,8 +149,8 @@
     font-weight: bold;
     font-size: 14px;
     color: white;
-    background: #32cd32;
-    border: 2px solid #32cd32;
+    background: #30ae30;
+    border: 2px solid #30ae30;
     border-radius: 100px;
     padding-top: 3vw;
     width: 12vw;
@@ -213,7 +213,7 @@
     --border-style: none;
 
     //font-size: 14px;
-    //color:#32CD32;
+    //color:#30ae30;
 }
 
 #itemDetail > .labelStart {
@@ -231,12 +231,15 @@
 }
 
 #prodName {
+    font-size: 20px;
     font-weight: bold;
 }
 
 #specName {
+    // color: #30ae30;
+    font-size: 18px;
     color: gray;
-    font-size: 16px;
+    // font-size: 16px;
 }
 
 //-----------------------------------------
@@ -370,9 +373,9 @@ ion-card > ion-toolbar {
 }
 
 .select {
-    --border-color: #32cd32;
-    --background: #32cd32;
-    --background-activated: #32cd32;
+    --border-color: #30ae30;
+    --background: #30ae30;
+    --background-activated: #30ae30;
     --color: #ffffff;
     --color-activated: #ffffff;
 }
@@ -439,8 +442,8 @@ ion-card > ion-toolbar {
 
 // #footer > .labelEnd > div {
 //     border-radius: 40px;
-//     border: 3px solid #32cd32;
-//     color: #32cd32;
+//     border: 3px solid #30ae30;
+//     color: #30ae30;
 //     display: inline-block;
 //     text-align: center;
 //     padding: 1.5vh;
@@ -455,7 +458,7 @@ ion-card > ion-toolbar {
     --min-height: 7vh;
     --padding-start: 0px;
     --inner-padding-end: 0px;
-    background: #32cd32;
+    background: #30ae30;
     color: white;
     border-top: 1px solid #d7d8da;
 }

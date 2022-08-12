@@ -125,10 +125,10 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-          /* this.presentToast('網路不穩，請嘗試重開或刷新');
-          this.storeId = 'store111';//x01f5l4t
+     this.presentToast('網路不穩，請嘗試重開或刷新');
+          /*    this.storeId = 'store111';//x01f5l4t
           this.initData();
-          //  */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //    */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -364,25 +364,26 @@ export class ReportPage implements OnInit {
     this.router.navigateByUrl('/addNewExpense/' + date + '/' + recordItem['reportKey']);
   }
   async goToOrderDetail(orderItem) {
-    console.log(orderItem);
-    const actionSheet = await this.actionSheetController.create({
-      header: '管理' + orderItem['numberPlate'] + orderItem['mealStyle'],
-      buttons: [
-        {
-          text: '查看訂單', icon: 'ios-eye', handler: () => {
-            var date = this.showYear + this.showMon + this.showDay;
-            this.router.navigateByUrl('/orderDetail/' + date + '/' + orderItem['orderKey']);
-          }
-        },
-        {
-          text: '刪除訂單', icon: 'ios-trash', handler: () => {
-            this.deleteOrder(orderItem);
-          }
-        },
-        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
-      ]
-    });
-    await actionSheet.present();
+    /*  console.log(orderItem);
+      const actionSheet = await this.actionSheetController.create({
+        header: '管理' + orderItem['numberPlate'] + orderItem['mealStyle'],
+        buttons: [
+          {
+            text: '查看訂單', icon: 'ios-eye', handler: () => {
+            */
+    var date = this.showYear + this.showMon + this.showDay;
+    this.router.navigateByUrl('/orderDetail/' + date + '/' + orderItem['orderKey']);
+    /*  }
+    },
+    {
+      text: '刪除訂單', icon: 'ios-trash', handler: () => {
+        this.deleteOrder(orderItem);
+      }
+    },
+    { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
+  ]
+});
+await actionSheet.present();*/
   }
   async deleteOrder(orderItem) {
     const alert = await this.alertController.create({
@@ -434,6 +435,7 @@ export class ReportPage implements OnInit {
     });
     toast.present();
   }
+
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {
@@ -443,28 +445,28 @@ export class ReportPage implements OnInit {
         this.http_client('get', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'post') {
         //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('post', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //  });
       } else if (method == 'patch') {
         //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('patch', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'delete') {
         //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('delete', path, {})
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else { alert('method不屬於其中'); }
     });
@@ -480,7 +482,7 @@ export class ReportPage implements OnInit {
           this.httpClient.get(proxy + path)
             .map(res => {
               resolve(res);//console.log('map___' ,res)
-            }).subscribe(res => { /*console.log('path:' + path + '___' + res)*/ });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {
@@ -489,7 +491,7 @@ export class ReportPage implements OnInit {
           this.httpClient.post(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'patch') {
@@ -498,7 +500,7 @@ export class ReportPage implements OnInit {
           this.httpClient.patch(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'delete') {
@@ -507,7 +509,7 @@ export class ReportPage implements OnInit {
           this.httpClient.delete(proxy + path, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else {

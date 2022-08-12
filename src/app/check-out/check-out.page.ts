@@ -143,9 +143,9 @@ export class CheckOutPage implements OnInit {
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
   ionViewWillLeave() {
     this.tableCard = false;
-    this.nowUser['lastPage'] = 'checkOut';
-    this.identity = 'client';
-    this.navStorage.setItem('nowUser', this.nowUser);
+    // this.nowUser['lastPage'] = 'checkOut';
+    // this.identity = 'client';
+    // this.navStorage.setItem('nowUser', this.nowUser);
     if (this.phone) {
       this.saveAddress();
     }
@@ -164,9 +164,10 @@ export class CheckOutPage implements OnInit {
               this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
                 if (owerId[0]['identity'] == 'store') {
                   //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
-                  this.navStorage.remove('nowUser');
-                  this.router.navigateByUrl('/cs/' + this.storeId);
-                  alert('已切換至顧客模式');
+                  // this.navStorage.remove('nowUser');
+                  // this.router.navigateByUrl('/cs/' + this.storeId);
+                  // alert('已切換至顧客模式');
+                  resolve(nowUser);
                 } else {
                   this.status = 'logged_in';
                   resolve(nowUser);
@@ -201,12 +202,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* this.userId = 'store111';
-        this.storeId = 'store111';
+     /* this.userId = 'faf3zmd8';
+        this.storeId = 'faf3zmd8';
         this.identity = 'client';
         this.orderkey = '16411951211dddd63';
         this.initData();
-        //   */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //      */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -341,21 +342,21 @@ export class CheckOutPage implements OnInit {
         if (this.cart['custRemark']) { this.custRemark = this.cart['custRemark']; }
 
         if (this.mealStyle == '外送') {
-          if (this.No2 && this.No2 != '0') {
-            if (this.Aly && this.Aly != '0') {
+          if (this.No2 && parseInt(this.No2)) {//this.No2 != '0') {
+            if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
               this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
             } else {
-              if (this.Ln && this.Ln != '0') {
+              if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
                 this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
               } else {
                 this.road = this.Rd + this.No + '號之' + this.No2;
               }
             }
           } else {
-            if (this.Aly && this.Aly != '0') {
+            if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
               this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
             } else {
-              if (this.Ln && this.Ln != '0') {
+              if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
                 this.road = this.Rd + this.Ln + '巷' + this.No + '號';
               } else {
                 this.road = this.Rd + this.No + '號';
@@ -499,29 +500,29 @@ export class CheckOutPage implements OnInit {
         if (this.Rd.includes('號')) {
           this.road = this.Rd;
         } else {
-          if (this.No2 && this.No2 != '0') {
-            if (this.Aly && this.Aly != '0') {
-              if (this.Ln && this.Ln != '0') {
+          if (this.No2 && this.No2 != '0' && parseInt(this.No2)) {
+            if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
+              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
                 this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
               } else {
                 this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
               }
             } else {
-              if (this.Ln && this.Ln != '0') {
+              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
                 this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
               } else {
                 this.road = this.Rd + this.No + '號之' + this.No2;
               }
             }
           } else {
-            if (this.Aly && this.Aly != '0') {
-              if (this.Ln && this.Ln != '0') {
+            if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
+              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
                 this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
               } else {
                 this.road = this.Rd + this.Aly + '弄' + this.No + '號';
               }
             } else {
-              if (this.Ln && this.Ln != '0') {
+              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
                 this.road = this.Rd + this.Ln + '巷' + this.No + '號';
               } else {
                 this.road = this.Rd + this.No + '號';
@@ -553,7 +554,6 @@ export class CheckOutPage implements OnInit {
       'Floor': this.Floor,
       'custRemark': this.custRemark
     });
-    var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
     if (this.Floor) {
       if (this.custRemark) {
         var fl_remark = this.Floor + '樓 ' + this.custRemark;
@@ -567,7 +567,7 @@ export class CheckOutPage implements OnInit {
         var fl_remark: string = '';
       }
     }
-    console.log()
+    var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
     this.fetchURL('patch', path, {
       'name': this.name,
       'phone': this.phone,
@@ -582,6 +582,45 @@ export class CheckOutPage implements OnInit {
       'Floor': this.Floor,
       'custRemark': fl_remark
     }).then(res => { }).catch(e => { console.log('httpClient_error', e); });
+
+    let custKey = moment().toString();
+    this.saveToCustDetail(this.url + '/custDetail', {
+      'storeId': this.storeId,
+      'custKey': custKey,
+      'name': this.name,
+      'phone': this.phone,
+      'city': this.city,
+      'dist': this.dist,
+      'road': this.road,
+      'Rd': this.Rd,
+      'Ln': this.Ln,
+      'Aly': this.Aly,
+      'No': this.No,
+      'No2': this.No2,
+      'Floor': this.Floor,
+      'custRemark': this.custRemark
+    });
+  }
+  saveToCustDetail(path, body) {
+    return new Promise<void>((resolve, rejects) => {
+      if (body['phone']) {
+        this.fetchURL('get', this.url + '/custDetail/' + body['phone'], {}).then(res => {
+          if (res[0]['count(*)']) {
+            this.fetchURL('patch', path, body)
+              .then(res => {
+                resolve();
+              }).catch(e => { });
+          } else {
+            this.fetchURL('post', path, body)
+              .then(res => {
+                resolve();
+              }).catch(e => { });
+          }
+        });
+      } else {
+        resolve();
+      }
+    });
   }
   checkMeal() {
     console.log(this.table);
@@ -731,6 +770,7 @@ export class CheckOutPage implements OnInit {
                 'Floor': this.Floor,
                 'custRemark': fl_remark
               };
+
               var path = this.url + '/orderList';
               this.fetchURL('post', path, body)
                 .then(async data => {
@@ -770,15 +810,7 @@ export class CheckOutPage implements OnInit {
     });
   }
 
-  setToDB(path, body) {
-    return new Promise<void>((resolve, rejects) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      this.fetchURL('post', path, body)
-        .then(res => {
-          resolve();
-        }).catch(e => { });
-    });
-  }
+
 
   setNumberPlate() {
     return new Promise<string>((resolve, reject) => {

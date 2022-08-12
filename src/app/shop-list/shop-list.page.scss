@@ -406,3 +406,10 @@ ion-card > ion-toolbar {
     --min-height: 30px;
     --border-style: none;
 }
+
+.clicksBar {
+    display: inline-flex; /* display: flex; */
+    align-items: flex-end;
+    justify-content: center;
+    width: 40%;
+}

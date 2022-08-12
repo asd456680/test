@@ -137,7 +137,7 @@ export class TabsPage implements OnInit {
   }
 
   setBadge(count: number) {
-    console.log('setBadge', count, this.orderListTab['badge']);
+    // console.log('setBadge', count, this.orderListTab['badge']);
     if (count) {
       this.orderListTab['badge'] = 'N';
       //this.showNotification();
@@ -166,7 +166,7 @@ export class TabsPage implements OnInit {
   }
 
   selectTabPage(tab, tabs) {
-    console.log('selectTabPage', tab['label'], tab['badge']);
+    // console.log('selectTabPage', tab['label'], tab['badge']);
     if (tab['label'] == '接單') {
       tab['badge'] = null;
     } else if (tab['label'] == '菜單') {
@@ -273,8 +273,8 @@ export class TabsPage implements OnInit {
 
   getDeviceToken() {
     this.appVersion.getVersionNumber().then(value => {
-      console.log('getshopInfo', this.url + '/shopInfo/' + this.nowUser);
-      console.log('versionNumber', value);
+      // console.log('getshopInfo', this.url + '/shopInfo/' + this.nowUser);
+      // console.log('versionNumber', value);
     });
 
     this.push.hasPermission()
@@ -302,24 +302,23 @@ export class TabsPage implements OnInit {
     const pushObject: PushObject = this.push.init(options);
 
     pushObject.on('notification').subscribe((data: any) => {
-      console.log('message', data.message);
-      console.log('title', data.title);
-      console.log('count', data.count);
-      console.log('sound', data.sound);
-      console.log('image', data.image);
-      console.log('additionalData', data.additionalData);
+      // console.log('message', data.message);
+      // console.log('title', data.title);
+      // console.log('count', data.count);
+      // console.log('sound', data.sound);
+      // console.log('image', data.image);
+      // console.log('additionalData', data.additionalData);
     });
     pushObject.on('registration').subscribe((data: Data) => {
-      console.log('registrationId', data.registrationId);
+      // console.log('registrationId', data.registrationId);
       this.checkToken(data.registrationId);
-
     });
     pushObject.on('error').subscribe(error => console.error('Error with Push plugin', error));
   }
   checkToken(token) {
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.nowUser, {})
       .then(res => {
-        console.log(res[0]['count(*)'])
+        // console.log(res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -334,33 +333,33 @@ export class TabsPage implements OnInit {
     //console.log(updateDevice, Boolean(Object.values(updateDevice).length))
     //console.log(this.url + '/deviceToken/' + this.nowUser);
     this.fetchURL('get', this.url + '/deviceToken/' + this.nowUser + '/' + token, {})
-    .then(isToken => {
-      //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
-      //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
-      if (isToken[0]['count(*)']) {//比對是否有此裝置
-        this.appVersion.getVersionNumber().then(value => {//比對version
-          this.fetchURL('get', this.url + '/shopInfo/2/' + this.nowUser, {}).then(shopInfo => {
-            //console.log('shopInfo', JSON.stringify(shopInfo));
-            //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
-            if (shopInfo[0]['version'] > value) {
-              this.router.navigateByUrl('/updateApp');
-              this.updataApp('有新版本，請前往更新');
+      .then(isToken => {
+        //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
+        //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
+        if (isToken[0]['count(*)']) {//比對是否有此裝置
+          this.appVersion.getVersionNumber().then(value => {//比對version
+            this.fetchURL('get', this.url + '/shopInfo/2/' + this.nowUser, {}).then(shopInfo => {
+              //console.log('shopInfo', JSON.stringify(shopInfo));
+              //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
+              if (shopInfo[0]['version'] > value) {
+                this.router.navigateByUrl('/updateApp');
+                this.updataApp('有新版本，請前往更新');
+              }
+            }).catch(e => { console.log('getshopInfo_error', e); });
+            //console.log('getVersionNumber', isToken['version'] == value);
+            updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
+            if (isToken['version'] == value) {
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
+            } else {
+              updateDevice['version'] = value;
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
             }
-          }).catch(e => { console.log('getshopInfo_error', e); });
-          //console.log('getVersionNumber', isToken['version'] == value);
-          updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
-          if (isToken['version'] == value) {
-            this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
-          } else {
-            updateDevice['version'] = value;
-            this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
-          }
-        });
-      } else {//此token未註冊
-        console.log('此token未註冊');
-        this.registerToken(token);
-      }
-    });
+          });
+        } else {//此token未註冊
+          console.log('此token未註冊');
+          this.registerToken(token);
+        }
+      });
   }
   registerToken(token) {
     console.log('registerToken');
@@ -385,33 +384,34 @@ export class TabsPage implements OnInit {
         this.http_client('get', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'post') {
         //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('post', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //  });
       } else if (method == 'patch') {
         //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('patch', path, body)
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else if (method == 'delete') {
         //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
         this.http_client('delete', path, {})
           .then(res => {
             resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
         //   });
       } else { alert('method不屬於其中'); }
     });
   }
   //====================================http_client====================================================
+
   http_client(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
@@ -420,8 +420,8 @@ export class TabsPage implements OnInit {
         try {
           this.httpClient.get(proxy + path)
             .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {
@@ -430,7 +430,7 @@ export class TabsPage implements OnInit {
           this.httpClient.post(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'patch') {
@@ -439,7 +439,7 @@ export class TabsPage implements OnInit {
           this.httpClient.patch(proxy + path, body, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'delete') {
@@ -448,13 +448,15 @@ export class TabsPage implements OnInit {
           this.httpClient.delete(proxy + path, option)
             .map(res => {
               resolve(res);
-            }).subscribe(res => { });
+            }).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else {
 
     }
   }
+
+
 }
 
 /* console.log('checkOrder');
