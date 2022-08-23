@@ -100,7 +100,7 @@
             <ng-template #grid_stopSelling>
               <div style="opacity: 0.5;" (click)="presentToast('已售完')">
                 <div id="grid_prodName">{{item.prodName}}</div>
-                <div id="grid_price">${{item.minPrice}}</div>
+                <div id="grid_price">${{item.minPrice}}起</div>
               </div>
             </ng-template>
           </div>
@@ -113,50 +113,28 @@
 
     <ng-container *ngIf="menuType=='list'">
       <ion-list id='listClass'>
-        <ion-item *ngFor="let classItem of orderByTime(menuClass)" (click)="showList(classItem.className)"
+        <ion-item *ngFor="let classItem of orderByTime(classList)" (click)="showList(classItem.className)"
           [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
           <div>{{classItem.className}}</div>
         </ion-item>
         <ion-item class="listItem"> </ion-item>
       </ion-list>
       <ion-list id='listProd'>
-        <ng-container *ngFor="let item of orderByTime(menuList)">
-          <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
-            button detail="false">
-            <ion-thumbnail id="prodImg">
-              <img *ngIf="picture[item['prodId']]; else showDefaultPhoto" [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
-              <ng-template #showDefaultPhoto>
-                <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
-              </ng-template>
-            </ion-thumbnail>
-            <!---->
-            <div id="itemDetail">
-              <div id="prodName">{{item.prodName}}</div>
-              <div>
-                <div id="itemDesc">
-                  <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
-                  <ng-template #noDesc>
-                    <ion-label> </ion-label>
-                  </ng-template>
-                  <div id="price"> ${{item.minPrice}}起</div>
-                </div>
-                <div id="itemIcon">
-                  <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
-                </div>
-              </div>
-            </div>
-          </ion-item>
-          <ng-template #stopSelling>
-            <ion-item class="item_disabled listItem" button detail="false">
+        <ng-container *ngIf="grid_menu&&className">
+          <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
+            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
+              button detail="false">
               <ion-thumbnail id="prodImg">
-                <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+                <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                  [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
                 <ng-template #showDefaultPhoto>
                   <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
                 </ng-template>
               </ion-thumbnail>
+              <!---->
               <div id="itemDetail">
                 <div id="prodName">{{item.prodName}}</div>
-                <div>
+                <div id="itemList">
                   <div id="itemDesc">
                     <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
                     <ng-template #noDesc>
@@ -170,15 +148,41 @@
                 </div>
               </div>
             </ion-item>
-          </ng-template>
+            <ng-template #stopSelling>
+              <ion-item class="item_disabled listItem" button detail="false">
+                <ion-thumbnail id="prodImg">
+                  <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+                  <ng-template #showDefaultPhoto>
+                    <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+                  </ng-template>
+                </ion-thumbnail>
+                <div id="itemDetail">
+                  <div id="prodName">{{item.prodName}}</div>
+                  <div id="itemList">
+                    <div id="itemDesc">
+                      <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
+                      <ng-template #noDesc>
+                        <ion-label> </ion-label>
+                      </ng-template>
+                      <div id="price"> ${{item.minPrice}}起</div>
+                    </div>
+                    <div id="itemIcon">
+                      <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                    </div>
+                  </div>
+                </div>
+              </ion-item>
+            </ng-template>
+          </ng-container>
         </ng-container>
+
         <ion-item class="listItem" style="background: white; opacity: 0;">
           <ion-thumbnail id="prodImg">
             <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
           </ion-thumbnail>
           <div id="itemDetail">
             <div id="prodName">預留</div>
-            <div>
+            <div id="itemList">
               <div id="itemDesc">
                 <ion-label id="desc">預留</ion-label>
                 <div id="price"> 預留</div>
@@ -195,7 +199,7 @@
           </ion-thumbnail>
           <div id="itemDetail">
             <div id="prodName">預留</div>
-            <div>
+            <div id="itemList">
               <div id="itemDesc">
                 <ion-label id="desc">預留</ion-label>
                 <div id="price"> 預留</div>
@@ -528,9 +532,10 @@
         <ion-button id="quanButton" fill="clear" (click)="rmQuan()">
           <ion-icon name="ios-remove-circle" class="greenIcon"></ion-icon>
         </ion-button>
-        <ion-button id="quanButton" fill="clear">
-          <ion-label color="dark">{{quan}}</ion-label>
-        </ion-button>
+        <!-- <ion-button id="quanButton" fill="clear"> -->
+        <input placeholder="數量" type="tel" [(ngModel)]="quan" (blur)="patchQuan(quan)" style="width: 15%;">
+        <!-- <ion-label color="dark">{{quan}}</ion-label> -->
+        <!-- </ion-button> -->
         <ion-button id="quanButton" fill="clear" (click)="addQuan()">
           <ion-icon name="ios-add-circle" class="greenIcon"></ion-icon>
         </ion-button>
@@ -569,6 +574,8 @@
             <div id="cartListIcon">
               <ion-icon name="ios-remove-circle" class="greenIcon" (click)="cartRmQuan(itemId,itemId.quan,i)">
               </ion-icon>
+              <!-- <input placeholder="數量" type="tel" [(ngModel)]="itemId.quan" (blur)="patchCartQuan(itemId,i)"
+                style="width: 40px;height: 30px;margin: 0px;"> -->
               <div>{{itemId.quan}}</div>
               <ion-icon name="ios-add-circle" class="greenIcon" (click)="cartAddQuan(itemId,itemId.quan,i)">
               </ion-icon>

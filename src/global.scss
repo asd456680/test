@@ -55,6 +55,18 @@ input {
     font-weight: bold;
     margin-bottom: 40px;
 }
+.toastBlack_sm {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    //padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
 .toastBlack {
     --background: #222422;
     --color:white;

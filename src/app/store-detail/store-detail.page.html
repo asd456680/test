@@ -211,7 +211,7 @@
 
       </ion-item>
       <ion-item>
-        <div [ngClass]="!shopPhone ?'fieldUnfilled' :'fieldReady'">店舖電話</div>
+        <div>店舖電話</div>
         <ion-label id="inputLabel">
           <input id="field" placeholder="02 2345 6789" [(ngModel)]="homePhone" type="tel" enterkeyhint="done"
             #homePhoneInput>
@@ -226,7 +226,7 @@
 
       </ion-item>
       <ion-item>
-        <div [ngClass]="!email ?'fieldUnfilled' :'fieldReady'">電子信箱</div>
+        <div>電子信箱</div>
         <ion-label id="inputLabel">
           <input id="field" placeholder="freeshop@freeshop.co" [(ngModel)]="email" enterkeyhint="next" #emailInput>
         </ion-label>
@@ -311,12 +311,15 @@
 
   <!--=============================立即聯繫================================-->
   <ng-container *ngIf="pageType == 'service'">
-    <ion-item id="service" detail (click)="goToLINE()">
-      <div>
-        <img src='assets/images/LINE_outline.jpg'>
-        <div>有問題嗎？立即聯繫</div>
-      </div>
-    </ion-item>
+    <a href="http://line.me/ti/g/wGo-nd-ZUq">
+      <ion-item id="service" detail (click)="goToLINE()">
+        <div>
+          <img src='assets/images/LINE_outline.jpg'>
+          <div>有問題嗎？立即聯繫</div>
+        </div>
+      </ion-item>
+    </a>
+
   </ng-container>
 
   <!--=============================註銷帳戶================================-->
@@ -472,7 +475,7 @@
       </ng-container>
     </ng-container>
     <ng-template #otherPage>
-      <ion-button *ngIf="pageType=='cancelAccount'"fill="outline" expand="full" (click)='deleteClient()'>
+      <ion-button *ngIf="pageType=='cancelAccount'" fill="outline" expand="full" (click)='deleteClient()'>
         <ion-label>註銷帳號</ion-label>
       </ion-button>
       <ion-button *ngIf="pageType!='printArea'&&pageType!='freeshop'&&pageType!='service'" class="yellowButton"

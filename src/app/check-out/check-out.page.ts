@@ -202,12 +202,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-     /* this.userId = 'faf3zmd8';
-        this.storeId = 'faf3zmd8';
+        /* this.userId = 'store111'//'faf3zmd8';
+        this.storeId = 'store111';
         this.identity = 'client';
         this.orderkey = '16411951211dddd63';
         this.initData();
-        //      */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //        */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {

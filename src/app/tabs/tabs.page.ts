@@ -263,7 +263,7 @@ export class TabsPage implements OnInit {
       this.showIcon3 = 'md-pie';
       this.changeRef.detectChanges();
       this.checkOrder();
-      this.getDeviceToken();
+      //this.getDeviceToken();
 
     }).catch(e => {//identity==client
       this.router.navigateByUrl('/login'); console.log('goToLogin');
@@ -276,7 +276,6 @@ export class TabsPage implements OnInit {
       // console.log('getshopInfo', this.url + '/shopInfo/' + this.nowUser);
       // console.log('versionNumber', value);
     });
-
     this.push.hasPermission()
       .then((res: any) => {
         if (res.isEnabled) {
@@ -318,7 +317,7 @@ export class TabsPage implements OnInit {
   checkToken(token) {
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.nowUser, {})
       .then(res => {
-        // console.log(res[0]['count(*)'])
+        console.log('tabs',res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -326,6 +325,8 @@ export class TabsPage implements OnInit {
         }
       }).catch(e => {
         this.registerToken(token);
+        console.log('tabs_count')
+
       });
   }
   patchToken(token) {

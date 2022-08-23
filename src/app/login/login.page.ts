@@ -150,7 +150,7 @@ export class LoginPage implements OnInit {
           };
           this.fetchURL('post', path, body)
             .then(res => {
-              //console.log(res);
+              console.log(res);
 
               if (Object.values(res).length != 0) {
                 this.checkIdentity(res);

@@ -24,6 +24,7 @@ import 'rxjs/add/operator/map'
 import { stringify } from 'querystring';
 import { Platform } from '@ionic/angular';
 import { ChangeDetectorRef } from '@angular/core';
+import { EditSpecPageModule } from './edit-spec.module';
 
 
 @Component({
@@ -34,7 +35,7 @@ import { ChangeDetectorRef } from '@angular/core';
 export class EditSpecPage implements OnInit {
 
   constructor(public navCtrl: NavController,
-    public toastController: ToastController, public alertController: AlertController,
+    public toastController: ToastController, public alertController: AlertController, public loading: LoadingController,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, public loadingController: LoadingController,
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient
@@ -54,35 +55,37 @@ export class EditSpecPage implements OnInit {
     return spec;
   }
 
-  storeId;
-  status;
-  identity;
-  className;
-  prodName;
-  speClass;
+  storeId: string;
+  status: any;
+  identity: any;
+  className: any;
+  prodName: string;
+  speClass: string;
 
   specifyList = {};
   bag = {};
   DB_bag = {};
   url = 'http://www.freeshops.co:3000';
 
-  specType;
-  required;
-  optional;
-  addSpeCard;
+  specType: any;
+  required: any;
+  optional: any;
+  addSpeCard: boolean;
   ionViewWillEnter() {
     this.platform.ready().then(() => {
       this.navStorage.getItem('editSpec').then(
         data => {
-          this.storeId = data['nowUser'];
+          this.storeId = data['storeId'];
           this.prodName = data['prodName'];
           this.speClass = data['speClass'];
           this.initData();
         }, error => {
           console.log(error);
-          /* this.storeId = 'store111';//x01f5l4t
+         /* this.storeId = 'store111';//x01f5l4t
+          this.prodName = '金萱鮮奶茶';
+          this.speClass = '溫度';
           this.initData();
-          //    */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //     */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -110,12 +113,11 @@ export class EditSpecPage implements OnInit {
             this.DB_bag[item['specName']] = item;
             this.bag[item['specName']] = item;
           }
-          //console.log(this.DB_bag, this.bag);
-        }
+        }//console.log(this.DB_bag, this.bag);
       }).catch(e => { console.log('httpClient_error', e); });
   }
 
-  add_speClass(body) {
+  add_speClass(body: any) {
     return new Promise<void>((resolve, rejects) => {
       var path = this.url + '/prod_speClass';
       this.fetchURL('post', path, body)
@@ -183,7 +185,7 @@ export class EditSpecPage implements OnInit {
           //console.log(path, res);
         }).catch(e => {
           console.log('httpClient_error', e);
-          
+
         });
     } else {
       this.presentToast('請輸入規格名稱');
@@ -192,18 +194,18 @@ export class EditSpecPage implements OnInit {
     }
 
   }
-  oldSpecName;
-  oldSpecPrice;
-  focusOldName(oldSpec) {
+  oldSpecName: string | number;
+  oldSpecPrice: any;
+  focusOldName(oldSpec: { [x: string]: any; }) {
     console.log(oldSpec);
     this.oldSpecName = oldSpec['specName'];
   }
-  focusOldPrice(oldSpec) {
+  focusOldPrice(oldSpec: { [x: string]: any; }) {
     console.log(oldSpec);
     this.oldSpecName = oldSpec['specName'];
     this.oldSpecPrice = oldSpec['price'];
   }
-  blurOldSpec(spec) {
+  blurOldSpec(spec: { [x: string]: string | number; }) {
     console.log(spec, Boolean(spec), spec['specName'], Boolean(spec['specName']))
     if (spec['specName'] == this.oldSpecName) {
     } else {
@@ -221,7 +223,7 @@ export class EditSpecPage implements OnInit {
             this.specifyList[spec['specName']] = this.specifyList[this.oldSpecName];
             delete this.specifyList[this.oldSpecName];
             //console.log(path, res);
-            
+
           }).catch(e => { console.log('httpClient_error', e); });
       } else {
         // =this.oldSpecName
@@ -230,7 +232,7 @@ export class EditSpecPage implements OnInit {
 
   }
 
-  blurOldPrice(spec) {
+  blurOldPrice(spec: { [x: string]: string; }) {
     if (spec['price'] == this.oldSpecPrice) {
     } else {
       var specName = this.oldSpecName;
@@ -245,13 +247,19 @@ export class EditSpecPage implements OnInit {
           this.oldSpecName = undefined;
           this.oldSpecPrice = undefined;
           //console.log(path, res);
-          
+
         }).catch(e => { console.log('httpClient_error', e); });
     }
   }
 
+  ionBackdropTap(e) {
+    console.log(e);
+    this.presentAddSpeCard();
+    //e.target.style.background = '#000';
+    //console.log(e, e.target.style.background);
+  }
   //======================================================================================
-  async addSpec(itemSpeClass) {
+  async addSpec(itemSpeClass: string) {
     console.log(itemSpeClass, this.prodName);
     if (this.prodName) {
       const alert = await this.alertController.create({
@@ -283,7 +291,7 @@ export class EditSpecPage implements OnInit {
                 this.fetchURL('post', path, newSpec)
                   .then(res => {
                     //console.log(path, res);
-                    
+
                   }).catch(e => { console.log('httpClient_error', e); });
               } else {
                 this.presentToast('請輸入規格名稱');
@@ -301,7 +309,7 @@ export class EditSpecPage implements OnInit {
   async editSpec(oldSpec: Object) {
     //console.log(oldSpec);
     var specName = oldSpec['specName'];
-    var spec;
+    var spec: Object;
     if (oldSpec.hasOwnProperty('speClass')) {
       spec = this.specifyList[specName];
     } else {
@@ -361,7 +369,7 @@ export class EditSpecPage implements OnInit {
                 specName: oldSpec['specName']
               }).then(res => {
                 console.log(path, res);
-                
+
               }).catch(e => { console.log('httpClient_error', e); });
 
             } else { this.presentToast('至少保留一組細項'); }
@@ -377,7 +385,7 @@ export class EditSpecPage implements OnInit {
   //=================================================================
 
   //=================================================================
-  selectSpecType(specType) { }
+  selectSpecType(specType: any) { }
   /*
       console.log(specType, this.required, this.optional);
       if (specType == 'required') {
@@ -387,7 +395,7 @@ export class EditSpecPage implements OnInit {
       }
     }*/
 
-  addToClass(itemSpec) {
+  addToClass(itemSpec: { specName: string | number; }) {
     if (this.bag[itemSpec.specName]) {
       delete this.bag[itemSpec.specName];
     } else {
@@ -396,10 +404,107 @@ export class EditSpecPage implements OnInit {
         speClass: this.speClass
       };
     }
+    console.log('DB_bag', this.DB_bag);
+    console.log(this.bag);
   }
-  
+  editSpeClass() {
+    this.loading.create({ message: '正在保存...' }).then((response) => {
+      response.present();
+      this.waitFor().then(res => {
+        // console.log(res);
+        Promise.all([this.deleteDBSpec(res['readyDelete']), this.insertSpec(res['readyInsert'])])
+          .then(() => {
+            this.loading.dismiss().then(res => {
+              this.goBack();
+            }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          }).catch(e => {
+            console.log('Promise.all', e)
+            this.loading.dismiss().catch(e => { this.presentToast('請檢查網路連線後，重新嘗試') })
+          })
+      });
+    });
+  }
+  waitFor() {
+    return new Promise<object>((resolve, reject) => {
+      let DB_bag = Object.values(this.DB_bag);
+      let bag = Object.values(this.bag);
+      let bagList = [];
+      let dbList = [];
+      for (const key in bag) {
+        const item = bag[key];
+        bagList.push(item['specName']);
+      }
+      for (const key in DB_bag) {
+        const item = DB_bag[key];
+        dbList.push(item['specName']);
+      }// console.log(dbList);// console.log(bagList);
+      let readyDelete = dbList.filter(function (val) {// console.log(val,bagList.indexOf(val))
+        return bagList.indexOf(val) == -1;
+      });
+      // let readyDelete =[];
+      // let readyInsert = [];
+      // console.log(readyDelete);
+      let readyInsert = bagList.filter(function (val) {
+        // console.log(val,bagList.indexOf(val))
+        return dbList.indexOf(val) == -1;
+      });
+      // console.log(readyInsert);
+      resolve({ readyInsert, readyDelete })
+    });
+  }
+  deleteDBSpec(readyDelete) {
+    return new Promise<void>((resolve, reject) => {
+      console.log('readyDelete', readyDelete, readyDelete.length)
+      if (readyDelete.length) {
+        for (let i = 0; i < readyDelete.length; i++) {
+          const item = readyDelete[i];
+          var body = {
+            prodName: this.prodName,
+            specName: item
+          }
+          // console.log(body, i);
+          this.fetchURL('post', this.url + '/prod_speClass/deleteSpec/' + this.storeId, body)
+            .then(() => {
+              delete this.DB_bag[item];
+            }).catch((e) => { reject(); console.log('httpClient_error', e); });
+        }
+        resolve();
+      } else {
+        resolve();
+      }
+      console.log('deleteDBSpec done');
+    });
+  }
+  insertSpec(readyInsert) {
+    return new Promise<void>((resolve, reject) => {
+      console.log('readyInsert', readyInsert, readyInsert.length)
+      if (readyInsert.length) {
+        for (let i = 0; i < readyInsert.length; i++) {
+          const item = readyInsert[i];
+          var body = {
+            storeId: this.storeId,
+            prodName: this.prodName,
+            speClass: this.speClass,
+            specName: item
+          }
+          // console.log(body, i);
+          this.fetchURL('post', this.url + '/prod_speClass', body)
+            .then(() => {
+              this.DB_bag[item] = {};
+              this.DB_bag[item]['speClass'] = this.speClass;
+              this.DB_bag[item]['specName'] = item;
+            }).catch((e) => { reject(); console.log('httpClient_error', e); });
+        }
+        resolve();
+      } else {
+        resolve();
+      }
+      console.log('insertSpec done');
+    });
+  }
 
-  async presentToast(message) {
+
+  async presentToast(message: string) {
     const toast = await this.toastController.create({
       position: 'middle',
       message: message,
@@ -412,87 +517,61 @@ export class EditSpecPage implements OnInit {
   goBack() {
     this.navCtrl.goBack();//this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.prodName);
   }
-
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
+  //====================================http_client====================================================
+  /*
+    http_client(method: string, path: string, body: Object) {
+      var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+      if (method == 'get') {
+        return new Promise<Object>((resolve, reject) => {
+          this.httpClient.get(proxy + path)
+            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+        });
+      } else if (method == 'post') {
+        return new Promise<Object>((resolve, reject) => {
+          this.httpClient.post(proxy + path, body, option)
+            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+        });
+      } else if (method == 'patch') {
+        return new Promise<Object>((resolve, reject) => {
+          this.httpClient.patch(proxy + path, body, option)
+            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+        });
+      } else if (method == 'delete') {
+        return new Promise<Object>((resolve, reject) => {
+          this.httpClient.delete(proxy + path, option)
+            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+        });
+      } else {
+  
+      }
+    }*/
   //======================================================================================
 
 }

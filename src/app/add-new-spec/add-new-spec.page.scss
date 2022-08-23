@@ -139,13 +139,22 @@
 }
 
 #photo {
-    //height: 30vh;
-    padding: 2vh;
-    padding-top: 0px;
-    padding-bottom: 0px;
-    text-align: center;
+    display: inline-flex;
+    align-items: flex-start;
+    height: 29vh;
+    width: 100%;
+    justify-content: center;
+}
 
-    //border: 1px solid gray;
+.imgIcon > div {
+    display: inline-flex;
+    align-items: flex-end;
+    height: 27vh;
+}
+
+#photoDeleteIcon {
+    color: #222222;
+    font-size: 30px;//25px;
 }
 
 #prodImg {
@@ -154,19 +163,13 @@
     display: inline-block;
 }
 
-#photoDeleteIcon {
-    color: #222222;
-    text-align: center;
-    position: absolute;
-    font-size: 25px;
-    top: 10vh;
-}
-
 #addNewImages {
     height: 25vh;
+    width: 35vh;
     padding: 5vh;
     margin: 1vh;
     background: #f4f5f8;
+    text-align: center;
 }
 
 #addNewImages > ion-label {
@@ -374,6 +377,7 @@ ion-card > ion-toolbar {
 
 .twoEqualParts {
     display: inline-flex;
+
     //color: black;
     //border: 1px solid gray;
     border-radius: 5px;

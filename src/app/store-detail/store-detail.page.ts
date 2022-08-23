@@ -75,6 +75,7 @@ export class StoreDetailPage implements OnInit {
   userForm;
   shopName: string;
   shopPhone: number;
+  homePhone:number;
   lineURL: string;
   email: string;
   ownerID: string;
@@ -300,6 +301,7 @@ export class StoreDetailPage implements OnInit {
           if (pageType == 'shopOnline') {
             this.shopName = item['shopName'];
             this.shopPhone = item['shopPhone'];
+            this.homePhone=item['homePhone'];
             this.lineURL = item['lineURL'];
             this.email = item['email'];
             this.city = item['city'];
@@ -500,6 +502,7 @@ export class StoreDetailPage implements OnInit {
         storeId: this.storeId,
         'shopName': this.shopName,
         'shopPhone': this.shopPhone,
+        'homePhone':this.homePhone,
         'lineURL': this.lineURL,
         'email': this.email,
         'ownerID': this.ownerID,

@@ -66,7 +66,6 @@
 //----------------header-------------------
 #title {
     --border-style: none;
-    
 }
 
 #title > .labelStart {
@@ -240,10 +239,11 @@ ion-card > ion-toolbar {
 
 .twoEqualParts {
     display: inline-flex;
+
     //color: black;
     //border: 1px solid gray;
     border-radius: 5px;
-    width: 30vw;    //30%;
+    width: 30vw; //30%;
     height: 40px;
     margin-right: 5px;
 }
@@ -275,13 +275,15 @@ ion-card > ion-toolbar {
     margin-left: 3vw;
     margin-right: 3vw;
     background: white;
+    z-index: 20;
 }
 
 #addSpeCard > #cardContent {
-    height: 67vh;
+    height: 80%;//58vh; //64vh;
 }
+
 #addSpeCard > #cardButton {
-    height: 50px; //9%;//7vh;
+    height: 70px; //9%;//7vh;
     background: #32cd32;
     color: white;
     font-size: 17px;
@@ -290,9 +292,12 @@ ion-card > ion-toolbar {
 #addSpeCard > #cardButton > div {
     display: flex;
     justify-content: center;
-    align-items: center;
+    padding-top: 10px;
+
+    //align-items: center;
     height: 100%;
 }
+
 //====================syncCard======================
 #syncCard {
     margin: 0px;
@@ -380,6 +385,9 @@ ion-card > ion-toolbar {
     --background-activated: #f4f5f8;
     --color: black;
     --color-activated: black;
+}
+#editSpecButton>ion-label{
+    margin: 0px;
 }
 
 #buttonAddSpec {

@@ -343,6 +343,7 @@
                   <ion-item id="custData">
                     <div class="labelStart">訂單訊息:</div>
                     <div id="div_remark">{{orderItem.orderRemarks}}</div>
+                    <ion-note slot="end"(click)="patchRemark(orderItem)"><ion-icon name="md-create"></ion-icon></ion-note>
                   </ion-item>
                 </div>
                 <div class="gray_padding_05px"></div>
@@ -618,6 +619,7 @@
                     <ion-item id="custData">
                       <div id="div_remark" class="labelStart">訂單訊息:</div>
                       <div>{{orderItem.orderRemarks}}</div>
+                      <ion-note slot="end"(click)="patchRemark(orderItem)"><ion-icon name="md-create"></ion-icon></ion-note>
                     </ion-item>
                   </div>
                 </div>

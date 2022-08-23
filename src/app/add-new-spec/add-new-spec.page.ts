@@ -74,7 +74,7 @@ export class AddNewSpecPage implements OnInit {
   identity;
   lastPage;
 
-  showImageSrc;
+  showImageSrc = null;
   className: string;
   prodName: string;
   minPrice: number;
@@ -128,13 +128,12 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-          /* this.identity = 'store';
+        /* this.identity = 'store';
           this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
-          this.className = '純果茶';
-          this.prodId = '2097';
+          this.className = '鮮奶茶';
+          this.prodId = '2114';
           this.initData();
-
-          //      */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //        */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -145,7 +144,7 @@ export class AddNewSpecPage implements OnInit {
     this.prodId = this.route.snapshot.paramMap.get('itemName');
 
     if (this.prodId) {
-      this.page = 'edit'; this.presentLoading(1000, '取得資料中...');
+      this.page = 'edit';
 
 
     } else {
@@ -157,52 +156,99 @@ export class AddNewSpecPage implements OnInit {
   }
 
   getProd() {
-    //console.log('getProd');
-    var prodNameList = [];
-    var path = this.url + '/menuList/checkProdName/' + this.storeId;
 
-    this.fetchURL('get', path, {})
-      .then(data => {  //console.log(data);
-        for (const key in data) {
-          const prod = data[key];
-          prodNameList.push(prod['prodName']);
-        }
-        console.log(prodNameList);
-        this.prodNameList = prodNameList;
-        console.log(this.prodId, Boolean(this.prodId))
-        if (this.prodId) {
-          this.page = 'edit';
-          // this.getImageSrc();
-          this.getProdDetail().then(prodName => {
-            this.prodName = this.trim(prodName);
-            console.log(this.prodName);
-            Promise.all([this.get_prod_specify(), this.get_speClassList(), this.get_prod_speClass()]).then(() => {
-              this.changeRef.detectChanges();
-            }).then(v => {
-              console.log('ready');
-            });
-          })
-        } else {
-          this.page = 'addProd';
-          this.descript = '';
-          this.get_prod_specify().then(() => {
-            this.changeRef.detectChanges();
-          })
-        }
-      }).catch(e => { });
+    this.loading.create(/*{ message: '取得資料中...' }*/).then((response) => {
+      response.present();
+
+      //console.log('getProd');
+      var prodNameList = [];
+      var path = this.url + '/menuList/checkProdName/' + this.storeId;
+      console.log('prodId', this.prodId, Boolean(this.prodId));
+      this.fetchURL('get', path, {})
+        .then(data => {  //console.log(data);
+          for (const key in data) {
+            const prod = data[key];
+            prodNameList.push(prod['prodName']);
+          }
+          //console.log(prodNameList);
+          this.prodNameList = prodNameList;
+          //console.log(this.prodId, Boolean(this.prodId))
+          if (this.prodId) {
+            // this.page = 'edit';
+            // this.getImageSrc();
+            this.getProdDetail().then(async prodName => {
+              this.prodName = this.trim(prodName);
+              console.log(this.page, this.prodName);
+              console.log(this.prod_speClass, this.prod_specify, this.speClassList);
+              await Promise.all([this.get_prod_specify(), this.get_speClassList(), this.get_prod_speClass()]).then(() => {
+                this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                this.changeRef.detectChanges();
+                //console.log(this.prod_speClass, this.prod_specify, this.speClassList);
+              }).catch(e => {
+                this.loading.dismiss().then(res => { this.presentToast('請下拉更新'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                console.log('Promise.all', e);
+              })
+            }).catch(e => {
+              console.log('getProdDetail', this.page, this.prodName);
+              this.loading.dismiss().then(res => { this.presentToast('請下拉更新'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+              console.log('getProdDetail', e);
+            })
+          } else {
+            console.log(this.page, 'addProd');
+            this.page = 'addProd';
+            this.prodName = "";
+            this.descript = '';
+            this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          }
+          // } else {
+          //   console.log('addProd');
+          // this.page = 'addProd';
+          // ths.descript = '';
+          //   this.get_prod_specify().then(() => {
+          //     this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          //     this.changeRef.detectChanges();
+          //   })
+          // }
+        }).catch(e => {
+          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+        });
+    });
   }
+  picture
   getProdDetail() {
-    return new Promise<string>((resolve, reject) => {//console.log('getProdDetail');
+    return new Promise<string | void>(async (resolve, reject) => {//console.log('getProdDetail');
       let path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
       this.fetchURL('get', path, {})
         .then(data => {
           var prod = data[0];
-          console.log('prod', prod);
-          this.showImageSrc = 'data:image/jpeg;base64,' + prod['picture'];
+          //console.log('prod', prod);
           this.minPrice = prod['minPrice'];
           if (prod['descript']) { this.descript = prod['descript']; } else { this.descript = ''; }
           resolve(data[0]['prodName']);
-        }).catch(e => { });
+        }).then(() => { }).catch(e => {
+          reject();
+        });
+
+      const toast = await this.toastController.create({
+        position: 'bottom',
+        message: '正在載入圖片....',
+        cssClass: 'toastBlack_sm'
+      });
+      toast.present();
+      this.fetchURL('get', this.url + '/menuList/foundOnePic/' + this.storeId + '/' + this.prodId, {})
+        .then(prod => {
+          //console.log(prod)
+          if (prod[0]['picture']) {
+            this.showImageSrc = 'data:image/jpeg;base64,' + prod[0]['picture'];
+          } else {
+            this.showImageSrc = null;
+          }
+          // setTimeout(()=>{ },3000)
+          toast.dismiss().then(() => console.log('toast.dismiss'));
+        }).catch(e => {
+          this.showImageSrc = null;
+          toast.dismiss().then(() => console.log('null_toast.dismiss'));
+        });
     });
   }
 
@@ -302,6 +348,9 @@ export class AddNewSpecPage implements OnInit {
   }
   newSpecName: string;
   newSpecPrice: number;
+  focusNewPrice() {
+
+  }
   focusNewSpec() {
     const newSpec = document.getElementById("newSpec");
     const newPrice = document.getElementById("newPrice");
@@ -628,7 +677,7 @@ export class AddNewSpecPage implements OnInit {
     if (this.prodName) {
       this.navStorage.setItem('editSpec', {
         'storeId': this.storeId,
-        'oldSpeClass': oldSpeClass,
+        'speClass': oldSpeClass,
         'prodName': this.prodName
       });
       if (this.page == 'addProd') {
@@ -727,6 +776,24 @@ export class AddNewSpecPage implements OnInit {
 
   //=================================================================
   presentAddSpeCard(speClass) {
+    if (this.page == 'addProd') {
+      this.checkProdName(this.prodName).then(v => {
+        var path = this.url + '/menuList';
+        var body: Object = {
+          'storeId': this.storeId,
+          'className': this.className,
+          'prodName': this.prodName,
+          'descript': this.descript,
+          'updateField': 1
+        };
+        this.fetchURL('post', path, body)
+          .then(data => {
+            console.log(data);
+            this.prodId = data.toString();
+            this.page = 'edit';
+          });
+      });
+    } else { }
     if (speClass) { this.speClass = speClass; } else { }
     if (this.addSpeCard) {
       this.addSpeCard = false;
@@ -755,9 +822,8 @@ export class AddNewSpecPage implements OnInit {
             this.checkSpec('saveProd').then(() => {
               this.loading.create({ message: '正在保存...' }).then((response) => {
                 response.present();
-
-                this.router.navigateByUrl('/tabs/(menu:menu)');
                 this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                this.router.navigateByUrl('/tabs/(menu:menu)');
               });
             }).catch(e => {
               if (e['type'] == '至少一組細項') {
@@ -938,10 +1004,12 @@ export class AddNewSpecPage implements OnInit {
           };
           this.fetchURL('post', path, body)
             .then(data => {
+              this.prodId = data.toString();
+              this.page = 'edit';
               this.checkMinPrice();
             }).catch(e => { });
         }).catch(e => {
-          //console.log(e);
+          console.log(e);
         });
       } else { //編輯商品或進過editSpec後的editPage
 
@@ -1076,6 +1144,7 @@ export class AddNewSpecPage implements OnInit {
 
 
   pickerImages() {
+    this.presentLoading(3000, '讀取中...')
     // this.presentToast('未啟用');
     if (this.prodName) {
       var options = { maximumImagesCount: 1, quality: 10 };
@@ -1086,7 +1155,9 @@ export class AddNewSpecPage implements OnInit {
             this.cropImage(results[i]);
           }
         },
-        err => { console.log(err); });
+        err => {
+          console.log(err);
+        });
     } else {
       this.presentToast('輸入品名');
     } /**/
@@ -1097,7 +1168,29 @@ export class AddNewSpecPage implements OnInit {
       quality: 5, targetHeight: 400,
       targetWidth: 400,
     }).then(
-      newPath => { this.showCroppedImage(newPath.split('?')[0]) },
+      newPath => {
+        if (this.prodId) {
+          this.showCroppedImage(newPath.split('?')[0])
+        } else {
+          this.checkProdName(this.prodName).then(v => {
+            var path = this.url + '/menuList';
+            var body: Object = {
+              'storeId': this.storeId,
+              'className': this.className,
+              'prodName': this.prodName,
+              'descript': this.descript,
+              'updateField': 1
+            };
+            this.fetchURL('post', path, body)
+              .then(data => {
+                console.log(data);
+                this.prodId = data.toString();
+                this.page = 'edit';
+                this.showCroppedImage(newPath.split('?')[0])
+              }).catch(e => { });
+          });
+        }
+      },
       error => { console.log('Error cropping image' + error); });
   }
   files
@@ -1106,83 +1199,113 @@ export class AddNewSpecPage implements OnInit {
     var imageName = splitPath[splitPath.length - 1];
     var filePath = ImagePath.split(imageName)[0];
     //const randomId = Math.random().toString(36).substring(2, 8); console.log('randomId', randomId);
-    console.log('showCroppedImage', filePath);
-    this.file.readAsDataURL(filePath, imageName).then(
-      base64 => {
-        // var aa = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAAHRyWFlaAAABZAAAABRnWFlaAAABeAAAABRiWFlaAAABjAAAABRyVFJDAAABoAAAAChnVFJDAAABoAAAAChiVFJDAAABoAAAACh3dHB0AAAByAAAABRjcHJ0AAAB3AAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAFgAAAAcAHMAUgBHAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z3BhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1sdWMAAAAAAAAAAQAAAAxlblVTAAAAIAAAABwARwBvAG8AZwBsAGUAIABJAG4AYwAuACAAMgAwADEANv/bAEMAAwICAgICAwICAgMDAwMEBgQEBAQECAYGBQYJCAoKCQgJCQoMDwwKCw4LCQkNEQ0ODxAQERAKDBITEhATDxAQEP/bAEMBAwMDBAMECAQECBALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/AABEIAAoAyAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlUAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=';
-        // console.log('base64', base64);
-        this.showImageSrc = base64;
-        this.uploadImage(base64).then(url => { console.log(url); })
-      },
-      error => { alert('Error in showing image' + error); });
-    const formData = new FormData();// 新增 formData
-    this.file.readAsArrayBuffer(filePath, imageName).then(
-      res => {
-        //console.log('new Blob file', new Blob([file], { type: 'image/png' }));
-        //只上傳fileURL   size: 105  "ZmlsZTovLy92YXIvbW9iaWxlL0NvbnRhaW5lcnMvRGF0YS9BcHBsaWNhdGlvbi9EMjYyNUJEMi0yRDI1LTRCMTYtQTZFOS05ODc3OUY4RDA4MjgvdG1wL2Nkdl9waG90b18xNTcuanBn"
-        // console.log('new Blob arraybuffer', new Blob([res], { type: 'image/png' }));
-        formData.append('picture', new Blob([res], { type: 'image/png' }), imageName);//{ uri: file, name: imageName, type: 'image/jpeg' });
-        this.httpClient.post(this.url + '/upload/params/' + this.storeId + '/' + this.prodId, formData)//, option)
-          .subscribe(res => { console.log(res); }, error => {
-            //reject(error);
-            console.log('err', JSON.stringify(error));
+    // console.log('showCroppedImage', filePath);
+    this.loading.create({ message: '壓縮中...' }).then((response) => {
+      response.present();
+      this.file.readAsDataURL(filePath, imageName).then(
+        base64 => {
+          // var aa = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAAHRyWFlaAAABZAAAABRnWFlaAAABeAAAABRiWFlaAAABjAAAABRyVFJDAAABoAAAAChnVFJDAAABoAAAAChiVFJDAAABoAAAACh3dHB0AAAByAAAABRjcHJ0AAAB3AAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAFgAAAAcAHMAUgBHAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z3BhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1sdWMAAAAAAAAAAQAAAAxlblVTAAAAIAAAABwARwBvAG8AZwBsAGUAIABJAG4AYwAuACAAMgAwADEANv/bAEMAAwICAgICAwICAgMDAwMEBgQEBAQECAYGBQYJCAoKCQgJCQoMDwwKCw4LCQkNEQ0ODxAQERAKDBITEhATDxAQEP/bAEMBAwMDBAMECAQECBALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/AABEIAAoAyAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlUAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=';
+          // console.log('base64', base64);
+          this.showImageSrc = base64;
+          this.changeRef.detectChanges();
+          this.compressImage(base64).then(blob => {//console.log(arrayBuffer);//console.log('uploadImage_then');
+            const formData = new FormData();// 新增 formData//console.log('ready new FormData');
+            formData.append('picture', blob, imageName);//{ uri: file, name: imageName, type: 'image/jpeg' });//console.log('ready formData');
+            this.httpClient.post(this.url + '/upload/params/' + this.storeId + '/' + this.prodId, formData)//, option)
+              .subscribe(res => {console.log('post done');
+                this.loading.dismiss().then(() => { this.presentToast(res['message']);/*this.presentToast('壓縮成功');console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+              }, error => {
+                this.loading.dismiss().then(res => { this.presentToast('上傳失敗，檔案過大');/*this.presentToast('壓縮成功');console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                //reject(error);// MulterError: File too large
+                //。請傳3MB以內大小。')
+                console.log('err', JSON.stringify(error));
+              });
+          }).catch(e => {
+            console.log('encodeImageUri', e);
+            this.loading.dismiss().then(res => { this.presentToast('壓縮失敗，檔案過大')/*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
           });
-      });
+        },
+        error => { alert('Error in showing image' + error); });
+    });
+
   }
 
-  uploadImage(imageURI) {
-    var that = this;
-    this.presentLoading(5000, '上傳中.....');
+  compressImage(base64) {
+    // console.log('Before_', base64);
     return new Promise<any>((resolve, reject) => {
-      // var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
-      // var storageRef = this.afStorage.ref(itemDBAddress);
-      this.encodeImageUri(imageURI, function (image64) {
-        var updateTack //= storageRef.putString(image64, 'data_url');
-        updateTack.then(
-          snapshot => {
-            /*that.progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-              switch (snapshot.state) {
-               case firebase.storage.TaskState.PAUSED: console.log('Upload is paused'); break;
-               case firebase.storage.TaskState.RUNNING: console.log('Upload is running'); break;
-             }*/
-            snapshot.ref.getDownloadURL().then(url => {//alert('url: ' + url);
-              that.getImageSrc();
-              // that.afDB.list(itemDBAddress).set('photo', url);
-              resolve(url);
-            });
-          },
-          err => { reject(err); })
-      });
+
+      this.encodeImageUri(base64).then(image64 => {
+        // console.log('After_', image64);
+        //var base64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAAHRyWFlaAAABZAAAABRnWFlaAAABeAAAABRiWFlaAAABjAAAABRyVFJDAAABoAAAAChnVFJDAAABoAAAAChiVFJDAAABoAAAACh3dHB0AAAByAAAABRjcHJ0AAAB3AAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAFgAAAAcAHMAUgBHAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z3BhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1sdWMAAAAAAAAAAQAAAAxlblVTAAAAIAAAABwARwBvAG8AZwBsAGUAIABJAG4AYwAuACAAMgAwADEANv/bAEMAAwICAgICAwICAgMDAwMEBgQEBAQECAYGBQYJCAoKCQgJCQoMDwwKCw4LCQkNEQ0ODxAQERAKDBITEhATDxAQEP/bAEMBAwMDBAMECAQECBALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/AABEIAAoAyAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlUAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=';
+        const contentType = image64.split(',')[0].split(':')[1].split(';')[0];//'image/png';
+        const b64Data = image64.split(',')[1];//'iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==';  
+        const b64toBlob = (b64Data, contentType = 'image/jpeg', sliceSize = 512) => {
+          const byteCharacters = atob(b64Data);
+          const byteArrays = [];
+          for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+            const slice = byteCharacters.slice(offset, offset + sliceSize);
+            const byteNumbers = new Array(slice.length);
+            for (let i = 0; i < slice.length; i++) {
+              byteNumbers[i] = slice.charCodeAt(i);
+              // console.log('byteNumbers', byteNumbers)
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            //console.log('byteArray', byteArray)
+            byteArrays.push(byteArray);
+          }
+          //console.log('byteArrays', byteArrays)
+          const blob = new Blob(byteArrays, { type: contentType });
+          // console.log('blob_arrayBuffer', blob.toString())
+          // return blob;
+          return blob;
+        }
+        //const arr = b64toBlob(base64)
+        // console.log('b64toBlob', arr);
+        // this.files = arr + '/n' + new Blob(arr, { type: 'image/png' });
+        resolve(b64toBlob(b64Data));
+      }).catch(e => {
+        reject(e);
+      })
     });
   }
 
-  getImageSrc() {
-    //var itemDBAddress = this.storeId + '/menuList/' + this.className + '/' + this.prodName;
-    /*  this.afStorage.ref(itemDBAddress)
-        .getDownloadURL().forEach(url => {
-          console.log('url: ', url);
-          this.afDB.list(itemDBAddress).set('photo', url);
-          this.showImageSrc = url;
-        }).catch(err => {
-          console.log(err);
-          this.showImageSrc = false;
-        });*/
-  }
 
-
-  encodeImageUri(imageUri, callback) {
-    var c = document.createElement('canvas');
-    var ctx = c.getContext("2d");
-    var img = new Image();
-    img.onload = function () {
-      var aux: any = this;
-      c.width = aux.width;
-      c.height = aux.height;
-      ctx.drawImage(img, 0, 0);
-      var dataURL = c.toDataURL("image/jpeg");
-      callback(dataURL);
-    };
-    img.src = imageUri;
+  encodeImageUri(imageUri) {
+    return new Promise<string>((resolve, reject) => {
+      console.log('encodeImageUri');
+      var c = document.createElement('canvas');
+      var ctx = c.getContext("2d");
+      var image = new Image();
+      image.onload = function () {
+        let aux: any = this;
+        let maxWidth = 400, maxHeight = 400; // 目标尺寸
+        let originWidth = aux.width;
+        let originHeight = aux.height;
+        let targetWidth = originWidth, targetHeight = originHeight;
+        console.log(targetWidth, targetHeight);
+        // 图片尺寸超过400x400的限制
+        if (originWidth > maxWidth || originHeight > maxHeight) {
+          if (originWidth / originHeight > maxWidth / maxHeight) {// 更宽，按照宽度限定尺寸
+            targetWidth = maxWidth;
+            targetHeight = Math.round(maxWidth * (originHeight / originWidth));
+          } else {
+            targetHeight = maxHeight;
+            targetWidth = Math.round(maxHeight * (originWidth / originHeight));
+          }
+        }
+        c.width = targetWidth//aux.width; Math.round(maxWidth * (originHeight / originWidth));
+        c.height = targetHeight//aux.height; Math.round(maxHeight * (originWidth / originHeight));
+        console.log(c.width, c.height);
+        ctx.clearRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(image, 0, 0, targetWidth, targetHeight);
+        var dataURL = c.toDataURL("image/jpeg");
+        resolve(dataURL);
+      }
+      image.onerror = function (e) {
+        reject(e);
+      }
+      image.src = imageUri;
+    });
   }
 
 
@@ -1196,7 +1319,8 @@ export class AddNewSpecPage implements OnInit {
           text: '確定', handler: data => {
             this.fetchURL('patch', this.url + '/menuList/id/' + this.storeId + '/' + this.prodId, { picture: null })
               .then(res => {
-                  this.showImageSrc = false;
+                this.showImageSrc = false;
+                this.changeRef.detectChanges();
               }).catch(e => { this.presentToast('網路不穩，請重新再試') });
           }
         }
@@ -1205,84 +1329,30 @@ export class AddNewSpecPage implements OnInit {
     await alert.present();
   }
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', JSON.stringify(error)); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
 
   //======================================================================================

@@ -160,8 +160,8 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-        /*  this.userId = 'store111';//'x01f5l4t';//'store111'
-          this.storeId = 'store111';
+            /* this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
           //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
@@ -625,11 +625,25 @@ export class OrderListPage implements OnInit {
 
   getDeviceToken() {
     this.push.hasPermission()
-      .then((res: any) => {
+      .then(async (res: any) => {
         if (res.isEnabled) {
           console.log('We have permission to send push notifications');
         } else {
-          console.log('We do not have permission to send push notifications');
+          const alert = await this.alertController.create({
+            header: '將主動通知「您有新訂單！」',//message: msg,
+            subHeader: '點擊「開啟通知」來開啟訂單響鈴',
+            buttons: [
+              {
+                text: '開啟通知', role: 'cancel', cssClass: 'secondary', handler: () => {
+                  this.localNotifications.requestPermission().catch(e => {
+                    console.log('We do not have permission to send push notifications', e);
+                  });
+                }
+              }
+            ]
+          });
+          await alert.present();
+
         }
       });
 
@@ -667,7 +681,7 @@ export class OrderListPage implements OnInit {
   checkToken(token) {
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.storeId, {})
       .then(res => {
-        console.log(res[0]['count(*)'])
+        console.log('orderList', res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -675,6 +689,7 @@ export class OrderListPage implements OnInit {
         }
       }).catch(e => {
         this.registerToken(token);
+        console.log('orderList_count')
       });
   }
 
@@ -686,8 +701,6 @@ export class OrderListPage implements OnInit {
         if (isToken[0]['count(*)']) {//比對是否有此裝置
           this.appVersion.getVersionNumber().then(value => {//比對version
             this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
-              //console.log('shopInfo', JSON.stringify(shopInfo));
-              //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
               if (shopInfo[0]['version'] > value) {
                 this.router.navigateByUrl('/updateApp');
                 this.updataApp('有新版本，請前往更新');
@@ -1214,8 +1227,9 @@ export class OrderListPage implements OnInit {
         header: '完成訂單並選擇客戶付款進度',
         message: message,
         buttons: [
+          { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
           {
-            text: '回新訂單', cssClass: 'secondary', handler: () => {
+            text: '退回新訂單', cssClass: 'secondary', handler: () => {
               console.log('回新訂單');
               newStatus = 'new';
               var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
@@ -1238,7 +1252,6 @@ export class OrderListPage implements OnInit {
                 }).catch(e => { console.log('httpClient_error', e); });
             }
           },
-          { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
           {
             text: '未付款', cssClass: 'secondary', handler: () => {
               console.log('未付款');
@@ -1297,6 +1310,19 @@ export class OrderListPage implements OnInit {
         message: message,
         buttons: [
           {
+            text: '修改時間', handler: data => {
+              this.presentToast('修改出貨時間');
+              this.orderItem = orderItem;
+              this.datetimePicker();
+            }
+          },
+          {
+            text: '修改訂單備註', handler: data => {
+              this.presentToast('修改訂單備註');
+              // this.orderItem = orderItem;
+              this.patchRemark(orderItem);
+            }
+          }, {
             text: '退單', cssClass: 'secondary', handler: () => {
               var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
               var body: Object = {
@@ -1317,17 +1343,34 @@ export class OrderListPage implements OnInit {
                   this.changeRef.detectChanges();
                 }).catch(e => { console.log('httpClient_error', e); });
             }
-          }, {
-            text: '修改時間', handler: data => {
-              this.presentToast('修改出貨時間');
-              this.orderItem = orderItem;
-              this.datetimePicker();
-            }
           }
         ]
       });
       await alert.present();
     }
+  }
+
+  async patchRemark(orderItem) {
+    const alert = await this.alertController.create({
+      header: '新增/修改訂單備註',
+      inputs: [{ name: 'orderRemarks', type: 'text', placeholder: '訂單備註' }],
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
+        {
+          text: '確定修改', cssClass: 'secondary', handler: data => {
+            let body = {
+              orderRemarks: data.orderRemarks
+            }
+            this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+              .then(() => {
+                // let orderItem = this.orderItem;
+                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['orderRemarks'] = data.orderRemarks;
+                this.changeRef.detectChanges();
+              });
+          }
+        }]
+    });
+    await alert.present();
   }
 
   patchOrder(orderItem) {
@@ -1768,16 +1811,20 @@ export class OrderListPage implements OnInit {
     await picker.present();
   }
   setDateTime(orderItem, nowTime) {
-    var body: object = {
-      mon: moment(nowTime).format('YYYY-MM'),
-      day: moment(nowTime).format('YYYY-MM-DD'),
-      date: moment(nowTime).format('YYYY-MM-DD'),
-      date_: moment(nowTime).format('YYYY-MM-DD'),
-      time: moment(nowTime).format('HH:mm')
-    };
-    //console.log(orderItem, this.orderList[orderItem['status']][orderItem['orderKey']]);
-    this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
-      .then(() => { this.showStatus(this.status); });
+    this.setNumberPlate(moment(nowTime).format('YYYY-MM-DD')).then(numberPlate => {
+      var body: object = {
+        mon: moment(nowTime).format('YYYY-MM'),
+        day: moment(nowTime).format('YYYY-MM-DD'),
+        date: moment(nowTime).format('YYYY-MM-DD'),
+        date_: moment(nowTime).format('YYYY-MM-DD'),
+        time: moment(nowTime).format('HH:mm'),
+        numberPlate: numberPlate
+      };
+      //console.log(orderItem, this.orderList[orderItem['status']][orderItem['orderKey']]);
+      this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+        .then(() => { this.showStatus(this.status); });
+    })
+
   }
 
   formatDate(date: string) {
@@ -1799,91 +1846,61 @@ export class OrderListPage implements OnInit {
     //  console.log(format['year'], format['mon'], format['date']);
     return date;
   }
-
-
-  //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
+  setNumberPlate(date_) {
+    return new Promise<string>((resolve, reject) => {//2022-08-12
+      var path = this.url + '/orderList/num/' + this.storeId + '/' + date_;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
+          resolve(numberPlate); console.log('numberPlate', numberPlate);
+        }).catch(e => { });
     });
   }
-  //====================================http_client====================================================
 
-  http_client(method: string, path: string, body: Object) {
+  formatNumberPlate(numberPlate) {
+    var plate: string;
+    console.log('numberPlate', numberPlate);
+    if (numberPlate.toString().length == 1) {
+      plate = '00' + numberPlate.toString();
+    } else if (numberPlate.toString().length == 2) {
+      plate = '0' + numberPlate.toString();
+    } else if (numberPlate.toString().length == 3) {
+      plate = numberPlate.toString();
+    } else if (numberPlate.toString().length == 4) {
+      var n1 = (numberPlate - Math.floor(numberPlate * 0.001) * 1000).toString();
+      if (n1.length == 1) { plate = '00' + n1; }
+      else if (n1.length == 2) { plate = '0' + n1; }
+      else if (n1.length == 3) { plate = n1; }
+      else { }
+    } else { console.log('other'); }
+    return plate;
+  }
+  //====================================fetchURL====================================================
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);//console.log('map___' ,res)
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
-
-
-
   //=-------------------tableCard--------------------=
   presentTable(orderItem) {
     console.log(orderItem);
