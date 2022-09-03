@@ -2,9 +2,6 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
-
 import { Data, Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
@@ -50,7 +47,6 @@ export class StorePage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public alertController: AlertController, public toastController: ToastController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
@@ -164,7 +160,7 @@ export class StorePage implements OnInit {
         console.log('registrationId', data.registrationId);
 
         this.fetchURL('delete', this.url + '/deviceToken/' + this.storeId + '/' + data.registrationId, {})
-          .then(res => { this.presentToast('已刪除此設備'); })
+          .then(res => { this.presentToast('已登出'); })
           .catch(e => { console.log(e); });
       });
 

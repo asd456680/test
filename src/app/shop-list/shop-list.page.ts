@@ -3,9 +3,6 @@ import { ChangeDetectorRef } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
@@ -35,7 +32,6 @@ export class ShopListPage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private picker: PickerController
     , private http: HTTP, private httpClient: HttpClient, private navStorage: NativeStorage

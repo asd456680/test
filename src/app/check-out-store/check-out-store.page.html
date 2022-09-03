@@ -180,76 +180,8 @@
     <ion-item id="field" lines="none">
     </ion-item>
   </div>
-  <!--==================================itemDetail====================================-->
-  <div class="blockCorner">
-    <div *ngIf="cart_itemId">
-      <ion-item lines="none" id="subtitle">訂單明細：</ion-item>
-      <div *ngFor="let item of objectValues(cart_itemId); let i = index;" class="equalParts">
-        <!--<ion-item-sliding #slidingItem>-->
-        <ion-item id="fee" *ngIf="item.hasOwnProperty('prodName')">
-          <div id="itemIndex">{{i+1}}.</div>
-          <div class="labelStart">{{item.prodName}}
-            <div id="specName">({{item.specName}})
-              <div id="specName" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
-            </div>
-          </div>
-          <div class="labelMiddle">x {{item.quan}}</div>
-          <div class="labelEnd"> ${{item.price}} </div>
-        </ion-item>
-        <!-- <ion-item-options>
-            <ion-item-option (click)="deleteCartItem(slidingItem,item,i)">刪除</ion-item-option>
-          </ion-item-options>
-        </ion-item-sliding> -->
-      </div>
-    </div>
-    <div class="equalParts">
-      <ng-container *ngIf="mealStyle=='內用'">
-        <ion-item id="fee" [ngClass]="serviceFeeChecked ?'selectFee' :'cancelFee'">
-          <div id="itemIndex">
-            <ion-checkbox color="success" [(ngModel)]="serviceFeeChecked" (ionChange)="sumUpTotal('serviceFee')">
-            </ion-checkbox>
-          </div>
-          <div class="labelStart">服務費</div>
-          <div class="labelMiddle"></div>
-          <div class="labelEnd">${{serviceFee}}</div>
-        </ion-item>
-      </ng-container>
-      <ng-container *ngIf="mealStyle=='外送'">
-        <ion-item id="fee" [ngClass]="deliveryFeeChecked ?'selectFee' :'cancelFee'">
-          <div id="itemIndex">
-            <ion-checkbox color="success" [(ngModel)]="deliveryFeeChecked" (ionChange)="sumUpTotal('deliveryFee')">
-            </ion-checkbox>
-          </div>
-          <div class="labelStart">外送費</div>
-          <div class="labelMiddle"></div>
-          <div class="labelEnd">${{deliveryFee}}</div>
-        </ion-item>
-        <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'">
-          <div id="itemIndex">
-            <ion-checkbox color="success" [(ngModel)]="freeShippingChecked" (ionChange)="sumUpTotal('freeShipping')">
-            </ion-checkbox>
-          </div>
-          <div class="labelStart">滿${{freeShipping}}免運</div>
-          <div class="labelMiddle"></div>
-          <div class="labelEnd">-${{deliveryFee}}</div>
-        </ion-item>
-      </ng-container>
-
-      <ion-item id="subTotal">
-        <div class="labelStart"></div>
-        <div class="labelMiddle">小計</div>
-        <div class="labelEnd">${{cartTotal}}</div>
-      </ion-item>
-      <ion-item lines="none" id="remarks">
-        <ion-label id="inputLabel">
-          <input placeholder="其他需求" [(ngModel)]="orderRemarks">
-        </ion-label>
-      </ion-item>
-    </div>
-  </div>
-  <!--<div class="graybg"></div>-->
-  <div class="blockCorner">
     <!--======================================payCard========================================-->
+  <div class="blockCorner">
     <div class="equalParts">
       <ion-item id="payStyle">
         <div class="labelStart">
@@ -398,6 +330,76 @@
       </div>
     </ng-template>
   </div>
+
+  <!--==================================itemDetail====================================-->
+  <div class="blockCorner">
+    <div *ngIf="cart_itemId">
+      <ion-item lines="none" id="subtitle">訂單明細：</ion-item>
+      <div *ngFor="let item of objectValues(cart_itemId); let i = index;" class="equalParts">
+        <!--<ion-item-sliding #slidingItem>-->
+        <ion-item id="fee" *ngIf="item.hasOwnProperty('prodName')">
+          <div id="itemIndex">{{i+1}}.</div>
+          <div class="labelStart">{{item.prodName}}
+            <div id="specName">({{item.specName}})
+              <div id="specName" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            </div>
+          </div>
+          <div class="labelMiddle">x {{item.quan}}</div>
+          <div class="labelEnd"> ${{item.price}} </div>
+        </ion-item>
+        <!-- <ion-item-options>
+            <ion-item-option (click)="deleteCartItem(slidingItem,item,i)">刪除</ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding> -->
+      </div>
+    </div>
+    <div class="equalParts">
+      <ng-container *ngIf="mealStyle=='內用'">
+        <ion-item id="fee" [ngClass]="serviceFeeChecked ?'selectFee' :'cancelFee'">
+          <div id="itemIndex">
+            <ion-checkbox color="success" [(ngModel)]="serviceFeeChecked" (ionChange)="sumUpTotal('serviceFee')">
+            </ion-checkbox>
+          </div>
+          <div class="labelStart">服務費</div>
+          <div class="labelMiddle"></div>
+          <div class="labelEnd">${{serviceFee}}</div>
+        </ion-item>
+      </ng-container>
+      <ng-container *ngIf="mealStyle=='外送'">
+        <ion-item id="fee" [ngClass]="deliveryFeeChecked ?'selectFee' :'cancelFee'">
+          <div id="itemIndex">
+            <ion-checkbox color="success" [(ngModel)]="deliveryFeeChecked" (ionChange)="sumUpTotal('deliveryFee')">
+            </ion-checkbox>
+          </div>
+          <div class="labelStart">外送費</div>
+          <div class="labelMiddle"></div>
+          <div class="labelEnd">${{deliveryFee}}</div>
+        </ion-item>
+        <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'">
+          <div id="itemIndex">
+            <ion-checkbox color="success" [(ngModel)]="freeShippingChecked" (ionChange)="sumUpTotal('freeShipping')">
+            </ion-checkbox>
+          </div>
+          <div class="labelStart">滿${{freeShipping}}免運</div>
+          <div class="labelMiddle"></div>
+          <div class="labelEnd">-${{deliveryFee}}</div>
+        </ion-item>
+      </ng-container>
+
+      <ion-item id="subTotal">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">小計</div>
+        <div class="labelEnd">${{cartTotal}}</div>
+      </ion-item>
+      <ion-item lines="none" id="remarks">
+        <ion-label id="inputLabel">
+          <input placeholder="其他需求" [(ngModel)]="orderRemarks">
+        </ion-label>
+      </ion-item>
+    </div>
+  </div>
+  <!--<div class="graybg"></div>-->
+
 
   <textarea id="target" class="target" readonly="true" value="{{accountNo}}"></textarea>
   <textarea id="target1" class="target" readonly="true" value="{{bankURL}}"></textarea>

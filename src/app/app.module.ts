@@ -11,17 +11,15 @@ import { StatusBar } from '@ionic-native/status-bar/ngx';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 //import { Firebase } from '@ionic-native/firebase';
 //import * as firebase from 'firebase';
-import { AngularFireModule } from '@angular/fire';
-import { AngularFireAuthModule, AngularFireAuth } from '@angular/fire/auth'; //angularfire2/auth';
-import { AngularFireDatabaseModule, AngularFireDatabase } from '@angular/fire/database'; //'angularfire2/database';
-import { AngularFireStorageModule, AngularFireStorage } from '@angular/fire/storage';
+// import { AngularFireModule } from '@angular/fire';
+// import { AngularFireAuthModule, AngularFireAuth } from '@angular/fire/auth'; //angularfire2/auth';
+// import { AngularFireDatabaseModule, AngularFireDatabase } from '@angular/fire/database'; //'angularfire2/database';
+// import { AngularFireStorageModule, AngularFireStorage } from '@angular/fire/storage';
 
 import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
-import { FileTransfer, FileUploadOptions, FileTransferObject } from '@awesome-cordova-plugins/file-transfer/ngx';
-
 import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 
 //import { BLE } from '@ionic-native/ble/ngx';
@@ -35,15 +33,15 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Push } from '@ionic-native/push/ngx';
 import { AppVersion } from '@ionic-native/app-version/ngx';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
-  authDomain: "easypos-app.firebaseapp.com",
-  databaseURL: "https://easypos-app.firebaseio.com",
-  projectId: "easypos-app",
-  storageBucket: "easypos-app.appspot.com",
-  messagingSenderId: "513261524052",
-  appId: "1:513261524052:web:b32afc4b6fa7476c2609c1"
-};
+// const firebaseConfig = {
+//   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
+//   authDomain: "easypos-app.firebaseapp.com",
+//   databaseURL: "https://easypos-app.firebaseio.com",
+//   projectId: "easypos-app",
+//   storageBucket: "easypos-app.appspot.com",
+//   messagingSenderId: "513261524052",
+//   appId: "1:513261524052:web:b32afc4b6fa7476c2609c1"
+// };
 
 @NgModule({
   declarations: [AppComponent],
@@ -52,10 +50,10 @@ const firebaseConfig = {
     BrowserModule,
     IonicModule.forRoot(),
     AppRoutingModule,
-    AngularFireAuthModule,
-    AngularFireDatabaseModule,
-    AngularFireStorageModule,
-    AngularFireModule.initializeApp(firebaseConfig),
+    // AngularFireAuthModule,
+    // AngularFireDatabaseModule,
+    // AngularFireStorageModule,
+    // AngularFireModule.initializeApp(firebaseConfig),
     IonicStorageModule.forRoot(),
     FormsModule,
     NgxQRCodeModule,
@@ -67,7 +65,7 @@ const firebaseConfig = {
     SplashScreen,
     NativeStorage,
     ImagePicker, Crop,
-    File, FileTransfer,
+    File, 
     LocalNotifications,
     //FCM,
     //Firebase,

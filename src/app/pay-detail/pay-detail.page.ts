@@ -2,8 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
 
 import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
@@ -66,7 +64,6 @@ export class PayDetailPage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private picker: PickerController
     , private navStorage: NativeStorage
@@ -84,7 +81,7 @@ export class PayDetailPage implements OnInit {
         this.categoryType = this.route.snapshot.paramMap.get('categoryType');
         this.pay = this.route.snapshot.paramMap.get('pay');
         var item;
-        var DBpayDetail = this.afDB.database.ref(this.userId + '/payDetail');
+        var DBpayDetail = //this.afDB.database.ref(this.userId + '/payDetail');
         DBpayDetail.once('value', function (snapshot) {
           item = snapshot.val();
         }).then(e => {
@@ -131,7 +128,7 @@ export class PayDetailPage implements OnInit {
 
 
   goBack() {
-    this.afDB.list(this.userId + '/payDetail').remove();
+    // this.afDB.list(this.userId + '/payDetail').remove();
     this.navCtrl.goBack();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }

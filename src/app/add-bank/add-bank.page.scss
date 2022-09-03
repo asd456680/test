@@ -196,7 +196,7 @@ ion-card > ion-toolbar {
 	overflow: scroll;
 }
 #cardButtonList{
-	margin-top: 30px;
+	margin-top: 5px;//30px;
 	margin-bottom: 30px;
 	width:100%;
 }
@@ -205,4 +205,50 @@ ion-card > ion-toolbar {
 }
 #cardButton > ion-button {
 	--width: 35vw;
+}
+
+//=====================photo=========================
+
+#photo {
+    display: inline-flex;
+    align-items: flex-start;
+    height: 29vh;
+    width: 100%;
+    justify-content: center;
+}
+
+.imgIcon > div {
+    display: inline-flex;
+    align-items: flex-end;
+    height: 27vh;
+}
+
+#photoDeleteIcon {
+    color: #222222;
+    font-size: 30px;//25px;
+}
+
+#prodImg {
+    width: 25vh;
+    height: 25vh;
+    display: inline-block;
+}
+
+#addNewImages {
+    height: 25vh;
+    width: 35vh;
+    padding: 5vh;
+    margin: 1vh;
+    background: #f4f5f8;
+    text-align: center;
+}
+
+#addNewImages > ion-label {
+    margin-right: 0px;
+    color: #00aa00;
+}
+
+#addNewImages > ion-icon {
+    font-size: 40px;
+    color: #00aa00;
 }

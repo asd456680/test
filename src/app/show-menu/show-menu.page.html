@@ -86,6 +86,65 @@
     </ion-refresher-content>
   </ion-refresher> -->
   <div id="menu">
+    <ng-container *ngIf="menuType=='photoG'">
+      <div id="photoG_class" *ngFor="let classItem of orderByTime(menuClass)">
+        <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>
+        <ng-container *ngIf="grid_menu[classItem.className]">
+          <div style="display: flex;flex-wrap: wrap;">
+            <ng-container *ngFor="let item of orderByTime(grid_menu[classItem.className])">
+              <!-- <ng-container *ngIf="picture[item['prodId']];else showGrid;"> -->
+              <div id="photoG_prod">
+                <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
+                  <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                    [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentAddToCart(item)">
+                  <ng-template #showDefaultPhoto>
+                    <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;"
+                      (click)="presentAddToCart(item)"></div>
+                  </ng-template>
+                  <div (click)="presentAddToCart(item)">
+                    <div id="photoG_prodName">{{item.prodName}}</div>
+                    <div id="photoG_price">${{item.minPrice}}</div>
+                  </div>
+                </ng-container>
+                <ng-template #grid_stopSelling>
+                  <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                    [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentToast('已售完')">
+                  <ng-template #showDefaultPhoto>
+                    <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;"
+                      (click)="presentToast('已售完')"></div>
+                  </ng-template>
+                  <div style="opacity: 0.5;" (click)="presentToast('已售完')">
+                    <div id="photoG_prodName">{{item.prodName}}</div>
+                    <div id="photoG_price">${{item.minPrice}}起</div>
+                  </div>
+                </ng-template>
+              </div>
+              <!-- </ng-container> 
+              <ng-template #showGrid>
+                <div style="width: 31vw;" id="grid_prod">
+                  <div style="background: white; width:31vw;"></div>
+                  <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
+                    <div style="width: 100%;" (click)="presentAddToCart(item)">
+                      <div id="grid_prodName">{{item.prodName}}</div>
+                      <div id="grid_price">${{item.minPrice}}</div>
+                    </div>
+                  </ng-container>
+                  <ng-template #grid_stopSelling>
+                    <div style="opacity: 0.5;width: 100%;" (click)="presentToast('已售完')">
+                      <div id="grid_prodName">{{item.prodName}}</div>
+                      <div id="grid_price">${{item.minPrice}}起</div>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-template>-->
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+      <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
+
+      </ion-item>
+    </ng-container>
     <ng-container *ngIf="menuType=='grid'">
       <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass)">
         <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>

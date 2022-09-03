@@ -26,7 +26,6 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { Platform } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { e } from '@angular/core/src/render3';
@@ -192,15 +191,14 @@ export class CheckOutStorePage implements OnInit {
         this.storeId = 'store111';
         this.identity = 'client';
         this.orderkey = '16411951211dddd63';*/
-     /*
-         this.userId = 'store111';
-        this.storeId = 'store111';
-        this.identity = 'store';
-        this.orderkey = '1657683665026';
-        this.initData();
-        //        */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
-        //this.goToMenu();
 
+         this.userId = 'x01f5l4t';
+        this.storeId = 'x01f5l4t';
+        this.identity = 'store';
+        this.orderkey = '1661934714302';
+        this.initData();
+        //       /*    */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //this.goToMenu();
       });
   }
   initData() {
@@ -553,10 +551,10 @@ export class CheckOutStorePage implements OnInit {
       'Floor': this.Floor,
       'custRemark': fl_remark
     }).then(res => { }).catch(e => { console.log('httpClient_error', e); });
-   
+
     let custKey = moment().toString();
     this.saveToCustDetail(this.url + '/custDetail', {
-      'storeId':this.storeId,
+      'storeId': this.storeId,
       'custKey': custKey,
       'name': this.name,
       'phone': this.phone,
@@ -654,9 +652,14 @@ export class CheckOutStorePage implements OnInit {
     }
   }
   checkPayment() {
-
     if (this.payment) {
-      this.sendOutAnOrder();
+      this.checkOrderkey().then(orderkey => {
+        this.orderkey = orderkey;
+        this.sendOutAnOrder();
+      }).catch(newkey => {
+        this.orderkey = newkey;
+        this.sendOutAnOrder();
+      })
     } else {
       this.presentToast('付款方式');
     }
@@ -666,15 +669,21 @@ export class CheckOutStorePage implements OnInit {
     return new Promise<string>((resolve, reject) => {
       var path = this.url + '/orderList/checkKey/' + this.storeId + '/' + this.orderkey;
       this.http.get(path, {}, {})
-        .then(res => {
+        .then(async res => {
           var data = Object.values(JSON.parse(res.data));
           if (data[0]['count(*)'] == 0) {
             resolve(this.orderkey);
           } else {
-            resolve(moment().unix().toString());
+            var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+            this.fetchURL('delete', path, {})
+              .then(data => { console.log('removeCart'); }).catch(e => { });
+            reject(moment().unix().toString());
           }
         }).catch(e => {
-          resolve(moment().unix().toString());
+          var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+          this.fetchURL('delete', path, {})
+            .then(data => { console.log('removeCart'); }).catch(e => { });
+          reject(moment().unix().toString());
         });
     });
   }
@@ -684,7 +693,10 @@ export class CheckOutStorePage implements OnInit {
       header: this.sentHeader,
       buttons: [
         {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            this.setNumberPlate().then(numberPlate => { });
+            console.log('Confirm Cancel');
+          }
         }, {
           text: '確定', handler: data => {
             this.presentLoading(1500);
@@ -758,7 +770,8 @@ export class CheckOutStorePage implements OnInit {
                       console.log('removeCart');
                       this.router.navigateByUrl('/tabs/(orderList:orderList)');
                     }).catch(e => {
-                      this.presentToast('deleteError' + JSON.stringify(e));
+                      this.router.navigateByUrl('/tabs/(orderList:orderList)');
+                      // this.presentToast('deleteError' + JSON.stringify(e));
                     });
                 });
             });
@@ -788,15 +801,46 @@ export class CheckOutStorePage implements OnInit {
         }).catch(e => { });
     });
   }
-
   setNumberPlate() {
     return new Promise<string>((resolve, reject) => {
+      // const num:string = this.orderkey.toString();
+      // const numberPlate = num.substring(num.length - 8,num.length - 3);
+      // console.log(num, numberPlate);
+      // resolve(numberPlate);
       var path = this.url + '/orderList/num/' + this.storeId + '/' + this.cart['date_'];
       this.fetchURL('get', path, {})
         .then(data => {
-          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
-          resolve(numberPlate); console.log('numberPlate', numberPlate);
+          this.checkNum(this.formatNumberPlate(data[0]['count(*)'] + 1), this.cart['date_'])
+            .then(oldNum => {
+              // var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
+              resolve(oldNum); //console.log('numberPlate', numberPlate);
+            }).catch(newNum => {
+              this.checkNum(this.formatNumberPlate(data[0]['count(*)'] + 8), this.cart['date_'])
+                .then(oldNum => {
+                  resolve(oldNum);
+                }).catch(newNum => {
+                  resolve('A' + newNum);
+                });
+            })
         }).catch(e => { });
+    });
+  }
+
+  checkNum(numberPlate, date_) {
+    return new Promise<string>((resolve, reject) => {
+      var path = this.url + '/orderList/checkNum';
+      this.fetchURL('post', path, {
+        storeId: this.storeId,
+        numberPlate: numberPlate,
+        date: date_
+      }).then(checkNum => {
+        if (checkNum[0]['count(*)']) {//重複
+          reject(numberPlate);
+        } else {//不重複
+          resolve(numberPlate);
+        }
+        console.log('numberPlate', numberPlate);
+      });
     });
   }
 
@@ -1200,7 +1244,7 @@ export class CheckOutStorePage implements OnInit {
     /*   this.clipboard.copy(this.accountNo).then(() => {
         this.presentToast('已複製到剪貼簿');
       });
-  
+   
       this.clipboard.paste().then(
         (resolve: string) => {
           alert(resolve);

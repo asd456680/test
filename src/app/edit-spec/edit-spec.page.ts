@@ -2,9 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireStorage } from '@angular/fire/storage';
 
 import { ActionSheetController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
@@ -39,8 +36,7 @@ export class EditSpecPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, public loadingController: LoadingController,
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient
-    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
-    private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    ,private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
 
   ) { }
   ngOnInit() { }
@@ -61,6 +57,7 @@ export class EditSpecPage implements OnInit {
   className: any;
   prodName: string;
   speClass: string;
+  prodId: string;
 
   specifyList = {};
   bag = {};
@@ -78,14 +75,15 @@ export class EditSpecPage implements OnInit {
           this.storeId = data['storeId'];
           this.prodName = data['prodName'];
           this.speClass = data['speClass'];
+          this.prodId = data['prodId'];
           this.initData();
         }, error => {
           console.log(error);
-         /* this.storeId = 'store111';//x01f5l4t
+      /*  this.storeId = 'store111';//x01f5l4t
           this.prodName = '金萱鮮奶茶';
           this.speClass = '溫度';
           this.initData();
-          //     */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //       */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -224,7 +222,10 @@ export class EditSpecPage implements OnInit {
             delete this.specifyList[this.oldSpecName];
             //console.log(path, res);
 
-          }).catch(e => { console.log('httpClient_error', e); });
+          }).catch(e => {
+            this.presentToast('相同規格已存在');
+            console.log('httpClient_error', e);
+          });
       } else {
         // =this.oldSpecName
       }
@@ -515,7 +516,8 @@ export class EditSpecPage implements OnInit {
   }
 
   goBack() {
-    this.navCtrl.goBack();//this.router.navigateByUrl('/addNewSpec/' + this.className + '/' + this.prodName);
+    //this.navCtrl.goBack();
+    this.router.navigateByUrl('/addNewSpec/id/' + this.prodId);
   }
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {

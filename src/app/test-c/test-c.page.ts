@@ -25,7 +25,6 @@ import 'rxjs/add/operator/map';
 
 
 import { ChangeDetectorRef } from '@angular/core'
-import { AngularFireAuth } from 'angularfire2/auth';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
 
@@ -34,7 +33,6 @@ import { Platform } from '@ionic/angular';
 
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Clipboard } from '@ionic-native/clipboard/ngx';
-//import { Firebase } from '@ionic-native/firebase/ngx';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 import * as CryptoJS from 'crypto-js';
 
@@ -53,11 +51,11 @@ export class TestCPage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage, private push: Push, //private firebase: Firebase
+    private navStorage: NativeStorage, private push: Push,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private appVersion: AppVersion
-    , private iab: InAppBrowser, public afAuth: AngularFireAuth, private clipboard: Clipboard
+    , private iab: InAppBrowser, private clipboard: Clipboard
     //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder
   ) { }
 

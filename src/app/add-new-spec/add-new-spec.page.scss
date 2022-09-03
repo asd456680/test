@@ -134,9 +134,6 @@
 }
 
 //=====================photo=========================
-#setImg {
-    text-align: center;
-}
 
 #photo {
     display: inline-flex;
@@ -413,6 +410,7 @@ ion-card > ion-toolbar {
     height: 74vh;
     margin-left: 3vw;
     margin-right: 3vw;
+    margin-bottom: 20px;
 }
 
 #addSpeCard > #cardContent {
@@ -472,4 +470,22 @@ ion-card > ion-toolbar {
 //=======================input============================
 #addressList > input {
     border-bottom: 1px solid #32cd32;
+}
+//=======================footer============================
+
+ion-footer {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    background: white;
+}
+
+#footerButton {
+    border-radius: 10px;
+    margin-left: 5vw;
+    margin-right: 5vw;
+    height: 40px;
+    width: 40vw;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }

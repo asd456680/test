@@ -95,8 +95,9 @@
           </div>
         </div>
       </ng-container>
-      <div (click)="presentAddSpeCard('價格')" class="specButton" id="editSpecButton">
-        <!-- addSpec('價格') -->
+      <div (click)="presentAddSpeCard('價格')" class="specButton" id="editSpecButton"
+      style="color: #32cd32; font-weight: bold;">
+      <!-- addSpec('價格') -->
         <div id="iconAddSpec">+ </div>
         <!--<ion-icon name="ios-add" id="iconAddSpec"></ion-icon>-->
         <ion-label>新增/編輯</ion-label>
@@ -137,11 +138,12 @@
             </ng-container>
           </ng-container>
         </ng-container>
-        <div (click)="goToEditSpec(itemClass.speClass)" class="specButton" id="editSpecButton">
+        <div (click)="goToEditSpec(itemClass.speClass)" class="specButton" id="editSpecButton"
+          style="color: #32cd32; font-weight: bold;">
           <ion-label id="iconAddSpec">+</ion-label>
           <!--<ion-icon name="ios-add" id="iconAddSpec"></ion-icon>-->
           <ion-label>
-            修改細項
+            新增/編輯
           </ion-label>
         </div>
       </div>
@@ -212,7 +214,7 @@
         <input id="newSpec" class="twoEqualParts blackfont" placeholder="如:大杯/中杯。勿用表情" [(ngModel)]="newSpecName"
           (focus)="focusNewSpec()"><!-- (blur)="blurNewSpec()"> -->
         <input id="newPrice" class="twoEqualParts blackfont" placeholder="50" type="tel" [(ngModel)]="newSpecPrice"
-        (focus)="focusNewPrice()"  (blur)="blurNewPrice()">
+          (focus)="focusNewPrice()" (blur)="blurNewPrice()">
         <!-- <ion-icon name="ios-trash" (click)="deleteSpec(itemSpec)" ></ion-icon> -->
       </ion-label>
     </div>
@@ -233,4 +235,5 @@
       <div (click)="addSpeClass()">確定保存</div>
     </ng-template>
   </div>
+
 </ion-card>

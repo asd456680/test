@@ -27,8 +27,6 @@ import { ChangeDetectorRef } from '@angular/core';
 import { Tabs, Tab } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
 import { LoginPage } from '../login/login.page';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
@@ -76,7 +74,7 @@ export class MenuPage implements OnInit {
   //==========================
   storeId: string;
 
-  menuType = 'grid'; //'list';//'grid';
+  menuType = 'grid';//'list';//'grid';//photoG
   menuClass = {};
   DB_menuList;
   menuList = {};
@@ -189,6 +187,8 @@ export class MenuPage implements OnInit {
   changeView() {
     if (this.menuType == 'list') {
       this.menuType = 'grid';
+    } else if (this.menuType == 'grid') {
+      this.menuType = 'photoG';
     } else {
       this.menuType = 'list';
     }
@@ -249,14 +249,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-       /* this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+       /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //       */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //         */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -869,6 +869,8 @@ export class MenuPage implements OnInit {
         this.setDB_itemQuan('patch', this.cart_itemId[i]['itemKey'], quan, i)
           .then(res => {
             this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          }).catch(e => {
+            this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
           })
       });
     }
@@ -885,36 +887,46 @@ export class MenuPage implements OnInit {
           this.setDB_itemQuan('patch', this.cart_itemId[i]['itemKey'], quan, i)
             .then(res => {
               this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            }).catch(e => {
+              this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
             })
         });
       }
     } else {
-      if (this.cart_itemId[i]['itemKey']) {
-        this.loading.create({ message: '取得菜單中...' }).then((response) => {
-          response.present();
-          this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i)
-            .then(res => {
-              this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
-            })
-        });
-      } this.cart_itemId.splice(i, 1);
+      this.loading.create({ message: '正在刪除...' }).then((response) => {
+        response.present();
+        if (this.cart_itemId[i]['itemKey']) {
+          this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i).then(() => {
+            this.cart_itemId.splice(i, 1);
+            this.changeRef.detectChanges();
+            console.log(this.cart_itemId,Boolean(this.cart_itemId))
+            if (this.cart_itemId.length) { } else { this.presentCart(); }
+            this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          }).catch(e => {
+            this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
+          });
+        }
+      });
     }
-    if (this.cart_itemId) { } else { this.presentCart(); }
     this.cartTotal = this.cartTotal - item['price'];
   }
+
   async deleteCartItem(slidingItem, item, i) {
     console.log(slidingItem, item, i);
     if (this.cart_itemId[i]['itemKey']) {
-      this.loading.create({ message: '取得菜單中...' }).then((response) => {
+      this.loading.create({ message: '正在刪除...' }).then((response) => {
         response.present();
         this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i)
           .then(res => {
+            delete this.cart_itemId[i];
+            this.changeRef.detectChanges();
+            if (this.cart_itemId.length) { } else { this.presentCart(); }
             this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
           }).catch(e => {
             this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
           })
       });
-    } delete this.cart_itemId[i];
+    }
     var total = item['price'] * item['quan'];
     this.cartTotal = this.cartTotal - total;
     slidingItem.close(); // <-- this is the important bit!

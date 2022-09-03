@@ -32,10 +32,6 @@ import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireStorage } from '@angular/fire/storage';
-
 import { Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
@@ -139,8 +135,7 @@ export class StoreDetailPage implements OnInit {
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private imagePicker: ImagePicker, private crop: Crop, private file: File
-    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
-    private iab: InAppBrowser
+    ,private iab: InAppBrowser
   ) { }
   setDeli: string;
 
@@ -615,36 +610,36 @@ export class StoreDetailPage implements OnInit {
       error => { alert('Error in showing image' + error); });
   }
   uploadImage(imageURI) {
-    var that = this;
-    this.presentLoading();
-    return new Promise<any>((resolve, reject) => {
-      var itemDBAddress = this.userId + '/shopInfo/shopLogo';
-      var storageRef = this.afStorage.ref(itemDBAddress);
-      this.encodeImageUri(imageURI, function (image64) {
-        var updateTack = storageRef.putString(image64, 'data_url');
-        updateTack.then(
-          snapshot => {
-            snapshot.ref.getDownloadURL().then(url => {//alert('url: ' + url);
-              that.getImageSrc();
-              that.afDB.list(that.userId + '/shopInfo').set('shopLogo', url);
-              resolve(url);
-            });
-          },
-          err => { reject(err); })
-      });
-    });
+    // var that = this;
+    // this.presentLoading();
+    // return new Promise<any>((resolve, reject) => {
+    //   var itemDBAddress = this.userId + '/shopInfo/shopLogo';
+    //   var storageRef = //this.afStorage.ref(itemDBAddress);
+    //   this.encodeImageUri(imageURI, function (image64) {
+    //     var updateTack = storageRef//.putString(image64, 'data_url');
+    //     updateTack.then(
+    //       snapshot => {
+    //         snapshot.ref.getDownloadURL().then(url => {//alert('url: ' + url);
+    //           that.getImageSrc();
+    //           //that.afDB.list(that.userId + '/shopInfo').set('shopLogo', url);
+    //           resolve(url);
+    //         });
+    //       },
+    //       err => { reject(err); })
+    //   });
+    // });
   }
 
   getImageSrc() {
     var itemDBAddress = this.userId + '/shopInfo/shopLogo';
-    this.afStorage.ref(itemDBAddress)
-      .getDownloadURL().forEach(url => {
-        console.log('url: ', url);
-        this.showImageSrc = url;
-      }).catch(err => {
-        console.log(err);
-        this.showImageSrc = false;
-      });
+    // this.afStorage.ref(itemDBAddress)
+    //   .getDownloadURL().forEach(url => {
+    //     console.log('url: ', url);
+    //     this.showImageSrc = url;
+    //   }).catch(err => {
+    //     console.log(err);
+    //     this.showImageSrc = false;
+    //   });
   }
 
   async deleteImages() {
@@ -656,8 +651,8 @@ export class StoreDetailPage implements OnInit {
         }, {
           text: '確定', handler: data => {
             var itemDBAddress = this.userId + '/shopInfo/shopLogo';
-            this.afStorage.ref(itemDBAddress).delete();
-            this.afDB.list(itemDBAddress).remove();
+            // this.afStorage.ref(itemDBAddress).delete();
+            // this.afDB.list(itemDBAddress).remove();
             this.showImageSrc = false;
           }
         }

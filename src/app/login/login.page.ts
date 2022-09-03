@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { NavController } from '@ionic/angular';
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
+// import { AngularFireAuth } from 'angularfire2/auth';
+// import { AngularFireDatabase } from '@angular/fire/database';
 
 import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
@@ -15,7 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ActionSheetController } from '@ionic/angular';
 import * as moment from 'moment';
 
-import * as firebase from 'firebase/app';
+// import * as firebase from 'firebase/app';
 
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
@@ -35,7 +35,7 @@ export class LoginPage implements OnInit {
 
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
+    // private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
@@ -203,13 +203,13 @@ export class LoginPage implements OnInit {
     //this.afAuth.auth.sendPasswordResetEmail(userEmail);
   }
 
-  FBLogin() {
-    this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider())
-    //this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  }
-  logout() {
-    this.afAuth.auth.signOut();
-  }
+  // FBLogin() {
+  //   this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider())
+  //   //this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  // }
+  // logout() {
+  //   this.afAuth.auth.signOut();
+  // }
 
   async goToRegister() {
     const alert = await this.alertController.create({
@@ -233,24 +233,24 @@ export class LoginPage implements OnInit {
 
 
 
-  sendValidation() {
-    var actionCodeSettings = {
-      url: 'https://easypos-app.firebaseapp.com/__/auth/action',
-      iOS: {
-        bundleId: 'com.example.ios'
-      },
-      android: {
-        packageName: 'com.example.android',
-        installApp: true,
-        minimumVersion: '12'
-      },
-      handleCodeInApp: true
-    };
-    this.afAuth.auth.currentUser.sendEmailVerification(actionCodeSettings)
-      .then(() => { console.log(actionCodeSettings) })
-      .catch(error => console.log(error));
-    console.log('sendValidation');
-  }
+  // sendValidation() {
+  //   var actionCodeSettings = {
+  //     url: 'https://easypos-app.firebaseapp.com/__/auth/action',
+  //     iOS: {
+  //       bundleId: 'com.example.ios'
+  //     },
+  //     android: {
+  //       packageName: 'com.example.android',
+  //       installApp: true,
+  //       minimumVersion: '12'
+  //     },
+  //     handleCodeInApp: true
+  //   };
+  //   this.afAuth.auth.currentUser.sendEmailVerification(actionCodeSettings)
+  //     .then(() => { console.log(actionCodeSettings) })
+  //     .catch(error => console.log(error));
+  //   console.log('sendValidation');
+  // }
 
   goBack() {
     this.navCtrl.goBack();

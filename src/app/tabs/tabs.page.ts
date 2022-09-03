@@ -117,7 +117,7 @@ export class TabsPage implements OnInit {
             //console.log(this.orderList);
             const browser = this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
             browser.on('loadstop').subscribe(event => {
-              browser.insertCSS({ code: "body{color: red;" });
+              browser.insertCSS({ code: "body{color: red;}" });
               console.log(event);
             });
           }

@@ -27,7 +27,6 @@ import 'rxjs/add/operator/map';
 import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
-import { AngularFireAuth } from 'angularfire2/auth';
 import { promise } from 'protractor';
 import { Platform } from '@ionic/angular';
 
@@ -159,8 +158,6 @@ export class TradePage implements OnInit {
     private platform: Platform, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-    , public afAuth: AngularFireAuth
-
   ) { }
 
   ngOnInit() { console.log('ngOnInit'); }

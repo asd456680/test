@@ -671,7 +671,13 @@ export class CheckOutPage implements OnInit {
   checkPayment() {
     this.updateDatetime();
     if (this.payment) {
-      this.sendOutAnOrder();
+      this.checkOrderkey().then(orderkey => {
+        this.orderkey = orderkey;
+        this.sendOutAnOrder();
+      });//.catch(newkey => {
+      //   this.orderkey = newkey;
+      //   this.sendOutAnOrder();
+      // })
     } else {
       this.presentToast('付款方式');
     }
@@ -814,12 +820,44 @@ export class CheckOutPage implements OnInit {
 
   setNumberPlate() {
     return new Promise<string>((resolve, reject) => {
+      // const num:string = this.orderkey.toString();
+      // const numberPlate = num.substring(num.length - 8,num.length - 3);
+      // console.log(num, numberPlate);
+      // resolve(numberPlate);
       var path = this.url + '/orderList/num/' + this.storeId + '/' + this.cart['date_'];
       this.fetchURL('get', path, {})
         .then(data => {
-          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
-          resolve(numberPlate); console.log('numberPlate', numberPlate);
+          this.checkNum(this.formatNumberPlate(data[0]['count(*)'] + 1), this.cart['date_'])
+            .then(oldNum => {
+              // var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
+              resolve(oldNum); //console.log('numberPlate', numberPlate);
+            }).catch(newNum => {
+              this.checkNum(this.formatNumberPlate(data[0]['count(*)'] + 19), this.cart['date_'])
+                .then(oldNum => {
+                  resolve(oldNum);
+                }).catch(newNum => {
+                  resolve('C' + newNum);
+                });
+            })
         }).catch(e => { });
+    });
+  }
+
+  checkNum(numberPlate, date_) {
+    return new Promise<string>((resolve, reject) => {
+      var path = this.url + '/orderList/checkNum';
+      this.fetchURL('post', path, {
+        storeId: this.storeId,
+        numberPlate: numberPlate,
+        date: date_
+      }).then(checkNum => {
+        if (checkNum[0]['count(*)']) {//重複
+          reject(numberPlate);
+        } else {//不重複
+          resolve(numberPlate);
+        }
+        console.log('numberPlate', numberPlate);
+      });
     });
   }
 

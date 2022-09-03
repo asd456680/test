@@ -2,10 +2,6 @@ import { Component, OnInit } from '@angular/core';
 
 import { Observable } from 'rxjs/Observable';
 
-import { AngularFireDatabase } from '@angular/fire/database';
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireStorage } from '@angular/fire/storage';
-
 import { NavController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
@@ -39,7 +35,6 @@ export class PrinterDetailPage implements OnInit {
   constructor(private localNotifications: LocalNotifications, public loadingController: LoadingController,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
-    private afDB: AngularFireDatabase, public afAuth: AngularFireAuth, private afStorage: AngularFireStorage,
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private imagePicker: ImagePicker, private crop: Crop, private file: File,
     private ble: BLE, private http: HTTP
@@ -63,23 +58,23 @@ export class PrinterDetailPage implements OnInit {
 
   bluetoothList = [];
   ionViewWillEnter() {
-    this.afAuth.authState.subscribe((data) => {
-      if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); } else {
-        var addressNumber = data['email'].indexOf('@');
-        this.userId = data['email'].substring(0, addressNumber);
-        this.storeId = this.userId;
+    // this.afAuth.authState.subscribe((data) => {
+    //   if (!data) { this.router.navigateByUrl('/login'); console.log('goToLogin'); } else {
+    //     var addressNumber = data['email'].indexOf('@');
+    //     this.userId = data['email'].substring(0, addressNumber);
+    //     this.storeId = this.userId;
 
-        //this.startScanBlueT();
-        /*  
-        var that = this;
-        this.afDB.database.ref(this.userId + '/notification').on('value', function (snapshot) {
-          var notification = snapshot.val(); console.log('notification', notification);
-          that.notification = notification;
-          that.showNotification();
-        });
-          */
-      }
-    });
+    //     //this.startScanBlueT();
+    //     /*  
+    //     var that = this;
+    //     this.afDB.database.ref(this.userId + '/notification').on('value', function (snapshot) {
+    //       var notification = snapshot.val(); console.log('notification', notification);
+    //       that.notification = notification;
+    //       that.showNotification();
+    //     });
+    //       */
+    //   }
+    // });
   }
 
 

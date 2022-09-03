@@ -260,7 +260,8 @@
                 <div class="gray_padding_05px"></div>
                 <!--===========================itemDetail===============================-->
                 <div id="divPadding">
-                  <div class="equalParts" *ngIf="itemList[orderItem.orderKey]">
+                  <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+                    <!--itemList[orderItem.orderKey]">-->
                     <ion-item id="itemDetail_prepare" lines="none" style="--min-height:1px;">
                       <ion-checkbox style="visibility: hidden;"></ion-checkbox>
                       <div class="labelMiddle" style="font-weight:bold;display: flex;
@@ -273,26 +274,33 @@
                         左滑刪除
                       </ion-note>
                     </ion-item>
-
-                    <ng-container *ngFor="let item of objectValues(itemList[orderItem.orderKey]);  let i = index;">
-                      <ion-item-sliding #slidingItem>
+                    <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                      <!-- <ion-item id="itemDetail">
+                        <span style="font-size: 24px; font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                      </ion-item> -->
+                      <ng-container *ngFor="let item of objectValues(iClass); let i=index;">
                         <ion-item id="itemDetail">
-                          <!-- class="itemDetailList"> -->
-                          <ion-checkbox></ion-checkbox>
-                          <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
-                          <div class="labelStart" id="prodName">{{item.prodName}}
-                            <div class="specName">
-                              <!--[ngClass]="fontType=='standard' ?'specName' :'biggerSpecName'">-->
-                              ({{item.specName}})
-                              <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
-                            </div>
-                          </div>
-                          <div class="labelEnd">${{item.quan*item.price}}</div>
+                          <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
                         </ion-item>
-                        <ion-item-options>
-                          <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">刪除</ion-item-option>
-                        </ion-item-options>
-                      </ion-item-sliding>
+                        <ion-item-sliding #slidingItem>
+                          <ion-item id="itemDetail">
+                            <!-- class="itemDetailList"> -->
+                            <ion-checkbox></ion-checkbox>
+                            <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
+                            <div class="labelStart" id="prodName">{{item.prodName}}
+                              <div class="specName">
+                                <!--[ngClass]="fontType=='standard' ?'specName' :'biggerSpecName'">-->
+                                ({{item.specName}})
+                                <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                              </div>
+                            </div>
+                            <div class="labelEnd">${{item.quan*item.price}}</div>
+                          </ion-item>
+                          <ion-item-options>
+                            <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">刪除</ion-item-option>
+                          </ion-item-options>
+                        </ion-item-sliding>
+                      </ng-container>
                     </ng-container>
 
                     <ion-item id="itemDetail">
@@ -343,7 +351,9 @@
                   <ion-item id="custData">
                     <div class="labelStart">訂單訊息:</div>
                     <div id="div_remark">{{orderItem.orderRemarks}}</div>
-                    <ion-note slot="end"(click)="patchRemark(orderItem)"><ion-icon name="md-create"></ion-icon></ion-note>
+                    <ion-note slot="end" (click)="patchRemark(orderItem)">
+                      <ion-icon name="md-create"></ion-icon>
+                    </ion-note>
                   </ion-item>
                 </div>
                 <div class="gray_padding_05px"></div>
@@ -555,25 +565,34 @@
                 <div class="gray_padding_05px"></div>
                 <!--===========================itemDetail===============================-->
                 <div id="divPadding">
-                  <div class="equalParts" *ngIf="itemList[orderItem.orderKey]">
+                  <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
                     <ion-item id="itemDetail_prepare">
                       <div class="labelMiddle" style="font-weight:bold">{{countDrink(itemList[orderItem.orderKey])}} 件
                       </div>
                       <div class="labelStart" style="height:100%;">訂單明細:</div>
                       <div class="labelEnd"></div>
                     </ion-item>
-                    <ion-item id="itemDetail" class="itemDetailList"
-                      *ngFor="let item of objectValues(itemList[orderItem.orderKey]);  let i = index;">
-                      <div class="labelMiddle"> x {{item.quan}}</div>
-                      <div class="labelStart" id="prodName">{{item.prodName}}
-                        <div class="specName">
-                          <!--[ngClass]="fontType=='standard' ?'specName':'biggerSpecName'"<!--id="specName">-->
-                          ({{item.specName}})
-                          <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
-                        </div>
-                      </div>
-                      <div class="labelEnd">${{item.quan*item.price}}</div>
-                    </ion-item>
+                    <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                      <!-- <ion-item id="itemDetail">
+                        <span style="font-size: 24px; font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                      </ion-item> -->
+                      <ng-container *ngFor="let item of objectValues(iClass); let i = index;">
+                        <ion-item id="itemDetail"><span *ngIf="i==0"
+                            style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                        </ion-item>
+                        <ion-item id="itemDetail" class="itemDetailList">
+                          <div class="labelMiddle"> x {{item.quan}}</div>
+                          <div class="labelStart" id="prodName">{{item.prodName}}
+                            <div class="specName">
+                              <!--[ngClass]="fontType=='standard' ?'specName':'biggerSpecName'"<!--id="specName">-->
+                              ({{item.specName}})
+                              <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                            </div>
+                          </div>
+                          <div class="labelEnd">${{item.quan*item.price}}</div>
+                        </ion-item>
+                      </ng-container>
+                    </ng-container>
                     <ion-item id="itemDetail">
                       <div class="labelStart">服務費</div>
                       <div class="labelMiddle"></div>
@@ -619,7 +638,9 @@
                     <ion-item id="custData">
                       <div id="div_remark" class="labelStart">訂單訊息:</div>
                       <div>{{orderItem.orderRemarks}}</div>
-                      <ion-note slot="end"(click)="patchRemark(orderItem)"><ion-icon name="md-create"></ion-icon></ion-note>
+                      <ion-note slot="end" (click)="patchRemark(orderItem)">
+                        <ion-icon name="md-create"></ion-icon>
+                      </ion-note>
                     </ion-item>
                   </div>
                 </div>

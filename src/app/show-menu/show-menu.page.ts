@@ -80,7 +80,7 @@ export class ShowMenuPage implements OnInit {
 
   nowUser;
   //==========================
-  menuType = 'grid';//'list';//'grid';
+  menuType = 'photoG';//'list';//'grid';//photoG
   menuClass = {};
   DB_menuList;
   menuList = {};
@@ -214,6 +214,8 @@ export class ShowMenuPage implements OnInit {
   changeView() {
     if (this.menuType == 'list') {
       this.menuType = 'grid';
+    } else if (this.menuType == 'grid') {
+      this.menuType = 'photoG';
     } else {
       this.menuType = 'list';
     }
@@ -915,15 +917,7 @@ export class ShowMenuPage implements OnInit {
   async deleteCartItem(slidingItem, item, i) {
     console.log(slidingItem, item, i);
     if (this.cart_itemId[i]['itemKey']) {
-      this.loading.create({ message: '取得菜單中...' }).then((response) => {
-        response.present();
-        this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i)
-          .then(res => {
-            this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
-          }).catch(e => {
-            this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
-          })
-      });
+      this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i);
     } delete this.cart_itemId[i];
     var total = item['price'] * item['quan'];
     this.cartTotal = this.cartTotal - total;

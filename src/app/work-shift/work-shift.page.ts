@@ -27,11 +27,6 @@ import { rejects } from 'assert';
 
 
 
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFireDatabase } from '@angular/fire/database';
-
-
-
 @Component({
   selector: 'app-work-shift',
   templateUrl: './work-shift.page.html',
@@ -46,7 +41,6 @@ export class WorkShiftPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef
-    , private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
   ) { }
 
   url = 'http://www.freeshops.co:3000';
@@ -134,7 +128,7 @@ export class WorkShiftPage implements OnInit {
   }
 
   getEmployee() {
-    return new Promise<Object>((resolve, rejects) => {
+    return new Promise<Object|void>((resolve, rejects) => {
       var path = this.url + '/accountList/' + this.storeId;
       this.http_client('get', path, {})
         .then(res => {
@@ -296,7 +290,7 @@ export class WorkShiftPage implements OnInit {
           if (this.workKey) {
             if (this.shortage != (this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash)) {
               this.shortage = this.showIncome - this.showExpense + parseInt(this.deposit) - parseInt(this.withdraw) - this.nowCash;
-              this.afDB.list(this.userId + '/workShift/record/' + recordDate + '/' + this.workKey).set('shortage', this.shortage);
+              // this.afDB.list(this.userId + '/workShift/record/' + recordDate + '/' + this.workKey).set('shortage', this.shortage);
             }
           }
         }).catch(e => { console.log('httpClient_error', e); });

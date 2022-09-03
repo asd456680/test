@@ -25,16 +25,12 @@ import 'rxjs/add/operator/map';
 
 
 import { ChangeDetectorRef } from '@angular/core'
-import { AngularFireAuth } from 'angularfire2/auth';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
-
-import { Subject } from 'rxjs/Subject';
 import { Platform } from '@ionic/angular';
 
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Clipboard } from '@ionic-native/clipboard/ngx';
-//import { Firebase } from '@ionic-native/firebase/ngx';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 import * as CryptoJS from 'crypto-js';
 
@@ -52,12 +48,12 @@ export class OrderListPage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage, private push: Push, //private firebase: Firebase
+    private navStorage: NativeStorage, private push: Push,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private appVersion: AppVersion
-    , private iab: InAppBrowser, public afAuth: AngularFireAuth, private clipboard: Clipboard
-    //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder
+    , private iab: InAppBrowser, private clipboard: Clipboard
+    //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder,
   ) { }
 
   order_sub: Observable<any[]>;
@@ -160,11 +156,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /* this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+      /*this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //         */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }
@@ -204,7 +200,7 @@ export class OrderListPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(res => {
         this.shopInfo = res[0];
-        console.log('shopInfo', this.shopInfo);
+        //console.log('shopInfo', this.shopInfo);
       }).catch(e => { console.log('httpClient_error', e); });
 
     /*return new Promise<object>((resolve, reject) => {
@@ -679,9 +675,11 @@ export class OrderListPage implements OnInit {
     pushObject.on('error').subscribe(error => console.error('Error with Push plugin', error));
   }
   checkToken(token) {
+    // console.log(this.url + '/deviceToken/count/' + this.storeId)
+    // console.log(token);
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.storeId, {})
       .then(res => {
-        console.log('orderList', res[0]['count(*)'])
+        //console.log('orderList checkToken_count', res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -689,15 +687,16 @@ export class OrderListPage implements OnInit {
         }
       }).catch(e => {
         this.registerToken(token);
-        console.log('orderList_count')
+        console.log('orderList_count',e)
       });
   }
 
 
   patchToken(token) {
     var updateDevice = {};
-    this.fetchURL('get', this.url + '/deviceToken/' + this.storeId + '/' + token, {})
+    this.fetchURL('post', this.url + '/deviceToken/count/' + this.storeId, { 'token': token })
       .then(isToken => {
+        //console.log(isToken, '比對是否有此裝置', isToken[0]['count(*)'])
         if (isToken[0]['count(*)']) {//比對是否有此裝置
           this.appVersion.getVersionNumber().then(value => {//比對version
             this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
@@ -744,7 +743,7 @@ export class OrderListPage implements OnInit {
             //console.log(this.orderList);
             const browser = this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
             browser.on('loadstop').subscribe(event => {
-              browser.insertCSS({ code: "body{color: red;" });
+              browser.insertCSS({ code: "body{color: red;}" });
               console.log(event);
             });
           }
@@ -1039,6 +1038,7 @@ export class OrderListPage implements OnInit {
         } //console.log('openDetail', this.openDetail);
         */
   }
+  itemClass = {};
   getItemList(status, orderItem) {
     //console.log(this.itemList, this.openDetail, orderItem)
     if (status == 'prepare') {
@@ -1047,9 +1047,14 @@ export class OrderListPage implements OnInit {
       var spec_quan = 0;
       var path = this.url + '/itemList/order/' + this.storeId + '/' + orderItem['orderKey'];
       this.fetchURL('get', path, {})
-        .then(res => {
+        .then(res => {//console.log(res);
           for (let i = 0; i < Object.values(res).length; i++) {
-            const element = res[i];
+            const item = Object.values(res)[i];
+            if (this.itemClass[item['orderKey']]) { } else { this.itemClass[item['orderKey']] = {}; }
+            if (this.itemClass[item['orderKey']][item['className']]) { } else { this.itemClass[item['orderKey']][item['className']] = {}; }
+            if (this.itemClass[item['orderKey']][item['className']][item['itemKey']]) { } else { this.itemClass[item['orderKey']][item['className']][item['itemKey']] = {}; }
+            this.itemClass[item['orderKey']][item['className']][item['itemKey']] = item;
+
             if (this.order_group[orderItem['date']]) { } else {
               this.order_group[orderItem['date']] = {};
             }
@@ -1076,12 +1081,13 @@ export class OrderListPage implements OnInit {
             this.order_group[orderItem['date']][res[i]['prodName']]['quan'] = prod_quan;
 
             //this.itemList_prepare[res[i]['itemKey']] = res[i];
-            if (this.itemList_prepare[res[i]['orderKey']]) { } else { this.itemList_prepare[res[i]['orderKey']] = {}; }
-            this.itemList_prepare[res[i]['orderKey']][res[i]['itemKey']] = res[i];
+            if (this.itemList[res[i]['orderKey']]) { } else { this.itemList[res[i]['orderKey']] = {}; }
+            this.itemList[res[i]['orderKey']] = res;
           }
           //console.log(this.order_group);
           //console.log('itemList', this.itemList)
           //console.log('itemList_prepare', this.itemList_prepare);
+          //console.log(this.itemClass);
           this.changeRef.detectChanges();
         }).catch(e => { console.log('httpClient_error', e); });
       //  }
@@ -1107,6 +1113,13 @@ export class OrderListPage implements OnInit {
         var path = this.url + '/itemList/order/' + this.storeId + '/' + orderItem['orderKey'];
         this.fetchURL('get', path, {})
           .then(res => {
+            // for (let i = 0; i < Object.values(res).length; i++) {
+            //   const item = res[i];
+            //   if (this.itemClass[item['orderKey']]) { } else { this.itemClass[item['orderKey']] = {}; }
+            //   if (this.itemClass[item['orderKey']][item['className']]) { } else { this.itemClass[item['orderKey']][item['className']] = {}; }
+            //   if (this.itemClass[item['orderKey']][item['className']][item['itemKey']]) { } else { this.itemClass[item['orderKey']][item['className']][item['itemKey']] = {}; }
+            //   this.itemClass[item['orderKey']][item['className']][item['itemKey']] = item;
+            // }
             this.itemList[orderItem['orderKey']] = res;
             //console.log('itemList', res);
             this.changeRef.detectChanges();
@@ -1318,7 +1331,7 @@ export class OrderListPage implements OnInit {
           },
           {
             text: '修改訂單備註', handler: data => {
-              this.presentToast('修改訂單備註');
+              // this.presentToast('修改訂單備註');
               // this.orderItem = orderItem;
               this.patchRemark(orderItem);
             }
@@ -1662,7 +1675,7 @@ export class OrderListPage implements OnInit {
     return moment(prop)/*.add(9, 'h')*/.format('YYYY-MM-DD HH:mm');
   }
   countDrink(orderItem) {
-    //console.log(orderItem);
+    // console.log(orderItem);
     if (this.status == 'prepare') {
       return orderItem.reduce((pre, item, i, array) => {
         return pre + item['quan'];
@@ -1777,7 +1790,7 @@ export class OrderListPage implements OnInit {
     min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
     const picker = await this.picker.create({
       columns: [//name: 'year',prefix: 'Year',options: [  { text: '2020', value: 1 },{ text: '2019', value: 2 }]
-        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
+        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
         { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
       ], buttons: [{
         text: '取消', handler: () => {
@@ -1811,20 +1824,57 @@ export class OrderListPage implements OnInit {
     await picker.present();
   }
   setDateTime(orderItem, nowTime) {
-    this.setNumberPlate(moment(nowTime).format('YYYY-MM-DD')).then(numberPlate => {
-      var body: object = {
-        mon: moment(nowTime).format('YYYY-MM'),
-        day: moment(nowTime).format('YYYY-MM-DD'),
-        date: moment(nowTime).format('YYYY-MM-DD'),
-        date_: moment(nowTime).format('YYYY-MM-DD'),
-        time: moment(nowTime).format('HH:mm'),
-        numberPlate: numberPlate
-      };
-      //console.log(orderItem, this.orderList[orderItem['status']][orderItem['orderKey']]);
-      this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
-        .then(() => { this.showStatus(this.status); });
-    })
-
+    this.loading.create().then((response) => {
+      response.present();
+      // console.log(orderItem, this.orderList[orderItem['status']][orderItem['orderKey']]);
+      var date = moment(nowTime).format('YYYY-MM-DD');
+      console.log(date, orderItem['date'], Boolean(moment(nowTime).format('YYYY-MM-DD') == orderItem['date']))
+      if (date == orderItem['date']) {
+        var body: object = {
+          time: moment(nowTime).format('HH:mm')
+        };
+        orderItem['time'] = moment(nowTime).format('HH:mm');
+        this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+          .then(() => {
+            this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+            // delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]
+            this.loading.dismiss().then(() => { });
+            this.changeRef.detectChanges();
+          }).catch(e => { console.log(e); this.loading.dismiss().then(() => { }); })
+      } else {
+        let oldDay = orderItem['date'];
+        this.setNumberPlate(moment(nowTime).format('YYYY-MM-DD')).then(numberPlate => {
+          var body: object = {
+            mon: moment(nowTime).format('YYYY-MM'),
+            day: moment(nowTime).format('YYYY-MM-DD'),
+            date: moment(nowTime).format('YYYY-MM-DD'),
+            date_: moment(nowTime).format('YYYY-MM-DD'),
+            time: moment(nowTime).format('HH:mm'),
+            numberPlate: numberPlate
+          };
+          orderItem['numberPlate'] = numberPlate;
+          orderItem['mon'] = moment(nowTime).format('YYYY-MM');
+          orderItem['day'] = moment(nowTime).format('YYYY-MM-DD');
+          orderItem['date'] = moment(nowTime).format('YYYY-MM-DD');
+          orderItem['date_'] = moment(nowTime).format('YYYY-MM-DD');
+          orderItem['time'] = moment(nowTime).format('HH:mm');
+          this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+            .then(() => {
+              console.log(orderItem['status'], date, orderItem['orderKey'])
+              console.log(this.orderList[orderItem['status']])
+              if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+              if (this.orderList[orderItem['status']][date]) { } else { this.orderList[orderItem['status']][date] = {}; }
+              this.orderList[orderItem['status']][date][orderItem['orderKey']] = orderItem;
+              delete this.orderList[orderItem['status']][oldDay][orderItem['orderKey']];
+              console.log("delete")
+              this.loading.dismiss().then(() => { });
+              this.changeRef.detectChanges();
+            }).catch(e => { console.log(e); this.loading.dismiss().then(() => { }); })
+        }).catch(e => {
+          console.log(e);
+        })
+      }
+    });
   }
 
   formatDate(date: string) {
@@ -1851,9 +1901,40 @@ export class OrderListPage implements OnInit {
       var path = this.url + '/orderList/num/' + this.storeId + '/' + date_;
       this.fetchURL('get', path, {})
         .then(data => {
-          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);
-          resolve(numberPlate); console.log('numberPlate', numberPlate);
+          var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 1);//005+1=006
+          this.checkNum(numberPlate, date_).then(num => {
+            resolve(num);
+          }).catch(e => {
+            var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 7)
+            this.checkNum(numberPlate, date_).then(num => {
+              resolve(num);
+            }).catch(e => {
+              var numberPlate: string = this.formatNumberPlate(data[0]['count(*)'] + 7)
+              this.checkNum(numberPlate, date_).then(num => {
+                resolve(num);
+              }).catch(newNum => {
+                resolve('A' + newNum);
+              })
+            });
+          });
         }).catch(e => { });
+    });
+  }
+  checkNum(numberPlate, date_) {
+    return new Promise<string>((resolve, reject) => {
+      var path = this.url + '/orderList/checkNum';
+      this.fetchURL('post', path, {
+        storeId: this.storeId,
+        numberPlate: numberPlate,
+        date: date_
+      }).then(checkNum => {
+        if (checkNum[0]['count(*)']) {//重複
+          reject(numberPlate);
+        } else {//不重複
+          resolve(numberPlate);
+        }
+        console.log('numberPlate', numberPlate);
+      });
     });
   }
 

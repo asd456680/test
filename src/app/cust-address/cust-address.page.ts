@@ -1100,7 +1100,6 @@ key: string;
 
 constructor(public navCtrl: NavController,
   public toastController: ToastController, public alertController: AlertController,
-  private afDB: AngularFireDatabase, public afAuth: AngularFireAuth,
   private route: ActivatedRoute, private router: Router,
   public actionSheetController: ActionSheetController, private picker: PickerController
 ) { }

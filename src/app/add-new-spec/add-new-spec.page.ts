@@ -17,7 +17,6 @@ import * as moment from 'moment';
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
-import { FileTransfer, FileUploadOptions, FileTransferObject } from '@awesome-cordova-plugins/file-transfer/ngx';
 
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
@@ -42,7 +41,7 @@ export class AddNewSpecPage implements OnInit {
     public navCtrl: NavController, private route: ActivatedRoute, private router: Router,
     public toastController: ToastController, public alertController: AlertController, public loading: LoadingController,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private imagePicker: ImagePicker, private crop: Crop, private file: File, private transfer: FileTransfer,
+    private imagePicker: ImagePicker, private crop: Crop, private file: File, 
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
 
@@ -128,12 +127,12 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-        /* this.identity = 'store';
+     /* this.identity = 'store';
           this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '鮮奶茶';
           this.prodId = '2114';
           this.initData();
-          //        */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //               */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -151,15 +150,13 @@ export class AddNewSpecPage implements OnInit {
       this.page = 'addProd';
 
     }
-    // addProd: /addNewSpec  edit:  /addNewSpec/:prodId
+    // addProd: /addNewSpec  edit:  /addNewSpec/id/:prodId
     this.getProd();
   }
 
   getProd() {
-
     this.loading.create(/*{ message: '取得資料中...' }*/).then((response) => {
       response.present();
-
       //console.log('getProd');
       var prodNameList = [];
       var path = this.url + '/menuList/checkProdName/' + this.storeId;
@@ -179,17 +176,20 @@ export class AddNewSpecPage implements OnInit {
             this.getProdDetail().then(async prodName => {
               this.prodName = this.trim(prodName);
               console.log(this.page, this.prodName);
-              console.log(this.prod_speClass, this.prod_specify, this.speClassList);
-              await Promise.all([this.get_prod_specify(), this.get_speClassList(), this.get_prod_speClass()]).then(() => {
-                this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
-                this.changeRef.detectChanges();
-                //console.log(this.prod_speClass, this.prod_specify, this.speClassList);
+              //console.log(this.prod_speClass, this.prod_specify, this.speClassList);
+              await Promise.all([this.get_prod_specify(), this.get_speClassList()]).then(() => {
+                this.get_prod_speClass().then(() => {
+                  this.changeRef.detectChanges();
+                  this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                }).catch(e => {
+                  this.loading.dismiss().then(res => { this.presentToast('請下拉更新'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                }); //console.log(this.prod_speClass, this.prod_specify, this.speClassList);
               }).catch(e => {
                 this.loading.dismiss().then(res => { this.presentToast('請下拉更新'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
                 console.log('Promise.all', e);
               })
             }).catch(e => {
-              console.log('getProdDetail', this.page, this.prodName);
+              //console.log('getProdDetail', this.page, this.prodName);
               this.loading.dismiss().then(res => { this.presentToast('請下拉更新'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
               console.log('getProdDetail', e);
             })
@@ -461,6 +461,7 @@ export class AddNewSpecPage implements OnInit {
           this.newSpecPrice = undefined;
           //console.log(path, res);
         }).catch(e => {
+          this.presentToast('相同價格已存在');
           console.log('httpClient_error', e);
 
         });
@@ -678,7 +679,8 @@ export class AddNewSpecPage implements OnInit {
       this.navStorage.setItem('editSpec', {
         'storeId': this.storeId,
         'speClass': oldSpeClass,
-        'prodName': this.prodName
+        'prodName': this.prodName,
+        'prodId':this.prodId
       });
       if (this.page == 'addProd') {
         var path = this.url + '/menuList';
@@ -776,32 +778,37 @@ export class AddNewSpecPage implements OnInit {
 
   //=================================================================
   presentAddSpeCard(speClass) {
-    if (this.page == 'addProd') {
-      this.checkProdName(this.prodName).then(v => {
-        var path = this.url + '/menuList';
-        var body: Object = {
-          'storeId': this.storeId,
-          'className': this.className,
-          'prodName': this.prodName,
-          'descript': this.descript,
-          'updateField': 1
-        };
-        this.fetchURL('post', path, body)
-          .then(data => {
-            console.log(data);
-            this.prodId = data.toString();
-            this.page = 'edit';
-          });
-      });
-    } else { }
-    if (speClass) { this.speClass = speClass; } else { }
-    if (this.addSpeCard) {
-      this.addSpeCard = false;
-      this.speClass = '';
-      console.log('關閉SpeCard');
+    if (this.prodName) {
+      if (this.page == 'addProd') {
+        this.checkProdName(this.prodName).then(v => {
+          var path = this.url + '/menuList';
+          var body: Object = {
+            'storeId': this.storeId,
+            'className': this.className,
+            'prodName': this.prodName,
+            'descript': this.descript,
+            'updateField': 1
+          };
+          this.fetchURL('post', path, body)
+            .then(data => {
+              console.log(data);
+              this.prodId = data.toString();
+              this.page = 'edit';
+            });
+        });
+
+      } else { }
+      if (speClass) { this.speClass = speClass; } else { }
+      if (this.addSpeCard) {
+        this.addSpeCard = false;
+        this.speClass = '';
+        console.log('關閉SpeCard');
+      } else {
+        this.addSpeCard = true;
+        console.log('打開SpeCard');
+      }
     } else {
-      this.addSpeCard = true;
-      console.log('打開SpeCard');
+      this.presentToast('請輸入商品名稱');
     }
   }
 
@@ -1212,7 +1219,8 @@ export class AddNewSpecPage implements OnInit {
             const formData = new FormData();// 新增 formData//console.log('ready new FormData');
             formData.append('picture', blob, imageName);//{ uri: file, name: imageName, type: 'image/jpeg' });//console.log('ready formData');
             this.httpClient.post(this.url + '/upload/params/' + this.storeId + '/' + this.prodId, formData)//, option)
-              .subscribe(res => {console.log('post done');
+              .subscribe(res => {
+                console.log('post done');
                 this.loading.dismiss().then(() => { this.presentToast(res['message']);/*this.presentToast('壓縮成功');console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
               }, error => {
                 this.loading.dismiss().then(res => { this.presentToast('上傳失敗，檔案過大');/*this.presentToast('壓縮成功');console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })

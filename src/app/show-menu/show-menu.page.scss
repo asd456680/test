@@ -50,14 +50,8 @@
 #title {
     --border-style: none;
     --inner-padding-end: 15px;
-
-    //--padding-start: 10px;
-    //padding-left: 10px;
+    --min-height:1px;
     padding-right: 0px;
-    padding-top: 5px;
-
-    //padding-bottom: 14px;
-    //color: #32cd32;
 }
 
 #title > ion-button {
@@ -67,9 +61,11 @@
 
 #title > ion-label {
     font-weight: bold;
-    font-size: 25px;
+    font-size: 20px;
     margin-right: 0px;
     margin-left: 3px;
+    margin-top: 8px;
+    margin-bottom: 6px; //8px;
 }
 
 #titleIcon {
@@ -111,6 +107,7 @@
     color: #32cd32;
     font-size: 30px;
     padding: 5px;
+    padding-top: 0px;
     display: flex;
     align-items: center;
     flex-direction: column;
@@ -142,6 +139,7 @@
     width: 100vw;
     height: 90vh;
     display: inline-block;
+    background: #f5f5f5;
 }
 
 //=======================listClass=========================
@@ -228,10 +226,12 @@ ion-list {
     font-size: 20px;
     font-weight: bold;
 }
-#itemList{
+
+#itemList {
     display: flex;
     align-items: flex-end;
 }
+
 #itemDesc {
     display: inline-block;
     width: 39vw; //25vw;
@@ -775,7 +775,57 @@ ion-fab-button > ion-icon {
 }
 
 //==============================================
+#photoG_class {
+    padding: 2vw;
+    padding-top: 1vw;
+    padding-bottom: 1vw;
+    background: #f5f5f5;
+}
 
+#photoG_class > ion-label {
+    margin-bottom: 3px;
+    margin-top: 3px;
+}
+
+#photoG_prod:active {
+    background: #d7d8da;
+}
+
+#photoG_prod {
+    width: 31vw;
+    margin-right: 1vw;
+    padding: 5px;
+    padding-bottom: 0px;
+
+    //margin-bottom: 1vw;
+    background: white;//#f4f5f87a;
+    display: inline-flex;
+    align-content: center;
+    flex-direction: column;
+}
+
+#photoG_prodName {
+    display: flex;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: bold;
+    min-height: 13vw;
+    //height: 15vw;
+}
+
+#photoG_prodName {
+    display: flex;
+
+    //height: 15vw;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: bold;
+}
+#photoG_price {
+    color: #f04141;
+    display: flex;
+    // justify-content: flex-end;
+}
 //==============================================
 #grid_class {
     padding: 5vw;
@@ -787,6 +837,7 @@ ion-fab-button > ion-icon {
 
 #grid_class > ion-label {
     margin-bottom: 3px;
+    margin-top: 3px;
 }
 
 #grid_prod:active {
