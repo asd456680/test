@@ -136,10 +136,10 @@ export class AnalysisPage implements OnInit {
           this.setReportAccount();
           //============================================
         }, error => {
-         /*  this.storeId = 'store111';//x01f5l4t
+         /* this.storeId = 'store111';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //      */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //         */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -331,7 +331,7 @@ export class AnalysisPage implements OnInit {
   }
 
   showList(className) {
-    console.log('showList', className,this.period);
+    console.log('showList', className, this.period);
     this.className = className; //console.log(this.className);
     var path = this.url + '/menuList/' + this.storeId;
     this.fetchURL('get', path, {})
@@ -421,7 +421,7 @@ export class AnalysisPage implements OnInit {
   }
 
   resetTotal(period) {
-    console.log('resetTotal',period);
+    console.log('resetTotal', period);
     this.period = period;
     this.wait_resetTotal().then(v => {
       this.changeDuringTime();
@@ -464,7 +464,7 @@ export class AnalysisPage implements OnInit {
     } else if (this.period == 'custom') {
       //this.datetimePicker();
       this.startDate();
-    }else{
+    } else {
       console.log(this.period, this.start, this.end);
       this.calcDuringTime();
     }
@@ -495,7 +495,7 @@ export class AnalysisPage implements OnInit {
           for (const key in res) {
             var orderItem = res[key];//console.log(orderItem);
             // if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
-            this.calcOrderTotal(orderItem);
+            if (orderItem['status'] == 'cancel') { } else { this.calcOrderTotal(orderItem); }
           }
         }).catch(e => { console.log('httpClient_error', e); });
     }
@@ -552,7 +552,7 @@ export class AnalysisPage implements OnInit {
             this.orderQuan++;
           }
         }).catch(e => { console.log('httpClient_error', e); });
-        this.changeRef.detectChanges();
+      this.changeRef.detectChanges();
       //console.log(this.quan / this.orderQuan);
     } else {
       var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
@@ -560,10 +560,10 @@ export class AnalysisPage implements OnInit {
         .then(res => {
           for (const key in res) {
             var item = res[key];
-            // console.log(item);
+            //console.log(item);
             this.quan += item['quan'];
             this.amount += item['quan'] * item['price'];
-            
+
             this.menuClass[item['className']]['quan'] += item['quan'];
             this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
             if (this.className == item['className']) {
@@ -874,11 +874,13 @@ export class AnalysisPage implements OnInit {
     for (let i = 0; i < 6; i++) {
       startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
       endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
-    } const picker = await this.picker.create({
+    }
+    let now = moment()
+    const picker = await this.picker.create({
       cssClass: 'pickerFont',
       columns: [
-        { name: 'startYear', options: startYear },
-        { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
+        { name: 'startYear', options: startYear, selectedIndex: 1 },
+        { name: 'startMons', options: startMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'startDays', options: startDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
         //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
         // { name: 'endYear', options: endYear },
         // { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
@@ -887,7 +889,7 @@ export class AnalysisPage implements OnInit {
         text: '取消', handler: () => { }
       }, {
         text: '確定起始日期', handler: data => {
-          this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+          this.start = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
           console.log(this.start);
           this.endDate();
         }
@@ -928,8 +930,8 @@ export class AnalysisPage implements OnInit {
         // { name: 'startYear', options: startYear },
         // { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
         //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
-        { name: 'endYear', options: endYear },
-        { name: 'endMons', options: endMon }, { name: 'endDays', options: endDay },
+        { name: 'endYear', options: endYear, selectedIndex: 1 },
+        { name: 'endMons', options: endMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'endDays', options: endDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
       ],
       buttons: [{
         text: '取消', handler: () => { }
@@ -937,11 +939,11 @@ export class AnalysisPage implements OnInit {
         text: '確定結束日期', handler: data => {
           this.period = '';
           // if (data.startMons.value <= data.endMons.value) {
-          // this.start = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
-          this.end = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
+          // this.start = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
+          this.end = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
           // } else {
-          //   this.start = data.endYear.value + '/' + data.endMons.value + '/' + data.endDays.value;
-          //   this.end = data.startYear.value + '/' + data.startMons.value + '/' + data.startDays.value;
+          //   this.start = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
+          //   this.end = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
           // }
           //this.ngOnInit();
           //this.changeDuringTime('pickerDate');

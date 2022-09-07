@@ -79,11 +79,11 @@ export class EditSpecPage implements OnInit {
           this.initData();
         }, error => {
           console.log(error);
-      /*  this.storeId = 'store111';//x01f5l4t
+     /*  this.storeId = 'store111';//x01f5l4t
           this.prodName = '金萱鮮奶茶';
           this.speClass = '溫度';
           this.initData();
-          //       */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //        */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });

@@ -90,7 +90,7 @@
     </ng-container>
   </div>
   <div id="remind">
-    <ion-label> ________ 長按項目 進行編輯 ________ </ion-label>
+    <ion-label> ________ 選擇項目 進行編輯 ________ </ion-label>
   </div>
 
   <!--============================addSpeCard==================================-->
@@ -110,28 +110,84 @@
       </ion-item>
     </div>
     <ng-container *ngIf="oldAccount['accounType']=='linePay'||oldAccount['accounType']=='現金'; else otherPay;">
-      <div id="cardContent">
+      <div id="cardContent" *ngIf="oldAccount">
         <ng-container *ngIf="oldAccount['accounType']=='現金';">
+          <!-- ============================ -->
+          <div id="photo" class="imgIcon" *ngIf="oldAccount['bankQR']; else addNewImages;">
+            <div>
+              <ion-thumbnail id="prodImg">
+                <ion-img [src]="oldAccount['bankQR']"></ion-img>
+              </ion-thumbnail>
+            </div>
+            <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+          </div>
+          <ng-template #addNewImages>
+            <div id="photo" (click)="pickerImages()">
+              <div id="addNewImages">
+                <ion-label>選擇照片</ion-label>
+                <ion-icon name="ios-images"></ion-icon>
+              </div>
+            </div>
+          </ng-template>
+          <!-- ============================ -->
           <ion-item>
             <ion-label>帳戶名稱</ion-label>
-            <ion-input placeholder="收銀台B/員工C" [(ngModel)]="account"></ion-input>
+            <ion-input placeholder="收銀台B/員工C" [(ngModel)]="account" (ionFocus)="focusAccount()"
+              (ionBlur)="blurAccount()"></ion-input>
           </ion-item>
         </ng-container>
         <ng-container *ngIf="oldAccount['account']=='linePay';">
           <ion-item lines="none" style="text-align: center; color: #f04141;">
             <ion-label>請先申請成為LINE Pay合作店家</ion-label>
           </ion-item>
+          <!-- ============================ -->
+          <div id="photo" class="imgIcon" *ngIf="oldAccount['bankQR']; else addNewImages;">
+            <div>
+              <ion-thumbnail id="prodImg">
+                <ion-img [src]="oldAccount['bankQR']"></ion-img>
+              </ion-thumbnail>
+            </div>
+            <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+          </div>
+          <ng-template #addNewImages>
+            <div id="photo" (click)="pickerImages()">
+              <div id="addNewImages">
+                <ion-label>選擇照片</ion-label>
+                <ion-icon name="ios-images"></ion-icon>
+              </div>
+            </div>
+          </ng-template>
+          <!-- ============================ -->
           <ion-item>
             <ion-label>帳戶名稱</ion-label>
             <ion-input placeholder="linePay" [(ngModel)]="account" value="'linePay'" readonly="ture"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label>收款網址</ion-label>
-            <ion-input placeholder="linePay收款網址" [(ngModel)]="bankURL"></ion-input>
+            <ion-input placeholder="linePay收款網址" [(ngModel)]="bankURL" (ionFocus)="focusAccount()"
+              (ionBlur)="blurAccount()"></ion-input>
           </ion-item>
           <!--<ion-item><ion-label>上傳QRCode</ion-label><ion-input [(ngModel)]="bankQR"></ion-input></ion-item>-->
         </ng-container>
         <ng-container *ngIf="oldAccount['account']=='linePayMoney';">
+          <!-- ============================ -->
+          <div id="photo" class="imgIcon" *ngIf="oldAccount['bankQR']; else addNewImages;">
+            <div>
+              <ion-thumbnail id="prodImg">
+                <ion-img [src]="oldAccount['bankQR']"></ion-img>
+              </ion-thumbnail>
+            </div>
+            <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+          </div>
+          <ng-template #addNewImages>
+            <div id="photo" (click)="pickerImages()">
+              <div id="addNewImages">
+                <ion-label>選擇照片</ion-label>
+                <ion-icon name="ios-images"></ion-icon>
+              </div>
+            </div>
+          </ng-template>
+          <!-- ============================ -->
           <ion-item>
             <ion-label>帳戶名稱</ion-label>
             <ion-input placeholder="linePayMoney" [(ngModel)]="account" value="'linePayMoney'" readonly="ture">
@@ -139,24 +195,26 @@
           </ion-item>
           <ion-item>
             <ion-label>好友連結</ion-label>
-            <ion-input placeholder="收款好友的連結" [(ngModel)]="bankURL"></ion-input>
+            <ion-input placeholder="收款好友的連結" [(ngModel)]="bankURL" (ionFocus)="focusAccount()"
+              (ionBlur)="blurAccount()"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label>動作說明</ion-label>
-            <ion-input placeholder="加LINE好友，完成手機轉帳" [(ngModel)]="remark"></ion-input>
+            <ion-input placeholder="加LINE好友，完成手機轉帳" [(ngModel)]="remark" (ionFocus)="focusAccount()"
+              (ionBlur)="blurAccount()"></ion-input>
           </ion-item>
           <!--<ion-item><ion-label>上傳QRCode</ion-label><ion-input [(ngModel)]="bankQR"></ion-input></ion-item>-->
         </ng-container>
-        <div id="cardButtonList">
+        <div id="cardButtonList" *ngIf="oldAccount">
           <div id="cardButton">
+            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
             <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
           </div>
-          <ng-container *ngIf="account">
-            <div id="cardButton" *ngIf="oldAccount['accounType']=='現金';">
-              <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
-            </div>
-            <div id="cardButton">
-              <ion-button (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+          <ng-container *ngIf="oldAccount['accounType']=='現金';">
+            <div id="cardButton" style="margin-top: 15px;">
+              <ion-button style="--color: red; --border-color: red; --background-activated	:red;" fill="outline"
+                (click)="deleteAccount(false)">
+                刪除帳戶</ion-button>
             </div>
           </ng-container>
         </div>
@@ -164,38 +222,61 @@
     </ng-container>
 
     <ng-template #otherPay>
-      <div id="cardContent">
+      <div id="cardContent" *ngIf="oldAccount">
+        <!-- ============================ -->
+        <div id="photo" class="imgIcon" *ngIf="oldAccount['bankQR']; else addNewImages;">
+          <div>
+            <ion-thumbnail id="prodImg">
+              <ion-img [src]="oldAccount['bankQR']"></ion-img>
+            </ion-thumbnail>
+          </div>
+          <ion-icon name="ios-close-circle-outline" id="photoDeleteIcon" (click)="deleteImages()"></ion-icon>
+        </div>
+        <ng-template #addNewImages>
+          <div id="photo" (click)="pickerImages()">
+            <div id="addNewImages">
+              <ion-label>選擇照片</ion-label>
+              <ion-icon name="ios-images"></ion-icon>
+            </div>
+          </div>
+        </ng-template>
+        <!-- ============================ -->
         <ion-item>
           <ion-label>帳戶名稱</ion-label>
-          <ion-input placeholder="郵局/國泰" [(ngModel)]="account"></ion-input>
+          <ion-input placeholder="郵局/國泰" [(ngModel)]="account" (ionFocus)="focusAccount()" (ionBlur)="blurAccount()">
+          </ion-input>
         </ion-item>
         <ion-item>
           <ion-label>銀行代碼</ion-label>
-          <ion-input placeholder="700" [(ngModel)]="bankCode"></ion-input>
+          <ion-input placeholder="700" [(ngModel)]="bankCode" (ionFocus)="focusAccount()" (ionBlur)="blurAccount()">
+          </ion-input>
         </ion-item>
         <ion-item>
           <ion-label>匯款帳號</ion-label>
-          <ion-input placeholder="匯款帳號" [(ngModel)]="accountNo"></ion-input>
+          <ion-input placeholder="匯款帳號" [(ngModel)]="accountNo" (ionFocus)="focusAccount()" (ionBlur)="blurAccount()">
+          </ion-input>
         </ion-item>
         <ion-item>
           <ion-label>收款網址</ion-label>
-          <ion-input placeholder="選填" [(ngModel)]="bankURL"></ion-input>
+          <ion-input placeholder="選填" [(ngModel)]="bankURL" (ionFocus)="focusAccount()" (ionBlur)="blurAccount()">
+          </ion-input>
         </ion-item>
         <ion-item>
           <ion-label>動作說明</ion-label>
-          <ion-input placeholder="選填" [(ngModel)]="remark"></ion-input>
+          <ion-input placeholder="選填" [(ngModel)]="remark" (ionFocus)="focusAccount()" (ionBlur)="blurAccount()">
+          </ion-input>
         </ion-item>
         <!--<ion-item> <ion-label>上傳QRCode</ion-label> <ion-input [(ngModel)]="bankQR"></ion-input> </ion-item>-->
-        <div id="cardButtonList">
+        <div id="cardButtonList" *ngIf="account">
           <div id="cardButton">
+            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
             <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
           </div>
           <ng-container *ngIf="cardButtonName=='完成編輯'">
-            <div id="cardButton">
-              <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
-            </div>
-            <div id="cardButton">
-              <ion-button (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+            <div id="cardButton" style="margin-top: 15px;">
+              <ion-button style="--color: red; --border-color: red; --background-activated	:red;" fill="outline"
+                (click)="deleteAccount(false)">
+                刪除帳戶</ion-button>
             </div>
           </ng-container>
         </div>
@@ -204,8 +285,16 @@
   </ion-card>
 </div>
 
-<ion-footer *ngIf="!transferCard">
+<ion-footer *ngIf="!transferCard; else hidekeyboard;">
   <ion-button expand="full" [ngClass]="pageName=='addNewExpense' ?'yellowFooter' :'greenFooter'" (click)="goBack()">
     確認
   </ion-button>
 </ion-footer>
+
+<ng-template #hidekeyboard>
+  <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
+    <ion-item lines="none">
+      <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note>
+    </ion-item>
+  </ion-footer>
+</ng-template>

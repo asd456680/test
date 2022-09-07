@@ -421,16 +421,16 @@ export class ShowMenuPage implements OnInit {
           this.quan = 1;
           this.addToCart = false;
         } else {
-          if (hasSpeClass) {
-            this.openAddToCart(item);
-          } else {
-            if (checkPrice >= 2) {
+          // if (hasSpeClass) {
+          //   this.openAddToCart(item);
+          // } else {
+            // if (checkPrice >= 2) {
               this.openAddToCart(item);
-            } else {
-              this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
-              this.bagConfirm();
-            }
-          }
+            // } else {
+            //   this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
+            //   this.bagConfirm();
+            // }
+          // }
         }
       } else {
         this.bag = [];
@@ -730,7 +730,7 @@ export class ShowMenuPage implements OnInit {
           //console.log(res);
           this.showBrand = res[0]['showInBrand'];
           this.shopName = res[0]['shopName'];
-          if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
+          // if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
           resolve(res);
         }).catch(e => { });
     });
@@ -743,7 +743,7 @@ export class ShowMenuPage implements OnInit {
         .then(res => {
           //console.log(res);
           this.shopName = res[0]['shopName'];
-          if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
+          // if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
           resolve(res);
         }).catch(e => { });
     });

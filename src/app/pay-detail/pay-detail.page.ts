@@ -14,6 +14,7 @@ import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { Platform } from '@ionic/angular';
 
 
 @Component({
@@ -66,36 +67,45 @@ export class PayDetailPage implements OnInit {
     public toastController: ToastController, public alertController: AlertController,
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private picker: PickerController
-    , private navStorage: NativeStorage
-    ) { }
+    , private navStorage: NativeStorage, private platform: Platform
+  ) { }
   ngOnInit() {
-
-    this.navStorage.getItem('shopInfo').then(
-      data => {
-        console.log(data);
-        this.storeId = data['nowUser'];
-        this.status = data['status'];
-        this.identity = data['identity']
-        this.userId = this.storeId;
-        //============================================
-        this.categoryType = this.route.snapshot.paramMap.get('categoryType');
-        this.pay = this.route.snapshot.paramMap.get('pay');
-        var item;
-        var DBpayDetail = //this.afDB.database.ref(this.userId + '/payDetail');
-        DBpayDetail.once('value', function (snapshot) {
-          item = snapshot.val();
-        }).then(e => {
-          this.start = item['startDate'];
-          this.end = item['endDate'];
-          this.payDetail = item[this.categoryType][this.pay];
-          console.log(item);
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('shopInfo').then(
+        data => {
+          console.log(data);
+          this.storeId = data['nowUser'];
+          this.status = data['status'];
+          this.identity = data['identity']
+          this.userId = this.storeId;
+          //============================================
+         this.initData();
+          //============================================
+        }, error => {
+          console.log(error);
+           /* this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
+          this.identity = 'store';
+          this.initData();
+        //  */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
-        //============================================
-      }, error => {
-        console.log(error);
-        this.router.navigateByUrl('/login'); console.log('goToLogin');
-      });
+    });
+
   }
+initData(){
+  this.categoryType = this.route.snapshot.paramMap.get('categoryType');
+  this.pay = this.route.snapshot.paramMap.get('pay');
+  var item;
+  var DBpayDetail = //this.afDB.database.ref(this.userId + '/payDetail');
+    DBpayDetail.once('value', function (snapshot) {
+      item = snapshot.val();
+    }).then(e => {
+      this.start = item['startDate'];
+      this.end = item['endDate'];
+      this.payDetail = item[this.categoryType][this.pay];
+      console.log(item);
+    });
+}
 
   goToDetail(key) {
     console.log(key);

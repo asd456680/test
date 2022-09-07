@@ -41,7 +41,7 @@ export class AddNewSpecPage implements OnInit {
     public navCtrl: NavController, private route: ActivatedRoute, private router: Router,
     public toastController: ToastController, public alertController: AlertController, public loading: LoadingController,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private imagePicker: ImagePicker, private crop: Crop, private file: File, 
+    private imagePicker: ImagePicker, private crop: Crop, private file: File,
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
 
@@ -101,14 +101,20 @@ export class AddNewSpecPage implements OnInit {
   ngOnInit() { }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
+    let now = moment().format("YYYY-MM-DDTHH:mm:ss");
+
     this.navStorage.setItem('shopInfo', {
       storeId: this.storeId,
       nowUser: this.storeId,
       className: this.className,
       lastPage: 'addNewSpec',
       status: 'logged_in',
-      identity: 'store'
+      identity: 'store',
     });
+    this.fetchURL('patch', this.url + '/shopInfo/checkupdate/'+this.storeId, { updateMenu: now })
+      .then(() => {
+        console.log(now);
+      });
 
   }
   ionViewWillEnter() {
@@ -127,12 +133,12 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-     /* this.identity = 'store';
+         /*   this.identity = 'store';
           this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '鮮奶茶';
           this.prodId = '2114';
           this.initData();
-          //               */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //              */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -680,7 +686,7 @@ export class AddNewSpecPage implements OnInit {
         'storeId': this.storeId,
         'speClass': oldSpeClass,
         'prodName': this.prodName,
-        'prodId':this.prodId
+        'prodId': this.prodId
       });
       if (this.page == 'addProd') {
         var path = this.url + '/menuList';

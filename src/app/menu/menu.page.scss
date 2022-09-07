@@ -820,8 +820,8 @@ ion-fab-button > ion-icon {
 //==============================================
 #photoG_class {
     padding: 2vw;
-    padding-top: 1vw;
-    padding-bottom: 1vw;
+    padding-top: 3px;
+    padding-bottom: 0px;
     background: #f5f5f5;
 }
 
@@ -837,14 +837,14 @@ ion-fab-button > ion-icon {
 #photoG_prod {
     width: 31vw;
     margin-right: 1vw;
-    padding: 5px;
-    padding-bottom: 0px;
-
+    padding: 3px;
+    // padding-bottom: 0px;
     //margin-bottom: 1vw;
     background: white;//#f4f5f87a;
     display: inline-flex;
     align-content: center;
     flex-direction: column;
+    margin-top: 1px;
 }
 
 #photoG_prodName {
@@ -852,7 +852,7 @@ ion-fab-button > ion-icon {
     overflow: hidden;
     font-size: 18px;
     font-weight: bold;
-    min-height: 13vw;
+    min-height: 12vw;
     //height: 15vw;
 }
 

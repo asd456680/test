@@ -122,10 +122,23 @@
               <ion-item id="mealBar" [ngClass]="status=='new' && orderItem.notification ?'greenBG':''">
                 <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
                   {{orderItem.numberPlate}}{{orderItem.mealStyle}}
-                  <div><span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span><span
-                      *ngIf="!orderItem.arrivalNotice">{{(orderItem.time).substring(0,5)}}</span>
+                  <div>
+                    <span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span>
+                    <span *ngIf="!orderItem.arrivalNotice">{{(orderItem.time).substring(0,5)}}</span>
                     <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
                   <ng-container *ngIf="orderItem.identity!=storeId">客戶訂單</ng-container>-->
+                  </div>
+                  <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
+                    <span>
+                      <ng-container *ngIf="orderItem.payStatus">
+                        <!-- 已收<ion-icon name="ios-arrow-down"></ion-icon> -->
+                      </ng-container>
+                      <ng-container *ngIf="!orderItem.payStatus">
+                        未收
+                        <ion-icon name="ios-arrow-down"></ion-icon>
+                      </ng-container>
+                    </span>
+                    {{orderItem.payment}}
                   </div>
                 </div>
                 <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
@@ -479,6 +492,18 @@
                   <div>{{(orderItem.time).substring(0,5)}}
                     <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
                 <ng-container *ngIf="orderItem.identity!=storeId">客戶訂單</ng-container>-->
+                    <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
+                      <!--  <span>
+                        <ng-container *ngIf="orderItem.payStatus">
+                           已收<ion-icon name="ios-arrow-down"></ion-icon> 
+                        </ng-container>
+                        <ng-container *ngIf="!orderItem.payStatus">
+                          未收
+                          <ion-icon name="ios-arrow-down"></ion-icon>
+                        </ng-container>
+                      </span>-->
+                      {{orderItem.payment}}
+                    </div>
                   </div>
                 </div>
                 <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
@@ -577,8 +602,8 @@
                         <span style="font-size: 24px; font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
                       </ion-item> -->
                       <ng-container *ngFor="let item of objectValues(iClass); let i = index;">
-                        <ion-item id="itemDetail"><span *ngIf="i==0"
-                            style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                        <ion-item id="itemDetail">
+                          <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
                         </ion-item>
                         <ion-item id="itemDetail" class="itemDetailList">
                           <div class="labelMiddle"> x {{item.quan}}</div>

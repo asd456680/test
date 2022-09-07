@@ -407,18 +407,18 @@ ion-card > ion-toolbar {
 //====================addSpeCard======================
 #addSpeCard {
     margin: 0px;
-    height: 74vh;
+    height: 74%;//82%;//74vh;
     margin-left: 3vw;
     margin-right: 3vw;
     margin-bottom: 20px;
 }
 
 #addSpeCard > #cardContent {
-    height: 60vh;
+    height: 82%;//60vh;
 }
 
 #addSpeCard > #cardButton {
-    height: 50px; //9%;//7vh;
+    height: 9%;//50px; //9%;//7vh;
     background: #32cd32;
     color: white;
     font-size: 17px;

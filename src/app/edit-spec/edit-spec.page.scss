@@ -284,7 +284,7 @@ ion-card > ion-toolbar {
 }
 
 #addSpeCard > #cardButton {
-    height: 100%;//70px; //9%;//7vh;
+    height: 9%;//100%;//70px; //9%;//7vh;
     background: #32cd32;
     color: white;
     font-size: 17px;
@@ -293,10 +293,9 @@ ion-card > ion-toolbar {
 #addSpeCard > #cardButton > div {
     display: flex;
     justify-content: center;
-    padding-top: 10px;
-
-    //align-items: center;
-    height: 100%;
+    align-items: center;
+    height: 100%;    
+    // padding-top: 10px;
 }
 
 //====================syncCard======================
