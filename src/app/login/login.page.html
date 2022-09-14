@@ -1,7 +1,26 @@
 <ion-header></ion-header>
 <ion-content>
-  <ion-item lines="none"> </ion-item>
- 
+  <!-- <ion-item lines="none"> </ion-item> -->
+  <ion-item id="mealBar">
+    <ion-label>
+      <div>
+        <div id="lineButton" (click)="goToLINE()">
+          <img src='assets/images/LINE_outline.jpg'>
+          <!-- <img src='assets/images/LINE_logo.png'> -->
+          <div id="lineBlock">
+            <div id="lineTitle">線上詢問
+              <ion-icon name="ios-arrow-forward"></ion-icon>
+            </div>
+            <!-- <div id="lineContent">
+              <div>菜單</div>
+              <div>註冊</div>
+              <div>其他</div>
+            </div> -->
+          </div>
+        </div>
+      </div>
+    </ion-label>
+  </ion-item>
   <div id="header" style="display: flex; flex-direction: column; align-items: center;">
     <img src="assets/images/logo.jpg">
     <div>商家登入</div>
@@ -70,26 +89,7 @@
       </div>
     </div>
   </div>
-  <ion-item id="mealBar">
-    <ion-label>
-      <div>
-        <div id="lineButton" (click)="goToLINE()">
-          <img src='assets/images/LINE_outline.jpg'>
-          <!-- <img src='assets/images/LINE_logo.png'> -->
-          <div id="lineBlock">
-            <div id="lineTitle">線上詢問
-              <ion-icon name="ios-arrow-forward"></ion-icon>
-            </div>
-            <div id="lineContent">
-              <div>菜單</div>
-              <div>註冊</div>
-              <div>其他</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </ion-label>
-  </ion-item>
+ 
 
 </ion-content>
 <!--

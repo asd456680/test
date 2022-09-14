@@ -103,7 +103,7 @@ ion-icon {
 #mealBar > ion-label > div {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    //justify-content: flex-end;
 }
 
 #lineButton {
@@ -119,6 +119,8 @@ ion-icon {
     align-items: center;
     justify-content: center;
     margin-right: 5%;
+    margin-left: 5%;
+
 }
 
 #lineButton > img {
@@ -132,7 +134,7 @@ ion-icon {
 }
 
 #lineTitle {
-    border-bottom: 1px solid #00c854;
+    //border-bottom: 1px solid #00c854;
     display: inline-flex;
     align-items: center;
 }
