@@ -20,6 +20,10 @@ ion-header {
     font-weight: bold; //font-family字體
 }
 
+ion-content {
+    background: white;
+}
+
 //================================================
 
 ion-icon {
@@ -34,7 +38,8 @@ ion-icon {
 .loginButton {
     /* margin-left: 4vw; */
     /* margin-right: 4vw; */
-    margin: 6vw;
+    width: 45%;
+    margin: 3%;
 }
 
 .loginButton > div {
@@ -43,6 +48,7 @@ ion-icon {
     --border-radius: 0px;
     text-align: center;
     padding: 10px;
+    border-radius: 10px;
 }
 
 #loginBT {
@@ -67,7 +73,7 @@ ion-icon {
     align-items: center;
     justify-content: center;
     padding: 1vw;
-    margin-top: 5px;//2vw;
+    margin-top: 5px; //2vw;
 }
 
 #helpers > img {
@@ -78,4 +84,65 @@ ion-icon {
     font-size: 12px;
     color: #25b94f;
     font-weight: bold;
+}
+
+//=====================mealBar===========================
+#mealBar {
+    --padding-start: 0px;
+    --min-height: 8%; //vh;
+    --border-style: none;
+}
+
+#mealBar > ion-label {
+    // text-align: right;
+    margin-right: 0px;
+
+    //font-size: 24px;
+}
+
+#mealBar > ion-label > div {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+#lineButton {
+    //border: 1px solid;
+    width: 38%;//44%;//38%;
+    height: 15vw;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    background: white;
+    color: #00c854;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5%;
+}
+
+#lineButton > img {
+    height: 40px;
+    width: 40px;
+}
+#lineBlock{
+      display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#lineTitle {
+    border-bottom: 1px solid #00c854;
+    display: inline-flex;
+    align-items: center;
+}
+#lineTitle>ion-icon{
+    margin:0px;
+}
+
+#lineContent {
+   font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
 }

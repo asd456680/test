@@ -101,21 +101,7 @@ export class AddNewSpecPage implements OnInit {
   ngOnInit() { }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
-    let now = moment().format("YYYY-MM-DDTHH:mm:ss");
-
-    this.navStorage.setItem('shopInfo', {
-      storeId: this.storeId,
-      nowUser: this.storeId,
-      className: this.className,
-      lastPage: 'addNewSpec',
-      status: 'logged_in',
-      identity: 'store',
-    });
-    this.fetchURL('patch', this.url + '/shopInfo/checkupdate/'+this.storeId, { updateMenu: now })
-      .then(() => {
-        console.log(now);
-      });
-
+    
   }
   ionViewWillEnter() {
     console.log('ionViewWillEnter');
@@ -133,12 +119,12 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-         /*   this.identity = 'store';
+          /* this.identity = 'store';
           this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '鮮奶茶';
           this.prodId = '2114';
           this.initData();
-          //              */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //               */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -352,12 +338,21 @@ export class AddNewSpecPage implements OnInit {
     });
     await alert.present();
   }
+
+  showKeyboard = false;
+  focuskeyboard() {
+    this.showKeyboard = true;
+  }
+  blurkeyboard() {
+    this.showKeyboard = false;
+  }
   newSpecName: string;
   newSpecPrice: number;
   focusNewPrice() {
-
+    this.showKeyboard = true;
   }
   focusNewSpec() {
+    this.showKeyboard = true;
     const newSpec = document.getElementById("newSpec");
     const newPrice = document.getElementById("newPrice");
     newSpec.addEventListener("keypress", function (event) {
@@ -374,19 +369,24 @@ export class AddNewSpecPage implements OnInit {
       }
     });
   }
+
+  
   // oldSpec;
   oldSpecName;
   oldSpecPrice;
   focusOldName(oldSpec) {
+    this.showKeyboard = true;
     console.log(oldSpec);
     this.oldSpecName = oldSpec['specName'];
   }
   focusOldPrice(oldSpec) {
+    this.showKeyboard = true;
     console.log(oldSpec);
     this.oldSpecName = oldSpec['specName'];
     this.oldSpecPrice = oldSpec['price'];
   }
   blurOldSpec(spec) {
+    this.showKeyboard = false;
     if (spec['specName'] == this.oldSpecName) {
 
     } else {
@@ -412,6 +412,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   blurOldPrice(spec) {
+    this.showKeyboard = false;
     console.log(spec);
     if (spec['price'] == this.oldSpecPrice) {
     } else {
@@ -433,15 +434,17 @@ export class AddNewSpecPage implements OnInit {
     }
   }
 
-  // blurNewSpec() {
+  blurNewSpec() {
+    this.showKeyboard = false;
   //   const newSpec = document.getElementById("newSpec");
   //   const newPrice = document.getElementById("newPrice");
   //   newPrice.focus();
   //   console.log('newSpec', newSpec);
   //   console.log('newPrice', newPrice);
-  // }
+  }
 
   blurNewPrice() {
+    this.showKeyboard = false;
     var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
     console.log(this.newSpecName, this.newSpecPrice);
     if (this.newSpecName) {
@@ -680,7 +683,7 @@ export class AddNewSpecPage implements OnInit {
   }
   //=================================================================
   goToEditSpec(oldSpeClass) {
-    //console.log(this.page);
+    console.log('goToEditSpec_oldSpeClass',oldSpeClass);
     if (this.prodName) {
       this.navStorage.setItem('editSpec', {
         'storeId': this.storeId,
@@ -832,6 +835,21 @@ export class AddNewSpecPage implements OnInit {
         },
         {
           text: '離開', cssClass: 'secondary', handler: data => {
+            let now = moment().format("YYYY-MM-DDTHH:mm:ss");
+
+    this.navStorage.setItem('shopInfo', {
+      storeId: this.storeId,
+      nowUser: this.storeId,
+      className: this.className,
+      lastPage: 'addNewSpec',
+      status: 'logged_in',
+      identity: 'store',
+    });
+    this.fetchURL('patch', this.url + '/shopInfo/checkupdate/'+this.storeId, { updateMenu: now })
+      .then(() => {
+        console.log(now);
+      });
+
             this.checkSpec('saveProd').then(() => {
               this.loading.create({ message: '正在保存...' }).then((response) => {
                 response.present();
@@ -1077,6 +1095,21 @@ export class AddNewSpecPage implements OnInit {
   // }
 
   checkMinPrice() {
+    let now = moment().format("YYYY-MM-DDTHH:mm:ss");
+
+    this.navStorage.setItem('shopInfo', {
+      storeId: this.storeId,
+      nowUser: this.storeId,
+      className: this.className,
+      lastPage: 'addNewSpec',
+      status: 'logged_in',
+      identity: 'store',
+    });
+    this.fetchURL('patch', this.url + '/shopInfo/checkupdate/'+this.storeId, { updateMenu: now })
+      .then(() => {
+        console.log(now);
+      });
+
     this.loading.create({ message: '正在保存...' }).then((response) => {
       response.present();
       //console.log('checkMinPrice');//  if (this.prodName) {//this.patchAllSpec().then(res => {

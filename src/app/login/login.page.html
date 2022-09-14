@@ -1,19 +1,32 @@
-<ion-header>
-  <ion-item lines="none">
-    <ion-note slot="end" style="margin: 0px;">
-      <a href="http://line.me/ti/g/wGo-nd-ZUq" style="text-decoration: none;">
-        <div id="helpers">
-          <img src='assets/images/LINE_outline.jpg'>
-          <div>立即聯繫</div>
-        </div>
-      </a>
-    </ion-note>
-  </ion-item>
-
-  <div id="header">
+<ion-header></ion-header>
+<ion-content>
+  <ion-item lines="none"> </ion-item>
+ 
+  <div id="header" style="display: flex; flex-direction: column; align-items: center;">
     <img src="assets/images/logo.jpg">
     <div>商家登入</div>
   </div>
+  <!--<ion-item lines="none" style="width:100%">
+      <ion-note style="opacity: 0;"slot="start">
+        <a href="http://line.me/ti/g/wGo-nd-ZUq" style="text-decoration: none;">
+          <div id="helpers">
+            <img src='assets/images/LINE_outline.jpg'>
+            <div>使用詢問</div>
+          </div>
+        </a>
+      </ion-note>
+      <div style="font-size: 30px; font-weight: bold;
+      width: 100%;
+      text-align: center;">商家登入</div>
+      <ion-note slot="end">
+        <a href="http://line.me/ti/g/wGo-nd-ZUq" style="text-decoration: none;">
+          <div id="helpers">
+            <img src='assets/images/LINE_outline.jpg'>
+            <div>使用詢問</div>
+          </div>
+        </a>
+      </ion-note>
+    </ion-item> -->
   <!--
   <div *ngIf="afAuth.authState | async; let user; else showLogin">
     <h1>Hello {{ user.displayName }} {{user.email}}</h1>
@@ -34,34 +47,55 @@
   <div id="loginData">
     <ion-item>
       <ion-icon name="ios-call"></ion-icon>
-      <ion-input placeholder="手機電話" type="tel" [(ngModel)]="shopPhone"></ion-input>
+      <ion-input placeholder="手機電話" type="tel" [(ngModel)]="shopPhone" (ionFocus)="focuskeyboard()"
+        (ionBlur)="blurkeyboard()"></ion-input>
       <!--<ion-button (click)="sendValidation()"><ion-icon name="ios-send"></ion-icon>發送確認碼</ion-button>-->
     </ion-item>
     <ion-item>
       <ion-icon name="ios-unlock"></ion-icon>
-      <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
+      <ion-input type="password" placeholder="輸入密碼" [(ngModel)]="userPwd" (ionFocus)="focuskeyboard()"
+        (ionBlur)="blurkeyboard()"></ion-input>
       <ion-button fill='outline'><a target="_blank" href="https://lin.ee/2Qy3FEk">忘記密碼</a></ion-button>
     </ion-item>
   </div>
+  <div style="display: flex; margin: 6%; margin-top: 10px; margin-bottom: 0px;">
+    <div class="loginButton">
+      <div id="loginBT" (click)="check_shopInfo()">
+        登入
+      </div>
+    </div>
+    <div class="loginButton">
+      <div id="registerBT" (click)="goToRegister()">
+        註冊
+      </div>
+    </div>
+  </div>
+  <ion-item id="mealBar">
+    <ion-label>
+      <div>
+        <div id="lineButton" (click)="goToLINE()">
+          <img src='assets/images/LINE_outline.jpg'>
+          <!-- <img src='assets/images/LINE_logo.png'> -->
+          <div id="lineBlock">
+            <div id="lineTitle">線上詢問
+              <ion-icon name="ios-arrow-forward"></ion-icon>
+            </div>
+            <div id="lineContent">
+              <div>菜單</div>
+              <div>註冊</div>
+              <div>其他</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ion-label>
+  </ion-item>
 
-  <div class="loginButton">
-    <div id="loginBT" (click)="check_shopInfo()">
-      登入
-    </div>
-  </div>
-  <div class="loginButton">
-    <div id="registerBT" (click)="goToRegister()">
-      註冊
-    </div>
-  </div>
-  <!--
+</ion-content>
+<!--
   <ion-item lines="none">
   </ion-item> <ion-button class="loginButton" (click)="check_shopInfo()">登入</ion-button>
     <ion-button class="loginButton" (click)="check_shopInfo()">註冊</ion-button>-->
-
-
-
-</ion-header>
 <!--
   <ion-button class="loginButton" expand="full" (click)="goToClientLogin()" color="skyBlue">前往客戶端登入</ion-button>
 <ion-content>
@@ -70,8 +104,7 @@
   </ng-template>
 </ion-content>
   </!-->
-<ion-footer style="text-align: right;">
-
+<ion-footer style="text-align: right;" *ngIf="!showKeyboard; else hidekeyboard;">
   <!--<ion-button class="loginButton" fill="outline" href="/register" style="font-weight: bold;">註冊 >></ion-button>-->
   <ion-item lines="none">
     <ion-label style="text-align: center; font-size: 14px;">
@@ -87,3 +120,11 @@
     <ion-icon name="logo-facebook"></ion-icon>facebook登入/註冊
   </ion-button>-->
 </ion-footer>
+
+<ng-template #hidekeyboard>
+  <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
+    <ion-item lines="none">
+      <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note>
+    </ion-item>
+  </ion-footer>
+</ng-template>

@@ -1,7 +1,7 @@
 <ion-header>
   <ion-backdrop *ngIf='deliverCard' (ionBackdropTap)='ionBackdropTap($event)'>
   </ion-backdrop>
-  <div id="header">
+  <div id="header" class="whiteBG">
     <!--[ngClass]="deliverCard ?'grayBG' :'whiteBG'">-->
     <div class="equalParts">
       <ion-item id="title">
@@ -119,154 +119,204 @@
             <div *ngFor="let orderItem of orderByTime(thisDay); let idLast = last;" class="equalParts blockCorner">
               <!--============================number & mealStyle===========================-->
               <!--<ion-item id="mealBar" [ngClass]="orderItem.identity==storeId ?'mealBlack' :'mealRed'">-->
-              <ion-item id="mealBar" [ngClass]="status=='new' && orderItem.notification ?'greenBG':''">
-                <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
-                  {{orderItem.numberPlate}}{{orderItem.mealStyle}}
-                  <div>
-                    <span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span>
-                    <span *ngIf="!orderItem.arrivalNotice">{{(orderItem.time).substring(0,5)}}</span>
-                    <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
+              <ng-container *ngIf="(status=='new' && orderItem.notification); else showDetail;">
+                <ion-item id="mealBar" [ngClass]="checkTime(orderItem) ?'greenBG':'blueBG'"
+                  (click)="checkPageStatus(orderItem)">
+                  <div class="labelStart width_25vw">
+                    {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                    <div (click)="changePayStatus(orderItem)">
+                      <span>
+                        <ng-container *ngIf="orderItem.payStatus">
+                          <!-- 已收<ion-icon name="ios-arrow-down"></ion-icon> -->
+                        </ng-container>
+                        <ng-container *ngIf="!orderItem.payStatus">
+                          未收
+                          <ion-icon name="ios-arrow-down"></ion-icon>
+                        </ng-container>
+                      </span>
+                      <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          貨到付款
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          現金
+                        </ng-container>
+                      </ng-container>
+                      <ng-container *ngIf="report[orderItem.payment]!='現金'">{{orderItem.payment}}
+                      </ng-container>
+                      <!-- {{orderItem.payment}} -->
+                    </div>
+                  </div>
+                  <div class="labelMiddle">
+                    <div>
+                      <span *ngIf="orderItem.arrivalNotice">到貨通知</span>
+                      <span *ngIf="!orderItem.arrivalNotice"
+                        style="color: white; font-size: 25px; font-weight: bold;">{{(orderItem.time).substring(0,5)}}</span>
+                    </div>
+                  </div>
+                </ion-item>
+              </ng-container>
+              <ng-template #showDetail>
+                <ion-item id="mealBar" [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
+                  <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
+                    {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                    <div>
+                      <span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span>
+                      <span *ngIf="!orderItem.arrivalNotice">{{(orderItem.time).substring(0,5)}}</span>
+                      <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
                   <ng-container *ngIf="orderItem.identity!=storeId">客戶訂單</ng-container>-->
-                  </div>
-                  <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
-                    <span>
-                      <ng-container *ngIf="orderItem.payStatus">
-                        <!-- 已收<ion-icon name="ios-arrow-down"></ion-icon> -->
+                    </div>
+                    <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
+                      <span>
+                        <ng-container *ngIf="orderItem.payStatus">
+                          <!-- 已收<ion-icon name="ios-arrow-down"></ion-icon> -->
+                        </ng-container>
+                        <ng-container *ngIf="!orderItem.payStatus">
+                          未收
+                          <ion-icon name="ios-arrow-down"></ion-icon>
+                        </ng-container>
+                      </span>
+                      <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          貨到付款
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          現金
+                        </ng-container>
                       </ng-container>
-                      <ng-container *ngIf="!orderItem.payStatus">
-                        未收
-                        <ion-icon name="ios-arrow-down"></ion-icon>
+                      <ng-container *ngIf="report[orderItem.payment]!='現金'">{{orderItem.payment}}
                       </ng-container>
-                    </span>
-                    {{orderItem.payment}}
+                      <!-- {{orderItem.payment}} -->
+                    </div>
                   </div>
-                </div>
-                <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
-                  <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
-                    <ng-container *ngIf="status=='new' && orderItem.notification; else greenBG_disable;">
+                  <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
+                    <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
+                      <ng-container *ngIf="status=='new' && orderItem.notification; else greenBG_disable;">
+                      </ng-container>
+                      <ng-template #greenBG_disable>
+                        <div id="phone">
+                          <ion-label>
+                            <a href="tel:{{orderItem.phone}}">
+                              <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                            </a>{{orderItem.phone}}
+                          </ion-label>
+                        </div>
+                      </ng-template>
+                      <div id="address">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          <a target="_blank"
+                            href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                            <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                          </a>
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                        </ng-container>
+                        <div *ngIf="orderItem.mealStyle=='內用'">
+                          {{orderItem.tableNo}}桌
+                        </div>
+                        <div *ngIf="orderItem.mealStyle=='外送'">
+                          {{orderItem.dist}}{{orderItem.road}}
+                          <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
+                        </div>
+                        <div *ngIf="orderItem.mealStyle=='自取';">
+                          {{orderItem.name}}
+                        </div>
+                      </div>
                     </ng-container>
-                    <ng-template #greenBG_disable>
-                      <div id="phone">
-                        <ion-label>
-                          <a href="tel:{{orderItem.phone}}">
-                            <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
-                          </a>{{orderItem.phone}}
-                        </ion-label>
+                    <ng-template #orderOnTheSpot>
+                      <div>
+                        <ion-label>現場顧客</ion-label>
                       </div>
                     </ng-template>
-                    <div id="address">
-                      <ng-container *ngIf="orderItem.mealStyle=='外送'">
-                        <a target="_blank"
-                          href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
-                          <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
-                        </a>
-                      </ng-container>
-                      <ng-container *ngIf="orderItem.mealStyle!='外送'">
-                        <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
-                      </ng-container>
-                      <div *ngIf="orderItem.mealStyle=='內用'">
-                        {{orderItem.tableNo}}桌
-                      </div>
-                      <div *ngIf="orderItem.mealStyle=='外送'">
-                        {{orderItem.dist}}{{orderItem.road}}
-                        <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
-                      </div>
-                      <div *ngIf="orderItem.mealStyle=='自取';">
-                        {{orderItem.name}}
-                      </div>
-                    </div>
-                  </ng-container>
-                  <ng-template #orderOnTheSpot>
-                    <div>
-                      <ion-label>現場顧客</ion-label>
+                  </div>
+                  <ng-template #noCust>
+                    <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
+                      <ion-label>無資料</ion-label>
                     </div>
                   </ng-template>
-                </div>
-                <ng-template #noCust>
-                  <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
-                    <ion-label>無資料</ion-label>
-                  </div>
-                </ng-template>
-                <!--=============================icon receivable & more==============================-->
-                <ion-note slot="end" *ngIf="status=='new'&& (!orderItem.notification)">
-                  <ng-container *ngIf="shareMore; else noShare;">
-                    <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
-                      value="checkMore(orderItem['orderKey'])">
-                    </ion-checkbox>
-                  </ng-container>
-                  <ng-template #noShare>
-                    <ion-button size="default" class="actionButton" fill="outline"
-                      (click)="changeStatusTo(orderItem,'cancel')">
-                      修改
-                    </ion-button>
-                    <ng-container *ngIf="orderItem.date == today; else noToday;">
-                      <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
-                        <ion-button size="default" class="cancel actionButton" (click)="presentTable(orderItem)">排位
-                        </ion-button>
-                      </ng-container>
-                      <ng-template #tableReady>
-                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
-                          <!-- <ng-container *ngIf="shopInfo.lalaStatus; else lalaFalse;">
+                  <!--=============================icon receivable & more==============================-->
+                  <ion-note slot="end" *ngIf="status=='new'&& (!orderItem.notification)">
+                    <ng-container *ngIf="shareMore; else noShare;">
+                      <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                        value="checkMore(orderItem['orderKey'])">
+                      </ion-checkbox>
+                    </ng-container>
+                    <ng-template #noShare>
+                      <ion-button size="default" class="actionButton" fill="outline"
+                        (click)="changeStatusTo(orderItem,'cancel')">
+                        修改
+                      </ion-button>
+                      <ng-container *ngIf="orderItem.date == today; else noToday;">
+                        <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
+                          <ion-button size="default" class="cancel actionButton" (click)="presentTable(orderItem)">排位
+                          </ion-button>
+                        </ng-container>
+                        <ng-template #tableReady>
+                          <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                            <!-- <ng-container *ngIf="shopInfo.lalaStatus; else lalaFalse;">
                         <ion-button size="default" class="cancel actionButton" (click)="presentDeliver(orderItem)">
                           配送
                         </ion-button>
                       </ng-container>
                       <ng-template #lalaFalse> -->
-                          <ion-button size="default" class="cancel actionButton"
-                            (click)="changeStatusTo(orderItem,'deliver')">
-                            配送
-                          </ion-button>
-                          <!-- </ng-template> -->
-                        </ng-container>
-                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
-                          <ion-button size="default" (click)="changeStatusTo(orderItem,'success')"
-                            class="cancel actionButton">
-                            完成
-                          </ion-button>
-                        </ng-container>
+                            <ion-button size="default" class="cancel actionButton"
+                              (click)="changeStatusTo(orderItem,'deliver')">
+                              配送
+                            </ion-button>
+                            <!-- </ng-template> -->
+                          </ng-container>
+                          <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                            <ion-button size="default" (click)="changeStatusTo(orderItem,'success')"
+                              class="cancel actionButton">
+                              完成
+                            </ion-button>
+                          </ng-container>
+                        </ng-template>
+                      </ng-container>
+                      <ng-template #noToday>
+                        <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
+                          出貨
+                        </ion-button>
                       </ng-template>
-                    </ng-container>
-                    <ng-template #noToday>
-                      <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
-                        出貨
-                      </ion-button>
                     </ng-template>
-                  </ng-template>
-                </ion-note>
-                <!--=============================icon receivable & more==============================-->
-                <ng-container *ngIf="status=='deliver'">
-                  <ng-container *ngIf="shareMore; else noShare;">
-                    <ion-note slot="end">
-                      <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
-                        value="checkMore(orderItem['orderKey'])">
-                      </ion-checkbox>
-                    </ion-note>
-                  </ng-container>
-                  <ng-template #noShare>
-                    <ion-note slot="end" style="width: 20vw;">
-                      <div class="payment_round" (click)="changeStatusTo(orderItem,'success')">
-                        未收
-                        <ion-icon name="ios-arrow-down"></ion-icon>
-                      </div>
-                      <ion-button *ngIf="orderItem.lalaOrderId" size="default" style="font-size: 12px;" class="cancel"
-                        (click)="openShareLink(orderItem)">
-                        管理LALA
-                      </ion-button>
-                    </ion-note>
-                  </ng-template>
-                  <!-- <ion-note *ngIf="!orderItem.lalaOrderId" slot="end" (click)="checkPageStatus(orderItem)"
+                  </ion-note>
+                  <!--=============================icon receivable & more==============================-->
+                  <ng-container *ngIf="status=='deliver'">
+                    <ng-container *ngIf="shareMore; else noShare;">
+                      <ion-note slot="end">
+                        <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                          value="checkMore(orderItem['orderKey'])">
+                        </ion-checkbox>
+                      </ion-note>
+                    </ng-container>
+                    <ng-template #noShare>
+                      <ion-note slot="end" style="width: 20vw;">
+                        <div class="payment_round" (click)="changeStatusTo(orderItem,'success')">
+                          未收
+                          <ion-icon name="ios-arrow-down"></ion-icon>
+                        </div>
+                        <ion-button *ngIf="orderItem.lalaOrderId" size="default" style="font-size: 12px;" class="cancel"
+                          (click)="openShareLink(orderItem)">
+                          管理LALA
+                        </ion-button>
+                      </ion-note>
+                    </ng-template>
+                    <!-- <ion-note *ngIf="!orderItem.lalaOrderId" slot="end" (click)="checkPageStatus(orderItem)"
                     style="height: 100%;display: flex;align-items: center;justify-content: center;">
                     <ion-icon name="ios-arrow-down"></ion-icon>
                   </ion-note> -->
-                  <!-- <ng-template #delived>
+                    <!-- <ng-template #delived>
                   <ion-button (click)="changeStatusTo(orderItem,'success')">完成</ion-button>
                 </ng-template> -->
-                </ng-container>
-                <!-- <ion-note slot="end" style="height: 100%;display: flex;align-items: center;" *ngIf="status=='deliver'">
+                  </ng-container>
+                  <!-- <ion-note slot="end" style="height: 100%;display: flex;align-items: center;" *ngIf="status=='deliver'">
                   <ion-icon name="ios-arrow-down"></ion-icon>
                 </ion-note> -->
-                <!--<ion-button (click)="changeStatusTo(orderItem,'success')" size="default" class="cancel actionButton">完成</ion-button><ion-note slot="end"></ion-note>-->
-              </ion-item>
+                  <!--<ion-button (click)="changeStatusTo(orderItem,'success')" size="default" class="cancel actionButton">完成</ion-button><ion-note slot="end"></ion-note>-->
+                </ion-item>
+              </ng-template>
+
               <!--===========================new===============================-->
               <div *ngIf="checkSomeKey(orderItem['orderKey']) && (status=='new'||status=='deliver')">
                 <!--=========================table/address & name=========================-->
@@ -502,7 +552,18 @@
                           <ion-icon name="ios-arrow-down"></ion-icon>
                         </ng-container>
                       </span>-->
-                      {{orderItem.payment}}
+                      <!-- {{orderItem.payment}} -->
+                      <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          貨到付款
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          現金
+                        </ng-container>
+                      </ng-container>
+                      <ng-container *ngIf="report[orderItem.payment]!='現金'">{{orderItem.payment}}
+                      </ng-container>
+                      <!-- {{orderItem.payment}} -->
                     </div>
                   </div>
                 </div>

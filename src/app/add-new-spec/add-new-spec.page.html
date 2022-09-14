@@ -96,8 +96,8 @@
         </div>
       </ng-container>
       <div (click)="presentAddSpeCard('價格')" class="specButton" id="editSpecButton"
-      style="color: #32cd32; font-weight: bold;">
-      <!-- addSpec('價格') -->
+        style="color: #32cd32; font-weight: bold;">
+        <!-- addSpec('價格') -->
         <div id="iconAddSpec">+ </div>
         <!--<ion-icon name="ios-add" id="iconAddSpec"></ion-icon>-->
         <ion-label>新增/編輯</ion-label>
@@ -212,7 +212,7 @@
       <ion-label id="inputLabel" class="endIcon">
         <div id style="width:10%;display: inline-block;text-align: center;color: #f04141;font-weight: bold;">NEW</div>
         <input id="newSpec" class="twoEqualParts blackfont" placeholder="如:大杯/中杯。勿用表情" [(ngModel)]="newSpecName"
-          (focus)="focusNewSpec()"><!-- (blur)="blurNewSpec()"> -->
+          (focus)="focusNewSpec()" (blur)="blurNewSpec()">
         <input id="newPrice" class="twoEqualParts blackfont" placeholder="50" type="tel" [(ngModel)]="newSpecPrice"
           (focus)="focusNewPrice()" (blur)="blurNewPrice()">
         <!-- <ion-icon name="ios-trash" (click)="deleteSpec(itemSpec)" ></ion-icon> -->
@@ -237,3 +237,12 @@
   </div>
 
 </ion-card>
+<ion-footer *ngIf="!addSpeCard; else hidekeyboard;" style="padding-bottom:0px; background: #f5f5f5;">
+</ion-footer>
+<ng-template #hidekeyboard>
+  <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
+    <ion-item lines="none">
+      <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note>
+    </ion-item>
+  </ion-footer>
+</ng-template>

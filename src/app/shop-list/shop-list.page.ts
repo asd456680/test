@@ -121,12 +121,12 @@ export class ShopListPage implements OnInit {
   freshList = {};
   initData() {
     //this.getshop(shopType, city, dist);
-    // this.getshop('restaurant', '台北市', '文山區');
-    // this.getshop('fresh', '台北市', '文山區');
-    // this.getshop('fresh', '新北市', '新店區');
-    // this.getshop('restaurant', '新北市', '新店區');
-    this.getOnline('fresh');
-    this.getOnline('restaurant');
+    this.getshop('restaurant', '台北市', '文山區');
+    this.getshop('restaurant', '新北市', '新店區');
+    this.getshop('fresh', '台北市', '文山區');
+    this.getshop('fresh', '新北市', '新店區');
+    // this.getOnline('fresh');
+    // this.getOnline('restaurant');
   }
   getOnline(shopType) {
     var path = this.url + '/shopInfo/allOnline';
@@ -210,7 +210,7 @@ export class ShopListPage implements OnInit {
       .then(res => {
         for (const key in res) {
           const shopList = res[key];//console.log(shopList);
-          console.log(shopList['shopName'], shopList['showInBrand'] + '0=商家審核中');//,shopList)
+          console.log(shopList['shopName'], shopList['showInBrand'] + ',0=商家審核中');//,shopList)
           if (shopList['showInBrand']) {//商家審核中
             // if (shopList['online']) { //顯示在商家列表中
             var storeId = shopList['storeId'];
@@ -228,13 +228,16 @@ export class ShopListPage implements OnInit {
             this.shopList[storeId]['openingHours'] = shopList['openingHours'];
             this.shopList[storeId]['closingTime'] = shopList['closingTime'];
             this.shopList[storeId]['clicks'] = shopList['clicks'];
-
+            this.shopList[storeId]['showInBrand'] = shopList['showInBrand'];
             this.shopList[storeId]['address'] = city + ' ' + dist + ' ' + shopList['road'];
+            this.shopList[storeId]['city'] = city;
+            this.shopList[storeId]['dist'] = dist;
             this.shopList[storeId]['shopType'] = shopType;
             // if (this.shopArea) { } else { this.shopArea = {} }
             if (this.shopArea[city]) { } else { this.shopArea[city] = {} }
             if (this.shopArea[city][dist]) { } else { this.shopArea[city][dist] = {} }
-            this.shopArea[city][dist][storeId] = this.shopList[storeId];
+            if (this.shopArea[city][dist][shopType]) { } else { this.shopArea[city][dist][shopType] = {} }
+            this.shopArea[city][dist][shopType][storeId] = this.shopList[storeId];
             // } else { }
           } else {
             // if (shopList['online']) {
@@ -253,12 +256,16 @@ export class ShopListPage implements OnInit {
             this.shopList_verify[storeId]['openingHours'] = shopList['openingHours'];
             this.shopList_verify[storeId]['closingTime'] = shopList['closingTime'];
             this.shopList_verify[storeId]['clicks'] = shopList['clicks'];
+            this.shopList_verify[storeId]['showInBrand'] = shopList['showInBrand'];
             this.shopList_verify[storeId]['address'] = city + ' ' + dist + ' ' + shopList['road'];
+            this.shopList_verify[storeId]['city'] = city;
+            this.shopList_verify[storeId]['dist'] = dist;
             this.shopList_verify[storeId]['shopType'] = shopType;
 
             if (this.shopArea_verify[city]) { } else { this.shopArea_verify[city] = {} }
             if (this.shopArea_verify[city][dist]) { } else { this.shopArea_verify[city][dist] = {} }
-            this.shopArea_verify[city][dist][storeId] = this.shopList_verify[storeId];
+            if (this.shopArea_verify[city][dist][shopType]) { } else { this.shopArea_verify[city][dist][shopType] = {} }
+            this.shopArea_verify[city][dist][shopType][storeId] = this.shopList_verify[storeId];
             // } else { }
           }
         }
@@ -500,7 +507,10 @@ export class ShopListPage implements OnInit {
     this.navStorage.remove('nowUser');
     this.router.navigateByUrl('/clientLogin');
   }
-
+  goToShopLINE() {
+    this.iab.create('https://liff.line.me/1645278921-kWRPP32q/?accountId=582jhude')
+    // this.router.navigateByUrl('/brand');
+  }
   //====================================fetchURL====================================================
   fetchURL(method, path, body) {
     return new Promise<object>((resolve, reject) => {

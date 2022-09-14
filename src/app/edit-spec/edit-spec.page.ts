@@ -36,7 +36,7 @@ export class EditSpecPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, public loadingController: LoadingController,
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient
-    ,private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    , private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
 
   ) { }
   ngOnInit() { }
@@ -77,13 +77,14 @@ export class EditSpecPage implements OnInit {
           this.speClass = data['speClass'];
           this.prodId = data['prodId'];
           this.initData();
+          // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-     /*  this.storeId = 'store111';//x01f5l4t
+    /*  this.storeId = 'store111';//x01f5l4t
           this.prodName = '金萱鮮奶茶';
           this.speClass = '溫度';
           this.initData();
-          //        */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //         */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -129,7 +130,7 @@ export class EditSpecPage implements OnInit {
   presentAddSpeCard() {
     if (this.addSpeCard) {
       this.addSpeCard = false;
-      this.speClass = '';
+      // this.speClass = '';
       console.log('關閉SpeCard');
     } else {
       this.addSpeCard = true;
@@ -140,6 +141,7 @@ export class EditSpecPage implements OnInit {
   newSpecName: string;
   newSpecPrice: number;
   focusNewSpec() {
+    this.showKeyboard = true;
     const newSpec = document.getElementById("newSpec");
     const newPrice = document.getElementById("newPrice");
     newSpec.addEventListener("keypress", function (event) {
@@ -158,8 +160,9 @@ export class EditSpecPage implements OnInit {
   }
 
   blurNewPrice() {
+    this.showKeyboard = false;
     var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-    console.log(this.newSpecName, this.newSpecPrice);
+    // console.log(this.newSpecName, this.newSpecPrice);
     if (this.newSpecName) {
       if (!this.newSpecPrice) {// if (this.speClass == '價格') { this.newSpecPrice = 1 } else {
         this.newSpecPrice = 0;//}
@@ -194,16 +197,19 @@ export class EditSpecPage implements OnInit {
   }
   oldSpecName: string | number;
   oldSpecPrice: any;
-  focusOldName(oldSpec: { [x: string]: any; }) {
-    console.log(oldSpec);
+  focusOldName(oldSpec) {
+    console.log(oldSpec); this.showKeyboard = true;
+
     this.oldSpecName = oldSpec['specName'];
   }
-  focusOldPrice(oldSpec: { [x: string]: any; }) {
-    console.log(oldSpec);
+  focusOldPrice(oldSpec) {
+    console.log(oldSpec); this.showKeyboard = true;
+
     this.oldSpecName = oldSpec['specName'];
     this.oldSpecPrice = oldSpec['price'];
   }
-  blurOldSpec(spec: { [x: string]: string | number; }) {
+  blurOldSpec(spec) {
+    this.showKeyboard = false;
     console.log(spec, Boolean(spec), spec['specName'], Boolean(spec['specName']))
     if (spec['specName'] == this.oldSpecName) {
     } else {
@@ -217,7 +223,7 @@ export class EditSpecPage implements OnInit {
         }
         this.fetchURL('post', path, body)
           .then(res => {
-            console.log(this.specifyList);
+            // console.log(this.specifyList);
             this.specifyList[spec['specName']] = this.specifyList[this.oldSpecName];
             delete this.specifyList[this.oldSpecName];
             //console.log(path, res);
@@ -233,7 +239,8 @@ export class EditSpecPage implements OnInit {
 
   }
 
-  blurOldPrice(spec: { [x: string]: string; }) {
+  blurOldPrice(spec) {
+    this.showKeyboard = false;
     if (spec['price'] == this.oldSpecPrice) {
     } else {
       var specName = this.oldSpecName;
@@ -397,6 +404,7 @@ export class EditSpecPage implements OnInit {
     }*/
 
   addToClass(itemSpec: { specName: string | number; }) {
+    // console.log('itemSpec', JSON.stringify(itemSpec));
     if (this.bag[itemSpec.specName]) {
       delete this.bag[itemSpec.specName];
     } else {
@@ -405,7 +413,8 @@ export class EditSpecPage implements OnInit {
         speClass: this.speClass
       };
     }
-    console.log('DB_bag', this.DB_bag);
+    // console.log('this.speClass', this.speClass);
+    console.log('DB_bag', JSON.stringify(this.DB_bag));
     console.log(this.bag);
   }
   editSpeClass() {
@@ -545,35 +554,12 @@ export class EditSpecPage implements OnInit {
       });
     } else { alert('method不屬於其中'); }
   }
-  //====================================http_client====================================================
-  /*
-    http_client(method: string, path: string, body: Object) {
-      var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-      var proxy = '';//'https://cors-anywhere.herokuapp.com/';
-      if (method == 'get') {
-        return new Promise<Object>((resolve, reject) => {
-          this.httpClient.get(proxy + path)
-            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-        });
-      } else if (method == 'post') {
-        return new Promise<Object>((resolve, reject) => {
-          this.httpClient.post(proxy + path, body, option)
-            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-        });
-      } else if (method == 'patch') {
-        return new Promise<Object>((resolve, reject) => {
-          this.httpClient.patch(proxy + path, body, option)
-            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-        });
-      } else if (method == 'delete') {
-        return new Promise<Object>((resolve, reject) => {
-          this.httpClient.delete(proxy + path, option)
-            .subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-        });
-      } else {
-  
-      }
-    }*/
-  //======================================================================================
-
+  // (ionFocus)="focuskeyboard()" (ionBlur)="blurkeyboard()"
+  showKeyboard = false;
+  focuskeyboard() {
+    this.showKeyboard = true;
+  }
+  blurkeyboard() {
+    this.showKeyboard = false;
+  }
 }

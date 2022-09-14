@@ -185,6 +185,9 @@ export class MenuPage implements OnInit {
     });
   }
   changeView() {
+
+
+
     if (this.menuType == 'list') {
       this.menuType = 'grid';
     } else if (this.menuType == 'grid') {
@@ -226,7 +229,7 @@ export class MenuPage implements OnInit {
           this.identity = data['identity'];
           this.lastPage = data['lastPage'];
           this.className = data['className'];
-          console.log(this.lastPage);
+          console.log('lastPage', this.lastPage);
           if (this.lastPage == 'login' || this.lastPage == 'register' || this.lastPage == 'addNewSpec' || this.lastPage == 'editSpec') {
             this.DB_menuList = {};
             this.grid_menu = {};
@@ -261,92 +264,92 @@ export class MenuPage implements OnInit {
     });
   }
   getDB_menu() {
-  // this.navStorage.getItem('menu').then(
-  //   data => {
-  //     console.log(data['menuTime']);
-  //     data['menuTime'] = moment().format('YYYY-MM-DDTHH:mm:ss');
-  //     this.fetchURL('get', this.url + '/shopInfo/checkupdate/' + this.storeId, {}).then(res => {
-  //       console.log(res[0]['updateMenu'], data['menuTime']);
-  //       if (data['menuTime']) {
-  //         console.log('>', Boolean(res[0]['updateMenu'] > data['menuTime']))
-  //         console.log('<', Boolean(res[0]['updateMenu'] < data['menuTime']))
-  //         console.log('==', Boolean(res[0]['updateMenu'] == data['menuTime']))
-  //         if (res[0]['updateMenu'] > data['menuTime']) {
-  //           this.DB_menuList = {};
-  //           this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
-  //           this.changeRef.detectChanges();
-  //           this.getDB_menu();
-  //           this.getCart();
-  //         } else {
-  //           this.navStorage.getItem('menu').then(menu => {
-  //             this.DB_menuList = menu['DB_menuList'];
-  //             this.grid_menu = menu['grid_menu'];
-  //             this.menuList = menu['menuList'];
-  //             this.menuClass = menu['menuClass'];
-  //             this.specifyList = menu['specifyList'];
-  //             this.speClassList = menu['speClassList'];
-  //             this.prod_speClass = menu['prod_speClass'];
-  //             this.prod_specify = menu['prod_specify'];
-  //           });
-  //         }
-  //       } else {
-  //         this.DB_menuList = {};
-  //         this.grid_menu = {};
-  //         this.menuList = {};
-  //         this.menuClass = {};
-  //         this.specifyList = {};
-  //         this.speClassList = {}
-  //         this.prod_speClass = {};
-  //         this.prod_specify = {};
-  //         // this.picture = {};
-  //         this.changeRef.detectChanges();
-  //         this.getDB_menu();
-  //         this.getCart();
-  //       }
-  //     })
-  //   }, error => {
-  //     let data = {};
-  //     data['menuTime'] = moment().format('YYYY-MM-DDTHH:mm:ss')
-  //     this.fetchURL('get', this.url + '/shopInfo/checkupdate/' + this.storeId, {}).then(res => {
-  //       console.log(res[0]['updateMenu'], data['menuTime']);
-  //       if (data['menuTime']) {
-  //         console.log('>', Boolean(res[0]['updateMenu'] > data['menuTime']))
-  //         console.log('<', Boolean(res[0]['updateMenu'] < data['menuTime']))
-  //         console.log('==', Boolean(res[0]['updateMenu'] == data['menuTime']))
-  //         if (res[0]['updateMenu'] > data['menuTime']) {
-  //           this.DB_menuList = {};
-  //           this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
-  //           this.changeRef.detectChanges();
-  //           this.getDB_menu();
-  //           this.getCart();
-  //         } else {
-  //           this.navStorage.getItem('menu').then(menu => {
-  //             this.DB_menuList = menu['DB_menuList'];
-  //             this.grid_menu = menu['grid_menu'];
-  //             this.menuList = menu['menuList'];
-  //             this.menuClass = menu['menuClass'];
-  //             this.specifyList = menu['specifyList'];
-  //             this.speClassList = menu['speClassList'];
-  //             this.prod_speClass = menu['prod_speClass'];
-  //             this.prod_specify = menu['prod_specify'];
-  //           });
-  //         }
-  //       } else {
-  //         this.DB_menuList = {};
-  //         this.grid_menu = {};
-  //         this.menuList = {};
-  //         this.menuClass = {};
-  //         this.specifyList = {};
-  //         this.speClassList = {}
-  //         this.prod_speClass = {};
-  //         this.prod_specify = {};
-  //         // this.picture = {};
-  //         this.changeRef.detectChanges();
-  //         this.getDB_menu();
-  //         this.getCart();
-  //       }
-  //     })
-  //   });
+    // this.navStorage.getItem('menu').then(
+    //   data => {
+    //     console.log(data['menuTime']);
+    //     data['menuTime'] = moment().format('YYYY-MM-DDTHH:mm:ss');
+    //     this.fetchURL('get', this.url + '/shopInfo/checkupdate/' + this.storeId, {}).then(res => {
+    //       console.log(res[0]['updateMenu'], data['menuTime']);
+    //       if (data['menuTime']) {
+    //         console.log('>', Boolean(res[0]['updateMenu'] > data['menuTime']))
+    //         console.log('<', Boolean(res[0]['updateMenu'] < data['menuTime']))
+    //         console.log('==', Boolean(res[0]['updateMenu'] == data['menuTime']))
+    //         if (res[0]['updateMenu'] > data['menuTime']) {
+    //           this.DB_menuList = {};
+    //           this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
+    //           this.changeRef.detectChanges();
+    //           this.getDB_menu();
+    //           this.getCart();
+    //         } else {
+    //           this.navStorage.getItem('menu').then(menu => {
+    //             this.DB_menuList = menu['DB_menuList'];
+    //             this.grid_menu = menu['grid_menu'];
+    //             this.menuList = menu['menuList'];
+    //             this.menuClass = menu['menuClass'];
+    //             this.specifyList = menu['specifyList'];
+    //             this.speClassList = menu['speClassList'];
+    //             this.prod_speClass = menu['prod_speClass'];
+    //             this.prod_specify = menu['prod_specify'];
+    //           });
+    //         }
+    //       } else {
+    //         this.DB_menuList = {};
+    //         this.grid_menu = {};
+    //         this.menuList = {};
+    //         this.menuClass = {};
+    //         this.specifyList = {};
+    //         this.speClassList = {}
+    //         this.prod_speClass = {};
+    //         this.prod_specify = {};
+    //         // this.picture = {};
+    //         this.changeRef.detectChanges();
+    //         this.getDB_menu();
+    //         this.getCart();
+    //       }
+    //     })
+    //   }, error => {
+    //     let data = {};
+    //     data['menuTime'] = moment().format('YYYY-MM-DDTHH:mm:ss')
+    //     this.fetchURL('get', this.url + '/shopInfo/checkupdate/' + this.storeId, {}).then(res => {
+    //       console.log(res[0]['updateMenu'], data['menuTime']);
+    //       if (data['menuTime']) {
+    //         console.log('>', Boolean(res[0]['updateMenu'] > data['menuTime']))
+    //         console.log('<', Boolean(res[0]['updateMenu'] < data['menuTime']))
+    //         console.log('==', Boolean(res[0]['updateMenu'] == data['menuTime']))
+    //         if (res[0]['updateMenu'] > data['menuTime']) {
+    //           this.DB_menuList = {};
+    //           this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
+    //           this.changeRef.detectChanges();
+    //           this.getDB_menu();
+    //           this.getCart();
+    //         } else {
+    //           this.navStorage.getItem('menu').then(menu => {
+    //             this.DB_menuList = menu['DB_menuList'];
+    //             this.grid_menu = menu['grid_menu'];
+    //             this.menuList = menu['menuList'];
+    //             this.menuClass = menu['menuClass'];
+    //             this.specifyList = menu['specifyList'];
+    //             this.speClassList = menu['speClassList'];
+    //             this.prod_speClass = menu['prod_speClass'];
+    //             this.prod_specify = menu['prod_specify'];
+    //           });
+    //         }
+    //       } else {
+    //         this.DB_menuList = {};
+    //         this.grid_menu = {};
+    //         this.menuList = {};
+    //         this.menuClass = {};
+    //         this.specifyList = {};
+    //         this.speClassList = {}
+    //         this.prod_speClass = {};
+    //         this.prod_specify = {};
+    //         // this.picture = {};
+    //         this.changeRef.detectChanges();
+    //         this.getDB_menu();
+    //         this.getCart();
+    //       }
+    //     })
+    //   });
     this.DB_menuList = {};
     this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
     this.picture = {};
@@ -1350,9 +1353,9 @@ export class MenuPage implements OnInit {
               if (DBHasThisName) {
                 this.presentToast("已存在此分類");
               } else {
-                var path = this.url + '/menuClass/' + this.storeId + '/' + oldClassName;
+                var path = this.url + '/menuClass/' + this.storeId;
                 var currenTime = moment().format('YYYYMMDDHHmmss');
-                this.fetchURL('patch', path, { 'className': className, 'createTime': currenTime })
+                this.fetchURL('patch', path, { 'oldClass': oldClassName, 'className': className, 'createTime': currenTime })
                   .then(async res => {
                     delete this.menuClass[oldClassName];
                     this.menuClass[className] = { 'className': className, 'createTime': currenTime };
@@ -1438,7 +1441,7 @@ export class MenuPage implements OnInit {
       }
       for (let i = 0; i < this.class_slotList.length; i++) {
         const className = this.class_slotList[i];
-        var path = this.url + '/menuClass/' + this.storeId + '/' + className;
+        var path = this.url + '/menuClass/slot/' + this.storeId;
         var body: Object = {
           'slot': i + 1
         };
@@ -1558,7 +1561,7 @@ export class MenuPage implements OnInit {
               nowUser: this.storeId,
               shopName: this.shopName,
               className: this.className,
-              lastPage: 'menu',
+              // lastPage: 'menu',
               status: 'logged_in',
               identity: 'store'
             });
@@ -1629,9 +1632,9 @@ export class MenuPage implements OnInit {
   }
 
   deleteDB_menuClass(className) {
-    var path = this.url + '/menuClass/' + this.storeId + '/' + className;
+    var path = this.url + '/menuClass/' + this.storeId;
 
-    this.fetchURL('delete', path, {})
+    this.fetchURL('post', path, { className: className })
       .then(res => {
         this.presentToast('已刪除' + className);
         delete this.menuClass[className];
@@ -1688,7 +1691,7 @@ export class MenuPage implements OnInit {
         nowUser: this.storeId,
         shopName: this.shopName,
         className: className,
-        lastPage: 'menu',
+        // lastPage: 'menu',
         status: 'logged_in',
         identity: 'store'
       });

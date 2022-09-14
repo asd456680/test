@@ -156,11 +156,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-             this.userId = 'store111';//'x01f5l4t';//'store111'
+         /* this.userId = 'store111';//'x01f5l4t';//'store111'
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //         /*    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //             */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }
@@ -912,7 +912,12 @@ export class OrderListPage implements OnInit {
   refresh() {
     this.changeRef.detectChanges();
   }
-
+  checkTime(order) {
+    let orderTime = order['date'] + 'T' + order['time'];
+    let nowTime = moment().format('YYYY-MM-DDTHH:mm:ss');
+    console.log(orderTime,nowTime);
+    return true;//nowTime-orderTime;
+  }
   order_group;
 
   getOrder() {
@@ -1442,10 +1447,10 @@ export class OrderListPage implements OnInit {
     });
     if (payURL) {
       var msg = `<img src="${payURL}" alt="${orderItem['payment']}" style="border-radius: 2px">`
-      var header = '掃描付款';
+      var header = '掃描付款 ＄'+orderItem['subtotal'];
     } else {
       var msg = '';
-      var header = '付款狀態';
+      var header = '付款狀態 ＄'+orderItem['subtotal'];
     }
     //console.log(payURL);
     const alert = await this.alertController.create({

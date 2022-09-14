@@ -2,7 +2,13 @@
   <div id="header" [ngClass]="addSpeCard ?'grayBG':'whiteBG'">
     <div class="equalParts">
       <ion-item id="title">
-        <div class="labelStart"> </div>
+        <div class="labelStart" (click)="goBack()">
+          <ion-button fill="clear" style="--padding-start: 0px;">
+            <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
+            回上頁
+          </ion-button>
+          <!-- <ion-button fill="outline" (click)="goBack()">回上頁</ion-button> -->
+        </div>
         <div class="labelMiddle">
           <ion-label style="font-size:20px; font-weight: bold; text-align: center;">選擇{{speClass}}細項</ion-label>
         </div>
@@ -17,7 +23,8 @@
 <ion-content>
   <div id="divSpeClass">
     <ion-item lines="none">複選下列細項</ion-item>
-    <div (click)="presentAddSpeCard()" class="specButton" id="editSpecButton" style="color: #32cd32; font-weight: bold;">
+    <div (click)="presentAddSpeCard()" class="specButton" id="editSpecButton"
+      style="color: #32cd32; font-weight: bold;">
       <ion-label>＋</ion-label>
       <ion-label>編輯/新增</ion-label>
     </div>
@@ -124,7 +131,16 @@
     </div>
   </ion-card>
 </div>
-<ion-footer *ngIf='!addSpeCard'>
-  <div id="footerButton" class="cancel" (click)="goBack()">回上頁</div>
-  <div id="footerButton" class="select" (click)="editSpeClass()">選擇完成</div>
+
+<ion-footer *ngIf="!addSpeCard; else hidekeyboard;">
+  <ion-button expand="full" (click)="editSpeClass()">選擇完成</ion-button>
 </ion-footer>
+
+
+<ng-template #hidekeyboard>
+  <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
+    <ion-item lines="none">
+      <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note>
+    </ion-item>
+  </ion-footer>
+</ng-template>

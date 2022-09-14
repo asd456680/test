@@ -52,6 +52,7 @@
     --inner-padding-end: 15px;
     --min-height:1px;
     padding-right: 0px;
+    --padding-start: 8px;
 }
 
 #title > ion-button {
@@ -66,13 +67,26 @@
     margin-left: 3px;
     margin-top: 8px;
     margin-bottom: 6px; //8px;
+    display: inline-flex;
+    align-items: center;
 }
-
+#titleLabel{
+    font-weight: bold;
+    font-size: 20px;
+    margin-right: 0px;
+    margin-left: 3px;
+    margin-top: 8px;
+    margin-bottom: 6px; //8px;
+    display: inline-flex;
+    align-items: center;
+}
 #titleIcon {
     height: 30px;
     width: 30px;
 }
-
+#backButton{
+    font-size: 25px;
+}
 #header {
     border-bottom: 1px solid #f5f5f5;
 }

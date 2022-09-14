@@ -7,27 +7,35 @@
     [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
     <div class="equalParts">
       <ion-item id="title">
-        <!-- <div id="mealStyleBar_grid" (click)="goToShopList()">
-          <img id="titleIcon" src="assets/images/logo.png">
-          <div>商家列表</div>
-        </div>
-        <ion-label>快速點餐</ion-label> -->
-        <!-- <ng-container *ngIf="showBrand; else closebrand;">
-         <ng-container *ngIf="shopInfo.dist=='文山區'; else closebrand;">
-            <ion-icon class="greenIcon" name="ios-arrow-back" (click)="goToShopList()"></ion-icon>
-            <ion-label style="color:#32CD32;" (click)="goToShopList()">商家列表
-            </ion-label>
+        <ng-container *ngIf="shopInfo">
+          <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
+            <div id="titleLabel" (click)="goToShopList()">
+              <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
+              <span style="font-size: 20px;">商家列表</span>
+              <ion-label *ngIf="shopName" style="margin:0px;">
+                <div style="display: inline-flex; margin-left: 3px; margin-right: 3px;">|</div>{{shopName}}
+              </ion-label>
+            </div>
+            <ion-note slot="end" (click)="downloadApp()"
+              style="color:#32CD32; font-weight: bold; margin: 0px; display: flex;align-items: center;">
+              <img id="titleIcon" src="assets/images/logo.png">
+              <div>商家開店</div>
+            </ion-note>
           </ng-container>
         </ng-container>
-        <ng-template #closebrand> -->
-        <img id="titleIcon" src="assets/images/logo.png" (click)="goToShopList()">
-        <ion-label>快速點餐
-          <ng-container *ngIf="shopName"> | {{shopName}}</ng-container>
-        </ion-label>
-        <!-- </ng-template> -->
-        <ion-note slot="end" (click)="downloadApp()" style="color:#32CD32; font-weight: bold;">
-          <div>商家註冊</div>
-        </ion-note>
+
+        <ng-template #closebrand>
+          <img id="titleIcon" src="assets/images/logo.png" (click)="goToShopList()">
+          <ion-label>
+            快速點餐
+            <ng-container *ngIf="shopName"> | {{shopName}}</ng-container>
+          </ion-label>
+          <ion-note slot="end" (click)="downloadApp()"
+            style="color:#32CD32; font-weight: bold; margin: 0px; display: flex;align-items: center;">
+            <div>商家註冊</div>
+          </ion-note>
+        </ng-template>
+
       </ion-item>
       <!--<ion-button fill="clear" (click)="goToShopList()"><ion-icon name="ios-home"></ion-icon></ion-button>      
         <ion-button (click)="goToOrderList()">追蹤訂單</ion-button>-->
@@ -469,13 +477,7 @@
 
     <div class="equalParts">
       <textarea id="target" class="target" readonly="true" value="http://www.freeshops.co/cs/{{storeId}}"></textarea>
-      <div style=" background: #d7d8da;  font-size: 20px;">
-        <!--height: 8vh;font-weight: bold; display: flex;padding-left: 16px; align-items: center;-->
-        <ion-item>{{shopName}}_點餐網址</ion-item>
-      </div>
-      <!--<ion-item lines="none">
-        <ion-label>分享店舖</ion-label>
-      </ion-item>-->
+
 
       <div id="shopUrl">
         <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">

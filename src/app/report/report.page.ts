@@ -57,7 +57,7 @@ export class ReportPage implements OnInit {
   showMoment = moment();
   showDay = moment(this.showMoment).format('DD');
   showMon = moment(this.showMoment).format('MM');
-  showYear = moment(this.showMoment).format('YYYY');;
+  showYear = moment(this.showMoment).format('YYYY');
 
   startSwipe = false;
 
@@ -98,6 +98,7 @@ export class ReportPage implements OnInit {
   thisDay;
   subscription;
 
+  lastPage;
 
   async ngOnInit() {
     console.log('ngOnInit');
@@ -106,6 +107,8 @@ export class ReportPage implements OnInit {
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url === '/tabs/(report:report)') {
         this.onEnter();
+        // this.navStorage.setItem('lastPage', 'report');
+
       }
     });
   }
@@ -120,14 +123,25 @@ export class ReportPage implements OnInit {
           this.status = data['status'];
           this.identity = data['identity']
           //============================================
-          this.initData();
-          //============================================
+          this.navStorage.getItem('lastPage').then(
+            lastPage => {
+              console.log('lastPage',lastPage);
+              if (lastPage == 'orderDetail') {
+                this.lastPage = 'orderDetail';
+              } else {
+                this.navStorage.setItem('lastPage', 'report');
+                this.lastPage = 'report';
+                this.initData();
+              }
+              //============================================
+            });
         }, error => {
           console.log(error);
-     this.presentToast('網路不穩，請嘗試重開或刷新');
-          /*    this.storeId = 'store111';//x01f5l4t
+         /* this.presentToast('網路不穩，請嘗試重開或刷新');
+          this.storeId = 'store111';//x01f5l4t
           this.initData();
-          //    */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //      */this.router.navigateByUrl('/login'); console.log('goToLogin');
+
         });
     });
   }
@@ -147,9 +161,13 @@ export class ReportPage implements OnInit {
     }, 2000);
   }
   initData() {
+    this.navStorage.setItem('lastPage', 'report');
     this.showMoment = moment();
+    this.showYear = moment(this.showMoment).format('YYYY');
+    this.showMon = moment(this.showMoment).format('MM');
     this.showDay = moment(this.showMoment).format('DD');
     this.thisDay = moment(this.showMoment).format('YYYY-M-DD');
+    this.changeRef.detectChanges();
     console.log('initData', this.thisDay);
     this.getWorkShift().then(v => {
       this.showCanlen(this.showMoment);
@@ -254,7 +272,7 @@ export class ReportPage implements OnInit {
     });
   }
   tapDay(days) {
-    console.log('tapDay', days);
+    console.log('tapDay', JSON.stringify(days));
     console.log('tapDay', this.thisDay);
     if (days.thismon) {
       var dateRange = days.day - parseInt(this.showDay);
@@ -295,6 +313,7 @@ export class ReportPage implements OnInit {
         this.showWorkShift[workShift['workKey']] = workShift;
       });
     }
+    this.changeRef.detectChanges();
     this.calcRevenue();
   }
   calcRevenue() {
@@ -324,6 +343,7 @@ export class ReportPage implements OnInit {
 
     this.showIncome = income;
     this.showRevenue = income - expense;
+    this.changeRef.detectChanges();
   }
 
   swipe(e) {//2 右往左 mon+1   4 左往右 mon-1
@@ -352,6 +372,7 @@ export class ReportPage implements OnInit {
       this.showYear = moment(this.showMoment).format('YYYY');
     }
     this.showCanlen(this.showMoment);
+    this.tapDay({"day":moment(this.showMoment).format('DD'),"thismon":true,"hasData":true})
   }
 
   goToAddNewExpense() {
@@ -372,6 +393,12 @@ export class ReportPage implements OnInit {
             */
     var date = this.showYear + this.showMon + this.showDay;
     this.router.navigateByUrl('/orderDetail/' + date + '/' + orderItem['orderKey']);
+    this.navStorage.setItem('lastPage', 'orderDetail').then(() => {
+      this.navStorage.getItem('lastPage').then(
+        data => {
+          console.log('lastPage', data)
+        });
+    });
     /*  }
     },
     {

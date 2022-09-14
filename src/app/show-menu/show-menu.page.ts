@@ -191,6 +191,11 @@ export class ShowMenuPage implements OnInit {
         });
         this.getCart();
         this.getDB_menu();
+        this.checkShopInfo().then(data => { console.log(this.showBrand)});
+        this.getShopInfo().then(shopInfo => { 
+          this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          // console.log(this.shopInfo['dist']);
+        });
       }).catch(data => {//alert('checkLogin_error__' + data + '__');
         this.userId = data;//'5udihppm';//
         this.navStorage.setItem('nowUser', {
@@ -203,10 +208,11 @@ export class ShowMenuPage implements OnInit {
         this.register();
         this.getCart();
         this.getDB_menu();
-        this.checkShopInfo().then(data => { });
-        // this.getShopInfo().then(shopInfo => { //console.log(shopInfo);
-        //   this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
-        // });
+        this.checkShopInfo().then(data => { console.log(this.showBrand)});
+        this.getShopInfo().then(shopInfo => { 
+          this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          // console.log(this.shopInfo['dist']);
+        });
       });
     });
   }
@@ -727,7 +733,7 @@ export class ShowMenuPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       this.fetchURL('get', this.url + '/shopInfo/showInbrand/' + this.storeId, {})
         .then(res => {
-          //console.log(res);
+          console.log(res);
           this.showBrand = res[0]['showInBrand'];
           this.shopName = res[0]['shopName'];
           // if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
@@ -743,6 +749,7 @@ export class ShowMenuPage implements OnInit {
         .then(res => {
           //console.log(res);
           this.shopName = res[0]['shopName'];
+          // this.shopInfo=res[0];
           // if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
           resolve(res);
         }).catch(e => { });
@@ -1175,8 +1182,8 @@ export class ShowMenuPage implements OnInit {
   goToShopList() {
     this.multipleCard = false;
     if (this.shopInfoCard) { this.shopInfoCard = false; }
-    this.iab.create('https://liff.line.me/1645278921-kWRPP32q/?accountId=582jhude')
-    //this.router.navigateByUrl('/brand');
+    // this.iab.create('https://liff.line.me/1645278921-kWRPP32q/?accountId=582jhude')
+    this.router.navigateByUrl('/brand');
   }
   goToOrderList() {
     this.navStorage.setItem('nowUser', {
