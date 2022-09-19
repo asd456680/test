@@ -32,6 +32,7 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 //import { Firebase } from '@ionic-native/firebase/ngx';
 import { Push } from '@ionic-native/push/ngx';
 import { AppVersion } from '@ionic-native/app-version/ngx';
+// import { AdMobFree, AdMobFreeBannerConfig } from '@ionic-native/admob-free/ngx';
 
 // const firebaseConfig = {
 //   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
@@ -74,7 +75,7 @@ import { AppVersion } from '@ionic-native/app-version/ngx';
     Clipboard,
     //FetchService,
     InAppBrowser,
-    AppVersion,
+    AppVersion,//AdMobFree,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

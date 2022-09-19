@@ -156,11 +156,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-         /* this.userId = 'store111';//'x01f5l4t';//'store111'
-          this.storeId = 'store111';
+          /*this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //             */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //              */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }
@@ -175,6 +175,7 @@ export class OrderListPage implements OnInit {
       response.present();
       this.fetchURL('delete', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], {}).then(res => {
         delete this.itemList[orderItem['orderKey']][i];
+        delete this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']];
         let newPrice = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price'];
         this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], { 'subtotal': newPrice }).then(res => {
           this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
@@ -915,7 +916,7 @@ export class OrderListPage implements OnInit {
   checkTime(order) {
     let orderTime = order['date'] + 'T' + order['time'];
     let nowTime = moment().format('YYYY-MM-DDTHH:mm:ss');
-    console.log(orderTime,nowTime);
+    console.log(orderTime, nowTime);
     return true;//nowTime-orderTime;
   }
   order_group;
@@ -1447,10 +1448,10 @@ export class OrderListPage implements OnInit {
     });
     if (payURL) {
       var msg = `<img src="${payURL}" alt="${orderItem['payment']}" style="border-radius: 2px">`
-      var header = '掃描付款 ＄'+orderItem['subtotal'];
+      var header = '掃描付款 ' + orderItem['payment'] + '＄' + orderItem['subtotal'];
     } else {
       var msg = '';
-      var header = '付款狀態 ＄'+orderItem['subtotal'];
+      var header = '付款狀態 ' + orderItem['payment'] + '＄' + orderItem['subtotal'];
     }
     //console.log(payURL);
     const alert = await this.alertController.create({

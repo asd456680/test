@@ -17,15 +17,11 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import * as moment from 'moment';
-import { stringify } from 'querystring';
 import { Platform } from '@ionic/angular';
-import { Storage } from '@ionic/storage';
 import { CheckService } from '../check.service'
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { dashCaseToCamelCase } from '@angular/compiler/src/util';
-import { promise } from 'protractor';
 
 
 @Component({
@@ -43,6 +39,7 @@ export class ShowMenuPage implements OnInit {
     , private changeRef: ChangeDetectorRef, public loading: LoadingController
     , public platform: Platform// this.changeRef.detectChanges();
     , public check: CheckService, private iab: InAppBrowser
+    //,private admob: AdMob
   ) { }
 
   objectValues = Object.values;
@@ -175,7 +172,7 @@ export class ShowMenuPage implements OnInit {
     if (!this.storeId) {
       this.storeRandom = this.storeId;
     }
-    this.platform.ready().then(() => {
+    this.platform.ready().then(() => { 
       this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
         this.checkShopInfo().then(data => { });

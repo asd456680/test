@@ -21,7 +21,7 @@ import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
 
-import { BLE } from '@ionic-native/ble/ngx';
+// import { BLE } from '@ionic-native/ble/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 
 
@@ -37,7 +37,7 @@ export class PrinterDetailPage implements OnInit {
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private imagePicker: ImagePicker, private crop: Crop, private file: File,
-    private ble: BLE, private http: HTTP
+    //private ble: BLE, private http: HTTP
   ) { }
 
 
@@ -273,30 +273,30 @@ export class PrinterDetailPage implements OnInit {
 
 
 
-  connectBlueT(bt_id) {
-    this.ble.connect(bt_id).subscribe(peripheralData => {
-      alert(JSON.stringify(peripheralData));
-    },
-      peripheralData => {
-        alert('disconnected');
-      });
-  }
+  // connectBlueT(bt_id) {
+  //   this.ble.connect(bt_id).subscribe(peripheralData => {
+  //     alert(JSON.stringify(peripheralData));
+  //   },
+  //     peripheralData => {
+  //       alert('disconnected');
+  //     });
+  // }
 
 
-  startScanBlueT() {
-    this.ble.startScan([]).subscribe(device => {
-      var alreadyHasItem = this.bluetoothList.some(item => {
-        return item['name'] == device['name'];
-      });
-      if (!alreadyHasItem && device['name'] != '' && device['name']) {
-        this.bluetoothList.push(device);
-      } else { }
-    });
+  // startScanBlueT() {
+  //   this.ble.startScan([]).subscribe(device => {
+  //     var alreadyHasItem = this.bluetoothList.some(item => {
+  //       return item['name'] == device['name'];
+  //     });
+  //     if (!alreadyHasItem && device['name'] != '' && device['name']) {
+  //       this.bluetoothList.push(device);
+  //     } else { }
+  //   });
 
-    setTimeout(() => {
-      this.ble.stopScan().then(() => { console.log('scan stopped'); });
-    }, 5000);
-  }
+  //   setTimeout(() => {
+  //     this.ble.stopScan().then(() => { console.log('scan stopped'); });
+  //   }, 5000);
+  // }
 
 
 

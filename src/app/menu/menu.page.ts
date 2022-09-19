@@ -20,18 +20,14 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import 'rxjs/add/operator/map';
-import { format, resolve } from 'url';
-import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core';
 
-import { Tabs, Tab } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
 
 import { LoginPage } from '../login/login.page';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { e } from '@angular/core/src/render3';
+// import { AdMobFree, AdMobFreeBannerConfig } from '@ionic-native/admob-free/ngx';
 
 
 @Component({
@@ -48,8 +44,8 @@ export class MenuPage implements OnInit {
     public actionSheetController: ActionSheetController, private picker: PickerController,
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private platform: Platform, private changeRef: ChangeDetectorRef, private iab: InAppBrowser
-    // this.changeRef.detectChanges();
+    private platform: Platform, private changeRef: ChangeDetectorRef, private iab: InAppBrowser// this.changeRef.detectChanges();
+   // , private admobFree: AdMobFree
   ) { }
 
   objectValues = Object.values;
@@ -140,38 +136,6 @@ export class MenuPage implements OnInit {
   identity = '';
   lastPage;
 
-  ionViewWillEnter() {
-    this.cartCard = false;
-    console.log('ionViewWillEnter');
-  }
-  ionViewDidEnter() { console.log('ionViewDidEnter'); }
-
-  ionViewWillLeave() {
-    this.DB_menuList;
-    this.grid_menu = {};
-    this.menuList = {};
-    this.menuClass = {};
-    this.specifyList = {};
-    this.speClassList = {}
-    this.prod_speClass = {};
-    this.prod_specify = {}
-    this.ionBackdropTap(false);
-    console.log('menu_ionViewWillLeave');
-  }
-  ionViewDidLeave() { console.log('ionViewDidLeave'); }
-  ngOnDestroy() {
-    this.DB_menuList;
-    this.grid_menu = {};
-    this.menuList = {};
-    this.menuClass = {};
-    this.specifyList = {};
-    this.speClassList = {}
-    this.prod_speClass = {};
-    this.prod_specify = {}
-    this.subscription.unsubscribe();
-    console.log('ngOnDestroy');
-  }
-
   subscription;
   async ngOnInit() {
     console.log('ngOnInit');
@@ -185,9 +149,6 @@ export class MenuPage implements OnInit {
     });
   }
   changeView() {
-
-
-
     if (this.menuType == 'list') {
       this.menuType = 'grid';
     } else if (this.menuType == 'grid') {
@@ -217,7 +178,7 @@ export class MenuPage implements OnInit {
   this.updateDatetime();
   if (this.version == newVersion) {
   } else {    this.updateApp();  } }*/
-
+ 
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
@@ -252,7 +213,7 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-           /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+          /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
@@ -1918,6 +1879,38 @@ export class MenuPage implements OnInit {
       .then(res => {
         this.router.navigateByUrl('/addressList');
       }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+  ionViewWillEnter() {
+    this.cartCard = false;
+    console.log('ionViewWillEnter');
+  }
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+
+  ionViewWillLeave() {
+    this.DB_menuList;
+    this.grid_menu = {};
+    this.menuList = {};
+    this.menuClass = {};
+    this.specifyList = {};
+    this.speClassList = {}
+    this.prod_speClass = {};
+    this.prod_specify = {}
+    this.ionBackdropTap(false);
+    console.log('menu_ionViewWillLeave');
+  }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() {
+    this.DB_menuList;
+    this.grid_menu = {};
+    this.menuList = {};
+    this.menuClass = {};
+    this.specifyList = {};
+    this.speClassList = {}
+    this.prod_speClass = {};
+    this.prod_specify = {}
+    this.subscription.unsubscribe();
+    console.log('ngOnDestroy');
   }
 
   //================================================================
