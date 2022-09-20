@@ -960,7 +960,7 @@ export class CheckOutPage implements OnInit {
       day[i] = { text: parseInt(d) + '日', value: d };//console.log(day[i]);
     } //console.log(day);
     var hour = [];
-    var startTime = 8; var endTime = 23;
+    var startTime = 6; var endTime = 23;
     for (var i = 0; i < (endTime - startTime + 1); i++) {
       if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
       hour[i] = { text: h, value: h };

@@ -74,7 +74,7 @@
         </ion-label>
       </div>
     </ng-template>
-    <ng-container *ngIf="order_group; else noOrder;">
+    <ng-container *ngIf="objectValues(order_group).length; else noOrder;">
       <ng-container *ngFor="let thisDay of objectValues(order_group); let i = index;">
         <ion-item id="dateBar">取餐日期：{{objectKeys(order_group)[i]}} ({{getLocalWeek(objectKeys(order_group)[i])}})
         </ion-item>
