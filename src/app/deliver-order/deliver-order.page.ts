@@ -25,6 +25,7 @@ import 'rxjs/add/operator/map';
 
 
 import { ChangeDetectorRef } from '@angular/core'
+import { AngularFireAuth } from 'angularfire2/auth';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
 
@@ -33,10 +34,12 @@ import { Platform } from '@ionic/angular';
 
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Clipboard } from '@ionic-native/clipboard/ngx';
+//import { Firebase } from '@ionic-native/firebase/ngx';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 import * as CryptoJS from 'crypto-js';
 //import { ClientModule, Config, QuotationPayloadBuilder, OrderPayloadBuilder, IQuotation } from '../../delivery-nodejs-sdk/src';
 import { AppVersion } from '@ionic-native/app-version/ngx';
+import { count } from 'console';
 
 @Component({
   selector: 'app-deliver-order',
@@ -49,12 +52,12 @@ export class DeliverOrderPage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage, private push: Push,
+    private navStorage: NativeStorage, private push: Push, //private firebase: Firebase
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private appVersion: AppVersion
-    , private iab: InAppBrowser, private clipboard: Clipboard
-    //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder,
+    , private iab: InAppBrowser, public afAuth: AngularFireAuth, private clipboard: Clipboard
+    //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder
   ) { }
 
   deliverId;
@@ -64,7 +67,7 @@ export class DeliverOrderPage implements OnInit {
   storeId;
   identity;
   userId;
-  status = 'new';//'wait';
+  status = 'new';//'call';
   orderList = {};
   orderList_client;
 
@@ -130,7 +133,7 @@ export class DeliverOrderPage implements OnInit {
             }
             return one['time'] > two['time'] ? 1 : -1;
           }
-          return one['date'] < two['date'] ? 1 : -1;
+          return one['date'] > two['date'] ? 1 : -1;
         }
         return one['slot'] > two['slot'] ? 1 : -1;
       });
@@ -241,7 +244,7 @@ export class DeliverOrderPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-          this.deliverId = 'deliver001';
+          this.deliverId = 'deliver002';
           this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
@@ -256,10 +259,11 @@ export class DeliverOrderPage implements OnInit {
   initData() {
     console.log('initData');
     this.localNotifications.requestPermission();
-    this.showStatus('new');
     this.setReportAccount();
     this.getDeviceToken();
-    this.getDeliverInfo();
+    this.getDeliverInfo().then(() => {
+      this.showStatus('call');
+    })
     //this.getShopInfo()//.then(res => { console.log(res['data']); this.getFee();})
 
     // setInterval(() => {//20秒檢查一次
@@ -310,12 +314,16 @@ export class DeliverOrderPage implements OnInit {
 
   deliverInfo;
   getDeliverInfo() {
-    var path = this.url + '/deliverInfo/2/' + this.deliverId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        this.deliverInfo = res[0];
-        console.log('deliverInfo', this.deliverInfo);
-      }).catch(e => { console.log('httpClient_error', e); });
+    return new Promise<void>((resolve, reject) => {
+      var path = this.url + '/deliverInfo/2/' + this.deliverId;
+      this.fetchURL('get', path, {})
+        .then(res => {
+          this.deliverInfo = res[0];
+          resolve();
+          console.log('deliverInfo', this.deliverInfo);
+        }).catch(e => { console.log('httpClient_error', e); });
+    });
+
   }
   shopInfo;
   getShopInfo() {
@@ -360,7 +368,7 @@ export class DeliverOrderPage implements OnInit {
     if (this.identity == 'store') {
       if (this.status == 'new') {
         this.openItemDetail(orderItem);
-      } else if (this.status == 'wait') {
+      } else if (this.status == 'call') {
         this.openItemDetail(orderItem);
       } else if (this.status == 'prepare') {
 
@@ -417,35 +425,21 @@ export class DeliverOrderPage implements OnInit {
         'city': '台北市',
         'mealStyle': '外送',
       }
-      this.fetchURL('get', this.url + '/orderList/alldeliver', {})
-        // this.fetchURL('get', this.url + '/orderList/waitcount/' + this.status, {})
-        .then(data => {
-          if (this.status == 'new') { this.notiInterval = Object.values(data).length; }
+      if (this.status == 'new' && this.deliverInfo['deliType'] == 'super') {
+        this.fetchURL('get', this.url + '/orderList/alldeliver', {})
+          // this.fetchURL('get', this.url + '/orderList/waitcount/' + this.status, {})
+          .then(data => {
+            if (this.status == 'new') { this.notiInterval = Object.values(data).length; }
+            for (const key in data) {
+              const orderItem = data[key];
+              this.getFee(orderItem['storeId']); //console.log(this.fee, this.fee[orderItem['storeId']]);// this.getFee(orderItem['storeId']).then(fee => {
+              //   orderItem['fee'] = fee;
+              // });
+              this.fetchURL('get', this.url + '/shopInfo/2/' + orderItem['storeId'], {})
+                .then(data => { //console.log(orderItem);
+                  orderItem['shopInfo'] = data[0];
+                });
 
-          for (const key in data) {
-            const orderItem = data[key];
-            this.getFee(orderItem['storeId']); //console.log(this.fee, this.fee[orderItem['storeId']]);// this.getFee(orderItem['storeId']).then(fee => {
-            //   orderItem['fee'] = fee;
-            // });
-            this.fetchURL('get', this.url + '/shopInfo/2/' + orderItem['storeId'], {})
-              .then(data => { //console.log(orderItem);
-                orderItem['shopInfo'] = data[0];
-              });
-            if (orderItem['status'] == 'success') {
-              if (orderItem['date'] == this.today) {
-                if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-                if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                  this.orderList[orderItem['status']][orderItem['date']] = {};
-                }
-                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-              }
-            } else if (orderItem['status'] == 'cancel') {
-              if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
-              if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
-                this.orderList[orderItem['status']][orderItem['date']] = {};
-              }
-              this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
-            } else {
               this.getItemList('prepare', orderItem);
               if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
               if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
@@ -455,11 +449,67 @@ export class DeliverOrderPage implements OnInit {
               if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
                 this.showNotification(this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['numberPlate'], '有等待確認訂單，請點擊接單');
               }
+
+              // console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
             }
-            //console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
-          }
-          resovle();
-        }).catch(e => { console.log('httpClient_error', e); });
+            resovle();
+          }).catch(e => { console.log('httpClient_error', e); });
+      } else if (this.status == 'call') {
+        this.fetchURL('get', this.url + '/orderList/waitcount', {})
+          .then(count => {
+            console.log(count);
+            if (count[0]['count(*)']) {
+              this.fetchURL('get', this.url + '/orderList/wait', {})
+                .then(data => {
+                  console.log(data);
+                  if (this.status == 'new') { this.notiInterval = Object.values(data).length; }
+
+                  for (const key in data) {
+                    const orderItem = data[key];
+                    this.getFee(orderItem['storeId']); //console.log(this.fee, this.fee[orderItem['storeId']]);// this.getFee(orderItem['storeId']).then(fee => {
+                    //   orderItem['fee'] = fee;
+                    // });
+                    this.fetchURL('get', this.url + '/shopInfo/2/' + orderItem['storeId'], {})
+                      .then(data => { //console.log(orderItem);
+                        orderItem['shopInfo'] = data[0];
+                      });
+                    if (orderItem['status'] == 'success') {
+                      if (orderItem['date'] == this.today) {
+                        if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                        if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                          this.orderList[orderItem['status']][orderItem['date']] = {};
+                        }
+                        this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                      }
+                    } else if (orderItem['status'] == 'cancel') {
+                      if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                      if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                        this.orderList[orderItem['status']][orderItem['date']] = {};
+                      }
+                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                    } else {
+                      this.getItemList('prepare', orderItem);
+                      if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                      if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                        this.orderList[orderItem['status']][orderItem['date']] = {};
+                      }
+                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                      if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
+                        this.showNotification(this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['numberPlate'], '有等待確認訂單，請點擊接單');
+                      }
+                    }
+                    // console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
+                  }
+                  resovle();
+                }).catch(e => { console.log('httpClient_error', e); });
+            } else {
+              resovle();
+            }
+          }).catch(e => { console.log('httpClient_error', e); });
+      } else {
+
+      }
+
     });
   }
 
@@ -549,7 +599,7 @@ export class DeliverOrderPage implements OnInit {
       //  }
     } else {
       //console.log(this.orderList['new'][orderItem['date']])
-      if (status == 'new' || status == 'wait') {
+      if (status == 'new' || status == 'call') {
         //this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification'] = true;
         if (this.orderList[status][orderItem['date']][orderItem['orderKey']]['notification']) {
           var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
@@ -635,14 +685,12 @@ export class DeliverOrderPage implements OnInit {
   }
   async changeStatusTo(orderItem, newStatus) {//console.log(orderItem, newStatus);
     //外送員   接單 退單 完成外送
-    if (newStatus == 'new' || newStatus == 'prepare') {
+    if (newStatus == 'call') {
       //外送員退單
-      var path = this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
-      var body: Object = {
-        'status': newStatus
-      }
-      this.fetchURL('patch', path, body)
+      var path = this.url + '/deliOrder/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+      this.fetchURL('delete', path, {})
         .then(res => {
+          this.presentToast('請確認商家已知退單');
           //console.log(this.orderList);
           var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
           if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
@@ -653,8 +701,9 @@ export class DeliverOrderPage implements OnInit {
           if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
           //console.log(this.orderList);
           this.changeRef.detectChanges();
-          //this.notiInterval = this.notiInterval + 1;
+          this.notiInterval = this.notiInterval + 1;
         }).catch(e => { console.log('httpClient_error', e); });
+
     } else if (newStatus == 'deliver') {
       //外送員接單
       const alert = await this.alertController.create({
@@ -667,8 +716,54 @@ export class DeliverOrderPage implements OnInit {
             }
           }, {
             text: '確定', handler: () => {
-              // this.patchOrder(orderItem, 'wait');
-              this.patchOrder(orderItem, 'deliver');
+              // console.log(orderItem);
+              this.fetchURL('get', this.url + '/orderList/checkOrderIsCall/' + orderItem['orderKey'], {})
+                .then(count => {
+                  console.log(count);
+                  if (count[0]['count(*)']) {
+                    var body = {
+                      deliverId: this.deliverId,
+                      orderKey: orderItem['orderKey'],
+                      senderId: orderItem['storeId'],
+                      sendRemark: '',
+                      receiverId: '123456',
+                      receRemark: '',
+                      orderRemark: '',
+                      payStatus: orderItem['payStatus'],	//訂單是否代收 1已收 0未收
+                      charge: 60,   //外送費
+                      pay: 'sender',//誰付運費
+                      deliTime: moment().format('YYYY-MM-DDTHH:mm:ss'),
+                      // onSend
+                      // onDelive
+                      // onReceive	
+                    }
+                    console.log(body);
+                    this.fetchURL('post', this.url + '/deliOrder', body)///' + orderItem['storeId'] + '/' + orderItem['orderKey'], body)
+                      .then(count => {
+                        this.presentToast('成功接單，前往配送中查看');
+                        // delete this.orderList['call'][orderItem['date']][orderItem['orderKey']]
+                        var temp = this.orderList['call'][orderItem['date']][orderItem['orderKey']];
+                        if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                        if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                        this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                        delete this.orderList['call'][orderItem['date']][orderItem['orderKey']];
+                        if (Object.values(this.orderList['call'][orderItem['date']]).length) { } else { delete this.orderList['call'][orderItem['date']]; }
+                        if (Object.values(this.orderList['call']).length) { } else { delete this.orderList['call']; }
+                        console.log(this.orderList);
+                        this.changeRef.detectChanges();
+                      }).catch(e => {
+                        this.presentToast('未成功，已有人接單');
+                        delete this.orderList['call'][orderItem['date']][orderItem['orderKey']];
+                        if (Object.values(this.orderList['call'][orderItem['date']]).length) { } else { delete this.orderList['call'][orderItem['date']]; }
+                        if (Object.values(this.orderList['call']).length) { } else { delete this.orderList['call']; }
+                        this.changeRef.detectChanges();
+                      });          //this.patchOrder(orderItem, 'deliver');
+                  } else {
+
+                  }
+                  // this.patchOrder(orderItem, 'wait');
+                })
+
             }
           },
         ]
@@ -701,7 +796,7 @@ export class DeliverOrderPage implements OnInit {
                   if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
                   console.log(this.orderList);
                   //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'call') { this.notiInterval = this.notiInterval - 1; }
                   this.changeRef.detectChanges();
                 }).catch(e => { console.log('httpClient_error', e); });
             }
@@ -724,7 +819,7 @@ export class DeliverOrderPage implements OnInit {
                   if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
                   console.log(this.orderList);
                   //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'call') { this.notiInterval = this.notiInterval - 1; }
                   this.changeRef.detectChanges();
                 }).catch(e => { console.log('httpClient_error', e); });
             }
@@ -758,7 +853,7 @@ export class DeliverOrderPage implements OnInit {
                   if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
                   //console.log(this.orderList);
                   //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+                  if (this.status == 'call') { this.notiInterval = this.notiInterval - 1; }
                 }).catch(e => { console.log('httpClient_error', e); });
             }
           }, {
@@ -793,7 +888,7 @@ export class DeliverOrderPage implements OnInit {
         console.log(this.orderList);
         this.changeRef.detectChanges();
         //if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-        if (this.status == 'wait') { this.notiInterval = this.notiInterval - 1; }
+        if (this.status == 'call') { this.notiInterval = this.notiInterval - 1; }
         this.presentDeliver(false);
       }).catch(e => { console.log('httpClient_error', e); });
   }
@@ -1524,243 +1619,30 @@ export class DeliverOrderPage implements OnInit {
     return date;
   }
 
-
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);//console.log('map___' ,res)
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
-  }
-
-
-
-  //=-------------------tableCard--------------------=
-  presentTable(orderItem) {
-    console.log(orderItem);
-    if (orderItem) {
-      if (this.tableCard) {
-        this.tableCard = false;
-        console.log('關掉card');
-      } else {
-        if (!this.chooseItem) { this.chooseItem = '排位取號'; }
-        this.table = orderItem['tableNo'];
-        this.orderKey = orderItem['orderKey'];
-        this.tableCard = true;
-        this.getTable();
-        console.log('打開card');
-      }
-    } else {
-      this.tableCard = false;
-      console.log('關掉card');
-    }
-  }
-
-  getTable() {
-    var path = this.url + '/tableClass/' + this.storeId;
-
-    this.fetchURL('get', path, {})
-      .then(res => {
-        Object.values(res).forEach(item => {
-          //  this.tableClassList[item['tableClass']] = {};
-          this.tableClassList[item['tableClass']] = item;
-        });
-        var path = this.url + '/tableList/' + this.storeId;
-        this.fetchURL('get', path, {})
-          .then(res => {
-            Object.values(res).forEach(item => {
-              this.tableClassList[item['tableClass']]['tableList'] = {};
-              this.tableClassList[item['tableClass']]['tableList'][item['tableNo']] = item;
-              //console.log(item, this.tableClassList);
-              this.nameList.push(item['tableNo']);
-            });
-          }).catch(e => { console.log('httpClient_error', e); });
-      }).catch(e => { console.log('httpClient_error', e); });
-  }
-
-  chooseTable(item) {
-    this.chooseItem = item;//console.log(item);
-  }
-  selectTable() {
-    this.table = this.chooseItem;
-    var path = this.url + '/cart/' + this.storeId + '/' + this.orderKey;
-    var body: Object = {
-      'tableNo': this.table
-    }
-
-    this.fetchURL('patch', path, body)
-      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-    this.presentTable(false);
-  }
-
-  async deleteTable(oldTableClass) {
-    //console.log(oldTableClass);
-    const alert = await this.alertController.create({
-      header: '確定刪除「' + oldTableClass + '」區域？',
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            this.fetchURL('delete', this.url + '/tableClass/' + this.storeId + '/' + oldTableClass, {})
-              .then(res => {
-              }).catch(e => { console.log('httpClient_error', e); });
-
-            this.fetchURL('delete', this.url + '/tableList/' + this.storeId + '/' + oldTableClass, {})
-              .then(res => {
-              }).catch(e => { console.log('httpClient_error', e); });
-
-            // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
-            // this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
-            this.tableUpdate = true;
-            this.ngOnInit();//console.log('deleteTable', this.tableUpdate);
-          }
-        }
-      ]
-    });
-    await alert.present();
-  }
-  async addTable() {
-    const alert = await this.alertController.create({
-      header: '桌號名稱',
-      message: '輸入起始編號 及 結束編號',
-      inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號' }],
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '確定', handler: data => {
-            if (!data.tableClass || !data.endNumber || !data.startNumber) {
-              if (!data.tableClass) { this.presentToast('區域未命名'); }
-              if (!data.startNumber) { this.presentToast('未輸入起始值'); }
-              if (!data.endNumber) { this.presentToast('未輸入結束值'); }
-            } else {
-
-              var validaTable = this.nameList.some(item => { return item == data.tableClass; });
-              //console.log('validaTable', validaTable, 'nameList', this.nameList);
-              if (validaTable) {
-                this.presentToast('區域名稱已存在');
-              } else {
-                var startNumber = parseInt(data.startNumber);
-                var endNumber = parseInt(data.endNumber);
-                if (startNumber > endNumber) {
-                  var tmp = startNumber; startNumber = endNumber; endNumber = tmp;
-                } else {
-                  var createTime = moment().format('YYYYMMDDHHmmss');
-                  this.tableClassList[data.tableClass] = {
-                    'tableClass': data.tableClass,
-                    createTime: createTime
-                  };
-
-                  var body: Object = {
-                    'storeId': this.storeId,
-                    'tableClass': data.tableClass,
-                  }
-
-                  this.fetchURL('post', this.url + '/tableClass', body)
-                    .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-
-                  for (var i = startNumber; i <= endNumber; i++) {
-                    var tableNumber = data.tableClass + i; console.log(tableNumber);
-                    this.tableClassList[data.tableClass]['tableList'] = {};
-                    this.tableClassList[data.tableClass]['tableList'][tableNumber] = {
-                      'tableClass': data.tableClass,
-                      'tableNo': tableNumber,
-                      createTime: createTime
-                    };
-                    var body: Object = {
-                      'storeId': 'store111',
-                      'tableClass': data.tableClass,
-                      'tableNo': tableNumber
-                    }
-
-                    this.fetchURL('post', this.url + '/tableList', body)
-                      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-                    //console.log(this.tableClassList);
-
-                    this.tableUpdate = true;
-                    this.ngOnInit(); console.log('addTable');
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
-    });
-    await alert.present();
+    } else { alert('method不屬於其中'); }
   }
 }

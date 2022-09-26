@@ -158,11 +158,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-          /*  this.userId = 'store111';//'x01f5l4t';//'store111'
+       /* this.userId = 'store111';//'x01f5l4t';//'store111'
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //                */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //                    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }

@@ -291,6 +291,8 @@ ion-content {
 #phone > ion-label {
     display: flex;
     align-items: center;
+    font-size: 18px;
+    font-weight: bold;
 }
 
 #address {
@@ -311,7 +313,8 @@ ion-content {
     max-height: 7vh;
     margin-bottom: 7px;
     overflow: hidden;
-    font-size: 14px;
+    font-size: 18px;
+    font-weight: bold;
 }
 
 #mealBar > ion-note {

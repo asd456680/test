@@ -265,7 +265,7 @@ ion-content {
 }
 
 #mealBar > .labelStart {
-    font-size: 20px;
+    font-size: 14px;
     font-weight: bold;
     padding: 1vw;
     text-align: center;
@@ -273,7 +273,7 @@ ion-content {
 }
 
 #mealBar > .labelStart > div {
-    font-size: 12px;
+    font-size: 14px;
     color: gray;
 
     //width:40vw;
@@ -282,10 +282,11 @@ ion-content {
 #mealBar > .labelMiddle {
     font-size: 14px;
     padding-left: 2vw;
-
+    padding-top: 10px;
     //max-height: 12vh;
     height: 95%; //width: 60%;
     width: 70%;
+
 }
 
 #phone > ion-label {
