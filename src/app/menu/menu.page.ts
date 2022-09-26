@@ -45,7 +45,7 @@ export class MenuPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef, private iab: InAppBrowser// this.changeRef.detectChanges();
-   // , private admobFree: AdMobFree
+    // , private admobFree: AdMobFree
   ) { }
 
   objectValues = Object.values;
@@ -178,7 +178,7 @@ export class MenuPage implements OnInit {
   this.updateDatetime();
   if (this.version == newVersion) {
   } else {    this.updateApp();  } }*/
- 
+
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
@@ -213,14 +213,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-          /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+          /* this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //       */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //      */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -1379,6 +1379,7 @@ export class MenuPage implements OnInit {
   presentSlot() {
     function patchMenuList(that, path, body) {
       return new Promise<void>((resolve, rejects) => {
+        console.log(body);
         that.fetchURL('patch', path, body)
           .then(res => {
             resolve();
@@ -1402,8 +1403,10 @@ export class MenuPage implements OnInit {
       }
       for (let i = 0; i < this.class_slotList.length; i++) {
         const className = this.class_slotList[i];
+        console.log(className);
         var path = this.url + '/menuClass/slot/' + this.storeId;
         var body: Object = {
+          'className': className,
           'slot': i + 1
         };
         patchMenuList(this, path, body).then(v => {
@@ -1449,9 +1452,11 @@ export class MenuPage implements OnInit {
     for (let i = 0; i < this.prod_slotList.length; i++) {
       const prodName = this.prod_slotList[i];
       this.grid_menu[item['className']][prodName]['slot'] = i + 1;
+      // this.menuList
     }
     //console.log('slot_Menu_After', this.slot_Menu);
-    //console.log('grid_menu', this.grid_menu[item['className']]);
+    console.log('grid_menu', this.grid_menu[item['className']]);
+    console.log('menuList', this.menuList);
 
     //this.grid_menu[item['className']][item['prodName']]['slot'] = this.grid_menu[item['className']][item['prodName']]['slot'] + 2;
     //console.log(this.grid_menu[item['className']]);
@@ -1491,10 +1496,10 @@ export class MenuPage implements OnInit {
     }
     for (let i = 0; i < this.class_slotList.length; i++) {
       this.menuClass[this.class_slotList[i]]['slot'] = i + 1;
-      //console.log('menuClass', this.menuClass, this.class_slotList[i], i);
+      console.log('menuClass', this.menuClass, this.class_slotList[i], i);
     }
-    //console.log('slot_Menu_After', this.class_slotList);
-    //console.log('grid_menu', this.grid_menu[item['className']]);
+    console.log('slot_Menu_After', this.class_slotList);
+    console.log('grid_menu', this.grid_menu[item['className']]);
     //this.grid_menu[item['className']][item['prodName']]['slot'] = this.grid_menu[item['className']][item['prodName']]['slot'] + 2;
     //console.log(this.grid_menu[item['className']]);
   }

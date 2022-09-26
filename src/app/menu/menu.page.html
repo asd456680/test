@@ -9,6 +9,24 @@
       <ion-item id="title">
         <!--==================================mealStyleBar====================================-->
         <div id="mealStyleBar">
+          <!-- <ion-item lines="none" style="text-align: right; --min-height:1px;"> 
+            <ion-note slot="end">-->
+          <ng-container *ngIf="menuType=='grid'">
+            <ng-container *ngIf="slot">
+              <ion-button size="small" (click)="presentSlot()">
+                <ion-icon name="ios-done-all"></ion-icon>
+                <div>確認儲存</div>
+              </ion-button>
+            </ng-container>
+            <ng-container *ngIf="!slot">
+              <ion-button size="small" (click)="presentSlot()">
+                <ion-icon name="ios-swap"></ion-icon>
+                <div>排序</div>
+              </ion-button>
+            </ng-container>
+          </ng-container>
+          <!--  </ion-note>
+          </ion-item> -->
           <ion-button fill="outline" (click)="changeView()">
             <div>模式</div>
           </ion-button>
@@ -129,10 +147,9 @@
                 <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                   [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentAddToCart(item)">
                 <ng-template #showDefaultPhoto>
-                  <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;" (click)="presentAddToCart(item)"></div>
-                </ng-template>    
-
-
+                  <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;"
+                    (click)="presentAddToCart(item)"></div>
+                </ng-template>
                 <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
                   <div (click)="presentAddToCart(item)">
                     <div id="photoG_prodName">{{item.prodName}}</div>
@@ -172,7 +189,7 @@
 
       </ion-item>
     </ng-container>
-    <ng-container *ngIf="menuType=='grid'">
+    <!-- <ng-container *ngIf="menuType=='grid'">
       <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass); let i = index;">
         <div style="display: flex;">
           <ng-container *ngIf="!slot; else slot_class;">
@@ -254,6 +271,94 @@
           <ion-label>新增分類</ion-label>
         </ion-button>
       </div>
+    </ng-container> -->
+    <ng-container *ngIf="menuType=='grid'">
+      <ion-list id='listClass' style="width:25vw;">
+        <ng-container *ngFor="let classItem of orderByTime(menuClass); let i = index;">
+          <ion-item [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
+            detail="false">
+            <ng-container *ngIf="!slot; else slot_class;">
+              <ion-note slot="start" (click)="editClass(classItem)"
+                style="padding: 7px; padding-right: 0px; margin: 0px;">
+                <ion-icon name="md-create"></ion-icon>
+              </ion-note>
+            </ng-container>
+            <ng-template #slot_class>
+              <ion-note slot="start" (click)="slotClass(classItem,i)"
+                style="padding: 7px; padding-right: 0px; margin: 0px;">
+                <ion-icon name="md-arrow-round-down"></ion-icon>
+              </ion-note>
+            </ng-template>
+            <div (click)="showList(classItem.className)">{{classItem.className}}</div>
+          </ion-item>
+        </ng-container>
+        <div id="addNewButton" class="listItem">
+          <ion-button size='small' class="greenButton" (click)="addClass()">
+            <ion-icon name="ios-add"></ion-icon>
+            <ion-label>分類</ion-label>
+          </ion-button>
+        </div>
+      </ion-list>
+      <ion-list id='listProd' style="width:75vw;">
+        <ng-container *ngIf="grid_menu&&className">
+          <ng-container *ngIf="grid_menu[className];else showDefaultItem;">
+            <ng-container *ngFor="let item of orderByTime(grid_menu[className]); let i = index;">
+              <ion-item *ngIf="item.stopSelling==0; else stopSelling;" class="listItem" button detail="false">
+                <ng-container *ngIf="!slot; else slot_class;">
+                  <ion-note slot="start" (click)="chooseProductAction(item)" style="margin: 0px; padding-right: 10px;">
+                    <ion-icon name="md-create"></ion-icon>
+                  </ion-note>
+                </ng-container>
+                <ng-template #slot_class>
+                  <ion-note slot="start" (click)="slotProd(item,i)" style="margin: 0px; padding-right: 10px;">
+                    <ion-icon name="md-arrow-round-down"></ion-icon>
+                  </ion-note>
+                </ng-template>
+                <ion-label (click)="presentAddToCart(item)">
+                  <div id="prodName">{{item.prodName}}</div>
+                </ion-label>
+                <div id="price" (click)="presentAddToCart(item)"> ${{item.minPrice}}起</div>
+                <ion-note slot="end" (click)="presentAddToCart(item)">
+                  <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                </ion-note>
+              </ion-item>
+              <ng-template #stopSelling>
+                <ion-item class="item_disabled listItem" button detail="false">
+                  <ng-container *ngIf="!slot; else slot_class;">
+                    <ion-note slot="start" (click)="chooseProductAction(item)"
+                      style="margin: 0px; padding-right: 10px;">
+                      <ion-icon name="md-create"></ion-icon>
+                    </ion-note>
+                  </ng-container>
+                  <ng-template #slot_class>
+                    <ion-note slot="start" (click)="slotProd(item,i)" style="margin: 0px; padding-right: 10px;">
+                      <ion-icon name="md-arrow-round-down"></ion-icon>
+                    </ion-note>
+                  </ng-template>
+                  <ion-label (click)="chooseProductAction(item)">
+                    <div id="prodName">{{item.prodName}}</div>
+                  </ion-label>
+                  <div id="price" (click)="chooseProductAction(item)"> ${{item.minPrice}}起</div>
+                  <ion-note slot="end" (click)="chooseProductAction(item)">
+                    <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                  </ion-note>
+                </ion-item>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+          <ng-template #showDefaultItem>
+            <ion-item class="listItem">
+              <ion-label>點擊下方「＋新增商品」來新增</ion-label>
+            </ion-item>
+          </ng-template>
+        </ng-container>
+        <div id="addNewButton" class="listItem">
+          <ion-button (click)="addNewProd(className)" class="greenButton">
+            <ion-icon name="ios-add"></ion-icon>
+            <ion-label>新增商品</ion-label>
+          </ion-button>
+        </div>
+      </ion-list>
     </ng-container>
     <ng-container *ngIf="menuType=='list'">
       <ion-list id='listClass'>
@@ -265,13 +370,12 @@
           </ion-item>
           <!-- </ng-container> -->
         </ng-container>
-
-        <div id="addNewButton" class="listItem">
+        <!-- <div id="addNewButton" class="listItem">
           <ion-button size='small' class="greenButton" (click)="addClass()">
             <ion-icon name="ios-add"></ion-icon>
             <ion-label>分類</ion-label>
           </ion-button>
-        </div>
+        </div> -->
       </ion-list>
       <ion-list id='listProd'>
         <ng-container *ngIf="grid_menu&&className">
@@ -342,12 +446,12 @@
             </ion-item>
           </ng-template>
         </ng-container>
-        <div id="addNewButton" class="listItem">
+        <!-- <div id="addNewButton" class="listItem">
           <ion-button (click)="addNewProd(className)" class="greenButton">
             <ion-icon name="ios-add"></ion-icon>
             <ion-label>新增商品</ion-label>
           </ion-button>
-        </div>
+        </div> -->
       </ion-list>
     </ng-container>
   </div>
@@ -366,18 +470,18 @@
       </ion-item>
     </div>
     <div id="cardContent">
-      <ng-container *ngIf="menuType=='list'">
+      <ng-container *ngIf="menuType=='list'; else otherDescript;">
         <ion-item lines="none" *ngIf="menuList[prodName]['descript']">
           <div id="desc">{{menuList[prodName]['descript']}}</div>
         </ion-item>
       </ng-container>
-      <ng-container *ngIf="menuType=='grid'">
+      <ng-template #otherDescript>
+        <!-- ng-container *ngIf="menuType=='grid'"> -->
         <ion-item lines="none" *ngIf="grid_menu && grid_menu[className][prodName]['descript']">
           <div id="desc" *ngIf="grid_menu[className][prodName]['descript'];">
             {{grid_menu[className][prodName]['descript']}}</div>
         </ion-item>
-      </ng-container>
-
+      </ng-template><!-- </ng-container> -->
       <div class='classList'>
         <ion-label>價格
           <span class="redColor">必選</span>

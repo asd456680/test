@@ -14,17 +14,12 @@ import { ActivatedRoute } from '@angular/router';
 
 import { ActionSheetController } from '@ionic/angular';
 import * as moment from 'moment';
-
-// import * as firebase from 'firebase/app';
-
-
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import 'rxjs/add/operator/map'
-import { stringify } from 'querystring';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-login',
@@ -39,7 +34,7 @@ export class LoginPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
-    , private iab: InAppBrowser) { }
+    ,private platform: Platform, private iab: InAppBrowser) { }
 
   shopPhone;
   storeId;
@@ -67,7 +62,8 @@ export class LoginPage implements OnInit {
 
 
   check_shopInfo() {
-    if (this.shopPhone) {
+    this.platform.ready().then(() => {
+      if (this.shopPhone) {
       if (this.shopPhone.substring(0, 2) == '09') {
         if (this.shopPhone.length == 10) {
           this.DB_login();
@@ -89,6 +85,7 @@ export class LoginPage implements OnInit {
       this.verifyEmail = false;
       this.presentToast('請輸入帳號');
     }
+  });
   }
   DB_login() {
     var path = this.url + '/shopInfo/sp/' + this.shopPhone;
@@ -100,9 +97,8 @@ export class LoginPage implements OnInit {
           this.goToRegister();
         }
       }).catch(e => { console.log('httpClient_error', e); });
-
   }
-
+  error
   checkIdentity(userDB) {
     if (typeof (userDB) == 'string') {
       var temp = userDB;
@@ -110,35 +106,47 @@ export class LoginPage implements OnInit {
     } else {
       this.storeId = userDB[0]['storeId'];
     }
-    this.fetchURL('get', this.url + '/checkId/' + this.storeId, {})
-      .then(owerId => {//alert('已註冊' + JSON.stringify(owerId));
-        //console.log(owerId, typeof (owerId));
-        if (owerId[0]['identity'] == 'store') {//console.log('store');
-          this.navStorage.setItem('shopInfo', {
-            lastPage: 'login',
-            status: 'logged_in',
-            nowUser: this.storeId,
-            shopPhone: this.shopPhone,
-            identity: 'store',
-            storeId: this.storeId
-          }).then(() => {
-            this.router.navigateByUrl('/tabs/(orderList:orderList)');
-          });
-        } else {
-          //console.log('client');
-          this.navStorage.setItem('nowUser', {
-            lastPage: 'login',
-            status: 'logged_in',
-            nowUser: this.storeId,
-            identity: 'client'
-          });
-          this.presentToast('請從網頁客戶端登入');
-          this.router.navigateByUrl('/clientLogin');
-        }
-      });
+  this.loading.create({ message: '正在確認身份...', }).then((respond) => {
+      respond.present();
+      this.fetchURL('get', this.url + '/checkId/' + this.storeId, {})
+        .then(owerId => {//alert('已註冊' + JSON.stringify(owerId));
+          //console.log(owerId, typeof (owerId));
+          if (owerId[0]['identity'] == 'store') {//console.log('store');
+            this.navStorage.setItem('shopInfo', {
+              lastPage: 'login',
+              status: 'logged_in',
+              nowUser: this.storeId,
+              shopPhone: this.shopPhone,
+              identity: 'store',
+              storeId: this.storeId
+            }).then(() => {
+              respond.dismiss();
+              this.router.navigateByUrl('/tabs/(orderList:orderList)');
+            }).catch(e => {
+              respond.dismiss();
+              this.error = e;
+              this.presentToast('無法確認登入，請重新再試');
+            });
+          } else {
+            respond.dismiss();
+            //console.log('client');
+            this.navStorage.setItem('nowUser', {
+              lastPage: 'login',
+              status: 'logged_in',
+              nowUser: this.storeId,
+              identity: 'client'
+            });
+            this.presentToast('請從網頁客戶端登入');
+            this.router.navigateByUrl('/clientLogin');
+          }
+        }).catch(e => {
+        });
+    });
   }
 
   login() {
+    // this.loading.create().then((response) => {
+    //   response.present();
     if (this.shopPhone) {
       if ((this.shopPhone.substring(0, 1)) == '0' && this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
         //if ((this.shopPhone.substring(0, 2)) == '09' && this.shopPhone.length == 10) {
@@ -149,17 +157,18 @@ export class LoginPage implements OnInit {
             'password': this.userPwd
           };
           this.fetchURL('post', path, body)
-            .then(res => {
-              console.log(res);
-
+            .then(res => {//console.log(res);
+              // this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
               if (Object.values(res).length != 0) {
                 this.checkIdentity(res);
               } else {
                 this.presentToast('密碼錯誤');
                 this.userPwd = '';
               }
-
-            }).catch(e => { console.log('httpClient_error', e); });
+            }).catch(e => {
+              // this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+              console.log('httpClient_error', e);
+            });
 
           /*this.afAuth.auth.signInWithEmailAndPassword(userEmail, this.userPwd)
            .then(() => {
@@ -195,6 +204,7 @@ export class LoginPage implements OnInit {
       this.verifyEmail = false;
       this.presentToast('請輸入帳號');
     }
+    // });
   }
 
   forgetPwd() {
@@ -286,28 +296,47 @@ export class LoginPage implements OnInit {
   fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    const waitConn = setTimeout(() => {
+      this.presentToast('請檢查網路連線。Check your connection.');
+    }, 5000);
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        this.loading.create().then((response) => {
+          response.present();
+          this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+            .subscribe(res => {
+              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
+            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        this.loading.create().then((response) => {
+          response.present(); this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+            .subscribe(res => {
+              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
+            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        this.loading.create().then((response) => {
+          response.present(); this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+            .subscribe(res => {
+              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
+            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        this.loading.create().then((response) => {
+          response.present(); this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+            .subscribe(res => {
+              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
+            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        });
       });
     } else { alert('method不屬於其中'); }
   }
   //======================================================================================
-
 }

@@ -512,17 +512,17 @@
       </ion-item>
     </div>
     <div id="cardContent">
-      <ng-container *ngIf="menuType=='list'">
+      <ng-container *ngIf="menuType=='list'; else otherDescript;">
         <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center;">
           <div>{{menuList[prodName]['descript']}}</div>
         </ion-item>
       </ng-container>
-      <ng-container *ngIf="menuType=='grid'">
+      <ng-template #otherDescript><!-- ng-container *ngIf="menuType=='grid'"> -->
         <ion-item lines="none" *ngIf="grid_menu && grid_menu[className][prodName]['descript']"
           style="text-align: center;">
           <div *ngIf="grid_menu[className][prodName]['descript'];">{{grid_menu[className][prodName]['descript']}}</div>
         </ion-item>
-      </ng-container>
+      </ng-template><!-- </ng-container> -->
       <div class='classList'>
         <ion-label>價格
           <span class="redColor">必選</span>

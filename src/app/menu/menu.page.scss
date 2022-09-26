@@ -308,8 +308,8 @@ ion-list {
     --background-activated: white;
     --inner-padding-end: 0px;
     --padding-start: 0px;
-    padding-top: 3vh;
-    padding-bottom: 3vh;
+    padding-top: 8px;//15px;//3vh;
+    padding-bottom: 8px;//15px;//3vh;
     text-align: center;
 }
 
@@ -340,10 +340,10 @@ ion-list {
 #listProd > .listItem {
     --border-style: none;
     --inner-padding-end: 0px;
-    --padding-start: 5px;
+    --padding-start: 8px;
     margin-top: 1vh;
-    margin-bottom: 3vh;
-    --min-height: 25vw;
+    margin-bottom: 8px;//3vh;
+    --min-height: 13vw;//25vw;
     --background-activated:#f5f5f5;
 }
 
