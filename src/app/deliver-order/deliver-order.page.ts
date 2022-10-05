@@ -1201,11 +1201,25 @@ export class DeliverOrderPage implements OnInit {
 
   getDeviceToken() {
     this.push.hasPermission()
-      .then((res: any) => {
+      .then(async (res: any) => {
         if (res.isEnabled) {
           console.log('We have permission to send push notifications');
         } else {
-          console.log('We do not have permission to send push notifications');
+          const alert = await this.alertController.create({
+            header: '將主動通知「您有新訂單！」',//message: msg,
+            subHeader: '點擊「開啟通知」來開啟訂單響鈴',
+            buttons: [
+              {
+                text: '開啟通知', role: 'cancel', cssClass: 'secondary', handler: () => {
+                  this.localNotifications.requestPermission().catch(e => {
+                    console.log('We do not have permission to send push notifications', e);
+                  });
+                }
+              }
+            ]
+          });
+          await alert.present();
+
         }
       });
 
@@ -1241,9 +1255,11 @@ export class DeliverOrderPage implements OnInit {
     pushObject.on('error').subscribe(error => console.error('Error with Push plugin', error));
   }
   checkToken(token) {
+    // console.log(this.url + '/deviceToken/count/' + this.storeId)
+    // console.log(token);
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.storeId, {})
       .then(res => {
-        console.log(res[0]['count(*)'])
+        //console.log('orderList checkToken_count', res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -1251,19 +1267,22 @@ export class DeliverOrderPage implements OnInit {
         }
       }).catch(e => {
         this.registerToken(token);
+        console.log('orderList_count', e)
       });
   }
+
+
   patchToken(token) {
     var updateDevice = {};
-    this.fetchURL('get', this.url + '/deviceToken/' + this.storeId + '/' + token, {})
+    this.fetchURL('post', this.url + '/deviceToken/count/' + this.storeId, { 'token': token })
       .then(isToken => {
+        //console.log(isToken, '比對是否有此裝置', isToken[0]['count(*)'])
         if (isToken[0]['count(*)']) {//比對是否有此裝置
           this.appVersion.getVersionNumber().then(value => {//比對version
-            this.fetchURL('get', this.url + '/deliverInfo/2/' + this.storeId, {}).then(deliverInfo => {
-              // console.log(deliverInfo[0]['version'] > value, deliverInfo[0]['version'], value)
-              if (deliverInfo[0]['version'] > value) {
+            this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {}).then(shopInfo => {
+              if (shopInfo[0]['version'] > value) {
                 this.router.navigateByUrl('/updateApp');
-                //this.updataApp('有新版本，請前往更新');
+                this.updataApp('有新版本，請前往更新');
               }
             }).catch(e => { console.log('getshopInfo_error', e); });
             updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
@@ -1293,6 +1312,8 @@ export class DeliverOrderPage implements OnInit {
       });
     });
   }
+
+
   async updataApp(msg) {
     const alert = await this.alertController.create({
       header: msg,//message: msg, subHeader: msg,
@@ -1302,7 +1323,7 @@ export class DeliverOrderPage implements OnInit {
             //console.log(this.orderList);
             const browser = this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
             browser.on('loadstop').subscribe(event => {
-              browser.insertCSS({ code: "body{color: red;" });
+              browser.insertCSS({ code: "body{color: red;}" });
               console.log(event);
             });
           }
@@ -1311,7 +1332,6 @@ export class DeliverOrderPage implements OnInit {
     });
     await alert.present();
   }
-
   address;
   copy(orderItem) {//target
     // console.log(orderItem['city'] + orderItem['dist'] + orderItem['road']);

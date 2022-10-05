@@ -197,8 +197,8 @@ export class OrderDetailsPage implements OnInit {
         });
       }).catch(e => {//無資料
         console.log('無資料199');console.log(this.userId,this.orderKey);
-     /* this.storeId = 'x01f5l4t';
-        this.userId = "3zb2cbmi";
+   /* this.storeId = 'x01f5l4t';
+        this.userId = "pa0irg3n";
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
         this.initData().then(orderItem => {//alert(data);
           this.getShopInfo();
@@ -214,7 +214,7 @@ export class OrderDetailsPage implements OnInit {
           });
         });
 
-        //    */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
+        //      */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
 
         /* this.router.navigateByUrl('/trade');
         //alert('無資料，請重新下單');/
@@ -315,7 +315,8 @@ export class OrderDetailsPage implements OnInit {
             if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
             this.report[account['account']] = account['accounType'];
           } resolve();
-          //console.log('report', this.report);
+          console.log('account',this.accountList)
+          // console.log('report', this.report);
         }).catch(e => { });
     });
   }

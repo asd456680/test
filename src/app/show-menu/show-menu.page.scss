@@ -70,7 +70,8 @@
     display: inline-flex;
     align-items: center;
 }
-#titleLabel{
+
+#titleLabel {
     font-weight: bold;
     font-size: 20px;
     margin-right: 0px;
@@ -80,13 +81,16 @@
     display: inline-flex;
     align-items: center;
 }
+
 #titleIcon {
     height: 30px;
     width: 30px;
 }
-#backButton{
+
+#backButton {
     font-size: 25px;
 }
+
 #header {
     border-bottom: 1px solid #f5f5f5;
 }
@@ -607,8 +611,16 @@ ion-card > ion-toolbar {
 
 //------------------cartList--------------------
 #cartList {
-    background: white;
     --border-style: solid;
+}
+
+.stopSelling {
+    opacity: 0.3;
+    background: #f0414147;
+}
+
+.Selling {
+    background: white;
 }
 
 #cartList > .labelStart {
@@ -809,9 +821,10 @@ ion-fab-button > ion-icon {
     width: 31vw;
     margin-right: 1vw;
     padding: 3px;
+
     // padding-bottom: 0px;
     //margin-bottom: 1vw;
-    background: white;//#f4f5f87a;
+    background: white; //#f4f5f87a;
     display: inline-flex;
     align-content: center;
     flex-direction: column;
@@ -823,22 +836,26 @@ ion-fab-button > ion-icon {
     overflow: hidden;
     font-size: 18px;
     font-weight: bold;
-    min-height: 12vw;//13vw;
+    min-height: 12vw; //13vw;
     //height: 15vw;
 }
 
 #photoG_prodName {
     display: flex;
+
     //height: 15vw;
     overflow: hidden;
     font-size: 18px;
     font-weight: bold;
 }
+
 #photoG_price {
     color: #f04141;
     display: flex;
+
     // justify-content: flex-end;
 }
+
 //==============================================
 #grid_class {
     padding: 5vw;

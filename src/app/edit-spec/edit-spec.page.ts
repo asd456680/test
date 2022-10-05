@@ -80,11 +80,11 @@ export class EditSpecPage implements OnInit {
           // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-    /*  this.storeId = 'store111';//x01f5l4t
+          /* this.storeId = 'store111';//x01f5l4t
           this.prodName = '金萱鮮奶茶';
           this.speClass = '溫度';
           this.initData();
-          //         */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //          */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -143,6 +143,7 @@ export class EditSpecPage implements OnInit {
   focusNewSpec() {
     this.showKeyboard = true;
     const newSpec = document.getElementById("newSpec");
+    newSpec.scrollIntoView();
     const newPrice = document.getElementById("newPrice");
     newSpec.addEventListener("keypress", function (event) {
       // If the user presses the "Enter" key on the keyboard
@@ -197,14 +198,16 @@ export class EditSpecPage implements OnInit {
   }
   oldSpecName: string | number;
   oldSpecPrice: any;
-  focusOldName(oldSpec) {
+  focusOldName(oldSpec, id) {
     console.log(oldSpec); this.showKeyboard = true;
-
+    let oldSpecId = document.getElementById('oldSpec' + id);
+    //console.log(oldSpecId);
+    oldSpecId.scrollIntoView();
     this.oldSpecName = oldSpec['specName'];
   }
   focusOldPrice(oldSpec) {
     console.log(oldSpec); this.showKeyboard = true;
-
+    //newSpec.scrollIntoView();
     this.oldSpecName = oldSpec['specName'];
     this.oldSpecPrice = oldSpec['price'];
   }

@@ -84,7 +84,7 @@
     </div>
   </div>
 </ion-header>
-<ion-content>
+<ion-content><!--scrollY="false">-->
   <ion-backdrop
     *ngIf='cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||discountCard||deliveryCard||newProdCard'
     (ionBackdropTap)='ionBackdropTap($event)'>
@@ -154,6 +154,74 @@
       </ion-item>
     </ng-container>
     <ng-container *ngIf="menuType=='grid'">
+      <ion-list id='listClass' style="width: 25vw;">
+        <ion-item *ngFor="let classItem of orderByTime(classList)" (click)="showList(classItem.className)"
+          [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
+          <div style="width: 25vw;">{{classItem.className}}</div>
+        </ion-item>
+        <ion-item class="listItem"> </ion-item>
+      </ion-list>
+      <ion-list id='listProd' style="width: 75vw;">
+        <ng-container *ngIf="grid_menu&&className">
+          <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
+            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
+              button detail="false" style="--min-height: 13vw;">
+              <ion-label id="prodName">{{item.prodName}}</ion-label>
+              <div id="price"> ${{item.minPrice}}起</div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </ion-item>
+            <ng-template #stopSelling>
+              <ion-item (click)="presentToast('已售完')" class="item_disabled listItem" button detail="false"style="--min-height: 13vw;">
+                <ion-label id="prodName">{{item.prodName}}</ion-label>
+                <div id="price"> ${{item.minPrice}}起</div>
+                <div id="itemIcon">
+                  <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                </div>
+              </ion-item>
+            </ng-template>
+          </ng-container>
+        </ng-container>
+
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+    <!-- 
+      <ng-container *ngIf="menuType=='grid'">
       <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass)">
         <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>
         <ng-container *ngIf="grid_menu[classItem.className]">
@@ -176,7 +244,7 @@
       <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
 
       </ion-item>
-    </ng-container>
+    </ng-container> -->
 
     <ng-container *ngIf="menuType=='list'">
       <ion-list id='listClass'>
@@ -216,9 +284,10 @@
               </div>
             </ion-item>
             <ng-template #stopSelling>
-              <ion-item class="item_disabled listItem" button detail="false">
+              <ion-item class="item_disabled listItem" button detail="false" (click)="presentToast('已售完')">
                 <ion-thumbnail id="prodImg">
-                  <img *ngIf="item.photo; else showDefaultPhoto" [src]="item.photo">
+                  <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                  [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
                   <ng-template #showDefaultPhoto>
                     <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
                   </ng-template>
@@ -517,7 +586,8 @@
           <div>{{menuList[prodName]['descript']}}</div>
         </ion-item>
       </ng-container>
-      <ng-template #otherDescript><!-- ng-container *ngIf="menuType=='grid'"> -->
+      <ng-template #otherDescript>
+        <!-- ng-container *ngIf="menuType=='grid'"> -->
         <ion-item lines="none" *ngIf="grid_menu && grid_menu[className][prodName]['descript']"
           style="text-align: center;">
           <div *ngIf="grid_menu[className][prodName]['descript'];">{{grid_menu[className][prodName]['descript']}}</div>
@@ -621,9 +691,9 @@
     </ion-item>
   </ion-toolbar>
   <div style="max-height: 50vh; overflow: scroll;" class="equalParts" *ngIf="cart_itemId">
-    <div *ngFor="let itemId of objectValues(cart_itemId); let i = index">
+    <div *ngFor="let itemId of orderByTime(cart_itemId); let i = index">
       <ion-item-sliding #slidingItem>
-        <ion-item id="cartList">
+        <ion-item id="cartList" [ngClass]="itemId.hasOwnProperty('stopSelling')&&itemId.stopSelling ?'stopSelling' :'Selling'">
           <div class="labelStart">
             <!--<div>{{itemId.prodName}}</div><div id="cartSpec">({{itemId.specName}})</div>-->
             {{itemId.prodName}}

@@ -107,7 +107,7 @@
           <ion-label id="inputLabel" class="endIcon">
             <!-- <div id style="width:10%;display: inline-block;text-align: center;">{{i+1}}</div> -->
             <input class="twoEqualParts" placeholder="如:大杯/中杯。勿用表情" tabindex={{i+1}} [(ngModel)]="itemSpec.specName"
-              (focus)="focusOldName(itemSpec)" (blur)="blurOldSpec(itemSpec)"
+              (focus)="focusOldName(itemSpec,i+1)" (blur)="blurOldSpec(itemSpec)"id=oldSpec{{i+1}}
               [ngClass]="itemSpec.stopSelling ?'grayfont':'blackfont'">
             <input class="twoEqualParts" placeholder="價格" type="tel" tabindex={{i+1}} [(ngModel)]="itemSpec.price"
               (focus)="focusOldPrice(itemSpec)" (blur)="blurOldPrice(itemSpec)"
@@ -126,9 +126,9 @@
         <ion-item lines="none"></ion-item>
       </div>
     </div>
-    <div id="cardButton">
+    <!-- <div id="cardButton">
       <div (click)="presentAddSpeCard()">完成</div>
-    </div>
+    </div> -->
   </ion-card>
 </div>
 
@@ -139,8 +139,10 @@
 
 <ng-template #hidekeyboard>
   <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
-    <ion-item lines="none">
-      <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note>
+    <ion-item lines="none" style="background: #32cd32; color: white; text-align: center;">
+      <ion-label (click)="presentAddSpeCard()">完成</ion-label>
+
+      <!-- <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note> -->
     </ion-item>
   </ion-footer>
 </ng-template>

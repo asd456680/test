@@ -45,7 +45,8 @@ const routes: Routes = [
   { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'line', loadChildren: './line/line.module#LinePageModule' },
   { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' },
-  { path: 'deliverOrder', loadChildren: './deliver-order/deliver-order.module#DeliverOrderPageModule' }
+  { path: 'deliverOrder', loadChildren: './deliver-order/deliver-order.module#DeliverOrderPageModule' },
+  { path: 'deliReport', loadChildren: './deli-report/deli-report.module#DeliReportPageModule' }
 
 ];
 @NgModule({

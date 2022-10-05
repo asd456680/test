@@ -77,7 +77,7 @@ export class ShowMenuPage implements OnInit {
 
   nowUser;
   //==========================
-  menuType = 'photoG';//'list';//'grid';//photoG
+  menuType = 'list';//'list';//'grid';//photoG
   menuClass = {};
   DB_menuList;
   menuList = {};
@@ -172,7 +172,17 @@ export class ShowMenuPage implements OnInit {
     if (!this.storeId) {
       this.storeRandom = this.storeId;
     }
-    this.platform.ready().then(() => { 
+    this.platform.ready().then(() => {
+    /* this.storeId = 'store111';
+      this.userId = 'q8on8nl8';
+      this.getCart();
+      this.getDB_menu();
+      this.getShopInfo().then(shopInfo => {
+        this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+        // console.log(this.shopInfo['dist']);
+      });
+
+        */
       this.check.checkLogin().then(data => {//alert('then' + data + '__' + this.userId);
         this.userId = data;
         this.checkShopInfo().then(data => { });
@@ -188,8 +198,8 @@ export class ShowMenuPage implements OnInit {
         });
         this.getCart();
         this.getDB_menu();
-        this.checkShopInfo().then(data => { console.log(this.showBrand)});
-        this.getShopInfo().then(shopInfo => { 
+        this.checkShopInfo().then(data => { console.log(this.showBrand) });
+        this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           // console.log(this.shopInfo['dist']);
         });
@@ -205,8 +215,8 @@ export class ShowMenuPage implements OnInit {
         this.register();
         this.getCart();
         this.getDB_menu();
-        this.checkShopInfo().then(data => { console.log(this.showBrand)});
-        this.getShopInfo().then(shopInfo => { 
+        this.checkShopInfo().then(data => { console.log(this.showBrand) });
+        this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           // console.log(this.shopInfo['dist']);
         });
@@ -284,41 +294,46 @@ export class ShowMenuPage implements OnInit {
   }
 
   getCart() {//console.log('getCart_', this.orderkey);
-    var path = this.url + '/cart/count/' + this.userId;
-    //console.log('getCart_' + '/cart/count/' + this.userId);
-    this.fetchURL('get', path, {})
-      .then(data => {
-        //console.log('getCart/cart/count/' + this.userId + '__' + JSON.stringify(data));
-        //console.log(data[0]['count(*)'], Boolean(data[0]['count(*)']));
-        if (data[0]['count(*)']) {
-          var path = this.url + '/cart/' + this.userId;
-          this.fetchURL('get', path, {})
-            .then(data => {
-              //console.log(data);//console.log(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
-              if (Object.values(data)[0]['storeId'] == this.storeId) {
-                for (let i = 0; i < Object.values(data).length; i++) {
-                  const DBcart_shopItem = data[i];
-                  if (DBcart_shopItem['storeId'] == this.storeId) {
-                    this.orderkey = DBcart_shopItem['orderkey'];
-                    this.cart = DBcart_shopItem;
+    return new Promise<void>((resolve, reject) => {
+      var path = this.url + '/cart/count/' + this.userId;
+      //console.log('getCart_' + '/cart/count/' + this.userId);
+      this.fetchURL('get', path, {})
+        .then(data => {
+          //console.log('getCart/cart/count/' + this.userId + '__' + JSON.stringify(data));
+          //console.log(data[0]['count(*)'], Boolean(data[0]['count(*)']));
+          if (data[0]['count(*)']) {
+            var path = this.url + '/cart/' + this.userId;
+            this.fetchURL('get', path, {})
+              .then(data => {
+                //console.log(data);//console.log(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
+                if (Object.values(data)[0]['storeId'] == this.storeId) {
+                  for (let i = 0; i < Object.values(data).length; i++) {
+                    const DBcart_shopItem = data[i];
+                    if (DBcart_shopItem['storeId'] == this.storeId) {
+                      this.orderkey = DBcart_shopItem['orderkey'];
+                      this.cart = DBcart_shopItem;
+                    }
                   }
+                  this.getItemList();
+                  resolve();
+                } else {
+                  this.presentToast('你已選擇不同餐廳，購物車將被清空');
+                  this.clearDB(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
+                  this.cart = undefined;
+                  this.cart_itemId = undefined;
+                  this.cartTotal = 0;
+                  resolve();
                 }
-                this.getItemList();
-              } else {
-                this.presentToast('你已選擇不同餐廳，購物車將被清空');
-                this.clearDB(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
-                this.cart = undefined;
-                this.cart_itemId = undefined;
-                this.cartTotal = 0;
-              }
-            }).catch(e => { });
-        } else {
-          this.cart = undefined;
-          this.cart_itemId = undefined;
-          this.cartTotal = 0;
-          //this.checkOrderkey().then(orderkey => { this.orderkey = orderkey; });
-        }
-      }).catch(e => { });
+              }).catch(e => { });
+          } else {
+            this.cart = undefined;
+            this.cart_itemId = undefined;
+            this.cartTotal = 0;
+            resolve();
+            //this.checkOrderkey().then(orderkey => { this.orderkey = orderkey; });
+          }
+        }).catch(e => { });
+    });
   }
 
   getItemList() {
@@ -427,12 +442,12 @@ export class ShowMenuPage implements OnInit {
           // if (hasSpeClass) {
           //   this.openAddToCart(item);
           // } else {
-            // if (checkPrice >= 2) {
-              this.openAddToCart(item);
-            // } else {
-            //   this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
-            //   this.bagConfirm();
-            // }
+          // if (checkPrice >= 2) {
+          this.openAddToCart(item);
+          // } else {
+          //   this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
+          //   this.bagConfirm();
+          // }
           // }
         }
       } else {
@@ -878,7 +893,7 @@ export class ShowMenuPage implements OnInit {
         'itemRemark': this.itemRemark
       };//console.log(cartDetail);
       this.cart_itemId.push(cartDetail);
-      this.sentToCart().then(() => { /*this.presentToast('成功加到購物車');*/ });
+      this.sentToCart().then(() => { console.log(this.cart_itemId);/*this.presentToast('成功加到購物車');*/ });
       this.presentAddToCart(false);
       this.sumUpTotal();
       this.itemRemark = '';
@@ -922,10 +937,15 @@ export class ShowMenuPage implements OnInit {
     console.log(slidingItem, item, i);
     if (this.cart_itemId[i]['itemKey']) {
       this.setDB_itemQuan('delete', this.cart_itemId[i]['itemKey'], {}, i);
-    } delete this.cart_itemId[i];
+    }
+    this.cart_itemId.splice(i, 1);
+    //delete this.cart_itemId[i];
+    console.log(this.cart_itemId);
     var total = item['price'] * item['quan'];
     this.cartTotal = this.cartTotal - total;
     slidingItem.close(); // <-- this is the important bit!
+    // this.presentCart();
+
   }
   setDB_itemQuan(method, itemKey, quan, i) {
     return new Promise<object | void>((resolve, reject) => {
@@ -1064,19 +1084,104 @@ export class ShowMenuPage implements OnInit {
 
   }
   checkDetail() {
-    this.getCart();
-    if (this.cart_itemId) {
-      if (this.cart_itemId.length) {
-        console.log('checkDetail');
-        this.presentLoading(3000);
-        this.goToCheckOut();//this.updateDatetime();
+    this.getCart().then(async () => {
+      if (this.cart_itemId) {
+        if (this.cart_itemId.length) {
+          console.log('checkDetail');
+          for (const key in this.cart_itemId) {
+            const item = this.cart_itemId[key];//console.log(item['prodName'], key);
+            await this.checkSelling_menu(item, key).then(() => { });
+            await this.checkSelling_prod_specify(item, key).then(() => { });
+            await this.checkSpecSelling_specifyList(item, key).then(() => { });          
+          }
+          let hasStopSelling = this.cart_itemId.some(cart => {//function(v,i,a){
+            //console.log(cart);//, cart['prodName'], cart['prodName'] == stopProdName, stopProdName);//, cart.hasOwnProperty('stopProdName'))
+            // console.log(cart.hasOwnProperty('stopSelling'))
+            return cart.hasOwnProperty('stopSelling')
+          });
+          if (hasStopSelling) {
+            this.presentToast('請移除已停賣商品');
+            //this.cart_itemId[hasStopSelling]['stopSelling'] = 1;
+            //console.log(this.cart_itemId);
+            //console.log('hasStopSelling', hasStopSelling)
+          } else {
+            //console.log('goToCheckOut')
+            this.goToCheckOut();//this.updateDatetime();
+          }
+          //console.log(hasStopSelling, this.cart_itemId);
+          // this.getCart();
+        } else {
+          this.presentToast('購物車沒有商品');
+        }
       } else {
         this.presentToast('購物車沒有商品');
       }
-    } else {
-      this.presentToast('購物車沒有商品');
+    });
+  }
 
-    }
+  checkSelling_menu(item, key) {//console.log(item);
+    return new Promise<void>((resolve, reject) => {
+      this.fetchURL('post', this.url + '/menuList/checkSelling/' + this.storeId, { prodName: item['prodName'] })
+        .then(stopProd => {
+          if (stopProd[0]['count(*)']) {//console.log(key);
+            this.cart_itemId[key]['stopSelling'] = 1;
+            this.menuList[item['prodName']]['stopSelling'] = 1;
+            this.grid_menu[item['className']][item['prodName']]['stopSelling'] = 1;
+            resolve();
+          } else {//console.log(stopProd[0]['count(*)']);
+            resolve();
+          }
+        });
+    });
+  }
+  checkSelling_prod_specify(item, key) {//console.log(item);
+    //console.log(this.prod_specify)
+    return new Promise<void>((resolve, reject) => {
+      //console.log(item['specName'].indexOf('_'), Boolean(item['specName'].indexOf('_')));
+      let spec;
+      if (item['specName'].indexOf('_') >= 0) {
+        spec = (item['specName']).substring(0, item['specName'].indexOf('_'));
+      } else {
+        spec = item['specName'];
+      }
+      //console.log(spec);
+      this.fetchURL('post', this.url + '/prod_specify/checkSelling/' + this.storeId,
+        {
+          prodName: item['prodName'],
+          specName: spec
+        })
+        .then(stopProd => {
+          if (stopProd[0]['count(*)']) {//console.log(key);
+            this.cart_itemId[key]['stopSelling'] = 1;
+            this.prod_specify[item['prodName']][item['specName']]['stopSelling'] = 1;
+            resolve();
+          } else {//console.log(stopProd[0]['count(*)']);
+            resolve();
+          }
+        });
+    });
+  }
+  checkSpecSelling_specifyList(item, i) {//console.log(item);
+    //console.log(this.specifyList)
+    return new Promise<void>((resolve, reject) => {
+      let specList = (item['specName']).split('_');
+      //console.log(specList);
+      for (const key in specList) {
+        const specItem = specList[key];
+        this.fetchURL('post', this.url + '/specifyList/checkSelling/' + this.storeId,
+          {
+            specName: specItem
+          }).then(stopProd => {
+            if (stopProd[0]['count(*)']) {//console.log(key);
+              this.cart_itemId[i]['stopSelling'] = 1;
+              this.specifyList[specItem]['stopSelling'] = 1;
+              resolve();
+            } else {//console.log(stopProd[0]['count(*)']);
+              resolve();
+            }
+          });
+      }
+    });
   }
 
   addQuan() {
@@ -1263,87 +1368,43 @@ export class ShowMenuPage implements OnInit {
     toast.present();
   }
 
+
+
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    var proxy = '';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => {
+            resolve(res);
+          }, error => { reject(error); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => {
+            resolve(res);
+          }, error => { reject(error); });// console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => {
+            resolve(res);
+          }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => {
+            resolve(res);//clearTimeout(waitConn);
+          }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
-}
-/*
+}/*
   //================================================================
   async datetimePicker() {
     var now = moment();//.add(9, 'months');

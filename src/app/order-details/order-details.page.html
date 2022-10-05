@@ -340,7 +340,11 @@
             </ion-item>
             <div class="graybg"></div>
             <div style="display: flex; justify-content: center;">
-              <img style="width: 260px; height:200px;" src='assets/images/IMG_2337.jpg'>
+              <img style="width: 200px; height:200px;" *ngIf="bankQR; else showDefaultPhoto"
+                [src]="'data:image/jpeg;base64,'+bankQR">
+              <ng-template #showDefaultPhoto>
+                <img style="width: 200px; height:200px;" id="defaultPhoto" src='assets/images/IMG_2337.jpg'>
+              </ng-template>
             </div>
           </ng-container>
           <!--========================================================================================-->
@@ -385,6 +389,13 @@
                 </ion-note>
               </ion-item>
             </ng-container>
+            <div style="display: flex; justify-content: center;">
+              <img style="width: 200px; height:200px;" *ngIf="bankQR; else showDefaultPhoto"
+                [src]="'data:image/jpeg;base64,'+bankQR">
+              <ng-template #showDefaultPhoto>
+                <img style="width: 200px; height:200px;" id="defaultPhoto" src='assets/images/IMG_2337.jpg'>
+              </ng-template>
+            </div>
             <div class="graybg"></div>
           </ng-template>
           <!--========================================================================================-->

@@ -158,8 +158,8 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-       /* this.userId = 'store111';//'x01f5l4t';//'store111'
-          this.storeId = 'store111';
+            /*   this.userId = 'x01f5l4t';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
           //                    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
@@ -236,313 +236,6 @@ export class OrderListPage implements OnInit {
       } catch (error) { console.log('httpClient_error', error); reject(error); }
     });        */
   }
-  lala = {};
-  quotations() {
-    //"2022-04-11T02:07:39.00Z"    
-    // console.log(this.lala[this.orderItem['orderKey']], newQuot, this.lala, this.orderItem, this.carType,);
-    // console.log(this.lala[this.orderItem['orderKey']][this.carType], Boolean(this.lala[this.orderItem['orderKey']][this.carType]))
-    //     let now = moment();
-    //if (this.lala[this.orderItem['orderKey']][this.carType] && newQuot.hasOwnProperty('expiresAt')) {
-    //   if (now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes') > 1) {
-    //     console.log(now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes'));
-    //     //  const co = { lat: "25.025504", lng: "121.569191" };
-    //  const co2 = { lat: "24.9760811", lng: "121.5017688" };
-    // const stop1 = { /* coordinates: co,*/address: "松仁路253巷1弄2號" };//, contact: { name: "", phone: "" } };
-    // const stop2 = { /* coordinates: co2,*/ address: "指南路二段58號" };//, contact: { name: "", phone: "" } };
-    var orderItem = this.orderItem; console.log(orderItem);
-    let address1 = this.shopInfo['city'] + this.shopInfo['dist'] + this.shopInfo['road'];
-    let address2 = orderItem['city'] + orderItem['dist'] + orderItem['road'];
-    const stop1 = { address: address1 }//, contact: { name: this.shopInfo['shopName'], phone: this.shopInfo['shopPhone'] } };
-    const stop2 = { address: address2 }//, contact: { name: orderItem['name'], phone: orderItem['phone'] } };
-    let scheduleAt: string;
-    if (this.deliverTime == '即刻') {
-      //.setHours(8);//.getTime()//.toString();//moment().get. .toISOString().console.log(local.toLocaleString(), local.toISOString());//2022/4/2 上午1:07:31 // 2022-04-01T17:07:31.278Z // 2020-09-01T14:30:00.00Z"
-      let local = new Date();
-      local.setHours(local.getHours());// + 8);
-      scheduleAt = ''; //local.toISOString();
-    } else {//console.log(this.showDate);
-      scheduleAt = moment(this.showDate).toISOString();
-      //moment(this.showDate).add(8, "h").toISOString();//.format('YYYY-MM-DDTHH:mm:ss')
-    }
-    //console.log(scheduleAt);
-    let body = {
-      "scheduleAt": JSON.stringify(scheduleAt),
-      "serviceType": this.carType,
-      "language": "zh_TW",
-      "stops": JSON.stringify([stop1, stop2]),
-      "specialRequests": JSON.stringify(this.specialRequests)
-    };
-
-    this.loading.create({ message: '取得報價中...' }).then((response) => { response.present(); });
-    this.fetchURL('post', this.url + '/quotation', body)
-      .then(res => {
-        this.loading.dismiss().then((response) => { }).catch((err) => {
-          console.log('Error occured : ', err);
-        });
-        console.log(res['data']);
-        console.log('quotations', res);
-        if (res['data']['priceBreakdown']['surcharge']) { } else { res['data']['priceBreakdown']['surcharge'] = 0; }
-        if (res['data']['priceBreakdown']['vat']) { } else { res['data']['priceBreakdown']['vat'] = 0; }
-        this.lala[this.orderItem['orderKey']][this.carType] = res['data'];
-        console.log('this.lala', this.lala);
-      }).catch(e => {
-        this.loading.dismiss().then((response) => { }).catch((err) => {
-          console.log('Error occured : ', err);
-        });
-        console.log(e);
-        this.presentToast('出現了一些問題，請聯繫我們並告知現在時間：' + moment().format('HH:mm'));
-        //this.presentToast('五分鐘內報價不更新')
-      })
-    // } else {
-    //   let expiresAt = moment(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt']).format('HH:mm:ss');
-    //   console.log(expiresAt, now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes'), now.format('HH:mm:ss'));
-
-    //   console.log('5分鐘內.lala', this.lala);
-    // }
-    // } else {
-    //   let address1 = this.shopInfo['city'] + this.shopInfo['dist'] + this.shopInfo['road'];
-    //   let address2 = orderItem['city'] + orderItem['dist'] + orderItem['road'];
-    //   const stop1 = { address: address1 }//, contact: { name: this.shopInfo['shopName'], phone: this.shopInfo['shopPhone'] } };
-    //   const stop2 = { address: address2 }//, contact: { name: orderItem['name'], phone: orderItem['phone'] } };
-    //   let scheduleAt: string;
-    //   if (this.deliverTime == '即刻') {
-    //     let local = new Date();
-    //     local.setHours(local.getHours() + 8)
-    //     scheduleAt = local.toISOString();
-    //   } else {//console.log(this.showDate);
-    //     scheduleAt = moment(this.showDate).add(8, "h").toISOString();//.format('YYYY-MM-DDTHH:mm:ss')
-    //   }
-    //   console.error(scheduleAt);
-    //   let body = {
-    //     "data": {
-    //       "scheduleAt": scheduleAt,
-    //       "serviceType": this.carType,
-    //       "language": "zh_TW",
-    //       "stops": [stop1, stop2],
-    //       "specialRequests": this.specialRequests
-    //     }
-    //   };
-    //   this.postlala('/v3/quotations', body)
-    //     .then(res => {//console.log('quotations', res);
-    //       console.log('this.lala', this.lala);
-    //       this.lala[this.orderItem['orderKey']][this.carType] = res['data'];
-    //       console.log('this.lala', this.lala);
-    //     }).catch(e => { console.log(e); })
-    // }
-  }
-
-  orderLALA() {
-    if (this.lala[this.orderItem['orderKey']][this.carType]) {
-      var phone = this.orderItem['phone'];
-      if (Object.values(this.orderItem['phone']).length > 10) {
-        var temp: string = this.orderItem['phone'];
-        //const re = new RegExp('^09\\d{8}$');re.test(temp);console.log(re.test(temp));
-        phone = temp.substring(0, 4) + temp.substring(5, 8) + temp.substring(9);
-      } else {
-        phone = this.orderItem['phone'];
-      }
-      console.log(phone);
-      var sender = {
-        "stopId": this.lala[this.orderItem['orderKey']][this.carType]['stops'][0]['stopId'],
-        "name": this.shopInfo['shopName'],
-        "phone": '+886' + (this.shopInfo['shopPhone']).substring(1)
-      };
-      var recipients = [
-        {
-          "stopId": this.lala[this.orderItem['orderKey']][this.carType]['stops'][1]['stopId'],
-          "name": this.orderItem['name'],
-          "phone": '+886' + (phone).substring(1),
-          "remarks": this.orderItem['custRemark']
-        }
-      ];
-      console.log(recipients);
-      let body = {
-        "quotationId": this.lala[this.orderItem['orderKey']][this.carType]['id'],
-        "sender": JSON.stringify(sender),
-        "recipients": JSON.stringify(recipients),
-        "isPODEnabled": true, // optional
-        "isRecipientSMSEnabled": true, // optional
-        "paymentMethod": "CASH"
-      }
-
-      this.loading.create({ message: '處理中...' }).then((response) => { response.present(); });
-      this.fetchURL('post', this.url + '/order/' + this.lala[this.orderItem['orderKey']][this.carType]['id'], body)
-        .then(res => {
-          console.log(res['data']);
-          this.orderItem['lalaOrderId'] = res['data']['id'];
-          this.orderItem['lalaShareLink'] = res['data']['shareLink'];
-          this.patchOrder(this.orderItem);
-          this.loading.dismiss().then((response) => {
-            this.showStatus('deliver');
-          }).catch((err) => {
-            console.log('Error occured : ', err);
-          });
-        }).catch(e => {
-          this.presentToast('出現一些問題，請重新再試');
-          this.presentDeliver(false);
-          this.loading.dismiss().then((response) => { }).catch((err) => {
-            console.log('Error occured : ', err);
-          }); console.log(e);
-        }); /* */
-    } else {
-      if (this.carType) {
-        this.presentToast('尚未取得報價，請稍等');
-
-      } else {
-        this.presentToast('選擇車型');
-      }
-    }
-  }
-  async presentLoading(sec) {
-    const loading = await this.loading.create({
-      cssClass: 'my-custom-class',
-      translucent: true,
-      //message: '更新中......',
-      duration: sec
-    });
-    await loading.present();
-    const { role, data } = await loading.onDidDismiss();
-  }
-  openShareLink(orderItem) {
-    console.log(orderItem);
-
-    this.fetchURL('get', this.url + '/order/' + orderItem['lalaOrderId'], {})
-      .then(async res => {
-        console.log(res);
-
-        const alert = await this.alertController.create({
-          header: '現金支付運費：' + res['data']['priceBreakdown']['total'],
-          subHeader: '若司機已接單，請聯繫LALA客服取消',
-          buttons: [{
-            text: '取消LALA', cssClass: 'secondary', handler: () => {
-              this.deleteLALA(orderItem);
-            }
-          }, {
-            text: '追蹤LALA', handler: data => {/**/
-              this.iab.create(orderItem['lalaShareLink']);
-            }
-          }]
-        });
-        await alert.present();
-      });
-    /* */
-  }
-
-
-  async deleteLALA(orderItem) {
-    const alert = await this.alertController.create({
-      header: '若司機已接單，請聯繫LALA客服取消',
-      buttons: [{
-        text: '取消LALA', handler: data => {
-          this.fetchURL('delete', this.url + '/order/' + orderItem['lalaOrderId'], {})
-            .then(res => {
-              if (res['success']) {
-                this.presentToast('已取消LALA配送，請回「新訂單」確認');// console.log(res);
-                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-                var body: Object = {
-                  'status': 'new',
-                  'lalaOrderId': '',
-                  'lalaShareLink': ''
-                }
-                this.fetchURL('patch', path, body)
-                  .then(res => {
-                    this.getOrder();
-                    // console.log()
-                    // this.orderList['deliver'][this.orderItem['date']][this.orderItem['orderKey']]['lalaOrderId'] = '';
-                    // this.orderList['deliver'][this.orderItem['date']][this.orderItem['orderKey']]['lalaShareLink'] = '';
-                    // this.changeRef.detectChanges();
-                  }).catch(e => { })
-              } else {
-                this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
-                this.copy2();
-              }
-            }).catch(e => {
-              console.error(e);
-              this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
-              this.copy2();
-            })
-        }
-      }, {
-        text: '略過', cssClass: 'secondary', handler: () => {
-        }
-      }]
-    });
-    await alert.present();  /* */
-  }
-  copy2() {
-    var clipboard = new ClipboardJS('.btn2');
-    var goLALA = setTimeout(() => {
-      this.iab.create('https://apps.apple.com/tw/app/lalamove-%E7%94%A8%E6%88%B6%E7%89%88-%E5%8D%B3%E6%99%82%E9%80%9F%E9%81%9E%E5%8F%8A%E8%B2%A8%E9%81%8Bcall%E8%BB%8A/id735701965')
-    }, 3000)
-  }
-  //=-------------------deliverCard--------------------=
-  presentDeliver(orderItem) {
-    this.orderItem = orderItem; console.log(orderItem);
-    if (orderItem) {
-      if (this.deliverCard) {
-        console.log('關掉card');
-        this.deliverCard = false;
-        this.carType = undefined;
-        this.specialRequests = [];
-      } else {
-        this.deliverCard = true;
-        console.log('打開card');
-      }
-    } else {
-      console.log('關掉card');
-      this.deliverCard = false;
-      this.carType = undefined;
-      this.specialRequests = [];
-    }
-    //this.checkRequired();
-  }
-
-  specialRequests = [];
-  carType: string;//"MOTORCYCLE","SUV","VAN","TRUCK330" 
-  pickerCarType(carType) {
-    if (this.carType == carType) {
-      this.carType = undefined;
-      this.presentToast('選擇車型');
-    } else {
-      this.carType = carType;
-      this.openCarType = true;
-      this.priceDetail = false;
-      if (this.lala[this.orderItem['orderKey']]) {
-        this.quotations();
-      } else {
-        this.lala[this.orderItem['orderKey']] = {};
-        this.quotations();
-      }
-    }
-    console.log(this.carType, Boolean(this.carType));
-  }
-  pickerService(service) {
-    if (this.checkRequired(service)) {
-      let aa = this.specialRequests.filter(item => item != service)
-      this.specialRequests = aa;
-    } else {
-      this.specialRequests.push(service);
-    }
-    //console.log(this.specialRequests);
-  }
-  checkRequired(prop) {
-    return this.specialRequests.some(item => item == prop);
-  }
-  priceDetail = false;
-  openCarType = false;
-  openPriceDetail() {
-    if (this.carType) {
-      if (this.priceDetail) {
-        this.priceDetail = false;
-      } else {
-        this.priceDetail = true;
-        this.openCarType = false;
-      }
-    } else {
-      this.presentToast('選擇車型');
-    }
-  }
-  //================================================
 
   openNoti = false;
   notiInterval: number;
@@ -857,7 +550,7 @@ export class OrderListPage implements OnInit {
     this.status = status;
     if (this.openDetail) { this.openDetail = []; }
     this.getOrder().then(() => {
-      //console.log(this.orderList, Object.values(this.orderList), Boolean(Object.values(this.orderList)), Object.values(this.orderList).length, Boolean(Object.values(this.orderList).length));
+      console.log(this.orderList, Object.values(this.orderList), Boolean(Object.values(this.orderList)), Object.values(this.orderList).length, Boolean(Object.values(this.orderList).length));
       if (this.status == 'cancel') {
         //console.log(this.orderList['cancel']);
         var item: any[] = Object.values(this.orderList['cancel']).sort(function (one, two) {
@@ -868,9 +561,22 @@ export class OrderListPage implements OnInit {
           }
           return one['date'] > two['date'] ? 1 : -1;
         });
-      }
+      } else if (this.status == 'deliver') {
+
+      } else { }
       this.changeRef.detectChanges();
     });
+  }
+  deliPhone = {};
+  callDeliver(orderItem) {
+    this.fetchURL('get', this.url + '/deliverInfo/2/' + orderItem['deliverId'], {})
+      .then(data => {
+        console.log(data);
+
+        this.deliPhone[orderItem['orderKey']] = data[0]['phone'];
+        console.log(this.deliPhone);
+        document.getElementById('deliverPhone').click();
+      })
   }
   checkPageStatus(orderItem) {
     if (this.identity == 'store') {
@@ -941,6 +647,43 @@ export class OrderListPage implements OnInit {
       this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {})
         .then(data => {
           console.log(data[0]['count(*)']);
+          if (this.status == 'deliver') {
+            this.fetchURL('get', this.url + '/orderList/new/' + this.storeId + '/call', {})
+              .then(data => {//console.log(data);
+                for (const key in data) {
+                  const orderItem = data[key]; //console.log(orderItem);
+                  //if (orderItem['status'] == 'prepare') { this.getItemList('prepare', orderItem); }
+                  if (orderItem['status'] == 'success') {
+                    if (orderItem['date'] == this.today) {
+                      if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                      if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                        this.orderList[orderItem['status']][orderItem['date']] = {};
+                      }
+                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                    }
+                  } else if (orderItem['status'] == 'cancel') {
+                    if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                    if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                      this.orderList[orderItem['status']][orderItem['date']] = {};
+                    }
+                    this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                  } else {
+                    this.getItemList('prepare', orderItem);
+                    if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                    if (this.orderList[orderItem['status']][orderItem['date']]) { } else {
+                      this.orderList[orderItem['status']][orderItem['date']] = {};
+                    }
+                    this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']] = orderItem;
+                    if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
+                      this.showNotification(this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['numberPlate'], '有等待確認訂單，請點擊接單');
+                    }
+                  }
+                  //console.log(this.orderList);//,this.orderList['new'], this.orderList['prepare'], this.orderList['deliver'], this.orderList['success'], this.orderList['cancel']);
+                }
+                resovle();
+              }).catch(e => { console.log('httpClient_error', e); });
+          }
+
           if (this.status == 'new') { this.notiInterval = data[0]['count(*)']; }
           if (data[0]['count(*)']) {
             this.fetchURL('get', this.url + '/orderList/new/' + this.storeId + '/' + this.status, {})
@@ -1231,6 +974,7 @@ export class OrderListPage implements OnInit {
           this.changeRef.detectChanges();
           //this.notiInterval = this.notiInterval + 1;
         }).catch(e => { console.log('httpClient_error', e); });
+
     } else if (newStatus == 'deliver') {
       const alert = await this.alertController.create({
         header: '前往配送',
@@ -1238,20 +982,20 @@ export class OrderListPage implements OnInit {
         buttons: [
           {
             text: '商家自配送', cssClass: 'secondary', handler: () => {
-              this.patchOrder(orderItem);
+              this.patchOrder(orderItem, 'deliver');
             }
           },
-          // {
-          //   text: '呼叫社區送', cssClass: 'secondary', handler: () => {
-          //     this.patchOrder(orderItem);
-          //   }
-          // }, 
+          {
+            text: '呼叫社區送', cssClass: 'secondary', handler: () => {
+              this.patchOrder(orderItem, 'call');
+            }
+          },
           {
             text: '使用拉拉外送', handler: data => {
               if (this.shopInfo['lalaStatus']) {
                 this.presentDeliver(orderItem);
               } else {
-                this.patchOrder(orderItem);
+                this.patchOrder(orderItem, 'deliver');
                 this.iab.create('https://apps.apple.com/tw/app/lalamove-%E7%94%A8%E6%88%B6%E7%89%88-%E5%8D%B3%E6%99%82%E9%80%9F%E9%81%9E%E5%8F%8A%E8%B2%A8%E9%81%8Bcall%E8%BB%8A/id735701965')
               }
             }
@@ -1260,84 +1004,117 @@ export class OrderListPage implements OnInit {
       });
       await alert.present();
     } else if (newStatus == 'success') {
-      const alert = await this.alertController.create({
-        header: '完成訂單並選擇客戶付款進度',
-        message: message,
-        buttons: [
-          { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
-          {
-            text: '退回新訂單', cssClass: 'secondary', handler: () => {
-              console.log('回新訂單');
-              newStatus = 'new';
-              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus
+      if (orderItem['status'] == 'call') {
+        const alert = await this.alertController.create({
+          header: '退回新訂單？',
+          message: message,
+          buttons: [
+            { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
+            {
+              text: '退回新訂單', cssClass: 'secondary', handler: () => {
+                console.log('回新訂單');
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                var body: Object = {
+                  'status': 'new'
+                }
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    //console.log(this.orderList);
+                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                    console.log(this.orderList);
+                    if (this.status == 'new') { this.notiInterval = this.notiInterval + 1; }
+                    this.changeRef.detectChanges();
+                  }).catch(e => { console.log('httpClient_error', e); });
               }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  console.log(this.orderList);
-                  if (this.status == 'new') { this.notiInterval = this.notiInterval + 1; }
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          },
-          {
-            text: '未付款', cssClass: 'secondary', handler: () => {
-              console.log('未付款');
-              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus,
-                'payStatus': 0
+            }]
+        });
+        await alert.present();
+      } else {
+        const alert = await this.alertController.create({
+          header: '完成訂單並選擇客戶付款進度',
+          message: message,
+          buttons: [
+            { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked', orderItem); } },
+            {
+              text: '退回新訂單', cssClass: 'secondary', handler: () => {
+                console.log('回新訂單');
+                newStatus = 'new';
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                var body: Object = {
+                  'status': newStatus
+                }
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    //console.log(this.orderList);
+                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                    console.log(this.orderList);
+                    if (this.status == 'new') { this.notiInterval = this.notiInterval + 1; }
+                    this.changeRef.detectChanges();
+                  }).catch(e => { console.log('httpClient_error', e); });
               }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  //console.log(this.orderList);
-                  if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
-            }
-          }, {
-            text: '已付款', handler: data => {
-              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus,
-                'payStatus': 1
+            },
+            {
+              text: '未付款', cssClass: 'secondary', handler: () => {
+                console.log('未付款');
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                var body: Object = {
+                  'status': newStatus,
+                  'payStatus': 0
+                }
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    //console.log(this.orderList);
+                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                    //console.log(this.orderList);
+                    if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+                    this.changeRef.detectChanges();
+                  }).catch(e => { console.log('httpClient_error', e); });
               }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  //console.log(this.orderList);
-                  if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
+            }, {
+              text: '已付款', handler: data => {
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                var body: Object = {
+                  'status': newStatus,
+                  'payStatus': 1
+                }
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    //console.log(this.orderList);
+                    var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                    if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                    delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                    if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                    if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                    //console.log(this.orderList);
+                    if (this.status == 'new') { this.notiInterval = this.notiInterval - 1; }
+                    this.changeRef.detectChanges();
+                  }).catch(e => { console.log('httpClient_error', e); });
+              }
             }
-          }
-        ]
-      });
-      await alert.present();
+          ]
+        });
+        await alert.present();
+      }
     } else {
       var message = '';
       if (newStatus == 'cancel') { var headerMsg = '取消訂單，請聯絡顧客！'; }
@@ -1387,10 +1164,34 @@ export class OrderListPage implements OnInit {
     }
   }
 
+  async patchitemRemark(item){
+    console.log(item);console.log(this.itemClass);
+    const alert = await this.alertController.create({
+      header: '修改商品備註',
+      inputs: [{ name: 'itemRemark', type: 'text', placeholder: '改價/特規/備註', value: item['itemRemark'] }],
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
+        {
+          text: '確定修改', cssClass: 'secondary', handler: data => {
+            let body = {
+              itemRemark: data.itemRemark
+            }
+            this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+              .then(() => {
+                // let orderItem = this.orderItem;
+                this.itemClass[item['orderKey']][item['className']][item['itemKey']]['itemRemark'] = data.itemRemark;
+                this.changeRef.detectChanges();
+              });
+          }
+        }]
+    });
+    await alert.present();
+  }
+
   async patchRemark(orderItem) {
     const alert = await this.alertController.create({
       header: '新增/修改訂單備註',
-      inputs: [{ name: 'orderRemarks', type: 'text', placeholder: '訂單備註' }],
+      inputs: [{ name: 'orderRemarks', type: 'text', placeholder: '訂單備註', value: orderItem['orderRemarks'] }],
       buttons: [
         { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
         {
@@ -1410,8 +1211,7 @@ export class OrderListPage implements OnInit {
     await alert.present();
   }
 
-  patchOrder(orderItem) {
-    var newStatus = 'deliver';
+  patchOrder(orderItem, newStatus) {
     var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
     var body: Object = {
       'status': newStatus
@@ -1744,6 +1544,316 @@ export class OrderListPage implements OnInit {
       }, 0);
     }
   }
+  //==================================lala===========================
+  lala = {};
+  quotations() {
+    //"2022-04-11T02:07:39.00Z"    
+    // console.log(this.lala[this.orderItem['orderKey']], newQuot, this.lala, this.orderItem, this.carType,);
+    // console.log(this.lala[this.orderItem['orderKey']][this.carType], Boolean(this.lala[this.orderItem['orderKey']][this.carType]))
+    //     let now = moment();
+    //if (this.lala[this.orderItem['orderKey']][this.carType] && newQuot.hasOwnProperty('expiresAt')) {
+    //   if (now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes') > 1) {
+    //     console.log(now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes'));
+    //     //  const co = { lat: "25.025504", lng: "121.569191" };
+    //  const co2 = { lat: "24.9760811", lng: "121.5017688" };
+    // const stop1 = { /* coordinates: co,*/address: "松仁路253巷1弄2號" };//, contact: { name: "", phone: "" } };
+    // const stop2 = { /* coordinates: co2,*/ address: "指南路二段58號" };//, contact: { name: "", phone: "" } };
+    var orderItem = this.orderItem; console.log(orderItem);
+    let address1 = this.shopInfo['city'] + this.shopInfo['dist'] + this.shopInfo['road'];
+    let address2 = orderItem['city'] + orderItem['dist'] + orderItem['road'];
+    const stop1 = { address: address1 }//, contact: { name: this.shopInfo['shopName'], phone: this.shopInfo['shopPhone'] } };
+    const stop2 = { address: address2 }//, contact: { name: orderItem['name'], phone: orderItem['phone'] } };
+    let scheduleAt: string;
+    if (this.deliverTime == '即刻') {
+      //.setHours(8);//.getTime()//.toString();//moment().get. .toISOString().console.log(local.toLocaleString(), local.toISOString());//2022/4/2 上午1:07:31 // 2022-04-01T17:07:31.278Z // 2020-09-01T14:30:00.00Z"
+      let local = new Date();
+      local.setHours(local.getHours());// + 8);
+      scheduleAt = ''; //local.toISOString();
+    } else {//console.log(this.showDate);
+      scheduleAt = moment(this.showDate).toISOString();
+      //moment(this.showDate).add(8, "h").toISOString();//.format('YYYY-MM-DDTHH:mm:ss')
+    }
+    //console.log(scheduleAt);
+    let body = {
+      "scheduleAt": JSON.stringify(scheduleAt),
+      "serviceType": this.carType,
+      "language": "zh_TW",
+      "stops": JSON.stringify([stop1, stop2]),
+      "specialRequests": JSON.stringify(this.specialRequests)
+      //, "item": { "categories": ["FOOD_DELIVERY"] }
+    };
+
+    this.loading.create({ message: '取得報價中...' }).then((response) => { response.present(); });
+    this.fetchURL('post', this.url + '/quotation', body)
+      .then(res => {
+        this.loading.dismiss().then((response) => { }).catch((err) => {
+          console.log('Error occured : ', err);
+        });
+        console.log(res['data']);
+        console.log('quotations', res);
+        if (res['data']['priceBreakdown']['surcharge']) { } else { res['data']['priceBreakdown']['surcharge'] = 0; }
+        if (res['data']['priceBreakdown']['vat']) { } else { res['data']['priceBreakdown']['vat'] = 0; }
+        this.lala[this.orderItem['orderKey']][this.carType] = res['data'];
+        console.log('this.lala', this.lala);
+      }).catch(e => {
+        this.loading.dismiss().then((response) => { }).catch((err) => {
+          console.log('Error occured : ', err);
+        });
+        console.log(e);
+        this.presentToast('出現了一些問題，請聯繫我們並告知現在時間：' + moment().format('HH:mm'));
+        //this.presentToast('五分鐘內報價不更新')
+      })
+    // } else {
+    //   let expiresAt = moment(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt']).format('HH:mm:ss');
+    //   console.log(expiresAt, now.diff(this.lala[this.orderItem['orderKey']][this.carType]['expiresAt'], 'minutes'), now.format('HH:mm:ss'));
+
+    //   console.log('5分鐘內.lala', this.lala);
+    // }
+    // } else {
+    //   let address1 = this.shopInfo['city'] + this.shopInfo['dist'] + this.shopInfo['road'];
+    //   let address2 = orderItem['city'] + orderItem['dist'] + orderItem['road'];
+    //   const stop1 = { address: address1 }//, contact: { name: this.shopInfo['shopName'], phone: this.shopInfo['shopPhone'] } };
+    //   const stop2 = { address: address2 }//, contact: { name: orderItem['name'], phone: orderItem['phone'] } };
+    //   let scheduleAt: string;
+    //   if (this.deliverTime == '即刻') {
+    //     let local = new Date();
+    //     local.setHours(local.getHours() + 8)
+    //     scheduleAt = local.toISOString();
+    //   } else {//console.log(this.showDate);
+    //     scheduleAt = moment(this.showDate).add(8, "h").toISOString();//.format('YYYY-MM-DDTHH:mm:ss')
+    //   }
+    //   console.error(scheduleAt);
+    //   let body = {
+    //     "data": {
+    //       "scheduleAt": scheduleAt,
+    //       "serviceType": this.carType,
+    //       "language": "zh_TW",
+    //       "stops": [stop1, stop2],
+    //       "specialRequests": this.specialRequests
+    //     }
+    //   };
+    //   this.postlala('/v3/quotations', body)
+    //     .then(res => {//console.log('quotations', res);
+    //       console.log('this.lala', this.lala);
+    //       this.lala[this.orderItem['orderKey']][this.carType] = res['data'];
+    //       console.log('this.lala', this.lala);
+    //     }).catch(e => { console.log(e); })
+    // }
+  }
+
+  orderLALA() {
+    if (this.lala[this.orderItem['orderKey']][this.carType]) {
+      var phone = this.orderItem['phone'];
+      if (Object.values(this.orderItem['phone']).length > 10) {
+        var temp: string = this.orderItem['phone'];
+        //const re = new RegExp('^09\\d{8}$');re.test(temp);console.log(re.test(temp));
+        phone = temp.substring(0, 4) + temp.substring(5, 8) + temp.substring(9);
+      } else {
+        phone = this.orderItem['phone'];
+      }
+      console.log(phone);
+      var sender = {
+        "stopId": this.lala[this.orderItem['orderKey']][this.carType]['stops'][0]['stopId'],
+        "name": this.shopInfo['shopName'],
+        "phone": '+886' + (this.shopInfo['shopPhone']).substring(1)
+      };
+      var recipients = [
+        {
+          "stopId": this.lala[this.orderItem['orderKey']][this.carType]['stops'][1]['stopId'],
+          "name": this.orderItem['name'],
+          "phone": '+886' + (phone).substring(1),
+          "remarks": this.orderItem['custRemark']
+        }
+      ];
+      console.log(recipients);
+      let body = {
+        "quotationId": this.lala[this.orderItem['orderKey']][this.carType]['id'],
+        "sender": JSON.stringify(sender),
+        "recipients": JSON.stringify(recipients),
+        "isPODEnabled": true, // optional
+        "isRecipientSMSEnabled": true, // optional
+        "paymentMethod": "CASH"
+      }
+
+      this.loading.create({ message: '處理中...' }).then((response) => { response.present(); });
+      this.fetchURL('post', this.url + '/order/' + this.lala[this.orderItem['orderKey']][this.carType]['id'], body)
+        .then(res => {
+          console.log(res['data']);
+          this.orderItem['lalaOrderId'] = res['data']['id'];
+          this.orderItem['lalaShareLink'] = res['data']['shareLink'];
+          this.patchOrder(this.orderItem, 'deliver');
+          this.loading.dismiss().then((response) => {
+            this.showStatus('deliver');
+          }).catch((err) => {
+            console.log('Error occured : ', err);
+          });
+        }).catch(e => {
+          this.presentToast('出現一些問題，請重新再試');
+          this.presentDeliver(false);
+          this.loading.dismiss().then((response) => { }).catch((err) => {
+            console.log('Error occured : ', err);
+          }); console.log(e);
+        }); /* */
+    } else {
+      if (this.carType) {
+        this.presentToast('尚未取得報價，請稍等');
+
+      } else {
+        this.presentToast('選擇車型');
+      }
+    }
+  }
+  async presentLoading(sec) {
+    const loading = await this.loading.create({
+      cssClass: 'my-custom-class',
+      translucent: true,
+      //message: '更新中......',
+      duration: sec
+    });
+    await loading.present();
+    const { role, data } = await loading.onDidDismiss();
+  }
+  openShareLink(orderItem) {
+    console.log(orderItem);
+
+    this.fetchURL('get', this.url + '/order/' + orderItem['lalaOrderId'], {})
+      .then(async res => {
+        console.log(res);
+
+        const alert = await this.alertController.create({
+          header: '現金支付運費：' + res['data']['priceBreakdown']['total'],
+          subHeader: '若司機已接單，請聯繫LALA客服取消',
+          buttons: [{
+            text: '取消LALA', cssClass: 'secondary', handler: () => {
+              this.deleteLALA(orderItem);
+            }
+          }, {
+            text: '追蹤LALA', handler: data => {/**/
+              this.iab.create(orderItem['lalaShareLink']);
+            }
+          }]
+        });
+        await alert.present();
+      });
+    /* */
+  }
+
+
+  async deleteLALA(orderItem) {
+    const alert = await this.alertController.create({
+      header: '若司機已接單，請聯繫LALA客服取消',
+      buttons: [{
+        text: '取消LALA', handler: data => {
+          this.fetchURL('delete', this.url + '/order/' + orderItem['lalaOrderId'], {})
+            .then(res => {
+              if (res['success']) {
+                this.presentToast('已取消LALA配送，請回「新訂單」確認');// console.log(res);
+                var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                var body: Object = {
+                  'status': 'new',
+                  'lalaOrderId': '',
+                  'lalaShareLink': ''
+                }
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    this.getOrder();
+                    // console.log()
+                    // this.orderList['deliver'][this.orderItem['date']][this.orderItem['orderKey']]['lalaOrderId'] = '';
+                    // this.orderList['deliver'][this.orderItem['date']][this.orderItem['orderKey']]['lalaShareLink'] = '';
+                    // this.changeRef.detectChanges();
+                  }).catch(e => { })
+              } else {
+                this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
+                this.copy2();
+              }
+            }).catch(e => {
+              console.error(e);
+              this.presentToast('已複製LALA訂單編號，請利用APP「在線客服」取消訂單');
+              this.copy2();
+            })
+        }
+      }, {
+        text: '略過', cssClass: 'secondary', handler: () => {
+        }
+      }]
+    });
+    await alert.present();  /* */
+  }
+  copy2() {
+    var clipboard = new ClipboardJS('.btn2');
+    var goLALA = setTimeout(() => {
+      this.iab.create('https://apps.apple.com/tw/app/lalamove-%E7%94%A8%E6%88%B6%E7%89%88-%E5%8D%B3%E6%99%82%E9%80%9F%E9%81%9E%E5%8F%8A%E8%B2%A8%E9%81%8Bcall%E8%BB%8A/id735701965')
+    }, 3000)
+  }
+
+  //=-------------------deliverCard--------------------=
+  presentDeliver(orderItem) {
+    this.orderItem = orderItem; console.log(orderItem);
+    if (orderItem) {
+      if (this.deliverCard) {
+        console.log('關掉card');
+        this.deliverCard = false;
+        this.carType = undefined;
+        this.specialRequests = [];
+      } else {
+        this.deliverCard = true;
+        console.log('打開card');
+      }
+    } else {
+      console.log('關掉card');
+      this.deliverCard = false;
+      this.carType = undefined;
+      this.specialRequests = [];
+    }
+    //this.checkRequired();
+  }
+
+  specialRequests = [];
+  carType: string;//"MOTORCYCLE","SUV","VAN","TRUCK330" 
+  pickerCarType(carType) {
+    if (this.carType == carType) {
+      this.carType = undefined;
+      this.presentToast('選擇車型');
+    } else {
+      this.carType = carType;
+      this.openCarType = true;
+      this.priceDetail = false;
+      if (this.lala[this.orderItem['orderKey']]) {
+        this.quotations();
+      } else {
+        this.lala[this.orderItem['orderKey']] = {};
+        this.quotations();
+      }
+    }
+    console.log(this.carType, Boolean(this.carType));
+  }
+  pickerService(service) {
+    if (this.checkRequired(service)) {
+      let aa = this.specialRequests.filter(item => item != service)
+      this.specialRequests = aa;
+    } else {
+      this.specialRequests.push(service);
+    }
+    //console.log(this.specialRequests);
+  }
+  checkRequired(prop) {
+    return this.specialRequests.some(item => item == prop);
+  }
+  priceDetail = false;
+  openCarType = false;
+  openPriceDetail() {
+    if (this.carType) {
+      if (this.priceDetail) {
+        this.priceDetail = false;
+      } else {
+        this.priceDetail = true;
+        this.openCarType = false;
+      }
+    } else {
+      this.presentToast('選擇車型');
+    }
+  }
+
   //============================datetime====================================
   deliverTime = '即刻';
   selectDeliverTime(time: string) {

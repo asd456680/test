@@ -418,7 +418,10 @@ ion-card > ion-toolbar {
 }
 
 #addSpeCard > #cardButton {
-    height: 9%;//50px; //9%;//7vh;
+    min-height: 50px;//7vh;
+    max-height: 9%;//11%;
+    height: 100%;
+    //height: 9%;//50px; //9%;//7vh;
     background: #32cd32;
     color: white;
     font-size: 17px;
