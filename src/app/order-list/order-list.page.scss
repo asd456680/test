@@ -27,6 +27,10 @@
     color: #f04141;
 }
 
+.blueColor {
+    color: #4c8dff;
+}
+
 .greenBG {
     background: #32cd32;
 }
@@ -34,6 +38,7 @@
 .greenBG > .labelMiddle {
     color: #32cd32;
 }
+
 .blueBG {
     background: #4c8dff;
 }
@@ -139,7 +144,7 @@ ion-content {
 }
 
 .grayBG {
-    background: gray;
+    background: #f5f5f58f; // gray;
 }
 
 .showNote {
@@ -254,27 +259,30 @@ ion-content {
 #mealBar {
     --padding-start: 0px;
     --inner-padding-end: 0px;
-    --min-height: 12vh;
+    --min-height: 8vh;
     --border-style: none;
 }
 
 #mealBar > div {
-    max-height: 16vh;
+    //min-height: 12vh;//14vh;//max-height: 16vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
+    height: 95%;
+
+    // justify-content: space-evenly;
 }
 
 #mealBar > .labelStart {
     font-size: 20px;
     font-weight: bold;
-    padding: 1vw;
     text-align: center;
     border-right: 1px solid #d7d8da;
+
+    //padding: 1vw;
 }
 
 #mealBar > .labelStart > div {
-    font-size: 12px;
+    font-size: 15px;
     color: gray;
 
     //width:40vw;
@@ -283,12 +291,25 @@ ion-content {
 #mealBar > .labelMiddle {
     font-size: 14px;
     padding-left: 2vw;
-
+    width: 53vw;
     //max-height: 12vh;
-    height: 95%; //width: 60%;
 }
 
-#phone > ion-label {
+#classBtn {
+    padding:1px;
+    margin:1px;
+    min-width: 45px;
+    height: 30px;
+    background: #f5f5f5;
+    color: gray;
+    font-size: 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#phone {
     display: flex;
     align-items: center;
     font-size: 18px;
@@ -296,9 +317,20 @@ ion-content {
 }
 
 #address {
-    margin-top: -5px;
     margin-right: 0px;
     display: flex;
+    max-height: 8vh;
+}
+
+#address > div {
+    width: 98%;
+    height: 100%;
+
+    //max-height: 50px; //7vh;
+    margin-bottom: 7px;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: bold;
 }
 
 #mealBarIcon {
@@ -307,21 +339,12 @@ ion-content {
     max-height: 7vh;
 }
 
-#address > div {
-    width: 98%;
-    height: 100%;
-    max-height: 7vh;
-    margin-bottom: 7px;
-    overflow: hidden;
-    font-size: 18px;
-    font-weight: bold;
-}
-
 #mealBar > ion-note {
     //font-size: 14px;
     display: flex;
     flex-direction: column;
     margin-left: 0px;
+    height: 95%;
 }
 
 .actionButton {
@@ -429,12 +452,15 @@ ion-content {
 #prodName {
     font-size: 20px;
     font-weight: bold;
+    display: inline-flex;
+    flex-direction: column;
 }
 
 .specName {
     color: #30ae30;
     font-size: 18px;
     display: inline-flex;
+    flex-wrap: wrap;
 }
 
 .biggerSpecName {
@@ -454,6 +480,22 @@ ion-content {
     font-weight: bold;
 }
 
+.itemStopSelling{
+    opacity: 0.3; text-decoration:line-through;
+}
+.itemSelling{
+
+}
+.itemDiv{
+display: flex;
+padding-left: 5px;
+}
+.itemDiv>#itemDetail>.labelStart{
+    width: 51vw;
+}
+.itemDiv>#itemDetail{
+    --padding-start:5px;
+}
 //--------------------prepare---------------------
 #itemDetail_prepare {
     --border-style: none;
@@ -519,6 +561,34 @@ ion-card > ion-toolbar {
     --padding-start: 0px;
     --padding-top: 0px;
     --min-height: 1px;
+}
+
+//====================orderCard======================
+.div_orderCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+
+    // align-items: flex-end;
+    /* justify-content: center; */
+    background: #f5f5f58f;
+}
+
+#orderCard {
+    margin: 0px;
+    height: 92vh; //77vh;
+    margin-left: 5px;
+    margin-right: 5px;
+    background: white;
+    width: 100%;
+    z-index: 100;
+}
+
+#orderCard > #cardContent {
+    height: 85vh;
+    overflow: scroll;
 }
 
 //====================deliverCard======================
@@ -884,21 +954,24 @@ ion-item-divider > ion-label {
 ion-footer {
     padding-bottom: 0px;
 }
-#footer{
+
+#footer {
     --inner-padding-end:0px;
 }
-#footer > ion-note{
+
+#footer > ion-note {
     margin: 0px;
 }
+
 #footer > ion-note > div {
     background: #32cd32;
     color: white;
     width: 34vw;
     text-align: center;
+
     // border: 1px solid #32cd32;
     display: flex;
     justify-content: center;
     align-items: center;
-        height: 7vh;
-
+    height: 7vh;
 }

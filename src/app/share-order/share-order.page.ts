@@ -68,10 +68,15 @@ export class ShareOrderPage implements OnInit {
 
   countDrink(orderItem) {
     //console.log(orderItem);
-    return orderItem.reduce((count, item) => {
-      //console.log(count, item['quan']);
-      return count + item['quan'];
+    return orderItem
+    .filter(item => item['selling'] == 1)
+    .reduce((pre, item, i, array) => {
+      return pre + item['quan'];
     }, 0);
+    // return orderItem.reduce((count, item) => {
+    //   //console.log(count, item['quan']);
+    //   return count + item['quan'];
+    // }, 0);
   }
 
   nowUser = {};

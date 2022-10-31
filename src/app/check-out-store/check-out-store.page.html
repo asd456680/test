@@ -43,21 +43,19 @@
     <ion-item id="field">
       <div id="fieldLabel">取餐</div>
       <ion-label>
-        <ng-container *ngIf="takeOut; else takeOutDisable;">
-          <ion-button id="timeButton" size="small" [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'"
-            (click)="changeMeal('自取')">
-            <ion-icon name="ios-basket"></ion-icon>
-            自取
-          </ion-button>
-        </ng-container>
-        <ng-template #takeOutDisable>
+        <ion-button id="timeButton" size="small" [ngClass]="mealStyle=='自取' ?'selectMealStyle' :'cancelMealStyle'"
+          (click)="changeMeal('自取')">
+          <ion-icon name="ios-basket"></ion-icon>
+          自取
+        </ion-button>
+        <!--<ng-container *ngIf="takeOut; else takeOutDisable;"></ng-container> 
+          <ng-template #takeOutDisable>
           <ion-button id="timeButton" size="small" class="disableMealStyle cancelMealStyle"
             (click)="presentToast('未開放自取')">
             <ion-icon name="ios-basket"></ion-icon>
             自取
           </ion-button>
-        </ng-template>
-
+        </ng-template> -->
         <ng-container *ngIf="delivery; else deliveryDisable;">
           <ion-button id="timeButton" size="small" [ngClass]="mealStyle=='外送' ?'selectMealStyle' :'cancelMealStyle'"
             (click)="changeMeal('外送')">
@@ -67,7 +65,7 @@
         </ng-container>
         <ng-template #deliveryDisable>
           <ion-button id="timeButton" size="small" class="disableMealStyle cancelMealStyle"
-            (click)="presentToast('未開放外送')">
+            (click)="presentToast('請完成帳戶驗證')">
             <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
             外送
           </ion-button>
@@ -82,7 +80,7 @@
         </ng-container>
         <ng-template #stayInDisable>
           <ion-button id="timeButton" size="small" class="disableMealStyle cancelMealStyle"
-            (click)="presentToast('未開放內用')">
+            (click)="presentToast('請完成帳戶驗證')">
             <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
             內用
           </ion-button>
@@ -180,7 +178,7 @@
     <ion-item id="field" lines="none">
     </ion-item>
   </div>
-    <!--======================================payCard========================================-->
+  <!--======================================payCard========================================-->
   <div class="blockCorner">
     <div class="equalParts">
       <ion-item id="payStyle">

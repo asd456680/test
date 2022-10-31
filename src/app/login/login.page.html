@@ -21,9 +21,38 @@
       </div>
     </ion-label>
   </ion-item>
-  <div id="header" style="display: flex; flex-direction: column; align-items: center;">
-    <img src="assets/images/logo.jpg">
-    <div>商家登入</div>
+  <div id="header">
+    <div>
+      <img id="headerImg" src="assets/images/logo.jpg">
+      <div>快速點餐</div>
+    </div>
+    <div id="feature">
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援掃碼點餐
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援專屬網站點餐
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援內用。自取。外送
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>可即時更新價格編輯訂單
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援多部手機同步登入
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>提供分享訂單外送配送功能
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援查詢歷史訂單
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon name="ios-checkmark" color="success"></ion-icon>支援自動保存客戶資訊
+      </ion-item>
+    </div>
+    <!-- <div>商家登入</div> -->
   </div>
   <!--<ion-item lines="none" style="width:100%">
       <ion-note style="opacity: 0;"slot="start">
@@ -89,8 +118,34 @@
       </div>
     </div>
   </div>
- 
- <ion-item *ngIf="error">If show this error ,please show us know: {{error}}</ion-item>
+  <!-- <div id="feature">
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援掃碼點餐
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援專屬網站點餐
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援內用。自取。外送
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>可即時更新價格編輯訂單
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援多部手機同步登入
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>提供分享訂單外送配送功能
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援查詢歷史訂單
+    </ion-item>
+    <ion-item lines="none">
+      <ion-icon name="ios-checkmark" color="success"></ion-icon>支援自動保存客戶資訊
+    </ion-item>
+  </div> -->
+
+  <ion-item *ngIf="error">If show this error ,please show us know: {{error}}</ion-item>
 
 </ion-content>
 <!--

@@ -5,23 +5,47 @@ ion-header {
 
 #header {
     background: white;
-    margin: 8vw;
+    margin-left: 8vw;
     text-align: center;
     margin-top: 0px;
     margin-bottom: 10px;
+
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+
 }
 
-#header > img {
-    width: 35vw;
+#headerImg {
+    width: 30vw; //width: 35vw;
 }
 
-#header > div {
-    font-size: 30px;
-    font-weight: bold; //font-family字體
-}
+// #header > div {
+//     font-size: 30px;
+//     font-weight: bold; //font-family字體
+// }
 
 ion-content {
     background: white;
+}
+
+//=====================feature===========================
+
+#feature {
+    display: flex;
+    flex-direction: column;
+    // align-items: center;
+    // margin-left: 50px;
+}
+
+#feature > ion-item {
+    --min-height: 1px;
+    font-size: 14px;
+}
+
+#feature > ion-item > ion-icon {
+    margin: 0px;
+    font-size: 23px;
 }
 
 //================================================
@@ -96,6 +120,8 @@ ion-icon {
 #mealBar > ion-label {
     // text-align: right;
     margin-right: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
 
     //font-size: 24px;
 }
@@ -103,12 +129,13 @@ ion-icon {
 #mealBar > ion-label > div {
     display: flex;
     align-items: center;
+
     //justify-content: flex-end;
 }
 
 #lineButton {
     //border: 1px solid;
-    width: 38%;//44%;//38%;
+    width: 38%; //44%;//38%;
     height: 15vw;
     font-size: 20px;
     font-weight: bold;
@@ -120,15 +147,15 @@ ion-icon {
     justify-content: center;
     margin-right: 5%;
     margin-left: 5%;
-
 }
 
 #lineButton > img {
-    height: 40px;
-    width: 40px;
+    height: 35px;//40px;
+    width: 35px;//40px;
 }
-#lineBlock{
-      display: flex;
+
+#lineBlock {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
@@ -138,12 +165,13 @@ ion-icon {
     display: inline-flex;
     align-items: center;
 }
-#lineTitle>ion-icon{
-    margin:0px;
+
+#lineTitle > ion-icon {
+    margin: 0px;
 }
 
 #lineContent {
-   font-size: 12px;
+    font-size: 12px;
     display: flex;
     justify-content: space-between;
     width: 100%;

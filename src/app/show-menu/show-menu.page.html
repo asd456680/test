@@ -8,7 +8,12 @@
     <div class="equalParts">
       <ion-item id="title">
         <ng-container *ngIf="shopInfo">
-          <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
+          <div id="titleLabel">
+          <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181" style="display: flex;"> 
+            <img id="titleIcon" src="assets/images/logo.png">
+            商家線上開店</a> 
+          </div> 
+          <!-- <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
             <div id="titleLabel" (click)="goToShopList()">
               <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
               <span style="font-size: 20px;">商家列表</span>
@@ -21,9 +26,9 @@
               <img id="titleIcon" src="assets/images/logo.png">
               <div>商家開店</div>
             </ion-note>
-          </ng-container>
+          </ng-container> -->
         </ng-container>
-
+        
         <ng-template #closebrand>
           <img id="titleIcon" src="assets/images/logo.png" (click)="goToShopList()">
           <ion-label>
@@ -75,7 +80,7 @@
               <div>聯繫店家</div>
             </div> -->
             <div id="mealStyleBar_grid" (click)="presentShareCard()">
-              <ion-icon src="assets/icon/share-outline.svg"></ion-icon>
+              <ion-icon src="assets/icon/qr-code-outline.svg"></ion-icon>
               <div>分享店鋪</div>
             </div>
           </div>
@@ -166,7 +171,12 @@
           <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
             <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
               button detail="false" style="--min-height: 13vw;">
-              <ion-label id="prodName">{{item.prodName}}</ion-label>
+              <!-- <ion-label id="prodName"> -->
+                <ion-label style="margin: 0px;">
+                  <div id="prodName">{{item.prodName}}</div>
+                  <div id="desc">{{item.descript}}</div>
+                </ion-label>
+              <!-- {{item.prodName}}</ion-label> -->
               <div id="price"> ${{item.minPrice}}起</div>
               <div id="itemIcon">
                 <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
@@ -174,7 +184,11 @@
             </ion-item>
             <ng-template #stopSelling>
               <ion-item (click)="presentToast('已售完')" class="item_disabled listItem" button detail="false"style="--min-height: 13vw;">
-                <ion-label id="prodName">{{item.prodName}}</ion-label>
+                <!-- <ion-label id="prodName">{{item.prodName}}</ion-label> -->
+                <ion-label style="margin: 0px;">
+                  <div id="prodName">{{item.prodName}}</div>
+                  <div id="desc">{{item.descript}}</div>
+                </ion-label>
                 <div id="price"> ${{item.minPrice}}起</div>
                 <div id="itemIcon">
                   <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
@@ -690,8 +704,8 @@
       </div>
     </ion-item>
   </ion-toolbar>
-  <div style="max-height: 50vh; overflow: scroll;" class="equalParts" *ngIf="cart_itemId">
-    <div *ngFor="let itemId of orderByTime(cart_itemId); let i = index">
+  <div style="max-height: 50vh; overflow: scroll;" class="equalParts" *ngIf="objectValues(cart_itemId).length">
+    <div *ngFor="let itemId of objectValues(cart_itemId); let i = index">
       <ion-item-sliding #slidingItem>
         <ion-item id="cartList" [ngClass]="itemId.hasOwnProperty('stopSelling')&&itemId.stopSelling ?'stopSelling' :'Selling'">
           <div class="labelStart">

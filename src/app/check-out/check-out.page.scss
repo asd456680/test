@@ -37,6 +37,13 @@ ion-toggle {
 ion-item {
     //height:6vh;
 }
+.fieldUnfilled {
+    color: #f04141;
+}
+
+.fieldReady {
+    color: black;
+}
 
 //====================三均等====================
 
@@ -785,7 +792,8 @@ ion-card > ion-toolbar {
 
 #timeLabel > #timeButton {
     min-width: 60px;
-    --width: 60px;
+    --border-radius: 7px;
+    // --width: 60px;
 }
 
 #addressList {

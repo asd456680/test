@@ -80,6 +80,8 @@
     margin-bottom: 6px; //8px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
 }
 
 #titleIcon {
@@ -263,7 +265,7 @@ ion-list {
 }
 
 #desc {
-    font-size: 12px;
+    font-size: 1em;//14px;
     color: gray;
     margin: 0px;
 }

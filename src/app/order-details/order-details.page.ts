@@ -70,9 +70,14 @@ export class OrderDetailsPage implements OnInit {
 
 
   countDrink(orderItem) {
-    return Object.values(orderItem).reduce((count, item) => {
-      return count + item['quan'];
-    }, 0);
+    return Object.values(orderItem)
+      .filter(item => item['selling'] == 1)
+      .reduce((pre, item, i, array) => {
+        return pre + item['quan'];
+      }, 0);
+    // return Object.values(orderItem).reduce((count, item) => {
+    //   return count + item['quan'];
+    // }, 0);
   }
 
   nowUser = {};
@@ -180,7 +185,7 @@ export class OrderDetailsPage implements OnInit {
         this.status = data['status'];
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
         this.initData().then(orderItem => {
-          this.storeId =orderItem['storeId'];
+          this.storeId = orderItem['storeId'];
           console.log('ngOnInit_initData', data);
           this.getShopInfo();
           this.getItemList(orderItem);
@@ -196,7 +201,7 @@ export class OrderDetailsPage implements OnInit {
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-        console.log('無資料199');console.log(this.userId,this.orderKey);
+        console.log('無資料199'); console.log(this.userId, this.orderKey);
    /* this.storeId = 'x01f5l4t';
         this.userId = "pa0irg3n";
         this.orderKey = this.route.snapshot.paramMap.get('orderkey');
@@ -242,39 +247,39 @@ export class OrderDetailsPage implements OnInit {
   }
   initData() {
     return new Promise<Object>((resolve, reject) => {
-     /* this.navStorage.getItem('orderDetail')
-        .then(orderItem => {
-          //console.log(orderItem);
-          // for (const key in data) {
-          //   const item = data[key];
-          //   if (this.orderKey == item['orderKey']) {
-          this.orderItem = orderItem;
-          this.payment = orderItem['payment'];
-          this.cartTotal = orderItem['subtotal'];
-          //console.log(this.payment);
-          resolve(orderItem);
-          // }
-          // }
+      /* this.navStorage.getItem('orderDetail')
+         .then(orderItem => {
+           //console.log(orderItem);
+           // for (const key in data) {
+           //   const item = data[key];
+           //   if (this.orderKey == item['orderKey']) {
+           this.orderItem = orderItem;
+           this.payment = orderItem['payment'];
+           this.cartTotal = orderItem['subtotal'];
+           //console.log(this.payment);
+           resolve(orderItem);
+           // }
+           // }
+           //console.log(this.orderItem);
+         }).catch(e => {*/
+      // var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
+      var path = this.url + '/orderList/trade/client/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          //console.log(data);
+          for (const key in data) {
+            const item = data[key];
+            if (this.orderKey == item['orderKey']) {
+              this.orderItem = item;
+              this.payment = item['payment'];
+              this.cartTotal = item['subtotal'];
+              //console.log(this.payment);
+              resolve(item);
+            }
+          }
           //console.log(this.orderItem);
-        }).catch(e => {*/
-          // var path = this.url + '/orderList/' + this.storeId + '/' + this.orderKey;
-          var path = this.url + '/orderList/trade/client/' + this.userId;
-          this.fetchURL('get', path, {})
-            .then(data => {
-              //console.log(data);
-              for (const key in data) {
-                const item = data[key];
-                if (this.orderKey == item['orderKey']) {
-                  this.orderItem = item;
-                  this.payment = item['payment'];
-                  this.cartTotal = item['subtotal'];
-                  //console.log(this.payment);
-                  resolve(item);
-                }
-              }
-              //console.log(this.orderItem);
-            }).catch(e => { reject(); });
-        // });
+        }).catch(e => { reject(); });
+      // });
     });
   }
   itemClass = {};
@@ -315,7 +320,7 @@ export class OrderDetailsPage implements OnInit {
             if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
             this.report[account['account']] = account['accounType'];
           } resolve();
-          console.log('account',this.accountList)
+          console.log('account', this.accountList)
           // console.log('report', this.report);
         }).catch(e => { });
     });

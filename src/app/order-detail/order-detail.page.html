@@ -115,7 +115,7 @@
             <span style="font-size: 24px;  font-weight:bold">{{objectKeys(itemClass)[i]}}</span>
           </ion-item>
           <ng-container *ngFor="let item of objectValues(iClass);">
-            <ion-item id="itemDetail" class="greenIcon">
+            <ion-item id="itemDetail" class="greenIcon" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'">
               <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
               <div class="labelStart" id="prodName">{{item.prodName}}
                 <div id="specName">({{item.specName}})
@@ -351,7 +351,7 @@
   <ng-container *ngIf="statusCN[orderItem.status]=='已完成';else otherStatus;">
     <ion-item lines="none" id="footer" *ngIf='!payCard; else sendButton;'>
       <div class="labelStart">
-          <ion-button size="small" fill="outline" (click)="deleteOrder()">刪除訂單</ion-button>
+        <ion-button size="small" fill="outline" (click)="deleteOrder()">刪除訂單</ion-button>
       </div>
       <div class="labelMiddle">
         <ion-label> </ion-label>

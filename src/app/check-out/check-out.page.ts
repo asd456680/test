@@ -202,12 +202,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* this.userId = 'store111'//'faf3zmd8';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.orderkey = '16411951211dddd63';
+      /*  this.userId = 'x01f5l4t';
+        this.storeId = 'x01f5l4t';
+        this.identity = 'store';
+        this.orderkey = '1661934714302';
         this.initData();
-        //        */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //           */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -222,7 +222,33 @@ export class CheckOutPage implements OnInit {
       //this.router.navigateByUrl('/cs/store111'); //+ this.storeId); console.log('goToLogin');
     });
   }
-
+  checkPhone() {
+    if (this.phone) {// console.log(this.phone.substring(0, 2));
+      if (this.phone.substring(0, 2) == '09') {
+        if (this.phone.length == 10) {
+        } else {
+          this.presentToast('請輸入正確的電話格式，字數不正確');
+        }
+      } else {
+        if (this.phone.substring(0, 1) == '0') {
+          if (this.phone.length == 9 || this.phone.length == 10) {
+          } else if (this.phone.length < 9) {
+            this.presentToast('請輸入正確的電話格式，字數不正確');
+          } else {
+            if (this.phone.includes('#')) {
+              console.log('#');
+            } else {
+              this.presentToast('請再次確認電話，電話超過10位');
+            }
+          }
+        } else {
+          this.presentToast('須為0開頭。市話請加上區碼');
+        }
+      }
+    } else {
+      this.presentToast('請輸入電話');
+    }
+  }
   getShopInfo() {// return new Promise<object>((resolve, reject) => {
     var path = this.url + '/shopInfo/3/' + this.storeId;
     this.fetchURL('get', path, {})
@@ -286,6 +312,7 @@ export class CheckOutPage implements OnInit {
       }).catch(e => {
         this.cart_itemId = undefined;
         this.cartTotal = 0;
+        this.DB_cartTotal = 0;
         //alert(''getItemList undefined');
       });
   }
@@ -374,6 +401,7 @@ export class CheckOutPage implements OnInit {
   }
 
   changeMeal(mealStyle) {
+    this.sumUpTotal();
     this.mealStyle = mealStyle;
     this.cart['mealStyle'] = mealStyle;
     var feeTotal = 0;
@@ -413,6 +441,7 @@ export class CheckOutPage implements OnInit {
     }
     this.cartTotal = this.DB_cartTotal + feeTotal;
     this.income = this.cartTotal;
+    console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
   }
 
   report = {};
@@ -669,15 +698,20 @@ export class CheckOutPage implements OnInit {
   }
 
   checkPayment() {
+    this.sumUpTotal();
     this.updateDatetime();
     if (this.payment) {
-      this.checkOrderkey().then(orderkey => {
-        this.orderkey = orderkey;
-        this.sendOutAnOrder();
-      });//.catch(newkey => {
-      //   this.orderkey = newkey;
-      //   this.sendOutAnOrder();
-      // })
+      if (this.cartTotal) {
+        this.checkOrderkey().then(orderkey => {
+          this.orderkey = orderkey;
+          this.sendOutAnOrder();
+        }).catch(newkey => {
+          this.orderkey = newkey;
+          this.sendOutAnOrder();
+        })
+      } else {
+        this.presentToast('網路不穩，請刷新後重新嘗試。');
+      }
     } else {
       this.presentToast('付款方式');
     }
@@ -797,6 +831,8 @@ export class CheckOutPage implements OnInit {
                     }).catch(e => {
                       this.presentToast('deleteError' + JSON.stringify(e));
                     });
+                }).catch(e => {
+                  this.presentToast('請勿輸入表情符號');
                 });
             });
           }

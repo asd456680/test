@@ -66,9 +66,14 @@ export class OrderDetailPage implements OnInit {
   }
 
   countDrink(orderItem) {
-    return Object.values(orderItem).reduce((count, item) => {
-      return count + item['quan'];
+    return Object.values(orderItem)
+    .filter(item => item['selling'] == 1)
+    .reduce((pre, item, i, array) => {
+      return pre + item['quan'];
     }, 0);
+    // return Object.values(orderItem).reduce((count, item) => {
+    //   return count + item['quan'];
+    // }, 0);
   }
   nowUser = {};
   url = 'http://www.freeshops.co:3000';

@@ -114,7 +114,7 @@
     </ion-item>
   </div> -->
   <div class="blockCorner" id="addNewCust">
-    <ion-item id="field">
+    <ion-item id="field" [ngClass]="mealStyle ?'fieldReady' :'fieldUnfilled'">
       <div id="fieldLabel">取餐</div>
       <ion-label>
         <ng-container *ngIf="takeOut; else takeOutDisable;">
@@ -164,8 +164,27 @@
 
       </ion-label>
     </ion-item>
+    <ion-item id="field" [ngClass]="payment ?'fieldReady' :'fieldUnfilled'">
+      <div id="fieldLabel">付款</div>
+      <div style="width:80vw;">
+        <ng-container *ngIf="accountList">
+          <ng-container *ngFor="let acc of orderByTime(accountList)">
+            <ion-label id="timeLabel">
+              <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
+                [ngClass]="payment==acc.account ?'select' :'cancel'" id="timeButton">
+                <ng-container *ngIf="report[acc.account]!='現金'">{{acc.account}}</ng-container>
+                <ng-container *ngIf="report[acc.account]=='現金'">
+                  <ng-container *ngIf="mealStyle=='外送'">貨到付款</ng-container>
+                  <ng-container *ngIf="mealStyle!='外送'">現金</ng-container>
+                </ng-container>
+              </ion-button>
+            </ion-label>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ion-item>
     <ng-container *ngIf="mealStyle!='內用'; else stayInField;">
-      <ion-item id="field">
+      <ion-item id="field" [ngClass]="timeButton ?'fieldReady' :'fieldUnfilled'">
         <!--<ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down">      -->
         <div id="fieldLabel">時間</div>
         <ion-label id="timeLabel">
@@ -183,7 +202,7 @@
       </ion-item>
     </ng-container>
     <ng-template #stayInField>
-      <ion-item (click)='presentTable()' button detailIcon="ios-arrow-down">
+      <ion-item (click)='presentTable()' button detailIcon="ios-arrow-down" [ngClass]="table ?'fieldReady' :'fieldUnfilled'">
         <div id="fieldLabel">桌號</div>
         <!-- <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label> -->
         <!--<ion-label [ngClass]="table=='選擇桌號' ?'fieldGray' :'fieldBlack'">{{table}}</ion-label> -->
@@ -192,20 +211,20 @@
         </ion-label>
       </ion-item>
     </ng-template>
-    <ion-item id="field">
+    <ion-item id="field" [ngClass]="phone ?'fieldReady' :'fieldUnfilled'">
       <div id="fieldLabel">電話</div>
       <ion-label id="inputLabel">
-        <input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone">
+        <input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone" (blur)="checkPhone()">
       </ion-label>
       <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)">-->
     </ion-item>
-    <ion-item id="field">
+    <ion-item id="field"  [ngClass]="name ?'fieldReady' :'fieldUnfilled'">
       <div id="fieldLabel">姓名</div>
       <ion-label id="inputLabel">
         <input placeholder="訂購人｜LINE名稱(請勿輸入表情)" [(ngModel)]="name">
       </ion-label>
     </ion-item>
-    <ion-item id="field" *ngIf="mealStyle=='外送'">
+    <ion-item id="field" *ngIf="mealStyle=='外送'" >
       <div id="fieldLabel">地址</div>
       <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
         <div *ngIf="!city" style="color:gray;">縣/市</div>
@@ -226,10 +245,10 @@
         <!--<input placeholder="地址至門牌號，如：信義路五段7號" [(ngModel)]="road">號-->
         <ion-label id="inputLabel">
           <!-- addressList -->
-          <input style="width:20%" type="tel" placeholder="253" [(ngModel)]="Ln">巷
-          <input style="width:20%" type="tel" placeholder="13" [(ngModel)]="Aly">弄
-          <input style="width:20%" type="tel" placeholder="20" [(ngModel)]="No">號之
-          <input style="width:11%" type="tel" placeholder="10" [(ngModel)]="No2">
+          <input style="width:20%" type="tel" placeholder="100" [(ngModel)]="Ln">巷
+          <input style="width:15%" type="tel" placeholder="2" [(ngModel)]="Aly">弄
+          <input style="width:20%" type="tel" placeholder="50" [(ngModel)]="No">號之
+          <input style="width:12%" type="tel" placeholder="1" [(ngModel)]="No2">
         </ion-label>
       </ion-item>
     </ng-container>
@@ -247,7 +266,7 @@
       <!-- <input placeholder="樓層或門牌號碼，如：7-1號5樓101室" [(ngModel)]="custRemark"> -->
       <ion-label id="inputLabel">
         <!-- addressList -->
-        <input style="width:12%" type="tel" placeholder="5" [(ngModel)]="Floor">樓
+        <input style="width:12%" type="tel" placeholder="1" [(ngModel)]="Floor">樓
         <!--<input style="width:10%" placeholder="5" [(ngModel)]="Floor2"> -->
         <input style="width:65%" placeholder="社區名稱 / 警衛室收" [(ngModel)]="custRemark">
       </ion-label>
@@ -255,27 +274,9 @@
     <ion-item id="field" lines="none">
     </ion-item>
   </div>
-  <div class="blockCorner">
-    <ion-item id="field" lines="none">
-      <div id="fieldLabel">付款</div>
-      <div style="width:80vw;">
-        <ng-container *ngIf="accountList">
-          <ng-container *ngFor="let acc of orderByTime(accountList)">
-            <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
-              [ngClass]="payment==acc.account ?'select' :'cancel'">
-              <!--<ng-container *ngIf="report[acc.account]=='轉帳'">{{acc.account}}</ng-container>
-              <ng-container *ngIf="report[acc.account]!='轉帳'">{{report[acc.account]}}</ng-container>-->
-              <ng-container *ngIf="report[acc.account]!='現金'">{{acc.account}}</ng-container>
-              <ng-container *ngIf="report[acc.account]=='現金'">
-                <ng-container *ngIf="mealStyle=='外送'">貨到付款</ng-container>
-                <ng-container *ngIf="mealStyle!='外送'">現金</ng-container>
-              </ng-container>
-            </ion-button>
-          </ng-container>
-        </ng-container>
-      </div>
-    </ion-item>
-  </div>
+  <!-- <div class="blockCorner">
+   
+  </div> -->
 
   <!-- <ion-item id="electronic">
         <div class="labelStart">

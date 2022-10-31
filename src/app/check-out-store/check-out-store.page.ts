@@ -187,17 +187,17 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-    /* this.userId = 'store111';//faf3zmd8';
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.orderkey = '16411951211dddd63';*/
+        /* this.userId = 'store111';//faf3zmd8';
+            this.storeId = 'store111';
+            this.identity = 'client';
+            this.orderkey = '16411951211dddd63';*/
 
          this.userId = 'x01f5l4t';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
-        this.orderkey = '1661934714302';
+        this.orderkey = '1666923836877';
         this.initData();
-        //       /*    */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //      /*       */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
         //this.goToMenu();
       });
   }
@@ -227,50 +227,37 @@ export class CheckOutStorePage implements OnInit {
 
   getCart() {
     return new Promise<void>((resolve, reject) => {
-      this.navStorage.getItem('cart')
-        .then(data => {
-          console.log('getItem_cart', data)
-
-          this.orderkey = data['orderkey'];
-          //this.mealStyle = data['mealStyle'];
-          //this.table = data['tableNo'];
-          this.cart = data; console.log('cart', this.cart);
-          if (data['date']) { this.updateDatetime(); }
-          this.getCustAddress(data['custKey']);
-          this.getItemList();
-          resolve();
-        }).catch(e => {
-          console.log('getCart_', this.storeId, this.userId, this.orderkey);//alert('/cart/count/' + this.userId);
-          var path = this.url + '/cart/count/' + this.userId;
-          this.fetchURL('get', path, {})
-            .then(res => {
-              var data = res[0];
-              if (data['count(*)'] == 0) {
-                reject();
-              } else {
-                this.fetchURL('get', this.url + '/cart/' + this.userId, {})
-                  .then(res => {//alert(JSON.stringify(res));
-                    var data = res[0];
-                    this.orderkey = data['orderkey'];
-                    //this.mealStyle = data['mealStyle'];
-                    //this.table = data['tableNo'];
-                    this.cart = data; console.log('cart', this.cart);
-                    if (data['date']) { this.updateDatetime(); }
-                    this.getCustAddress(data['custKey']);
-                    this.getItemList();
-                    resolve();
-                  }).catch(e => { reject(); });
-              }
-            }).catch(e => { alert('get' + path) });
-        });
+      console.log('getCart_', this.storeId, this.userId, this.orderkey);//alert('/cart/count/' + this.userId);
+      var path = this.url + '/cart/count/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(res => {
+          var data = res[0];
+          if (data['count(*)'] == 0) {
+            reject();
+          } else {
+            this.fetchURL('get', this.url + '/cart/' + this.userId, {})
+              .then(res => {//alert(JSON.stringify(res));
+                var data = res[0];
+                this.orderkey = data['orderkey'];
+                //this.mealStyle = data['mealStyle'];
+                //this.table = data['tableNo'];
+                this.cart = data; console.log('cart', this.cart);
+                if (data['date']) { this.updateDatetime(); }
+                this.getCustAddress(data['custKey']);
+                this.getItemList();
+                resolve();
+              }).catch(e => { reject(); });
+          }
+        }).catch(e => { alert('get' + path) });
     });
   }
 
   getItemList() {
-    this.navStorage.getItem('itemList')
+    var path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
+    this.fetchURL('get', path, {})
       .then(data => {
         this.cart_itemId = data;
-        console.log('getItem_itemList', this.cart_itemId);
+        console.log(this.cart_itemId);
         this.cartTotal = 0; this.DB_cartTotal = 0;// var cartTotal = 0;
         for (const key in this.cart_itemId) {
           const itemId = this.cart_itemId[key];
@@ -282,26 +269,9 @@ export class CheckOutStorePage implements OnInit {
         //this.DB_cartTotal = this.cartTotal;
         this.sumUpTotal();
       }).catch(e => {
-        var path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
-        this.fetchURL('get', path, {})
-          .then(data => {
-            this.cart_itemId = data;
-            console.log(this.cart_itemId);
-            this.cartTotal = 0; this.DB_cartTotal = 0;// var cartTotal = 0;
-            for (const key in this.cart_itemId) {
-              const itemId = this.cart_itemId[key];
-              if (itemId['price'] > 0) {
-                this.cartTotal += itemId['price'] * itemId['quan'];
-                this.DB_cartTotal += itemId['price'] * itemId['quan'];
-              }
-            }
-            //this.DB_cartTotal = this.cartTotal;
-            this.sumUpTotal();
-          }).catch(e => {
-            this.cart_itemId = undefined;
-            this.cartTotal = 0;
-            //alert(''getItemList undefined');
-          });
+        this.cart_itemId = undefined;
+        this.cartTotal = 0;
+        this.DB_cartTotal = 0;
       });
   }
 

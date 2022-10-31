@@ -161,7 +161,7 @@
             <span style="font-size: 24px; font-weight:bold">{{objectKeys(itemClass)[i]}}</span>
           </ion-item>
           <ng-container *ngFor="let item of objectValues(iClass);">
-            <ion-item id="itemDetail" class="greenIcon">
+            <ion-item id="itemDetail" class="greenIcon" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'">
               <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
               <div class="labelStart" id="prodName">{{item.prodName}}
                 <div id="specName">({{item.specName}})
@@ -367,7 +367,7 @@
             <ion-item id="payDetail">
               <div>{{accountNo}}</div>
               <ion-note slot="end">
-                <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+                <ion-button fill="outline" class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
                 </ion-button>
               </ion-note>
             </ion-item>
@@ -385,16 +385,16 @@
                   </a>
                 </ng-container>
                 <ion-note slot="end" (click)="goToURL()">
-                  <ion-button>前往</ion-button>
+                  <ion-button  fill="outline">前往</ion-button>
                 </ion-note>
               </ion-item>
             </ng-container>
             <div style="display: flex; justify-content: center;">
-              <img style="width: 200px; height:200px;" *ngIf="bankQR; else showDefaultPhoto"
-                [src]="'data:image/jpeg;base64,'+bankQR">
-              <ng-template #showDefaultPhoto>
+              <img style="width: 200px; height:200px;" [src]="'data:image/jpeg;base64,'+bankQR" *ngIf="bankQR;">
+              <!-- else showDefaultPhoto"-->
+              <!-- <ng-template #showDefaultPhoto>
                 <img style="width: 200px; height:200px;" id="defaultPhoto" src='assets/images/IMG_2337.jpg'>
-              </ng-template>
+              </ng-template> -->
             </div>
             <div class="graybg"></div>
           </ng-template>

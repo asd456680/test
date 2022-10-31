@@ -26,30 +26,6 @@
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
 
 
-  <!--=============================更改密碼================================-->
-  <ng-container *ngIf="pageType == 'modifyPSW'">
-    <ion-item-divider>更改密碼</ion-item-divider>
-    <ion-item>
-      <ion-label>請輸入新密碼</ion-label>
-      <ion-label id="inputLabel">
-        <input id="field" type="password" [(ngModel)]="newPsw">
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>請再次輸入密碼</ion-label>
-      <ion-label id="inputLabel">
-        <input id="field" type="password" [(ngModel)]="checkPsw">
-      </ion-label>
-    </ion-item>
-  </ng-container>
-
-  <!--=============================申請商家曝光================================-->
-  <ng-container *ngIf="pageType == 'showInBrand'">
-    <ion-item-divider>申請商家曝光</ion-item-divider>
-    <ion-label>
-
-    </ion-label>
-  </ng-container>
 
   <!--=============================線上點餐================================-->
   <ng-container *ngIf="pageType == 'QRcode'">
@@ -219,7 +195,7 @@
 
       </ion-item>
       <ion-item>
-        <div [ngClass]="!lineURL ?'fieldUnfilled' :'fieldReady'">店舖LINE</div>
+        <div>店舖LINE</div>
         <ion-label id="inputLabel">
           <input id="field" placeholder="貼上 個人好友/店鋪line 連結" [(ngModel)]="lineURL" enterkeyhint="done">
         </ion-label>
@@ -328,8 +304,6 @@
   </ng-container>
 
   <!--=============================發票與金流作業================================-->
-
-
   <ng-container *ngIf="pageType == 'invoicePayflow'">
     <ion-item>
       硬體
@@ -340,13 +314,11 @@
   </ng-container>
 
   <!--=============================加值服務================================-->
-
   <ng-container *ngIf="pageType == 'bonus'">
 
   </ng-container>
 
   <!--=============================權限管理================================-->
-
   <ng-container *ngIf="pageType == 'encrypt'">
     <ion-item-divider>
       <ion-label>管理密碼</ion-label>
@@ -396,6 +368,30 @@
         <ion-label>自動出票</ion-label>
       </ion-item>
     </div>
+  </ng-container>
+  <!--=============================更改密碼================================-->
+  <ng-container *ngIf="pageType == 'modifyPSW'">
+    <ion-item-divider>更改密碼</ion-item-divider>
+    <ion-item>
+      <ion-label>請輸入新密碼</ion-label>
+      <ion-label id="inputLabel">
+        <input id="field" type="password" [(ngModel)]="newPsw">
+      </ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-label>請再次輸入密碼</ion-label>
+      <ion-label id="inputLabel">
+        <input id="field" type="password" [(ngModel)]="checkPsw">
+      </ion-label>
+    </ion-item>
+  </ng-container>
+
+  <!--=============================申請商家曝光================================-->
+  <ng-container *ngIf="pageType == 'showInBrand'">
+    <ion-item-divider>申請商家曝光</ion-item-divider>
+    <ion-label>
+
+    </ion-label>
   </ng-container>
 
   <!--=============================個人資料================================-->
@@ -466,7 +462,6 @@
   <!--=============================================================-->
   <!--=============================================================-->
   <div style="padding-bottom: 10px;">
-
     <ng-container *ngIf="pageType=='QRcode'; else otherPage;">
       <ng-container *ngIf="online">
         <ion-button class="yellowButton" expand="full" (click)='checkField()'>
@@ -475,7 +470,12 @@
       </ng-container>
     </ng-container>
     <ng-template #otherPage>
-      <ion-button *ngIf="pageType=='cancelAccount'" fill="outline" expand="full" (click)='deleteClient()'>
+      <ion-item lines="none"></ion-item>
+      <ion-item lines="none"></ion-item>
+      <ion-item lines="none"></ion-item>
+      <ion-item lines="none"></ion-item>
+      <ion-button *ngIf="pageType=='cancelAccount'" color="danger" (click)='deleteClient()'
+        style="--width: 90vw;margin-left: 5vw;">
         <ion-label>註銷帳號</ion-label>
       </ion-button>
       <ion-button *ngIf="pageType!='printArea'&&pageType!='freeshop'&&pageType!='service'" class="yellowButton"
@@ -605,8 +605,6 @@
   </ion-card>
 </div>
 <!--==============================================================================-->
-
-
 
 <ion-card *ngIf='printCard' id="printCard">
   <div class="equalParts">

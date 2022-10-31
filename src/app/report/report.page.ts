@@ -118,7 +118,12 @@ export class ReportPage implements OnInit {
     this.platform.ready().then(() => {
       this.navStorage.getItem('shopInfo').then(
         data => {
-          console.log(data);
+          console.log(data); console.log(this.storeId, data['nowUser']);
+          if (this.storeId && this.storeId != data['nowUser']) {
+            this.hasOrderData = {};
+            this.hasRecordData = {};
+            this.hasWorkData = {};
+          }
           this.storeId = data['nowUser'];
           this.status = data['status'];
           this.identity = data['identity']
@@ -137,10 +142,10 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-         /* this.presentToast('網路不穩，請嘗試重開或刷新');
-          this.storeId = 'store111';//x01f5l4t
+         /*  this.presentToast('網路不穩，請嘗試重開或刷新');
+          this.storeId = 'faf3zmd8';//x01f5l4t
           this.initData();
-          //      */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //     */this.router.navigateByUrl('/login'); console.log('goToLogin');
 
         });
     });

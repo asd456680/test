@@ -136,10 +136,10 @@ export class AnalysisPage implements OnInit {
           this.setReportAccount();
           //============================================
         }, error => {
-         /* this.storeId = 'store111';//x01f5l4t
+         /*  this.storeId = 'faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //         */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //        */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
