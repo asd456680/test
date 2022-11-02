@@ -183,7 +183,7 @@
         <ion-item>
           <div>分類名稱</div>
           <ion-label id="inputLabel">
-            <input placeholder="甜度/溫度/套餐/運費加價/加購" [(ngModel)]="speClass">
+            <input (focus)="focusSpeClass()" (blur)="blurSpeClass()" placeholder="甜度/溫度/套餐/運費加價/加購" [(ngModel)]="speClass">
           </ion-label>
         </ion-item>
         <ion-item>
@@ -230,19 +230,21 @@
     <!-- <div style="color:#f04141;font-size: 20px; font-weight: bold;display: flex;width: 90%;margin-left: 12px;">
     勿使用表情符號。
   </div> -->
-    <div id="cardButton" *ngIf="speClass=='價格'&&!showKeyboard">
+    <div id="cardButton" *ngIf="!showKeyboard">
+      <ng-container *ngIf="speClass=='價格'">
+        <div (click)="presentAddSpeCard(false)">新增完成</div>
+      </ng-container>
+      <ng-container *ngIf="speClass!='價格'">
+        <div (click)="addSpeClass()">確定保存</div>
+      </ng-container>
+    </div>
+    <!-- <div id="cardButton">
       <ng-container>
         <div (click)="presentAddSpeCard(false)">新增完成</div>
       </ng-container>
     </div>
-    <div id="cardButton" *ngIf="speClass!='價格'">
-      <ng-container *ngIf="showKeyboard">
-        <div (click)="presentAddSpeCard(false)">確定保存</div>
-      </ng-container>
-      <ng-container *ngIf="!showKeyboard">
-        <div (click)="addSpeClass()">確定保存</div>
-      </ng-container>
-    </div>
+    <div id="cardButton" *ngIf="speClass!='價格'&&!showKeyboard">
+    </div> -->
 
   </ion-card>
 </div>
@@ -251,9 +253,11 @@
 <ng-template #hidekeyboard>
   <ion-footer style="padding-bottom:0px; background: #f5f5f5; padding-left: 3vw;padding-right: 3vw;"
     *ngIf="showKeyboard">
-    <ion-item lines="none" style="background: #32cd32; color: white; text-align: center;">
-      <ion-label (click)="presentAddSpeCard(false)">新增完成</ion-label>
-      <!-- <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note> -->
+    <ion-item lines="none" style="background: #f5f5f5;">
+      <!-- color: #32cd32; text-align: center;">-->
+      <!-- <ion-label>新增完成</ion-label> -->
+      <ion-note slot="end" style="color:#32cd32; font-size: 16px; font-weight: bold;"
+        (click)="presentAddSpeCard(false)">完成</ion-note>
     </ion-item>
   </ion-footer>
 </ng-template>

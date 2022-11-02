@@ -46,9 +46,16 @@ export class AnalysisPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
 
-  orderByTime(prop: string) {
-    var spec = Object.values(prop).sort(function (one, two) {
-      return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+  orderByTime(prop: object) {//console.log(prop)
+    var spec: any[] = Object.values(prop).sort(function (one, two) {
+      //return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+      if (one['slot'] == two['slot']) {
+        if (one['createTime'] == two['createTime']) {
+          return one['prodName'] > two['prodName'] ? 1 : -1;
+        }
+        return one['createTime'] > two['createTime'] ? 1 : -1;
+      }
+      return parseInt(one['slot']) > parseInt(two['slot']) ? 1 : -1;
     });
     return spec;
   }
@@ -74,7 +81,7 @@ export class AnalysisPage implements OnInit {
   storeId;
   status;
   identity;
-  analysisType = 'product';
+  analysisType = 'sale';
 
   start = moment().format('YYYY/MM/DD');
   end;
@@ -126,20 +133,26 @@ export class AnalysisPage implements OnInit {
     this.platform.ready().then(() => {
 
       this.navStorage.getItem('shopInfo').then(
-        data => {
-          console.log(data);
+        data => {//console.log(data);
           this.storeId = data['nowUser'];
           this.status = data['status'];
           this.identity = data['identity']
+          // console.log('analysisType',this.analysisType);
+          if(this.analysisType=='payDetail'||this.analysisType=='income'||this.analysisType=='expense'){
+          }else{
+            this.checkPageEncrypt();
+            this.setReportAccount();
+          }
+        //  console.log(JSON.stringify(this.showPayDetail))
+         
           //============================================
-          this.checkPageEncrypt();
-          this.setReportAccount();
+         
           //============================================
         }, error => {
-         /*  this.storeId = 'faf3zmd8';//x01f5l4t
+          /*  this.storeId = 'faf3zmd8';//faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //        */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //             */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -156,10 +169,12 @@ export class AnalysisPage implements OnInit {
           } else {
             this.report[account['account']] = account['accounType'];
           }
-        } console.log('report', this.report);
-      }).catch(e => { console.log('httpClient_error', e); });
+        } //console.log('report', this.report);
+      }).catch(e => { });//console.log('httpClient_error', e); });
   }
-
+  presentAddToCart(item) {
+    console.log(item);
+  }
   //=====================================================================================================
   getCategory() {
     return new Promise<Object>((resolve, rejects) => {
@@ -167,13 +182,13 @@ export class AnalysisPage implements OnInit {
       this.fetchURL('get', path, {})
         .then(res => {
           for (let i = 0; i < Object.values(res).length; i++) {
-            var cate = res[i]; console.log(cate);
+            var cate = res[i]; //console.log(cate);
             this.categoryList[cate['category']] = {};
             this.categoryList[cate['category']]['name'] = cate['category'];
             this.categoryList[cate['category']]['total'] = 0;
           }
           resolve(this.categoryList);
-        }).catch(e => { console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
     });
   }
   resetIncomeAccount() {
@@ -187,7 +202,7 @@ export class AnalysisPage implements OnInit {
       this.accountStayIn = {};
       for (const key in this.accounType) {//console.log(this.accounType);
         var account = this.accounType[key];
-        console.log(account);
+        //console.log(account);
         if (account['accounType'] == '支付方式' || account['accounType'] == '員工代付') { } else {
           if (this.accountDelivery[account['accounType']]) { } else {
             this.accountDelivery[account['accounType']] = {};
@@ -225,7 +240,7 @@ export class AnalysisPage implements OnInit {
         }
       }
       resolve();
-      console.log(this.accountDelivery, this.accountTakeOut, this.accountStayIn);
+      //console.log(this.accountDelivery, this.accountTakeOut, this.accountStayIn);
     });
   }
 
@@ -300,54 +315,220 @@ export class AnalysisPage implements OnInit {
                   this.accountTransfer[account['account']]['total'] = 0;
                 }
               }
-              console.log('accountExpense', this.accountExpense);
-              console.log('accountIncome', this.accountIncome);
-              console.log('accountTransfer', this.accountTransfer);
+              // console.log('accountExpense', this.accountExpense);
+              // console.log('accountIncome', this.accountIncome);
+              // console.log('accountTransfer', this.accountTransfer);
               resolve();
-            }).catch(e => { console.log('httpClient_error', e); });
-        }).catch(e => { console.log('httpClient_error', e); });
+            }).catch(e => { });//console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
     });
   }
   //-----------------------------------------------------------------------------------------------------
+  DB_menuList;
+  grid_menu = {};
+  speClassList = {};
+  prod_specify = {};
+  prod_speClass = {};
+  specifyList = {};
   resetMenuClass() {//console.log('resetMenuClass');
-    var classList = []; var orderItem;
-    var path = this.url + '/menuClass/' + this.storeId;
+    this.DB_menuList = {};
+    this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
+    // this.loading.create({ message: '取得菜單中...' }).then((response) => {
+    //   response.present();
+    var path = this.url + '/menuList/showMenu/' + this.storeId;
     this.fetchURL('get', path, {})
-      .then(res => {
-        for (const key in res) {
-          var item = res[key];
-          this.menuClass[item['className']] = item;
-          this.menuClass[item['className']]['quan'] = 0;
-          this.menuClass[item['className']]['quanPercent'] = 0;
-          this.menuClass[item['className']]['amount'] = 0;
-          this.menuClass[item['className']]['amountPercent'] = 0;
-        }
-        orderItem = Object.values(this.menuClass).sort(function (one, two) {
-          return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
-        });
-        console.log('menuClass', this.menuClass, 'orderItem', orderItem);
-        this.showList(orderItem[0]['className']);
-      }).catch(e => { console.log('httpClient_error', e); });
+      .then(data => {
+        this.DB_menuList = data;
+        this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
+          .then(res => {
+            //console.log(res); console.log(this.DB_menuList);
+            this.orderByTime(res).forEach(item => {
+              this.menuClass[item['className']] = item;
+              this.menuClass[item['className']]['quan'] = 0;
+              this.menuClass[item['className']]['quanPercent'] = 0;
+              this.menuClass[item['className']]['amount'] = 0;
+              this.menuClass[item['className']]['amountPercent'] = 0;
+            });
+            for (let prod of this.DB_menuList) {//this.wait(prod, className); // wait(prod, className) {    if (prod['className'] == className) {      this.menuList[prod['prodName']] = prod;    }    this.getProdDetail(prod['prodName']); }
+              // if (this.grid_menu[prod['className']]) { } else { this.grid_menu[prod['className']] = {}; }
+              // this.grid_menu[prod['className']][prod['prodName']] = prod;
+              // this.grid_menu[prod['className']][prod['prodName']]['quan'] = 0;
+              // this.grid_menu[prod['className']][prod['prodName']]['quanPercent'] = 0;
+              // this.grid_menu[prod['className']][prod['prodName']]['amount'] = 0;
+              // this.grid_menu[prod['className']][prod['prodName']]['amountPercent'] = 0;
+              this.menuList[prod['prodName']] = prod;
+              this.menuList[prod['prodName']]['quan'] = 0;
+              this.menuList[prod['prodName']]['quanPercent'] = 0;
+              this.menuList[prod['prodName']]['amount'] = 0;
+              this.menuList[prod['prodName']]['amountPercent'] = 0;
+            }
+            let firstClass = this.orderByTime(res)[0]['className'];
+            this.showList(firstClass).then(v => {
+              this.loading.dismiss();//.then(() => { this.presentToast('圖片載入失敗，請重新整理') });//.then(res => { console.log(res); })
+              this.changeRef.detectChanges();
+              console.log('showList');
+            });
+            this.resetTotal(this.period);
+          }).catch(e => {
+            this.loading.dismiss().then(() => { this.presentToast('請新增菜品，或更換網路後重新嘗試') });
+            // this.presentToast('網路不穩請重新嘗試'); //});//.then(res => { console.log(res); })
+          });
+        //}).then(async () => {
+      }).catch(e => {
+        // this.loading.dismiss().catch(() => { this.presentToast('網路不穩請重新嘗試') });//.then(res => { console.log(res); })
+        // });
+      });
   }
 
-  showList(className) {
-    console.log('showList', className, this.period);
-    this.className = className; //console.log(this.className);
-    var path = this.url + '/menuList/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        for (const key in res) {
-          var prod = res[key];
-          this.menuList[prod['prodName']] = prod;
-          this.menuList[prod['prodName']]['quan'] = 0;
-          this.menuList[prod['prodName']]['quanPercent'] = 0;
-          this.menuList[prod['prodName']]['amount'] = 0;
-          this.menuList[prod['prodName']]['amountPercent'] = 0;
-        }
-        console.log('menuList', this.menuList);
-        this.resetTotal(this.period);
-      }).catch(e => { console.log('httpClient_error', e); });
+  async showList(className) {
+    return new Promise<object | void>(async (resolve, reject) => {
+      //console.log('showList_' + className);
+      this.className = className;
+      this.getProdDetail();
+      //console.log(this.grid_menu[className]);
+      //console.log(this.picture);
+      resolve();
+    });
   }
+  getProdDetail() {
+    //console.log('getProdDetail');
+    this.get_specifyList().then(async (specify) => {
+      await Promise.all([this.get_speClassList(), this.get_prod_speClass(), this.get_prod_specify()])
+        .then(([speClass, prodClass, prodSpec]) => {
+          this.changeRef.detectChanges();
+          // let menu = {};
+          // menu['menuTime'] = moment().format('YYYY-MM-DDTHH:mm:ss');
+          // menu['DB_menuList'] = this.DB_menuList;
+          // menu['grid_menu'] = this.grid_menu;
+          // menu['menuList'] = this.menuList;
+          // menu['menuClass'] = this.menuClass;
+          // menu['specifyList'] = this.specifyList;
+          // menu['speClassList'] = this.speClassList;
+          // menu['prod_speClass'] = this.prod_speClass;
+          // menu['prod_specify'] = this.prod_specify;
+          // this.navStorage.setItem('menu', menu).then(() => {
+          //   // this.navStorage.getItem('menu').then(data => { console.log(data) })
+          // });
+          //console.log('then__', specify, speClass, prodClass, prodSpec);
+        }).catch(e => {
+          this.changeRef.detectChanges();
+        });
+    });
+    //console.log('done');
+  }
+
+  get_specifyList() {
+    return new Promise<void>((resolve, reject) => {
+      // if (Object.values(this.specifyList).length == 0) { } else { resolve(); }
+      this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
+        .then(data => {
+          //0: {specName: "a1", createTime: "2021-04-20T06:45:17.000Z", price: 100, stopSelling: 0}
+          //1: {specName: "a2", createTime: "2021-04-20T06:45:17.000Z", price: 200, stopSelling: 0}
+          for (const key in data) {
+            const spec = data[key];
+            this.specifyList[spec['specName']] = spec;
+          }
+          resolve();
+          //console.log('specifyList', this.specifyList);
+        }).catch(e => {
+          resolve();
+          // console.log('httpClient_error', e);
+        });
+    });
+  }
+  get_speClassList() {
+    return new Promise<void>((resolve, reject) => {
+      this.fetchURL('get', this.url + '/speClassList/' + this.storeId, {})//this.fetchURL('get', this.url + '/speClassList/' + this.storeId + '/' + prodName, {})
+        .then(data => {//0: {speClass: "aa11", specType: "選填", createTime: "2021-04-20T07:08:08.000Z"}
+          for (const key in data) {
+            const spec = data[key];
+            if (this.speClassList[spec['prodName']]) { } else { this.speClassList[spec['prodName']] = {}; }
+            this.speClassList[spec['prodName']][spec['speClass']] = spec;
+          }
+          resolve();//console.log('speClassList', this.speClassList);
+        }).catch(e => {
+          resolve();
+          this.speClassList = false;
+          // console.log('httpClient_error', e);
+        });
+    });
+  }
+  get_prod_speClass() {//console.log('get_prod_speClass');
+    return new Promise<object | void>((resolve, reject) => {
+      this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId, {})//this.fetchURL('get', this.url + '/prod_speClass/' + this.storeId + '/' + prodName, {})
+        .then(res => {    // console.log(res);     //0: {specName: "a1", speClass: "aa11"}
+          //var prod_speClass = {};
+          for (const key in res) {
+            const item = res[key];
+            //console.log(item); console.log(item['specName']); console.log(this.specifyList);// console.log(this.specifyList[item['specName']]);
+            if (this.specifyList.hasOwnProperty(item['specName'])) {
+              item['createTime'] = this.specifyList[item['specName']]['createTime'];
+              if (this.prod_speClass[item['prodName']]) { } else { this.prod_speClass[item['prodName']] = {}; }
+              if (this.prod_speClass[item['prodName']][item['speClass']]) { } else { this.prod_speClass[item['prodName']][item['speClass']] = {}; }
+              if (this.prod_speClass[item['prodName']][item['speClass']][item['specName']]) { } else { this.prod_speClass[item['prodName']][item['speClass']][item['specName']] = {}; }
+              this.prod_speClass[item['prodName']][item['speClass']][item['specName']] = item;
+            } else {
+            }
+          }
+          resolve(res);
+        }).catch(e => {
+          this.prod_speClass = false;
+          resolve();
+          // console.log('httpClient_error', e);
+        });
+    });
+  }
+  get_prod_specify() {
+    return new Promise<object | void>((resolve, reject) => {
+      this.fetchURL('get', this.url + '/prod_specify/' + this.storeId, {})//this.fetchURL('get', this.url + '/prod_specify/' + this.storeId + '/' + prodName, {})
+        .then(res => {
+          Object.values(res).forEach(spec => {
+            if (this.prod_specify[spec['prodName']]) { } else { this.prod_specify[spec['prodName']] = {}; }
+            this.prod_specify[spec['prodName']][spec['specName']] = spec;
+          });
+
+          resolve();
+        }).catch(e => { });
+    });
+  }
+  //   var classList = []; var orderItem;
+  //   var path = this.url + '/menuClass/' + this.storeId;
+  //   this.fetchURL('get', path, {})
+  //     .then(res => {
+  //       for (const key in res) {
+  //         var item = res[key];
+  //         this.menuClass[item['className']] = item;
+  //         this.menuClass[item['className']]['quan'] = 0;
+  //         this.menuClass[item['className']]['quanPercent'] = 0;
+  //         this.menuClass[item['className']]['amount'] = 0;
+  //         this.menuClass[item['className']]['amountPercent'] = 0;
+  //       }
+  //       orderItem = Object.values(this.menuClass).sort(function (one, two) {
+  //         return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+  //       });
+  //       console.log('menuClass', this.menuClass, 'orderItem', orderItem);
+  //       this.showList(orderItem[0]['className']);
+  //     }).catch(e => { console.log('httpClient_error', e); });
+  // }
+
+  // showList(className) {
+  //   console.log('showList', className, this.period);
+  //   this.className = className; //console.log(this.className);
+  //   var path = this.url + '/menuList/' + this.storeId;
+  //   this.fetchURL('get', path, {})
+  //     .then(res => {
+  //       for (const key in res) {
+  //         var prod = res[key];
+  //         this.menuList[prod['prodName']] = prod;
+  //         this.menuList[prod['prodName']]['quan'] = 0;
+  //         this.menuList[prod['prodName']]['quanPercent'] = 0;
+  //         this.menuList[prod['prodName']]['amount'] = 0;
+  //         this.menuList[prod['prodName']]['amountPercent'] = 0;
+  //       }
+  //       console.log('menuList', this.menuList);
+  //       this.resetTotal(this.period);
+  //     }).catch(e => { console.log('httpClient_error', e); });
+
 
   //=====================================resetTotal================================================================
   wait_resetTotal() {
@@ -382,7 +563,7 @@ export class AnalysisPage implements OnInit {
         this.delivery = 0;
         this.takeOut = 0;
         this.stayIn = 0;
-        console.log(this.accountIncome, this.accountDelivery);
+        //console.log(this.accountIncome, this.accountDelivery);
         Object.values(this.accountDelivery).forEach(pay => {
           this.accountDelivery[pay['account']]['total'] = 0;
           this.accountTakeOut[pay['account']]['total'] = 0;
@@ -401,20 +582,34 @@ export class AnalysisPage implements OnInit {
           this.menuClass[className['className']]['amountPercent'] = 0;
         });
         Object.values(this.menuList).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
+          // Object.values(this.grid_menu[className['className']]).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
+          //   this.grid_menu[className['className']][itemName['prodName']]['finished'] = {};
+          //   this.grid_menu[className['className']][itemName['prodName']]['finished']['quan'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['finished']['quanPercent'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['finished']['amount'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['finished']['amountPercent'] = 0;
+
+          //   this.grid_menu[className['className']][itemName['prodName']]['unFinished'] = {};
+          //   this.grid_menu[className['className']][itemName['prodName']]['unFinished']['quan'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['unFinished']['quanPercent'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['unFinished']['amount'] = 0;
+          //   this.grid_menu[className['className']][itemName['prodName']]['unFinished']['amountPercent'] = 0;
+          //console.log(itemName);
           this.menuList[itemName['prodName']]['finished'] = {};
-          this.menuList[itemName['prodName']]['unFinished'] = {};
           this.menuList[itemName['prodName']]['finished']['quan'] = 0;
           this.menuList[itemName['prodName']]['finished']['quanPercent'] = 0;
           this.menuList[itemName['prodName']]['finished']['amount'] = 0;
           this.menuList[itemName['prodName']]['finished']['amountPercent'] = 0;
 
+          this.menuList[itemName['prodName']]['unFinished'] = {};
           this.menuList[itemName['prodName']]['unFinished']['quan'] = 0;
           this.menuList[itemName['prodName']]['unFinished']['quanPercent'] = 0;
           this.menuList[itemName['prodName']]['unFinished']['amount'] = 0;
           this.menuList[itemName['prodName']]['unFinished']['amountPercent'] = 0;
         });
-        console.log(this.menuList);
-        console.log(this.menuClass);
+
+        // console.log(this.menuList);
+        // console.log(this.menuClass);
         resolve();
       }
     });
@@ -449,7 +644,7 @@ export class AnalysisPage implements OnInit {
       this.start = today.format('YYYY-MM-') + '01';
       this.end = today.format('YYYY-MM-') + daysInMonth;
       this.duringTime(today.format('YYYY-MM'));
-      this.presentLoading(500);
+      this.presentLoading(1500);
     } else if (this.period == 'thisYear') {
       // this.start = today.format('YYYY') + '-01-01';
       // this.end = today.format('YYYY') + '-12-31'
@@ -470,8 +665,10 @@ export class AnalysisPage implements OnInit {
     }
     console.log(this.period, this.start, this.end);
   }
-
+  updateTime;
   duringTime(date) {
+    // this.loading.create().then((response) => {
+    //   response.present();
     console.log('duringTime', date, this.analysisType);
     function formatDate(date) {
       var newDate = date.substring(0, 4) + '-' + date.substring(5, 7) + '-' + date.substring(8, 10);
@@ -490,14 +687,23 @@ export class AnalysisPage implements OnInit {
       } else {
         var path = this.url + '/orderList/day/' + this.storeId + '/' + date;
       }
+      //console.log(path);
+      // console.log()
+      // if(this.updateTime&&this.updateTime>)
       this.fetchURL('get', path, {})
-        .then(res => {
+        .then(async res => {
+          this.updateTime = moment().format('YYYY-MM-DDTHH:mm');
+          console.log(this.updateTime)
           for (const key in res) {
-            var orderItem = res[key];//console.log(orderItem);
+            var orderItem = res[key]; //console.log(orderItem);
+            this.orderQuan++;
             // if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
-            if (orderItem['status'] == 'cancel') { } else { this.calcOrderTotal(orderItem); }
+            if (orderItem['status'] == 'cancel') { } else { await this.calcOrderTotal(orderItem); }
           }
-        }).catch(e => { console.log('httpClient_error', e); });
+          //console.log(res);
+          // this.loading.dismiss();//.then(() => { this.presentToast('請重新整理') });//.then(res => { console.log(res); })
+          // }).catch(e => { this.loading.dismiss(); });//console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
     }
     if (this.analysisType == 'expense' || this.analysisType == 'sale') {
       if (this.period == 'thisYear') {
@@ -518,8 +724,11 @@ export class AnalysisPage implements OnInit {
             var reportItem = res[key];//console.log(reportItem);
             this.calcReportTotal(reportItem);
           }
-        }).catch(e => { console.log('httpClient_error', e); });
+          //   this.loading.dismiss();//.then(() => { this.presentToast('請重新整理') });//.then(res => { console.log(res); })
+          // }).catch(e => { this.loading.dismiss(); });//console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
     }
+    // });
   }
 
   calcOrderTotal(keyList) {
@@ -542,31 +751,33 @@ export class AnalysisPage implements OnInit {
         this.accountStayIn[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
       }
 
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
+      var path = this.url + '/itemList/getSellingItem/' + this.storeId + '/' + keyList['orderKey'];
       this.fetchURL('get', path, {})
         .then(res => {
           for (const key in res) {
-            var itemList = res[key]; console.log('itemList', itemList);
-            this.quan += itemList['quan'];
-            this.amount += itemList['quan'] * itemList['price'];
-            this.orderQuan++;
+            var itemList = res[key]; //console.log('itemList', itemList);
+            if (this.menuList.hasOwnProperty(itemList['prodName'])) {
+              this.quan += itemList['quan'];
+              this.amount += itemList['quan'] * itemList['price'];
+            }
           }
-        }).catch(e => { console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
       this.changeRef.detectChanges();
       //console.log(this.quan / this.orderQuan);
     } else {
-      var path = this.url + '/itemList/order/' + this.storeId + '/' + keyList['orderKey'];
+      //console.log('keyList', keyList);
+      var path = this.url + '/itemList/getSellingItem/' + this.storeId + '/' + keyList['orderKey'];
       this.fetchURL('get', path, {})
-        .then(res => {
+        .then(async res => {
           for (const key in res) {
-            var item = res[key];
-            //console.log(item);
-            this.quan += item['quan'];
-            this.amount += item['quan'] * item['price'];
-
-            this.menuClass[item['className']]['quan'] += item['quan'];
-            this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
-            if (this.className == item['className']) {
+            //console.log(res);
+            var item = await res[key]; //console.log(key, item);
+            //console.log(this.menuList[item['prodName']])
+            if (this.menuList.hasOwnProperty(item['prodName'])) {
+              this.quan += item['quan'];
+              this.amount += item['quan'] * item['price'];
+              this.menuClass[item['className']]['quan'] += item['quan'];
+              this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
               if (keyList['status'] == 'success') {
                 this.menuList[item['prodName']]['finished']['quan'] += item['quan'];
                 this.menuList[item['prodName']]['finished']['amount'] += item['quan'] * item['price'];
@@ -575,22 +786,23 @@ export class AnalysisPage implements OnInit {
                 this.menuList[item['prodName']]['unFinished']['quan'] += item['quan'];
                 this.menuList[item['prodName']]['unFinished']['amount'] += item['quan'] * item['price'];
               }
-            }
+            } else { }//console.log(item);
           }
-          //console.log(this.menuClass,this.amount, this.quan);
+          //console.log(this.menuClass, this.amount, this.quan);
           this.changeRef.detectChanges();
           /*var itemList = res[key]; console.log('itemList', itemList);
             this.quan += itemList['quan'];
             this.amount += itemList['quan'] * itemList['price'];
             this.orderQuan++;
           }*/
-        }).catch(e => { console.log('httpClient_error', e); });
+        // }).catch(e => { console.log('httpClient_error', e); });
+      }).catch(e => { });//console.log('httpClient_error', e); });
     }
   }
 
 
   calcReportTotal(keyList) {
-    console.log('calcReportTotal', keyList);
+    //console.log('calcReportTotal', keyList);
     //console.log(this.analysisType, this.categoryList);
     if (this.analysisType == 'expense') {
       var amount = parseInt(keyList['amount']);
@@ -679,7 +891,7 @@ export class AnalysisPage implements OnInit {
         source: 'report'
       }
     }
-    console.log(this.payDetail);
+    //console.log(this.payDetail);
   }
 
   showPayDetail;
@@ -702,7 +914,7 @@ export class AnalysisPage implements OnInit {
   }
 
   calcDuringTime() {
-    this.presentLoading(1500);
+    //this.presentLoading(1500);
     //this.start = '2020/12/20'; this.end = '2021/01/04';
     //this.start = '2020/03/30'; this.end = '2020/03/30';
     //this.start = '2020/03/21'; this.end = '2020/03/27';
@@ -974,6 +1186,7 @@ export class AnalysisPage implements OnInit {
     var date = moment(key['date']).format('YYYYMMDD');
     if (key['source'] == 'order') {//orderDetail/20201105/-MLM-q2LSr3YAAhtSB_3
       this.router.navigateByUrl('/orderDetail/' + date + '/' + key['key']);
+      //this.router.navigateByUrl('/orderDetail/' + key['key']);
       /*
       account: "未收"
       amount: 30
@@ -1132,85 +1345,29 @@ export class AnalysisPage implements OnInit {
   }
 
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); });//console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
-
-
 }

@@ -27,8 +27,8 @@ import { stringify } from 'querystring';
 
 import { ChangeDetectorRef } from '@angular/core';
 import { Platform } from '@ionic/angular';
-import { e } from '@angular/core/src/render3';
-import { async } from '@angular/core/testing';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+
 
 @Component({
   selector: 'app-add-new-spec',
@@ -44,7 +44,7 @@ export class AddNewSpecPage implements OnInit {
     private imagePicker: ImagePicker, private crop: Crop, private file: File,
     private navStorage: NativeStorage, private http: HTTP, private httpClient: HttpClient,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-
+    , private iab: InAppBrowser
   ) { }
 
   objectValues = Object.values;
@@ -118,13 +118,13 @@ export class AddNewSpecPage implements OnInit {
           //============================================
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
-          console.log(error);
-       /*  this.identity = 'store';
+         /*   console.log(error);
+     this.identity = 'store';
           this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '鮮奶茶';
           this.prodId = '36080';
           this.initData();
-          //                    */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //                      */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -494,7 +494,14 @@ export class AddNewSpecPage implements OnInit {
       const newSpec = document.getElementById("newSpec");
       newSpec.focus();
     }
+  }
 
+  focusSpeClass() {
+    this.showKeyboard = true;
+  }
+
+  blurSpeClass() {
+    this.showKeyboard = false;
   }
   //======================================================================================
   async addSpec(itemSpeClass) {
@@ -840,16 +847,29 @@ export class AddNewSpecPage implements OnInit {
 
   //======================================================================================
 
-
+  goToLINE() {
+    this.platform.ready().then(() => {
+      console.log('goToLINE', 'https://line.me/ti/g/XoTKNh8RUO');
+      this.iab.create('http://line.me/ti/g/XoTKNh8RUO');
+    });
+  }
   async cancelProd() {
+    let img = `<img src="assets/images/LINE_outline.jpg" alt="line詢問" style="border-radius: 2px">`
     const alert = await this.alertController.create({
-      header: '放棄編輯此商品？',
+
+      header: '遇到問題了嗎？ 立即詢問',
+      // message:img,
       buttons: [
         {
-          text: '繼續編輯', role: 'cancel', handler: () => { console.log('Cancel'); }
+          text: '立即詢問', cssClass: 'secondary', role: 'cancel', handler: () => {
+            this.goToLINE();
+          }
         },
         {
-          text: '離開', cssClass: 'secondary', handler: data => {
+          text: '繼續編輯', handler: () => { console.log('Cancel'); }
+        },
+        {
+          text: '離開', handler: data => {
             let now = moment().format("YYYY-MM-DDTHH:mm:ss");
 
             this.navStorage.setItem('shopInfo', {
@@ -1035,45 +1055,59 @@ export class AddNewSpecPage implements OnInit {
     });
   }
 
-  saveProd() {
-    this.checkSpec('saveProd').then(v => {
-      this.prodName = this.trim(this.prodName);
-      if (this.page == 'addProd') {//輸入完價格保存  
-        this.checkProdName(this.prodName).then(v => {
-          var path = this.url + '/menuList';
-          var body: Object = {
-            'storeId': this.storeId,
-            'className': this.className,
-            'prodName': this.prodName,
-            'descript': this.descript,
-            'updateField': 1
-          };
-          this.fetchURL('post', path, body)
-            .then(data => {
-              this.prodId = data.toString();
-              this.page = 'edit';
-              this.checkMinPrice();
-            }).catch(e => { });
-        }).catch(e => {
-          console.log(e);
-        });
-      } else { //編輯商品或進過editSpec後的editPage
-
-        this.checkMinPrice();
-      }
-    }).catch(e => {
-      if (e['type'] == '至少一組細項') {
-        var error = ''; var classList = e['error'];
-        for (const key in classList) {
-          if (classList[key]) { } else {
-            if (error) { error = error + '、' + key } else { error = key }
+  async saveProd() {
+    const alert = await this.alertController.create({
+      header: '遇到問題了嗎？ 立即詢問',
+      buttons: [
+        {
+          text: '立即詢問', cssClass: 'secondary', role: 'cancel', handler: () => {
+            this.goToLINE();
+          }
+        },
+        {
+          text: '保存', handler: () => {
+            this.checkSpec('saveProd').then(v => {
+              this.prodName = this.trim(this.prodName);
+              if (this.page == 'addProd') {//輸入完價格保存  
+                this.checkProdName(this.prodName).then(v => {
+                  var path = this.url + '/menuList';
+                  var body: Object = {
+                    'storeId': this.storeId,
+                    'className': this.className,
+                    'prodName': this.prodName,
+                    'descript': this.descript,
+                    'updateField': 1
+                  };
+                  this.fetchURL('post', path, body)
+                    .then(data => {
+                      this.prodId = data.toString();
+                      this.page = 'edit';
+                      this.checkMinPrice();
+                    }).catch(e => { });
+                }).catch(e => {
+                  console.log(e);
+                });
+              } else { //編輯商品或進過editSpec後的editPage
+                this.checkMinPrice();
+              }
+            }).catch(e => {
+              if (e['type'] == '至少一組細項') {
+                var error = ''; var classList = e['error'];
+                for (const key in classList) {
+                  if (classList[key]) { } else {
+                    if (error) { error = error + '、' + key } else { error = key }
+                  }
+                }
+                this.presentToast(error + e['type']);
+              } else {
+                this.presentToast(e['type']);
+              }
+            });
           }
         }
-        this.presentToast(error + e['type']);
-      } else {
-        this.presentToast(e['type']);
-      }
+      ]
     });
+    await alert.present();
   }
   //======================================================================================
 

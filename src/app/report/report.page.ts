@@ -123,6 +123,11 @@ export class ReportPage implements OnInit {
             this.hasOrderData = {};
             this.hasRecordData = {};
             this.hasWorkData = {};
+            this.canlen = {};
+            this.showOrder = {};
+            this.showRecord = {};
+            this.showWorkShift = {};
+            this.initData();
           }
           this.storeId = data['nowUser'];
           this.status = data['status'];
@@ -142,10 +147,10 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-         /*  this.presentToast('網路不穩，請嘗試重開或刷新');
+         /*
           this.storeId = 'faf3zmd8';//x01f5l4t
           this.initData();
-          //     */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //  */this.presentToast('網路不穩，請嘗試重開或刷新'); this.router.navigateByUrl('/login'); console.log('goToLogin');
 
         });
     });
@@ -478,28 +483,28 @@ await actionSheet.present();*/
         this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           .subscribe(res => {
             resolve(res);
-          }, error => { reject(error); });
+          }, error => { reject(error); });// console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
         this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           .subscribe(res => {
             resolve(res);
-          }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          }, error => { reject(error); });// console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
         this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           .subscribe(res => {
             resolve(res);
-          }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          }, error => { reject(error); });// console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
         this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           .subscribe(res => {
             resolve(res);//clearTimeout(waitConn);
-          }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          }, error => { reject(error); });// console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else { alert('method不屬於其中'); }
   }

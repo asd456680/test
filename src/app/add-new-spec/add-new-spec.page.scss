@@ -421,7 +421,7 @@ ion-card > ion-toolbar {
     height: 82%; //74%;//82%;//74vh;
     margin-left: 3vw;
     margin-right: 3vw;
-    margin-bottom: 20px;
+    margin-bottom: 25px;//20px;
     background: white;
 }
 
@@ -458,8 +458,7 @@ ion-card > ion-toolbar {
 //===================================================
 
 #cardTitle {
-    --min-height: 7vh;
-
+    --min-height: 7vh;//50px;//7vh;
     //font-size: 20px;
     font-weight: bold;
     text-align: center;

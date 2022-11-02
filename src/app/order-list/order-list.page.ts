@@ -147,6 +147,7 @@ export class OrderListPage implements OnInit {
           this.storeId = data['storeId'];
           this.orderList = {};
           this.order_group = {};
+          this.groupBuying = [];
           //============================================
           this.initData();
           //============================================
@@ -155,7 +156,7 @@ export class OrderListPage implements OnInit {
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
         });
     });
   }
@@ -210,6 +211,7 @@ export class OrderListPage implements OnInit {
   }
   doRefresh(event) {
     this.order_group = {};
+    this.groupBuying = [];
     this.orderItem = {};
     this.itemList = {};
     this.getOrder().then(() => {
@@ -444,8 +446,10 @@ export class OrderListPage implements OnInit {
     }
   }
   itemClass = {};
+  groupBuying = [];//groupBuying[itemKey]
   getItemList(status, orderItem) {
     //console.log('this.pageType', this.pageType)
+    // console.log(this.)
     if (this.itemList[orderItem['orderKey']]) {
       if (this.pageType == 'groupBuying') {
         var prod_quan = 0;
@@ -453,49 +457,54 @@ export class OrderListPage implements OnInit {
         for (let i = 0; i < Object.values(this.itemList[orderItem['orderKey']]).length; i++) {
           const item = Object.values(this.itemList[orderItem['orderKey']])[i];
           if (item['selling']) {
-            if (this.order_group[orderItem['date']]) { } else { this.order_group[orderItem['date']] = {}; }
-            if (this.order_group[orderItem['date']][item['className']]) { } else {
-              this.order_group[orderItem['date']][item['className']] = {};
-              prod_quan = 0;
-              this.order_group[orderItem['date']][item['className']]['class'] = item['className'];
-              this.order_group[orderItem['date']][item['className']]['date'] = orderItem['date'];
-              this.order_group[orderItem['date']][item['className']]['numList'] = {};
-              this.order_group[orderItem['date']][item['className']]['prodList'] = {};
-            }
-            // console.log('item', item, 'orderItem', orderItem);
-            if (this.order_group[orderItem['date']][item['className']]['numList'][orderItem['orderKey']]) {
+            // console.log('itemList groupBuying',this.groupBuying)
+            if (this.groupBuying.includes(item['itemKey'])) {
             } else {
-              this.order_group[orderItem['date']][item['className']]['numList'][orderItem['orderKey']] = orderItem['numberPlate'];
-            }
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']] = {};
-              prod_quan = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['prodName'] = item['prodName'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'] = {};
-            }
+              this.groupBuying.push(item['itemKey']);
+              if (this.order_group[orderItem['date']]) { } else { this.order_group[orderItem['date']] = {}; }
+              if (this.order_group[orderItem['date']][item['className']]) { } else {
+                this.order_group[orderItem['date']][item['className']] = {};
+                prod_quan = 0;
+                this.order_group[orderItem['date']][item['className']]['class'] = item['className'];
+                this.order_group[orderItem['date']][item['className']]['date'] = orderItem['date'];
+                this.order_group[orderItem['date']][item['className']]['numList'] = {};
+                this.order_group[orderItem['date']][item['className']]['prodList'] = {};
+              }
+              // console.log('item', item, 'orderItem', orderItem);
+              if (this.order_group[orderItem['date']][item['className']]['numList'][orderItem['orderKey']]) {
+              } else {
+                this.order_group[orderItem['date']][item['className']]['numList'][orderItem['orderKey']] = orderItem['numberPlate'];
+              }
+              if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]) { } else {
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']] = {};
+                prod_quan = 0;
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = 0;
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['prodName'] = item['prodName'];
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'] = {};
+              }
 
-            prod_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'];
-            prod_quan += item['quan'];
+              prod_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'];
+              prod_quan += item['quan'];
 
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']] = {};
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['specName'] = item['specName'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'] = {};
-            }
+              if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]) { } else {
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']] = {};
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['specName'] = item['specName'];
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = 0;
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'] = {};
+              }
 
-            spec_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'];
-            spec_quan += item['quan'];
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']] = {};
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['num'] = orderItem['numberPlate'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['orderKey'] = orderItem['orderKey'];
+              spec_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'];
+              spec_quan += item['quan'];
+              if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]) { } else {
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']] = {};
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] = 0;
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['num'] = orderItem['numberPlate'];
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['orderKey'] = orderItem['orderKey'];
+              }
+              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] += item['quan'];
+              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = spec_quan;
+              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = prod_quan;
             }
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] += item['quan'];
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = spec_quan;
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = prod_quan;
           } else { }
           // this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']] = { 'num': , 'orderKey': orderItem['orderKey'] };
         }
@@ -513,52 +522,58 @@ export class OrderListPage implements OnInit {
             if (this.itemClass[item['orderKey']][item['className']]) { } else { this.itemClass[item['orderKey']][item['className']] = {}; }
             if (this.itemClass[item['orderKey']][item['className']][item['itemKey']]) { } else { this.itemClass[item['orderKey']][item['className']][item['itemKey']] = {}; }
             this.itemClass[item['orderKey']][item['className']][item['itemKey']] = item;
+            if (item['selling']) {
+              // console.log('get groupBuying',this.groupBuying)
+              if (this.groupBuying.includes(item['itemKey'])) {
+              } else {
+                this.groupBuying.push(item['itemKey']);
+                if (this.order_group[orderItem['date']]) { } else { this.order_group[orderItem['date']] = {}; }
+                if (this.order_group[orderItem['date']][item['className']]) { } else {
+                  this.order_group[orderItem['date']][item['className']] = {};
+                  prod_quan = 0;
+                  this.order_group[orderItem['date']][item['className']]['class'] = item['className'];
+                  this.order_group[orderItem['date']][item['className']]['date'] = orderItem['date'];
+                  this.order_group[orderItem['date']][item['className']]['numList'] = [];
+                  this.order_group[orderItem['date']][item['className']]['prodList'] = {};
+                }
+                // console.log('item', item, 'orderItem', orderItem);
+                if ((this.order_group[orderItem['date']][item['className']]['numList']).includes(orderItem['numberPlate'])) {
+                } else {
+                  this.order_group[orderItem['date']][item['className']]['numList'].push(orderItem['numberPlate']);
+                }
+                if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]) { } else {
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']] = {};
+                  prod_quan = 0;
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = 0;
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['prodName'] = item['prodName'];
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'] = {};
+                }
 
-            if (this.order_group[orderItem['date']]) { } else { this.order_group[orderItem['date']] = {}; }
-            if (this.order_group[orderItem['date']][item['className']]) { } else {
-              this.order_group[orderItem['date']][item['className']] = {};
-              prod_quan = 0;
-              this.order_group[orderItem['date']][item['className']]['class'] = item['className'];
-              this.order_group[orderItem['date']][item['className']]['date'] = orderItem['date'];
-              this.order_group[orderItem['date']][item['className']]['numList'] = [];
-              this.order_group[orderItem['date']][item['className']]['prodList'] = {};
-            }
-            // console.log('item', item, 'orderItem', orderItem);
-            if ((this.order_group[orderItem['date']][item['className']]['numList']).includes(orderItem['numberPlate'])) {
-            } else {
-              this.order_group[orderItem['date']][item['className']]['numList'].push(orderItem['numberPlate']);
-            }
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']] = {};
-              prod_quan = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['prodName'] = item['prodName'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'] = {};
-            }
+                prod_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'];
+                prod_quan += item['quan'];
 
-            prod_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'];
-            prod_quan += item['quan'];
+                if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]) { } else {
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']] = {};
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['specName'] = item['specName'];
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = 0;
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'] = {};
+                }
 
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']] = {};
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['specName'] = item['specName'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'] = {};
-            }
-
-            spec_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'];
-            spec_quan += item['quan'];
-            if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]) { } else {
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']] = {};
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] = 0;
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['num'] = orderItem['numberPlate'];
-              this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['orderKey'] = orderItem['orderKey'];
-            }
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] += item['quan'];
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = spec_quan;
-            this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = prod_quan;
-            if (this.itemList[res[i]['orderKey']]) { } else { this.itemList[res[i]['orderKey']] = {}; }
-            this.itemList[res[i]['orderKey']] = res;
+                spec_quan = this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'];
+                spec_quan += item['quan'];
+                if (this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]) { } else {
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']] = {};
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] = 0;
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['num'] = orderItem['numberPlate'];
+                  this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['orderKey'] = orderItem['orderKey'];
+                }
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['numList'][orderItem['numberPlate']]['quan'] += item['quan'];
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['specList'][item['specName']]['quan'] = spec_quan;
+                this.order_group[orderItem['date']][item['className']]['prodList'][item['prodName']]['quan'] = prod_quan;
+                if (this.itemList[res[i]['orderKey']]) { } else { this.itemList[res[i]['orderKey']] = {}; }
+                this.itemList[res[i]['orderKey']] = res;
+              }
+            } else { }
           }
           //console.log(this.order_group);
           //console.log('itemList', this.itemList)
@@ -605,7 +620,7 @@ export class OrderListPage implements OnInit {
   async checkDelete(slidingItem, item, i, orderItem) {
     console.log(slidingItem, item, i, orderItem);
     let button = ''; let msg = '';
-    if (item['selling']) { button = '停賣'; msg = '請確定是否停賣！！'; } else { button = '復原'; msg = '復原品項'; }
+    if (item['selling']) { button = '停賣'; msg = '請確定是否停賣「' + item['prodName'] + '」，將無法復原！'; } else { button = '復原'; msg = '復原品項'; }
     // console.log(this.orderList)
     // console.log(this.itemList[orderItem['orderKey']][i]);
     // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal']);
@@ -629,7 +644,8 @@ export class OrderListPage implements OnInit {
                   // delete this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']];
                   this.getItemList('new', orderItem);
                   // this.order_group[orderItem['date']][item['className']]
-                  let newPrice = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price'];
+                  let temp = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'];
+                  let newPrice = temp - item['price'];
                   this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
                     'subtotal': newPrice,
                     'arrivalNotice': 1
@@ -645,7 +661,8 @@ export class OrderListPage implements OnInit {
                   this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']]['selling'] = 1;
                   this.getItemList('new', orderItem);
                   // this.order_group[orderItem['date']][item['className']]
-                  let newPrice = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] + item['price'];
+                  let temp = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'];
+                  let newPrice = temp + item['price'];
                   this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
                     'subtotal': newPrice,
                     'arrivalNotice': 1
@@ -655,7 +672,6 @@ export class OrderListPage implements OnInit {
                     this.changeRef.detectChanges();
                   });
                 });
-
               }
               this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
             });
@@ -728,6 +744,7 @@ export class OrderListPage implements OnInit {
       // } else if (this.pageType == 'kitchen') {
       this.pageType = 'groupBuying';
       this.order_group = {};
+      this.groupBuying = [];
       // for (const date in this.orderList[this.status]) {
       //   for (const key in this.orderList[this.status][date]) {
       //     const orderItem = this.orderList[this.status][date][key];
@@ -1050,7 +1067,7 @@ export class OrderListPage implements OnInit {
           delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
           if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
           if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-          //console.log(this.orderList);                  
+          //console.log(this.orderList);
           this.navStorage.setItem(this.storeId, this.orderList);
           this.changeRef.detectChanges();
         }).catch(e => { console.log('httpClient_error', e); });
@@ -1251,7 +1268,7 @@ export class OrderListPage implements OnInit {
   async patchitemRemark(item) {
     console.log(item); console.log(this.itemClass);
     const alert = await this.alertController.create({
-      header: '修改商品備註',
+      header: '修改「' + item['prodName'] + '」備註',
       inputs: [{ name: 'itemRemark', type: 'text', placeholder: '改價/特規/備註', value: item['itemRemark'] }],
       buttons: [
         { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },

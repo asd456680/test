@@ -145,8 +145,8 @@ export class MenuPage implements OnInit {
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url === '/tabs/(menu:menu)') {
         this.onEnter();
-      }else{
-        this.presentAddToCart(false);        
+      } else {
+        this.presentAddToCart(false);
       }
     });
   }
@@ -215,14 +215,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-          /*this.storeId = 'x01f5l4t'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+      /* this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //  */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //     */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -331,8 +331,10 @@ export class MenuPage implements OnInit {
                 this.grid_menu[prod['className']][prod['prodName']] = prod;
                 this.menuList[prod['prodName']] = prod;
               }
-              let firstClass = this.orderByTime(res)[0]['className'];
-              this.showList(firstClass).then(v => {
+              if (this.className) { } else {
+                this.className = this.orderByTime(res)[0]['className'];
+              }
+              this.showList(this.className).then(v => {
                 this.loading.dismiss();//.then(() => { this.presentToast('圖片載入失敗，請重新整理') });//.then(res => { console.log(res); })
                 this.changeRef.detectChanges();
                 console.log('showList');
@@ -813,11 +815,11 @@ export class MenuPage implements OnInit {
       this.checkOrderkey().then(orderkey => {
         this.orderkey = orderkey;
         var body: Object = {
-         'prodName': item['prodName'],
+          'prodName': item['prodName'],
           'className': item['className'],
           'specName': item['specName'],
           'quan': item['quan'],
-          'price': item['price'],          
+          'price': item['price'],
           'itemRemark': item['itemRemark'],
           'storeId': this.storeId,
           'orderkey': orderkey,
@@ -1050,7 +1052,7 @@ export class MenuPage implements OnInit {
     const loading = await this.loading.create({
       cssClass: 'my-custom-class',
       translucent: true,
-      message: '更新中......',
+      message: '',
       duration: sec
     });
     await loading.present();

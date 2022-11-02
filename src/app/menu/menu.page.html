@@ -10,9 +10,7 @@
         <!--==================================mealStyleBar====================================-->
         <div id="mealStyleBar">
           <!-- <ion-item lines="none" style="text-align: right; --min-height:1px;"> 
-            <ion-note slot="end">-->
-
-          <!--  </ion-note>
+            <ion-note slot="end"> </ion-note>
           </ion-item> -->
           <ion-button fill="outline" (click)="changeView()">
             <div>模式</div>
@@ -61,12 +59,11 @@
   </div>
 
 </ion-header>
-<ion-content>
-  <!-- scrollY="false"-->
-  <ion-backdrop
+<ion-content scrollY="false">
+  <!-- <ion-backdrop
     *ngIf='cartCard||addToCart||tableCard||QRCard||shareCard||shopInfoCard||discountCard||deliveryCard||newProdCard'
     (ionBackdropTap)='ionBackdropTap($event)'>
-  </ion-backdrop>
+  </ion-backdrop> -->
 
   <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
@@ -315,9 +312,10 @@
           <ng-container *ngIf="grid_menu[className];else showDefaultItem;">
             <ng-container *ngFor="let item of orderByTime(grid_menu[className]); let i = index;">
               <ion-item *ngIf="item.stopSelling==0; else stopSelling;" class="listItem" button detail="false"
-                style="--min-height: 13vw;">
+                style="--min-height: 15vw;">
                 <ng-container *ngIf="!slot; else slot_class;">
-                  <ion-note slot="start" (click)="chooseProductAction(item)" style="margin: 0px; padding-right: 10px;">
+                  <ion-note slot="start" (click)="chooseProductAction(item)"
+                    style="margin: 0px; padding-right: 10px;">
                     <ion-icon name="md-create"></ion-icon>
                   </ion-note>
                 </ng-container>
@@ -326,7 +324,7 @@
                     <ion-icon name="md-arrow-round-down"></ion-icon>
                   </ion-note>
                 </ng-template>
-                <ion-label style="margin: 0px;" (click)="presentAddToCart(item)">
+                <ion-label style="margin: 0px; height: 90%;" (click)="presentAddToCart(item)">
                   <div id="prodName">{{item.prodName}}</div>
                   <div id="desc">{{item.descript}}</div>
                 </ion-label>
@@ -348,7 +346,7 @@
                       <ion-icon name="md-arrow-round-down"></ion-icon>
                     </ion-note>
                   </ng-template>
-                  <ion-label style="margin: 0px;" (click)="chooseProductAction(item)">
+                  <ion-label style="margin: 0px; height: 90%;" (click)="chooseProductAction(item)">
                     <div id="prodName">{{item.prodName}}</div>
                     <div id="desc">{{item.descript}}</div>
                   </ion-label>
@@ -462,9 +460,9 @@
 <div *ngIf='addToCart' [ngClass]="addToCart ?'div_addToCart':''">
   <ion-card id="addToCart">
     <div class="equalParts">
-      <ion-item>
+      <ion-item (click)="presentAddToCart(false)">
         <ion-label style="font-size: 20px; font-weight: bold;">{{prodName}}</ion-label>
-        <ion-note slot="end" (click)="presentAddToCart(false)">
+        <ion-note slot="end">
           <ion-button fill="clear">
             <ion-icon id="cardTitleIcon" style="color: black;" name="ios-close"></ion-icon>
           </ion-button>
@@ -878,7 +876,6 @@
   </ion-card>
 </div>
 <!--=======================================================================-->
-
 <ion-footer *ngIf="(!cartCard)&&(!shareCard) && (!addToCart)&&(!tableCard)&&(!QRCard)"
   [ngClass]="cartCard||addToCart||tableCard||QRCard||shareCard||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
   <!-- <ion-fab id="cartIcon" vertical="bottom" horizontal="start" slot="fixed" (click)='presentCart()'>
