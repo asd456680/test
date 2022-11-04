@@ -91,14 +91,14 @@
   </div>
 </ion-header>
 <ion-content scrollY="false">
-<ion-backdrop
+  <!-- <ion-backdrop
   *ngIf='cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||discountCard||deliveryCard||newProdCard'
-  (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>   
+  (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>    -->
   <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
     </ion-refresher-content>
   </ion-refresher> -->
-  <div id="menu">
+  <div id="menu" [ngClass]="menuType=='photoG' ?'flow':''">
     <ng-container *ngIf="menuType=='photoG'">
       <div id="photoG_class" *ngFor="let classItem of orderByTime(menuClass)">
         <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>

@@ -121,7 +121,7 @@
     <div class="graybg">
     </div>
   </div>
-  <div id="menu">
+  <div id="menu" [ngClass]="menuType=='photoG' ?'flow':''">
     <ng-container *ngIf="menuType=='photoG'">
       <div id="photoG_class" *ngFor="let classItem of orderByTime(menuClass)">
         <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>
@@ -314,8 +314,7 @@
               <ion-item *ngIf="item.stopSelling==0; else stopSelling;" class="listItem" button detail="false"
                 style="--min-height: 15vw;">
                 <ng-container *ngIf="!slot; else slot_class;">
-                  <ion-note slot="start" (click)="chooseProductAction(item)"
-                    style="margin: 0px; padding-right: 10px;">
+                  <ion-note slot="start" (click)="chooseProductAction(item)" style="margin: 0px; padding-right: 10px;">
                     <ion-icon name="md-create"></ion-icon>
                   </ion-note>
                 </ng-container>
@@ -752,7 +751,7 @@
     <div class="equalParts">
       <ion-item lines="none" style="margin-top: 10px;">
         <img src="/assets/images/logo.png" alt="" style="width: 30px; height: 30px; margin-right: 7px;">
-        <div style="width:100%; font-size: 20px; font-weight: bold;">快速點餐_{{shopName}}</div>
+        <div style="width:100%; font-size: 20px; font-weight: bold;">快速點餐</div>
         <ion-note slot="end" (click)="presentShareCard()" style="margin: 0px;">
           <ion-button fill="clear">
             <ion-icon name="ios-close" style="color: black; font-size: 30px;"></ion-icon>
@@ -769,7 +768,11 @@
         </ion-item> -->
         <ion-item lines="none"
           style="--min-height: 1px; margin-top: 15px; --padding-start: 0px; --inner-padding-end: 0px;">
-          <div style="width:100%; text-align: center; font-size: 30px;">點餐免排隊</div>
+          <div style="width:100%; text-align: center; font-size: 30px;">{{shopName}}</div>
+        </ion-item>
+        <ion-item lines="none"
+          style="--min-height: 1px; --padding-start: 0px; --inner-padding-end: 0px;">
+          <div style="width:100%; text-align: center; font-size: 30px;">掃描點餐</div>
         </ion-item>
 
       </div>

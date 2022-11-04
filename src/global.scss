@@ -79,6 +79,20 @@ input {
     font-size: 20px;
     font-weight: bold;
 }
+.toastBlack_i {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    white-space : pre-line !important;
+}
+
 
 .blockCorner {
     //border: 1px solid white;

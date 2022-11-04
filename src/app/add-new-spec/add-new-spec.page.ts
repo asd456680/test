@@ -1057,7 +1057,7 @@ export class AddNewSpecPage implements OnInit {
 
   async saveProd() {
     const alert = await this.alertController.create({
-      header: '遇到問題了嗎？ 立即詢問',
+      header: '確定保存',
       buttons: [
         {
           text: '立即詢問', cssClass: 'secondary', role: 'cancel', handler: () => {
@@ -1244,7 +1244,7 @@ export class AddNewSpecPage implements OnInit {
     if (this.prodName) {
       var options = { maximumImagesCount: 1, quality: 10 };
       this.imagePicker.getPictures(options).then(
-        results => {
+        results => {  
           for (var i = 0; i < results.length; i++) {
             this.files = results[i];
             this.cropImage(results[i]);

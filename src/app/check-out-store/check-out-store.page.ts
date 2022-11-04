@@ -192,12 +192,14 @@ export class CheckOutStorePage implements OnInit {
             this.identity = 'client';
             this.orderkey = '16411951211dddd63';*/
 
-         this.userId = 'x01f5l4t';
+      /*    this.userId = 'x01f5l4t';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
-        this.orderkey = '1666923836877';
+        this.orderkey = '1667551285701';
+        // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
+        // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
         this.initData();
-        //      /*       */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //            */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
         //this.goToMenu();
       });
   }
@@ -212,6 +214,63 @@ export class CheckOutStorePage implements OnInit {
       //this.goToMenu();
       //this.router.navigateByUrl('/cs/store111'); //+ this.storeId); console.log('goToLogin');
     });
+  }
+  async patchItem(item, i) {
+    const alert = await this.alertController.create({
+      header: '修改「' + item['prodName'] + '」單價',
+      inputs: [
+        { name: 'newPrice', type: 'tel', placeholder: item['price'], value: item['price'] }
+      ],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            console.log('Confirm Cancel');
+            console.log(this.cart_itemId, i);
+            console.log(this.cart_itemId[i]);
+
+          }
+        }, {
+          text: '確定', handler: data => {
+            this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], { price: data.newPrice })
+              .then(res => {
+                let oldPrice = this.cart_itemId[i]['price'];
+                this.cart_itemId[i]['price'] = data.newPrice;
+                // this.sumUpTotal();
+                let diff = oldPrice - data.newPrice;
+                let cartTotal = this.cartTotal;
+                this.cartTotal = cartTotal - (diff * item['quan']);
+                console.log(oldPrice, (data.newPrice * item['quan']))
+                console.log(cartTotal, diff)
+                this.changeRef.detectChanges();
+                // var data = res[0];
+              }).catch(e => { });//});
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async patchOrder() {
+    const alert = await this.alertController.create({
+      header: '修改小計',
+      inputs: [
+        { name: 'newPrice', type: 'tel', placeholder: (this.cartTotal).toString(), value: (this.cartTotal).toString() }
+      ],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            console.log('Confirm Cancel');
+          }
+        }, {
+          text: '確定', handler: data => {
+            this.cartTotal=data['newPrice'];
+            this.changeRef.detectChanges();
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   getShopInfo() {// return new Promise<object>((resolve, reject) => {
@@ -375,8 +434,14 @@ export class CheckOutStorePage implements OnInit {
           if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
           this.report[account['account']] = account['accounType'];
         }
-        console.log('accountList', this.accountList, 'report', this.report);
-      }).catch(e => { alert('get' + path); });
+        //this.payment = Object.values(this.accountList)[0]['account'];
+        for (const key in this.orderByTime(this.accountList)) {
+          // console.log(Boolean(this.payment), this.payment, Boolean(account['showInCheckOut']))
+          if (this.payment) { } else { if (account['showInCheckOut']) { this.payment = account['account'] } }
+        }
+        // console.log(this.payment)
+        // console.log('accountList', this.accountList, 'report', this.report);
+      }).catch(e => { });
   }
 
 
@@ -399,7 +464,7 @@ export class CheckOutStorePage implements OnInit {
             this.freeShipping = item['fee'];
           }
         } this.showDeli = this.setDeli.split('\n');
-      }).catch(e => { console.log('httpClient_error', e); });
+      }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
 
 
@@ -738,11 +803,23 @@ export class CheckOutStorePage implements OnInit {
                     .then(data => {
                       //this.presentPayCard();
                       console.log('removeCart');
-                      this.router.navigateByUrl('/tabs/(orderList:orderList)');
+                      this.router.navigateByUrl('/tabs/(menu:menu)');
                     }).catch(e => {
-                      this.router.navigateByUrl('/tabs/(orderList:orderList)');
+                      this.router.navigateByUrl('/tabs/(menu:menu)');
                       // this.presentToast('deleteError' + JSON.stringify(e));
                     });
+                }).catch(async e => {
+                  console.log(e);
+                  var sMsg = '1. 請勿使用表情符號 \n';
+                  sMsg += '2. 請確認地址可能有誤\n';
+
+                  const toast = await this.toastController.create({
+                    position: 'middle',  //default:"bottom" | "middle" | "top"
+                    message: sMsg,
+                    duration: 5000,
+                    cssClass: 'toastBlack_i'
+                  });
+                  toast.present();
                 });
             });
           }
@@ -1287,87 +1364,33 @@ export class CheckOutStorePage implements OnInit {
     await loading.present();
     const { role, data } = await loading.onDidDismiss();
   }
-
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
+
 
 
   //========================================================================================

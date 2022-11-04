@@ -152,7 +152,7 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /* this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
+            /*this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
@@ -583,6 +583,7 @@ export class OrderListPage implements OnInit {
     }
 
   }
+
   patchOrder(orderItem) {
     var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
     var body: Object = {
@@ -644,8 +645,8 @@ export class OrderListPage implements OnInit {
                   // delete this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']];
                   this.getItemList('new', orderItem);
                   // this.order_group[orderItem['date']][item['className']]
-                  let temp = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'];
-                  let newPrice = temp - item['price'];
+                  let temp = item['price'] * item['quan'];
+                  let newPrice = orderItem['subtotal'] - temp;
                   this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
                     'subtotal': newPrice,
                     'arrivalNotice': 1
@@ -661,8 +662,8 @@ export class OrderListPage implements OnInit {
                   this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']]['selling'] = 1;
                   this.getItemList('new', orderItem);
                   // this.order_group[orderItem['date']][item['className']]
-                  let temp = this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'];
-                  let newPrice = temp + item['price'];
+                  let temp = item['price'] * item['quan'];
+                  let newPrice = orderItem['subtotal'] + temp;
                   this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
                     'subtotal': newPrice,
                     'arrivalNotice': 1
@@ -1643,6 +1644,13 @@ export class OrderListPage implements OnInit {
 
   checkSomeKey(orderKey) {
     return this.openDetail.some(item => item == orderKey);
+  }
+  orderbyClass(prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      // console.log(one, two, one < two);
+      return one > two ? 1 : -1;
+    });
+    return item;
   }
   orderBy(prop) {
     var item = Object.values(prop).sort(function (one, two) {
