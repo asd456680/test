@@ -156,7 +156,7 @@ export class OrderListPage implements OnInit {
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); alert('未登入');
+          //   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }

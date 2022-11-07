@@ -192,14 +192,14 @@ export class CheckOutStorePage implements OnInit {
             this.identity = 'client';
             this.orderkey = '16411951211dddd63';*/
 
-      /*    this.userId = 'x01f5l4t';
+     /*  this.userId = 'x01f5l4t';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
-        this.orderkey = '1667551285701';
+        this.orderkey = '1667611998929';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
         // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
         this.initData();
-        //            */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //               */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
         //this.goToMenu();
       });
   }
@@ -239,8 +239,8 @@ export class CheckOutStorePage implements OnInit {
                 let diff = oldPrice - data.newPrice;
                 let cartTotal = this.cartTotal;
                 this.cartTotal = cartTotal - (diff * item['quan']);
-                console.log(oldPrice, (data.newPrice * item['quan']))
-                console.log(cartTotal, diff)
+                // console.log(oldPrice, (data.newPrice * item['quan']))
+                // console.log(cartTotal, diff)
                 this.changeRef.detectChanges();
                 // var data = res[0];
               }).catch(e => { });//});
@@ -307,7 +307,7 @@ export class CheckOutStorePage implements OnInit {
                 resolve();
               }).catch(e => { reject(); });
           }
-        }).catch(e => { alert('get' + path) });
+        }).catch(e => {this.presentToast('請更換網路連線後，重新下單')  });
     });
   }
 
@@ -434,14 +434,17 @@ export class CheckOutStorePage implements OnInit {
           if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
           this.report[account['account']] = account['accounType'];
         }
-        //this.payment = Object.values(this.accountList)[0]['account'];
+        // console.log(this.payment)
+        //  console.log('accountList', this.accountList, 'report', this.report);
+      //this.payment = Object.values(this.accountList)[0]['account'];
         for (const key in this.orderByTime(this.accountList)) {
+          var account = this.orderByTime(this.accountList)[key];
           // console.log(Boolean(this.payment), this.payment, Boolean(account['showInCheckOut']))
           if (this.payment) { } else { if (account['showInCheckOut']) { this.payment = account['account'] } }
         }
-        // console.log(this.payment)
-        // console.log('accountList', this.accountList, 'report', this.report);
-      }).catch(e => { });
+        //  console.log(this.payment)
+        //  console.log('accountList', this.accountList, 'report', this.report);
+      }).catch(e => { console.log(e)});
   }
 
 

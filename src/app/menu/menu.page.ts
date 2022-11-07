@@ -215,14 +215,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-    /*this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+         /* this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //        */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //         */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -483,7 +483,9 @@ export class MenuPage implements OnInit {
       .then(data => {
         for (const key in data) {
           const item = data[key];
+          if(this.storeId==item['storeId']){
           this.cart_itemId[item['itemKey']] = item;
+          }
         }
         this.sumUpTotal();
         console.log(this.cart_itemId, this.cartTotal);
@@ -984,7 +986,7 @@ export class MenuPage implements OnInit {
             this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
           })
       });
-    }else{
+    } else {
       this.presentToast('請重新整理後再試');
     }
     // var total = item['price'] * item['quan'];

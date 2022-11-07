@@ -218,7 +218,7 @@ export class TabsPage implements OnInit {
             this.router.navigateByUrl('/login');
           }
         }, error => { //無資料//alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
-          this.presentToast('網路不穩，正在為你加速！');
+          // this.presentToast('網路不穩，正在為你加速！');
           this.fetchURL('get', this.url + '/checkId/' + this.nowUser, {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
             if (owerId[0]['identity'] == 'store') {
               resolve(this.nowUser);
@@ -228,7 +228,7 @@ export class TabsPage implements OnInit {
             }
           }).catch(e => {//alert('請關閉頁面或重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
             //reject(userIDRandom());
-            alert('無此用戶，請重新註冊');
+            // alert('無此用戶，請重新註冊');
             this.router.navigateByUrl('/login');
           });
           //alert('未登入_error_tab');

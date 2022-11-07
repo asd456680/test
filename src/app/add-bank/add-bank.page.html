@@ -207,7 +207,8 @@
         </ng-container>
         <div id="cardButtonList" *ngIf="oldAccount">
           <div id="cardButton">
-            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式
+            </ion-button>
             <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
           </div>
           <ng-container *ngIf="oldAccount['accounType']=='現金';">
@@ -269,7 +270,8 @@
         <!--<ion-item> <ion-label>上傳QRCode</ion-label> <ion-input [(ngModel)]="bankQR"></ion-input> </ion-item>-->
         <div id="cardButtonList" *ngIf="account">
           <div id="cardButton">
-            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式</ion-button>
+            <ion-button *ngIf="cardButtonName&&cardButtonName=='完成編輯'" (click)="showHideTransfer()">{{buttonName}}收款方式
+            </ion-button>
             <ion-button (click)="selectTransfer()">{{cardButtonName}}</ion-button>
           </div>
           <ng-container *ngIf="cardButtonName=='完成編輯'">
@@ -285,10 +287,16 @@
   </ion-card>
 </div>
 
+
+
 <ion-footer *ngIf="!transferCard; else hidekeyboard;">
-  <ion-button expand="full" [ngClass]="pageName=='addNewExpense' ?'yellowFooter' :'greenFooter'" (click)="goBack()">
-    確認
+  <ion-button style="--width: 90vw;margin-left: 5vw;"
+    [ngClass]="pageName=='addNewExpense' ?'yellowFooter' :'greenFooter'" (click)='goBack()'>
+    <ion-label>確認</ion-label>
   </ion-button>
+  <!-- <ion-button expand="full" (click)="goBack()">
+    確認
+  </ion-button> -->
 </ion-footer>
 
 <ng-template #hidekeyboard>

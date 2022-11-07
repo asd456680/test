@@ -85,7 +85,7 @@ export class AddBankPage implements OnInit {
           //============================================
         }, error => {
           // console.log(error);
-           /* this.storeId = 'x01f5l4t';//x01f5l4t';
+          /*  this.storeId = 'x01f5l4t';//x01f5l4t';
           this.userId = 'x01f5l4t';
           this.identity = 'store';
           this.getAccount();
