@@ -27,7 +27,7 @@
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
 
 
-  <div style="height: 100%;overflow: scroll;">
+  <div style="height: 80vh;overflow: scroll;">
     <!--=============================線上點餐================================-->
     <ng-container *ngIf="pageType == 'QRcode'">
       <ion-list>
@@ -36,6 +36,10 @@
           <div class="itemTitle">線上接單</div><!-- <ion-item-divider>線上接單</ion-item-divider> -->
           <ion-item lines="none">
             <ion-label>開啟客戶端點餐功能</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
+            <ion-label>儘快</ion-label>
           </ion-item>
           <ng-container *ngIf="objectValues(tableClassList).length; else complateTable;">
             <ion-item>
@@ -99,27 +103,27 @@
             </ion-item>
             <ion-item lines="none">
               <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli" placeholder="滿300，一公里免運">
-      </textarea>
+        </textarea>
               <!--<div style="text-align:right;">
-      <ion-button (click)="previewDeli()">預覽</ion-button>
-      </div>-->
+        <ion-button (click)="previewDeli()">預覽</ion-button>
+        </div>-->
             </ion-item>
             <!--<ion-button (click)="presentToast('功能未開放')">
-      隱藏(即不顯示在菜單頁)
-    </ion-button>-->
+        隱藏(即不顯示在菜單頁)
+      </ion-button>-->
             <!-- </ng-container> -->
             <!--=====================================================================-->
 
             <!--
-            <ion-item>
-              <div style="height:100%;">
-                <ion-label [ngClass]="!setDeli ?'fieldUnfilled' :'fieldReady'">運費條件</ion-label>
-              </div>
-              <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli"></textarea>
-            </ion-item>
-            <div style="text-align:right;">
-              <ion-button (click)="previewDeli()">預覽</ion-button>
-            </div>-->
+              <ion-item>
+                <div style="height:100%;">
+                  <ion-label [ngClass]="!setDeli ?'fieldUnfilled' :'fieldReady'">運費條件</ion-label>
+                </div>
+                <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli"></textarea>
+              </ion-item>
+              <div style="text-align:right;">
+                <ion-button (click)="previewDeli()">預覽</ion-button>
+              </div>-->
           </ion-list>
         </ion-list>
         <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
@@ -171,7 +175,8 @@
         <ion-button>飲料</ion-button>
         <ion-button>甜點</ion-button>
       </ion-item>-->
-        <ion-item-divider>店舖資訊</ion-item-divider>
+        <div class="itemTitle">店舖資訊</div>
+        <!-- <ion-item-divider>店舖資訊</ion-item-divider> -->
         <ion-item>
           <div [ngClass]="!shopName ?'fieldUnfilled' :'fieldReady'">店鋪名稱</div>
           <ion-label id="inputLabel">
@@ -263,7 +268,9 @@
       </ng-template>-->
         <!--=============================店舖公告================================-->
         <!-- <ng-container *ngIf="pageType == 'discount'"> -->
-        <ion-item-divider>店舖公告</ion-item-divider>
+        <div class="itemTitle">店舖公告</div>
+
+        <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
         <ion-item>
           <ion-label>請勿輸入表情符號或非法文字。</ion-label>
         </ion-item>

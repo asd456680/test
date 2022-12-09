@@ -64,6 +64,9 @@ export class ShowMenuPage implements OnInit {
     });
     return spec;
   }
+  stringSplit(str: string) {
+    return str.split('\n');
+  }
 
   url = 'http://www.freeshops.co:3000';
   //==========================
@@ -200,6 +203,7 @@ export class ShowMenuPage implements OnInit {
         this.checkShopInfo().then(data => { console.log(this.showBrand) });
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          this.presentShopInfo();
           // console.log(this.shopInfo['dist']);
         });
       }).catch(data => {//alert('checkLogin_error__' + data + '__');
@@ -217,6 +221,7 @@ export class ShowMenuPage implements OnInit {
         this.checkShopInfo().then(data => { console.log(this.showBrand) });
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          this.presentShopInfo();
           // console.log(this.shopInfo['dist']);
         });
       });
@@ -973,7 +978,7 @@ export class ShowMenuPage implements OnInit {
             this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試') })
           })
       });
-    }else{
+    } else {
       this.presentToast('請重新整理後再試');
     } console.log(this.cart_itemId);
     // let cartTotal = this.cartTotal

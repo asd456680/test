@@ -28,6 +28,7 @@ import { stringify } from 'querystring';
 import { ChangeDetectorRef } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { throwIfEmpty } from 'rxjs/operators';
 
 
 @Component({
@@ -97,7 +98,7 @@ export class AddNewSpecPage implements OnInit {
   specType = '選填';
   required = false;
   optional = true;
-
+  specQuan: number;
   ngOnInit() { }
   ionViewWillLeave() {
     console.log('ionViewWillLeave');
@@ -118,13 +119,14 @@ export class AddNewSpecPage implements OnInit {
           //============================================
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
-         /*   console.log(error);
-     this.identity = 'store';
-          this.storeId = 'store111';//'edu4tlbv';//faf3zmd8';//x01f5l4t
-          this.className = '鮮奶茶';
-          this.prodId = '36080';
+          console.log(error);
+
+           /* this.identity = 'store';
+          this.storeId = 'x01f5l4t';//'edu4tlbv';//faf3zmd8';//x01f5l4t
+          this.className = '大湖草莓';
+          this.prodId = '38726';
           this.initData();
-          //                      */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //                   */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -268,7 +270,7 @@ export class AddNewSpecPage implements OnInit {
           }
           //console.log('this.speClassList_', this.speClassList);
           resolve();
-        }).catch(e => { resolve(); });//console.log(e); resolve(); });
+        }).catch(e => { /* resolve(); */console.log(e); resolve(); });
     });
   }
   get_prod_speClass() {
@@ -283,13 +285,18 @@ export class AddNewSpecPage implements OnInit {
               //console.log(item);
               if (this.prod_speClass[item['speClass']]) {
                 this.prod_speClass[item['speClass']][item['specName']] = item;
-                this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+                // console.log(this.prod_speClass[item['speClass']][item['specName']]);
+                // console.log(item['specName']);
+                console.log(this.specifyList[item['specName']]);
+                if (this.specifyList[item['specName']]) {
+                  this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+                }
               }
               //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
             }
-            //console.log('this.prod_speClass_', this.prod_speClass);
+            console.log('this.prod_speClass_', this.prod_speClass);
             resolve();
-          }).catch(e => { resolve(); });//console.log(e); resolve(); });
+          }).catch(e => { /* resolve(); */console.log(e); resolve(); });
       });
     });
   }
@@ -349,9 +356,11 @@ export class AddNewSpecPage implements OnInit {
   newSpecName: string;
   newSpecPrice: number;
   focusNewPrice() {
+    this.showNext = false;
     this.showKeyboard = true;
   }
   focusNewSpec() {
+    this.showNext = true;
     this.showKeyboard = true;
     const newSpec = document.getElementById("newSpec");
     const newPrice = document.getElementById("newPrice");
@@ -449,11 +458,22 @@ export class AddNewSpecPage implements OnInit {
     }
   }
 
+  blurTofocus() {
+    const newPrice = document.getElementById("newPrice");
+    newPrice.focus();
+  }
+  showNext = false;
   blurNewSpec() {
-    this.showKeyboard = false;
+    if (this.newSpecName) {
+      this.presentToast('請輸入價格');
+      this.blurTofocus();
+    } else {
+      this.showKeyboard = false;
+      this.showNext = false;
+    }   // this.showKeyboard = false;
     //   const newSpec = document.getElementById("newSpec");
-    //   const newPrice = document.getElementById("newPrice");
-    //   newPrice.focus();
+    // const newPrice = document.getElementById("newPrice");
+    // newPrice.focus();
     //   console.log('newSpec', newSpec);
     //   console.log('newPrice', newPrice);
   }
@@ -762,7 +782,8 @@ export class AddNewSpecPage implements OnInit {
           'storeId': this.storeId,
           'prodName': this.prodName,
           'speClass': this.speClass,
-          'specType': this.specType
+          'specType': this.specType,
+          'specQuan': this.specQuan
         }
         this.fetchURL('post', path, body)
           .then(res => {
@@ -861,12 +882,12 @@ export class AddNewSpecPage implements OnInit {
       // message:img,
       buttons: [
         {
-          text: '立即詢問', cssClass: 'secondary', role: 'cancel', handler: () => {
+          text: '立即詢問', cssClass: 'secondary', handler: () => {
             this.goToLINE();
           }
         },
         {
-          text: '繼續編輯', handler: () => { console.log('Cancel'); }
+          text: '繼續編輯', role: 'cancel', handler: () => { console.log('Cancel'); }
         },
         {
           text: '離開', handler: data => {
@@ -1060,7 +1081,7 @@ export class AddNewSpecPage implements OnInit {
       header: '確定保存',
       buttons: [
         {
-          text: '立即詢問', cssClass: 'secondary', role: 'cancel', handler: () => {
+          text: '立即詢問', cssClass: 'secondary', handler: () => {
             this.goToLINE();
           }
         },
@@ -1244,7 +1265,7 @@ export class AddNewSpecPage implements OnInit {
     if (this.prodName) {
       var options = { maximumImagesCount: 1, quality: 10 };
       this.imagePicker.getPictures(options).then(
-        results => {  
+        results => {
           for (var i = 0; i < results.length; i++) {
             this.files = results[i];
             this.cropImage(results[i]);

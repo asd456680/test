@@ -152,11 +152,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /*this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
+           /* this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //        */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -1179,6 +1179,7 @@ export class OrderListPage implements OnInit {
                     if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
                     if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
                     this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                  }).then(() => {
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
@@ -1202,6 +1203,9 @@ export class OrderListPage implements OnInit {
                     if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
                     if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
                     this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                    this.orderList[newStatus][orderItem['date']][orderItem['orderKey']]['payStatus'] = 1;
+                  }).then(res => {
+                    // console.log(orderItem['status'],this.orderList['deliver'][orderItem['date']][orderItem['orderKey']])
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
@@ -1402,7 +1406,7 @@ export class OrderListPage implements OnInit {
           }
           this.fetchURL('patch', path, body)
             .then(res => {
-              console.log('已付款');
+              // console.log('已付款');
               this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['payStatus'] = 1;
               this.navStorage.setItem(this.storeId, this.orderList);
               this.changeRef.detectChanges();
@@ -2121,29 +2125,46 @@ export class OrderListPage implements OnInit {
   }
   async datetimePicker() {
     var now = moment();//.add(9, 'months');
-    var nowMon = now.format('MM');
-    var nextMon = now.add(1, 'months').format('MM');
-    var mon = [];
-    mon[0] = { text: parseInt(nowMon) + '月', value: nowMon };
-    mon[1] = { text: parseInt(nextMon) + '月', value: nextMon };
-    //console.log(mon);
-    var day = [];
-    for (var i = 0; i < 31; i++) {
+    var nowMon = moment();
+    var nextMon = now.add(1, 'months');//.format('MM');
+    let weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    // console.log(moment().format('MM-DD(e) HH:ss'));
+    let mon_day = [];
+    // console.log(now.format('MM'),nowMon.format('MM'));
+    for (var i = parseInt(nowMon.format('DD')) - 1; i < moment().daysInMonth(); i++) {
       if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
-      day[i] = { text: parseInt(d) + '日', value: d };//console.log(day[i]);
-    } //console.log(day);
-    var hour = [];
-    var startTime = 8; var endTime = 23;
+      let dayItem = moment(moment().format('YYYY-MM-') + d + moment().format('THH:mm:ss'));
+      // console.log(dayItem.format('YYYY-MM-DD'))
+      mon_day.push({ text: parseInt(nowMon.format('MM')) + '/' + d + '(' + weekdays[dayItem.format('e')] + ')', value: nowMon.format('MM') + '-' + d });
+    }
+    for (var i = 0; i < nextMon.daysInMonth(); i++) {
+      if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+      let year = moment().format('YYYY');
+      if (nextMon.format('MM') == '01') { year = (parseInt(year) + 1).toString() } else { }
+      let dayItem = moment(year + '-' + nextMon.format('MM') + '-' + d + moment().format('THH:mm:ss'));
+      mon_day.push({ text: parseInt(nextMon.format('MM')) + '/' + d + '(' + weekdays[dayItem.format('e')] + ')', value: nextMon.format('MM') + '-' + d });
+    }
+    // console.log(moment('2022-12-30T15:21:00').format('MM-DD e'))
+    console.log(mon_day)
+    // console.log(now.format('HH'))
+    var hour = [{ text: '時', value: (now.format('HH')) }];
+    var startTime = 6; var endTime = 23;
     for (var i = 0; i < (endTime - startTime + 1); i++) {
+      // hour[0]='時';
       if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
-      hour[i] = { text: h, value: h };
+      hour.push({ text: h, value: h });
     } //console.log(hour);
     var min = [];
-    min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
+    min = [{ text: '分', value: '00' }, { text: '00', value: '00' }, { text: '15', value: '15' }, { text: '30', value: '30' }, { text: '45', value: '45' }];
     const picker = await this.picker.create({
       columns: [//name: 'year',prefix: 'Year',options: [  { text: '2020', value: 1 },{ text: '2019', value: 2 }]
-        { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
-        { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
+        // { name: 'space', options: [{ text: ' ', value: '' }] },
+        { name: 'mons', options: mon_day },
+        // { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 },
+        { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 4 },//6-4},//parseInt(now.format('HH')) - 4 },
+        // { name: 'space', options: [{ text: ':', value: '' }] },
+        { name: 'mins', options: min, selectedIndex: 1 },
+        // { name: 'space', options: [{ text: ' ', value: '' }] }
       ], buttons: [{
         text: '取消', handler: () => {
           //this.showDate = '選擇出餐時間';
@@ -2152,22 +2173,23 @@ export class OrderListPage implements OnInit {
         }
       }, {
         text: '確定', handler: data => {
-          var nowTime = moment().format('YYYYMMDDHHmmss');
-          console.log(parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
-          console.log(parseInt(nowTime.substring(0, 12)));
-          console.log(parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(nowTime.substring(0, 12)));
-
-          if (parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(nowTime.substring(0, 12))) {
+          let nowTime = moment().format('YYYYMMDDHHmmss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
+          let mon = moment(moment().format('YYYY-') + data.mons.value + 'T23:00:00').format('MM');
+          let day = moment(moment().format('YYYY-') + data.mons.value + 'T23:00:00').format('DD');
+          let year = moment().format('YYYY');
+          if (mon == '01') { if (moment().format('MM') == mon) { } else { year = (parseInt(year) + 1).toString(); } }
+          if (parseInt(year + mon + day + data.hours.value + data.mins.value) < parseInt(nowTime.substring(0, 12))) {
             this.presentToast('出貨時間已過，更改為「儘快出餐」');
             //this.showDate = '儘快出餐'; this.timeButton = '儘快出餐';
             this.deliverTime = '即刻';
             this.setDateTime(this.orderItem, this.formatDate(nowTime));
             this.changeRef.detectChanges();
           } else {
-            this.showDate = data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value;
+            let show = moment(year + '-' + data.mons.value + 'T23:00:00').format('MM月DD日 ,');
+            this.showDate = show + data.hours.value + ':' + data.mins.value;//data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value;
             this.deliverTime = '預約';
-            this.setDateTime(this.orderItem, this.formatDate(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value + '00'));
-            this.presentToast('出貨時間' + data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value + '取餐');
+            this.setDateTime(this.orderItem,this.formatDate(year + mon + day + data.hours.value + data.mins.value + '00'));
+            this.presentToast('出貨時間' + mon + '月' + day + '日 ,' + data.hours.value + ':' + data.mins.value + '取餐');
             this.changeRef.detectChanges();
           }
         }

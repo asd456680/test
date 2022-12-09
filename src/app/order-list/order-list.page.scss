@@ -321,7 +321,7 @@ ion-content {
 
 #phone > a {
     display: flex;
-    align-items: flex-start; // center;
+    align-items: center;//flex-start; // center;
     height: 25px;
 }
 
@@ -343,7 +343,7 @@ ion-content {
 }
 
 #mealBarIcon {
-    margin-right: 5px;
+    margin-right: 3px;
     font-size: 20px;
     max-height: 7vh;
 }
@@ -439,7 +439,7 @@ ion-content {
 #itemDetail {
     --min-height: 1px;
     --border-style: none;
-
+    font-size: 16px;
     //font-size: 14px;
     //color:#32CD32;
 }

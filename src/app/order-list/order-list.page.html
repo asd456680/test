@@ -225,7 +225,9 @@
                             <a href="tel:{{orderItem.phone}}">
                               <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
                             </a>
-                            {{orderItem.phone}}
+                            <span *ngIf="orderItem.mealStyle!='外送'" >{{orderItem.phone}}</span>
+                            <span *ngIf="orderItem.mealStyle=='外送'" >
+                              <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
                           </div>
                         </ng-template>
                         <div id="address">
@@ -613,7 +615,9 @@
                           <a href="tel:{{orderItem.phone}}">
                             <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
                           </a>
-                          {{orderItem.phone}}
+                          <span *ngIf="orderItem.mealStyle!='外送'" style="font-size: 18px;">{{orderItem.phone}}</span>
+                          <span *ngIf="orderItem.mealStyle=='外送'" style="font-size: 16px;">
+                            <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
                         </div>
                         <!-- </ng-template> -->
                         <div id="address">
@@ -908,7 +912,9 @@
                     <div id="phone">
                       <a href="tel:{{orderItem.phone}}">
                         <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
-                        {{orderItem.phone}}
+                        <span *ngIf="orderItem.mealStyle!='外送'" style="font-size: 18px;">{{orderItem.phone}}</span>
+                        <span *ngIf="orderItem.mealStyle=='外送'" style="font-size: 16px;">
+                          <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
                       </a>
                     </div>
                     <div id="address">
@@ -1494,7 +1500,10 @@
                   <ion-label>
                     <a href="tel:{{orderItem.phone}}">
                       <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
-                    </a>{{orderItem.phone}}
+                    </a>
+                    <span *ngIf="orderItem.mealStyle!='外送'" style="font-size: 18px;">{{orderItem.phone}}</span>
+                    <span *ngIf="orderItem.mealStyle=='外送'" style="font-size: 16px;">
+                      <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
                   </ion-label>
                 </div>
               </ng-template>

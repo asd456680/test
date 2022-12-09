@@ -10,6 +10,13 @@
 @import "~@ionic/angular/css/text-transformation.css";
 @import "~@ionic/angular/css/flex-utils.css";
 
+@media (min-width: 821px) {
+    ion-content {
+        // --padding-start:20vw;
+        // --padding-end:20vw;
+        // width: 40vw;
+    }
+}
 ion-footer {
     padding-bottom: 25px;
     background: white;

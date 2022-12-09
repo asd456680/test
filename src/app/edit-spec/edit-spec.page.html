@@ -33,12 +33,11 @@
         <ng-container *ngIf="itemSpec.stopSelling==1; then stopSellingSpec0; else sellingSpec0;"></ng-container>
         <ng-template #sellingSpec0>
           <div class="specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'" (click)="addToClass(itemSpec)">
-            <div style="font-size:18px;">{{itemSpec.specName}}</div>
+            <div style="font-size:18px;font-weight: bold;">{{itemSpec.specName}}</div>
             <div class="spec_opt">
-              <div class="spec_opt" id="spec_name">
-                ${{itemSpec.price}}</div>
-              <div class="spec_opt" id="spec_setting" (click)="editSpec(itemSpec)">
-                <ion-icon name="ios-more"></ion-icon>
+              <div class="spec_opt" id="spec_name">${{itemSpec.price}}</div>
+              <div class="spec_opt" id="spec_setting" (click)="sellingSpec(itemSpec)">
+                <ion-icon name="ios-eye"></ion-icon>
               </div>
             </div>
           </div>
@@ -47,12 +46,11 @@
         <ng-template #stopSellingSpec0>
           <div class="stopSelling specButton" [ngClass]="bag[itemSpec.specName] ?'select' :'cancel'"
             (click)="addToClass(itemSpec)">
-            <div style="font-size:18px;">{{itemSpec.specName}}</div>
+            <div style="font-size:18px;font-weight: bold;">{{itemSpec.specName}}</div>
             <div class="spec_opt">
-              <div class="spec_opt" id="spec_name">
-                ${{itemSpec.price}}</div>
-              <div class="spec_opt" id="spec_setting" (click)="editSpec(itemSpec)">
-                <ion-icon name="ios-more"></ion-icon>
+              <div class="spec_opt" id="spec_name">${{itemSpec.price}}</div>
+              <div class="spec_opt" id="spec_setting" (click)="sellingSpec(itemSpec)">
+                <ion-icon name="ios-eye"></ion-icon>
               </div>
             </div>
           </div>
@@ -107,7 +105,7 @@
           <ion-label id="inputLabel" class="endIcon">
             <!-- <div id style="width:10%;display: inline-block;text-align: center;">{{i+1}}</div> -->
             <input class="twoEqualParts" placeholder="如:大杯/中杯。勿用表情" tabindex={{i+1}} [(ngModel)]="itemSpec.specName"
-              (focus)="focusOldName(itemSpec,i+1)" (blur)="blurOldSpec(itemSpec)"id=oldSpec{{i+1}}
+              (focus)="focusOldName(itemSpec,i+1)" (blur)="blurOldSpec(itemSpec)" id=oldSpec{{i+1}}
               [ngClass]="itemSpec.stopSelling ?'grayfont':'blackfont'">
             <input class="twoEqualParts" placeholder="價格" type="tel" tabindex={{i+1}} [(ngModel)]="itemSpec.price"
               (focus)="focusOldPrice(itemSpec)" (blur)="blurOldPrice(itemSpec)"
@@ -140,8 +138,12 @@
 <ng-template #hidekeyboard>
   <ion-footer style="padding-bottom:0px; background: #f5f5f5;" *ngIf="showKeyboard">
     <ion-item lines="none" style="background: #32cd32; color: white; text-align: center;">
-      <ion-label (click)="presentAddSpeCard()">完成</ion-label>
-
+      <ng-container *ngIf="showNext">
+        <ion-label (click)="blurTofocus()">下一步</ion-label>
+      </ng-container>
+      <ng-container *ngIf="!showNext">
+        <ion-label (click)="presentAddSpeCard()">完成</ion-label>
+      </ng-container>
       <!-- <ion-note slot="end" style="color:#32cd32; font-size: 14px;">完成</ion-note> -->
     </ion-item>
   </ion-footer>

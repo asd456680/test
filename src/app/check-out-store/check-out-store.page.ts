@@ -591,7 +591,7 @@ export class CheckOutStorePage implements OnInit {
     }).then(res => { }).catch(e => { console.log('httpClient_error', e); });
 
     let custKey = moment().toString();
-    this.saveToCustDetail(this.url + '/custDetail', {
+    this.saveToCustDetail({
       'storeId': this.storeId,
       'custKey': custKey,
       'name': this.name,
@@ -608,17 +608,17 @@ export class CheckOutStorePage implements OnInit {
       'custRemark': this.custRemark
     });
   }
-  saveToCustDetail(path, body) {
+  saveToCustDetail(body) {
     return new Promise<void>((resolve, rejects) => {
       if (body['phone']) {
-        this.fetchURL('get', this.url + '/custDetail/' + body['phone'], {}).then(res => {
+        this.fetchURL('get', this.url + '/custDetail/phone/' + this.storeId + '/' + body['phone'], {}).then(res => {
           if (res[0]['count(*)']) {
-            this.fetchURL('patch', path, body)
+            this.fetchURL('patch', this.url + '/custDetail/phone/' + this.storeId + '/' + body['phone'], body)
               .then(res => {
                 resolve();
               }).catch(e => { });
           } else {
-            this.fetchURL('post', path, body)
+            this.fetchURL('post', this.url + '/custDetail', body)
               .then(res => {
                 resolve();
               }).catch(e => { });
@@ -1090,9 +1090,9 @@ export class CheckOutStorePage implements OnInit {
     for (var i = 0; i < nextMon.daysInMonth(); i++) {
       if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
 
-      let year = moment().format('YYYY-');
+      let year = moment().format('YYYY');
       if (nextMon.format('MM') == '01') { year = (parseInt(year) + 1).toString() } else { }
-      let dayItem = moment(year + nextMon.format('MM') + '-' + d + moment().format('THH:mm:ss'));
+      let dayItem = moment(year + '-' + nextMon.format('MM') + '-' + d + moment().format('THH:mm:ss'));
       mon_day.push({ text: parseInt(nextMon.format('MM')) + '/' + d + '(' + weekdays[dayItem.format('e')] + ')', value: nextMon.format('MM') + '-' + d });
     }
     // console.log(moment('2022-12-30T15:21:00').format('MM-DD e'))
@@ -1127,16 +1127,18 @@ export class CheckOutStorePage implements OnInit {
           let nowTime = moment().format('YYYYMMDDHHmmss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
           let mon = moment(moment().format('YYYY-') + data.mons.value + 'T23:00:00').format('MM');
           let day = moment(moment().format('YYYY-') + data.mons.value + 'T23:00:00').format('DD');
-          if (parseInt(nowTime.substring(0, 4) + mon + day + data.hours.value + data.mins.value) < parseInt(nowTime.substring(0, 12))) {
+          let year = moment().format('YYYY');
+          if (mon == '01') { if (moment().format('MM') == mon) { } else { year = (parseInt(year) + 1).toString(); } }
+          if (parseInt(year + mon + day + data.hours.value + data.mins.value) < parseInt(nowTime.substring(0, 12))) {
             this.presentToast('預定時間已過，更改為「儘快出餐」');
             this.showDate = '儘快出餐';
             this.timeButton = '儘快出餐';
             this.setDateTime(this.formatDate(nowTime));
             this.changeRef.detectChanges();
           } else {
-            let show = moment(moment().format('YYYY-') + data.mons.value + 'T23:00:00').format('MM月DD日 ,');
+            let show = moment(year + '-' + data.mons.value + 'T23:00:00').format('MM月DD日 ,');
             this.showDate = show + data.hours.value + ':' + data.mins.value;//data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value;
-            this.setDateTime(this.formatDate(nowTime.substring(0, 4) + mon + day + data.hours.value + data.mins.value + '00'));
+            this.setDateTime(this.formatDate(year + mon + day + data.hours.value + data.mins.value + '00'));
             this.presentToast('預訂' + mon + '月' + day + '日 ,' + data.hours.value + ':' + data.mins.value + '取餐');
             this.changeRef.detectChanges();
           }

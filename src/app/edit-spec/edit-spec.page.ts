@@ -80,16 +80,17 @@ export class EditSpecPage implements OnInit {
           // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-          /* this.storeId = 'store111';//x01f5l4t
-          this.prodName = '金萱鮮奶茶';
-          this.speClass = '溫度';
+          /*  this.storeId = 'x01f5l4t';//x01f5l4t
+          this.prodName = 'Jjhggg';
+          this.speClass = 'Kll';
           this.initData();
-          //          */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //           */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
     console.log('ionViewWillEnter');
   }
+  // ionViewWillLeave(){}
   initData() {
     this.fetchURL('get', this.url + '/specifyList/' + this.storeId, {})
       .then(res => {
@@ -112,7 +113,7 @@ export class EditSpecPage implements OnInit {
             this.DB_bag[item['specName']] = item;
             this.bag[item['specName']] = item;
           }
-        }//console.log(this.DB_bag, this.bag);
+        }//console.log('DB_bag', this.DB_bag, 'bag', this.bag);
       }).catch(e => { console.log('httpClient_error', e); });
   }
 
@@ -140,7 +141,12 @@ export class EditSpecPage implements OnInit {
 
   newSpecName: string;
   newSpecPrice: number;
+  focusNewPrice() {
+    this.showNext = false;
+    this.showKeyboard = true;
+  }
   focusNewSpec() {
+    this.showNext = true;
     this.showKeyboard = true;
     const newSpec = document.getElementById("newSpec");
     newSpec.scrollIntoView();
@@ -159,7 +165,25 @@ export class EditSpecPage implements OnInit {
       }
     });
   }
-
+  blurTofocus() {
+    const newPrice = document.getElementById("newPrice");
+    newPrice.focus();
+  }
+  showNext = false;
+  blurNewSpec() {
+    if (this.newSpecName) {
+      this.presentToast('請輸入價格');
+      this.blurTofocus();
+    } else {
+      this.showKeyboard = false;
+      this.showNext = false;
+    }   // this.showKeyboard = false;
+    //   const newSpec = document.getElementById("newSpec");
+    // const newPrice = document.getElementById("newPrice");
+    // newPrice.focus();
+    //   console.log('newSpec', newSpec);
+    //   console.log('newPrice', newPrice);
+  }
   blurNewPrice() {
     this.showKeyboard = false;
     var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
@@ -361,6 +385,45 @@ export class EditSpecPage implements OnInit {
     });
     await alert.present();
   }
+  async sellingSpec(oldSpec: Object) {
+    //console.log(oldSpec);
+    var specName = oldSpec['specName'];
+    var spec: Object;
+    if (oldSpec.hasOwnProperty('speClass')) {
+      spec = this.specifyList[specName];
+    } else {
+      spec = oldSpec;
+    }
+    //console.log('spec', spec);
+    const alert = await this.alertController.create({
+      header: specName + ' $' + spec['price'],
+      // inputs: [
+      //   { name: 'price', type: 'tel', placeholder: '價格', value: spec['price'] }
+      // ],
+      buttons: [
+        {
+          text: '售完/開賣', handler: data => {
+            //console.log('spec', spec);
+            if (spec['stopSelling'] == 0) { spec['stopSelling'] = 1; } else { spec['stopSelling'] = 0; }
+
+            this.specifyList[specName]['stopSelling'] = spec['stopSelling'];
+            this.specifyList[specName]['stopSelling'] = spec['stopSelling'];
+            var path = this.url + '/specifyList/patchSpec/' + this.storeId;// + '/' + specName;
+            var body: Object = {
+              'stopSelling': spec['stopSelling']
+              , 'specName': specName
+            }
+            this.fetchURL('post', path, body)
+              .then(res => {
+                console.log(path, res);
+                // 
+              }).catch(e => { console.log('httpClient_error', e); });
+          }
+        }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
+      ]
+    });
+    await alert.present();
+  }
 
   async deleteSpec(oldSpec: Object) {
     const alert = await this.alertController.create({
@@ -371,8 +434,8 @@ export class EditSpecPage implements OnInit {
         {
           text: '刪除', handler: data => {
             console.log(oldSpec);
-
-            console.log(path, this.specifyList, Object.values(this.specifyList).length);
+            this.bag = {}
+            // console.log(path, this.specifyList, Object.values(this.specifyList).length);
             if (Object.values(this.specifyList).length && Object.values(this.specifyList).length > 1) {
               delete this.specifyList[oldSpec['specName']];
               var path = this.url + '/specifyList/deleteSpec/' + this.storeId;
@@ -380,7 +443,6 @@ export class EditSpecPage implements OnInit {
                 specName: oldSpec['specName']
               }).then(res => {
                 console.log(path, res);
-
               }).catch(e => { console.log('httpClient_error', e); });
 
             } else { this.presentToast('至少保留一組細項'); }
@@ -428,8 +490,9 @@ export class EditSpecPage implements OnInit {
         Promise.all([this.deleteDBSpec(res['readyDelete']), this.insertSpec(res['readyInsert'])])
           .then(() => {
             this.loading.dismiss().then(res => {
+              this.bag = {}; this.DB_bag = {};
               this.goBack();
-            }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            }).catch(e => { this.presentToast('請檢查網路連線後，重新嘗試') })
           }).catch(e => {
             console.log('Promise.all', e)
             this.loading.dismiss().catch(e => { this.presentToast('請檢查網路連線後，重新嘗試') })
@@ -473,10 +536,11 @@ export class EditSpecPage implements OnInit {
           const item = readyDelete[i];
           var body = {
             prodName: this.prodName,
-            specName: item
+            specName: item,
+            speClass: this.speClass
           }
           // console.log(body, i);
-          this.fetchURL('post', this.url + '/prod_speClass/deleteSpec/' + this.storeId, body)
+          this.fetchURL('post', this.url + '/prod_speClass/deleteOne/' + this.storeId, body)
             .then(() => {
               delete this.DB_bag[item];
             }).catch((e) => { reject(); console.log('httpClient_error', e); });

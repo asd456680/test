@@ -55,7 +55,7 @@
           </div>-->
         </div>
         <div class="labelEnd">
-          <!--<ion-label><ion-toggle></ion-toggle><div style="font-size:10px;">開啟平台配送(5%手續費)</div></ion-label>-->
+          <ion-button size="small" *ngIf="storeId=='x01f5l4t'" (click)="lineLogin()">c:{{custKey}}</ion-button>
         </div>
       </ion-item>
     </div>
@@ -188,8 +188,9 @@
         <!--<ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down">      -->
         <div id="fieldLabel">時間</div>
         <ion-label id="timeLabel">
-          <ion-button id="timeButton" [ngClass]="timeButton=='儘快出餐' ?'selectTime' :'cancelTime'"
-            (click)="selectTimeButton('儘快出餐')">儘快</ion-button>
+          <ion-button id="timeButton" *ngIf="storeId=='b7n7gw25'||timeSetting"
+            [ngClass]="timeButton=='儘快出餐' ?'selectTime' :'cancelTime'" (click)="selectTimeButton('儘快出餐')">儘快
+          </ion-button>
           <ion-button id="timeButton" [ngClass]="timeButton=='預訂' ?'selectTime' :'cancelTime'"
             (click)="selectTimeButton('預訂')">預訂</ion-button>
           <!-- <ion-button id="timeButton" [ngClass]="timeButton=='到貨通知' ?'selectTime' :'cancelTime'"
@@ -202,7 +203,8 @@
       </ion-item>
     </ng-container>
     <ng-template #stayInField>
-      <ion-item (click)='presentTable()' button detailIcon="ios-arrow-down" [ngClass]="table ?'fieldReady' :'fieldUnfilled'">
+      <ion-item (click)='presentTable()' button detailIcon="ios-arrow-down"
+        [ngClass]="table ?'fieldReady' :'fieldUnfilled'">
         <div id="fieldLabel">桌號</div>
         <!-- <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label> -->
         <!--<ion-label [ngClass]="table=='選擇桌號' ?'fieldGray' :'fieldBlack'">{{table}}</ion-label> -->
@@ -218,13 +220,13 @@
       </ion-label>
       <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)">-->
     </ion-item>
-    <ion-item id="field"  [ngClass]="name ?'fieldReady' :'fieldUnfilled'">
+    <ion-item id="field" [ngClass]="name ?'fieldReady' :'fieldUnfilled'">
       <div id="fieldLabel">姓名</div>
       <ion-label id="inputLabel">
         <input placeholder="訂購人｜LINE名稱(請勿輸入表情)" [(ngModel)]="name">
       </ion-label>
     </ion-item>
-    <ion-item id="field" *ngIf="mealStyle=='外送'" >
+    <ion-item id="field" *ngIf="mealStyle=='外送'">
       <div id="fieldLabel">地址</div>
       <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
         <div *ngIf="!city" style="color:gray;">縣/市</div>

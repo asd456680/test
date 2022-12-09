@@ -9,10 +9,11 @@
       <ion-item id="title">
         <ng-container *ngIf="shopInfo">
           <div id="titleLabel">
-            <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181"
+            {{shopName}}
+            <!-- <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181"
               style="display: flex;">
               <img id="titleIcon" src="assets/images/logo.png">
-              商家線上開店</a>
+              商家線上開店</a> -->
           </div>
           <!-- <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
             <div id="titleLabel" (click)="goToShopList()">
@@ -84,6 +85,13 @@
               <ion-icon src="assets/icon/qr-code-outline.svg"></ion-icon>
               <div>分享店鋪</div>
             </div>
+            <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181">
+              <!-- style="text-decoration: none;" -->
+              <div id="mealStyleBar_grid">
+                <img id="titleIcon" src="assets/images/logo.png">
+                <div>線上開店</div>
+              </div>
+            </a>
           </div>
         </ion-note>
       </ion-item>
@@ -377,17 +385,43 @@
             <ion-icon name="ios-close" style="color: #32CD32;"></ion-icon>
           </ion-button>
         </ion-note>
-        <ion-label>店舖資訊</ion-label>
+        <ion-label>{{shopInfo.shopName}}</ion-label>
         <ion-note slot="end" (click)="presentShopInfo()">
           <ion-button fill="clear">
             <ion-icon name="ios-close"></ion-icon>
           </ion-button>
         </ion-note>
       </ion-item>
+
+      <ion-item-divider>店舖公告</ion-item-divider>
+      <div padding>
+        <ng-container *ngIf="showDisc">
+          <div *ngFor="let str of showDisc">
+            {{str}}
+          </div>
+        </ng-container>
+        <ng-container *ngIf="!showDisc">
+          > 無公告
+        </ng-container>
+      </div>
+
+      <ion-item-divider>運費公告</ion-item-divider>
+      <div padding>
+        <ng-container *ngIf="showDeli">
+          滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
+          <div *ngFor="let str of showDeli">
+            {{str}}
+          </div>
+        </ng-container>
+        <ng-container *ngIf="!showDeli">
+          > 無公告
+        </ng-container>
+      </div>
       <!-- <ion-item id="shopInfoLabel">
         <div>店鋪名稱</div>
         <ion-label>{{shopInfo.shopName}}</ion-label>
       </ion-item> -->
+      <ion-item-divider>店舖資訊</ion-item-divider>
       <ion-item id="shopInfoLabel">
         <div>營業時間</div>
         <ion-label>{{(shopInfo.openingHours).substring(0,5)}} - {{(shopInfo.closingTime).substring(0,5)}}</ion-label>
@@ -435,7 +469,7 @@
           </ion-note>
         </ng-container>
       </ion-item>
-      <ion-item id="shopInfoLabel" (click)="presentDeliver()" detail>
+      <!-- <ion-item id="shopInfoLabel" (click)="presentDeliver()" detail>
         <div>免運額度</div>
         <ion-label *ngIf="fee">
           滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
@@ -443,10 +477,10 @@
       </ion-item>
       <ion-item id="shopInfoLabel" (click)="presentDiscount()" detail>
         <div>店舖公告</div>
-      </ion-item>
-      <!-- <ion-item id="cardFooter" lines="none" (click)="presentShopInfo()">
-        <ion-label>確定</ion-label>
       </ion-item> -->
+      <ion-item id="cardFooter" lines="none" (click)="presentShopInfo()">
+        <ion-label>確定</ion-label>
+      </ion-item>
     </ion-card>
   </ng-container>
 
@@ -596,14 +630,23 @@
     <div id="cardContent">
       <ng-container *ngIf="menuType=='list'; else otherDescript;">
         <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center;">
-          <div>{{menuList[prodName]['descript']}}</div>
+          <div style="display: flex; flex-direction: column; align-items: flex-start;">
+            <div *ngFor="let str of stringSplit(menuList[prodName]['descript'])">
+              {{str}}
+            </div>
+          </div>
+          <!-- <div></div> -->
         </ion-item>
       </ng-container>
       <ng-template #otherDescript>
         <!-- ng-container *ngIf="menuType=='grid'"> -->
         <ion-item lines="none" *ngIf="grid_menu && grid_menu[className][prodName]['descript']"
           style="text-align: center;">
-          <div *ngIf="grid_menu[className][prodName]['descript'];">{{grid_menu[className][prodName]['descript']}}</div>
+          <div *ngIf="grid_menu[className][prodName]['descript'];" style="display: flex; flex-direction: column; align-items: flex-start;">
+            <div *ngFor="let str of stringSplit(grid_menu[className][prodName]['descript'])">
+              {{str}}
+            </div>
+          </div>
         </ion-item>
       </ng-template><!-- </ng-container> -->
       <div class='classList'>

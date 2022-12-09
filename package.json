@@ -52,7 +52,6 @@
         "clipboard": "^2.0.8",
         "cordova": "^10.0.0",
         "cordova-clipboard": "^1.3.0",
-        "cordova-ios": "6.2.0",
         "cordova-plugin-advanced-http": "^3.1.0",
         "cordova-plugin-badge": "^0.8.8",
         "cordova-plugin-crop": "^0.4.0",
@@ -96,6 +95,8 @@
         "@types/node": "~10.12.0",
         "codelyzer": "~4.5.0",
         "cordova-browser": "^6.0.0",
+        "cordova-ios": "6.1",
+        "cordova-plugin-add-swift-support": "^2.0.2",
         "cordova-plugin-app-version": "^0.1.12",
         "jasmine-core": "~2.99.1",
         "jasmine-spec-reporter": "~4.2.1",
@@ -135,8 +136,8 @@
             "cordova-plugin-app-version": {}
         },
         "platforms": [
-            "ios",
-            "browser"
+            "browser",
+            "ios"
         ]
     }
 }

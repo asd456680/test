@@ -67,10 +67,13 @@ export class MenuPage implements OnInit {
   showMonDate(prop) {
     return prop.substring(5);
   }
+  stringSplit(str: string) {
+    return str.split('\n');
+  }
   //==========================
   storeId: string;
 
-  menuType = 'grid';//'list';//'grid';//photoG
+  menuType = 'list';//'list';//'grid';//photoG
   menuClass = {};
   DB_menuList;
   menuList = {};
@@ -151,12 +154,12 @@ export class MenuPage implements OnInit {
     });
   }
   changeView() {
-    if (this.menuType == 'list') {
-      this.menuType = 'grid';
-    } else if (this.menuType == 'grid') {
+    if (this.menuType == 'grid') {
+      this.menuType = 'list';
+    } else if (this.menuType == 'list') {
       this.menuType = 'photoG';
     } else {
-      this.menuType = 'list';
+      this.menuType = 'grid';
     }
   }
 
@@ -215,7 +218,7 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-         /* this.storeId = 'store111'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+          /*  this.storeId = 'x01f5l4t'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
@@ -345,7 +348,7 @@ export class MenuPage implements OnInit {
             });
           //}).then(async () => {
         }).catch(e => {
-          this.loading.dismiss().catch(() => { this.presentToast('網路不穩請重新嘗試') });//.then(res => { console.log(res); })
+          this.loading.dismiss().catch(() => { this.presentToast('網路不穩，請更換網路 或刷新重新嘗試') });//.then(res => { console.log(res); })
         });
     });
     this.getPic();
@@ -483,8 +486,8 @@ export class MenuPage implements OnInit {
       .then(data => {
         for (const key in data) {
           const item = data[key];
-          if(this.storeId==item['storeId']){
-          this.cart_itemId[item['itemKey']] = item;
+          if (this.storeId == item['storeId']) {
+            this.cart_itemId[item['itemKey']] = item;
           }
         }
         this.sumUpTotal();
@@ -623,11 +626,15 @@ export class MenuPage implements OnInit {
           if (hasSpeClass) {
             this.openAddToCart(item);
           } else {
-            if (checkPrice >= 2) {
-              this.openAddToCart(item);
+            if (this.menuType == 'grid') {
+              if (checkPrice >= 2) {
+                this.openAddToCart(item);
+              } else {
+                this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
+                this.bagConfirm();
+              }
             } else {
-              this.addToBag(Object.values(this.prod_specify[this.prodName])[0]);
-              this.bagConfirm();
+              this.openAddToCart(item);
             }
           }
         }
@@ -675,8 +682,8 @@ export class MenuPage implements OnInit {
   }
 
   async addToBag(itemSpec) {
-    //console.log('itemSpec', itemSpec);
-    //console.log('bag', this.bag);
+    console.log('itemSpec', itemSpec);
+    console.log('bag', this.bag);
     if (itemSpec['speClass']) {
       //prod_speClass
     } else {
@@ -684,20 +691,24 @@ export class MenuPage implements OnInit {
       itemSpec['speClass'] = '價格';
     }
     //var bagClass = Object.keys(this.bag);
-    //console.log(bagClass);
-    if (this.bag[itemSpec.speClass] == itemSpec) {
-      this.bag[itemSpec.speClass] = {};
-      var requClass = this.bagClass.some(classItem => {
-        //console.log(itemSpec.speClass, classItem);
-        return itemSpec.speClass == classItem;
-      });//console.log('requClass', requClass);
-      if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
-      //delete bagClass[itemSpec.speClass];
-      //console.log(bagClass);
+    console.log(this.bagClass);
+    console.log(this.bag[itemSpec.speClass] == itemSpec, this.bag[itemSpec.speClass], itemSpec)
+    if (itemSpec.specQuan > 1) {
     } else {
-      this.bag[itemSpec.speClass] = itemSpec;
-      //bagClass[itemSpec.speClass] = itemSpec.speClass;
-    }//console.log('bag', this.bag);
+      if (this.bag[itemSpec.speClass] == itemSpec) {
+        this.bag[itemSpec.speClass] = {};
+        var requClass = this.bagClass.some(classItem => {
+          //console.log(itemSpec.speClass, classItem);
+          return itemSpec.speClass == classItem;
+        });//console.log('requClass', requClass);
+        if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
+        //delete bagClass[itemSpec.speClass];
+        //console.log(bagClass);
+      } else {
+        this.bag[itemSpec.speClass] = itemSpec;
+        //bagClass[itemSpec.speClass] = itemSpec.speClass;
+      }//console.log('bag', this.bag); 
+    }
     this.checkRequired();
   }
 
@@ -1324,13 +1335,25 @@ export class MenuPage implements OnInit {
                       for (let prod in this.grid_menu[oldClassName]) {
                         //console.log(prod, this.grid_menu);
                         //Object.values(this.menuList).forEach(prod => {                    });
-                        await this.patchMenu(this.grid_menu[oldClassName][prod], oldClassName, className);
+                        if (prod['className'] == oldClassName) {
+
+                          this.grid_menu[className] = this.grid_menu[oldClassName];
+                        }
+                        //  await this.patchMenu(this.grid_menu[oldClassName][prod], oldClassName, className);
                       }
                     } else {
                       for (let prodName in this.menuList) {
-                        //console.log(prodName, this.menuList[prodName]);
+                        console.log(prodName, this.menuList[prodName]);
                         //Object.values(this.menuList).forEach(prod => {                    });
-                        await this.patchMenu(this.menuList[prodName], oldClassName, className);
+                        let prod = this.menuList[prodName];
+                        if (prod['className'] == oldClassName) {
+                          if (this.menuType == 'grid') {
+                          } else {
+                            this.menuList[prod['prodName']]['className'] = className;
+                          }
+                          this.grid_menu[className] = this.grid_menu[oldClassName];
+                        }
+                        // await this.patchMenu(this.menuList[prodName], oldClassName, className);
                       }
                     }
                     this.presentToast('修改成功');
@@ -1370,7 +1393,7 @@ export class MenuPage implements OnInit {
         this.fetchURL('patch', path, body).then(res => {
           console.log('修改' + prod['prodName']);
           resolve();
-        }).catch(e => { console.log('httpClient_error', e); });
+        }).catch(e => { resolve(); console.log('httpClient_error', e); });
       }
     });
   }
