@@ -3,6 +3,10 @@
     --background-activated: #32cd32;
 }
 
+.whiteColor {
+    --color:white;
+}
+
 .redColor {
     color: #f04141;
 }
@@ -966,3 +970,23 @@ ion-fab-button > ion-icon {
 .flow {
     overflow: scroll;
 }
+
+// @media (min-width: 900px) {
+//     ion-content {
+//         --padding-start:20vw;
+//         --padding-end:20vw;
+
+//         // width: 80vw;
+   
+//     }
+
+//     #menu {
+//         width: 60vw;
+//     }
+// }
+
+// @media (max-width: 900px) {
+//     #menu {
+//         width: 100vw;
+//     }
+// }

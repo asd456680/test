@@ -121,7 +121,7 @@ export class AddNewSpecPage implements OnInit {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
 
-           /* this.identity = 'store';
+          /*  this.identity = 'store';
           this.storeId = 'x01f5l4t';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '大湖草莓';
           this.prodId = '38726';
@@ -791,7 +791,8 @@ export class AddNewSpecPage implements OnInit {
             this.speClassList[this.speClass] = {
               speClass: this.speClass,
               createTime: parseInt(createTime),
-              specType: this.specType
+              specType: this.specType,
+              'specQuan': this.specQuan
             };
 
             this.presentAddSpeCard(false);

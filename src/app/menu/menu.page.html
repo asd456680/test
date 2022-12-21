@@ -16,7 +16,7 @@
           <ion-button fill="outline" (click)="changeView()">
             <div>模式</div>
           </ion-button>
-          <ion-button fill="outline" (click)="presentShopInfo()">
+          <ion-button fill="outline" (click)="presentShopInfo()"  [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
             <div>聯繫</div>
           </ion-button>
           <!-- <ion-button fill="outline" (click)="clickrefresh()">
@@ -517,7 +517,7 @@
               </ng-container>
             </ng-container>
             <ng-template #sellingSpec0>
-              <div class="specButton" [ngClass]="bag['價格']==itemSpec ?'select' :'cancel'" (click)="addToBag(itemSpec)">
+              <div class="specButton" [ngClass]="bag['價格']&&bag['價格'][itemSpec.specName] ?'select' :'cancel'" (click)="addToBag(itemSpec)">
                 <div style="font-size:18px;">{{itemSpec.specName}}</div>
                 <div style="font-size:14px;">${{itemSpec.price}}</div>
               </div>
@@ -534,8 +534,13 @@
       <ng-container *ngIf="speClassList[prodName] && prodName">
         <div class='classList' *ngFor="let itemClass of orderByTime(speClassList[prodName])">
           <ion-label>{{itemClass.speClass}}
-            <span [ngClass]="itemClass.specType=='必選' ?'redColor':''">{{itemClass.specType}}</span>
-            <span *ngIf="itemClass.specQuan!=1">最多可選擇 {{itemClass.specQuan}}</span>
+            <ng-container *ngIf="itemClass.specType>=1; else showSpecType;">
+              <span class="redColor">必選{{itemClass.specType}}項</span>
+            </ng-container>
+            <ng-template #showSpecType>
+              <span [ngClass]="itemClass.specType=='必選' ?'redColor':''">{{itemClass.specType}}</span>
+            </ng-template>
+            <span class="redColor" *ngIf="itemClass.specQuan!=1">, 最多可選擇 {{itemClass.specQuan}}</span>
           </ion-label>
           <div id="divSpeClass" *ngIf="prod_speClass[prodName]">
             <ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">
@@ -547,7 +552,7 @@
                   </ng-container>
                 </ng-container>
                 <ng-template #sellingSpec1>
-                  <div class="specButton" [ngClass]="bag[itemClass.speClass]==itemSpec ?'select' :'cancel'"
+                  <div class="specButton" [ngClass]="bag[itemClass.speClass]&&bag[itemClass.speClass][itemSpec.specName] ?'select' :'cancel'"
                     (click)="addToBag(itemSpec)">
                     <div style="font-size:18px;">{{itemSpec.specName}}</div>
                     <div style="font-size:14px;">${{specifyList[itemSpec.specName]['price']}}</div>
@@ -631,8 +636,8 @@
           </ion-button>
         </div>
       </ion-item-divider>
-      <div padding style="color: black;">
-        <div *ngFor="let str of showDisc">
+      <div padding>
+        <div *ngFor="let str of showDisc"  style="color: black; font-size: 16px;">
           {{str}}
         </div>
       </div>
@@ -644,9 +649,9 @@
           </ion-button>
         </div>
       </ion-item-divider>
-      <div padding style="color: black;">
+      <div padding  style="color: black; font-size: 16px;">
         滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
-        <div *ngFor="let str of showDeli">
+        <div *ngFor="let str of showDeli"  style="color: black; font-size: 16px;">
           {{str}}
         </div>
       </div>

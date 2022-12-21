@@ -128,6 +128,7 @@ export class ShowMenuPage implements OnInit {
   storeRandom;
   version = '002';
   Boolean = Boolean;
+  barBtn = '';
   ngOnInit() {
   }
 
@@ -668,8 +669,11 @@ export class ShowMenuPage implements OnInit {
             setDisc = item['freeShippingConditions'];
           }
         }
-        this.showDeli = setDeli.split('\n');
-        this.showDisc = setDisc.split('\n');
+        // console.log(Boolean(setDeli));
+        if (setDeli) { this.showDeli = setDeli.split('\n'); } else { this.showDeli = setDeli; }
+        if (setDisc) { this.showDisc = setDisc.split('\n'); } else { this.showDisc = setDisc; }
+        // console.log(typeof (this.showDeli), this.showDeli)
+
       }).catch(e => { console.log('httpClient_error', e); });
   }
 
@@ -745,6 +749,7 @@ export class ShowMenuPage implements OnInit {
       if (this.shopInfoCard) {
         this.shopInfoCard = false;
         this.cardType = '';
+        this.barBtn = '';
       } else {
         if (this.shopInfo) { } else {
           this.getShopInfo().then(shopInfo => {
@@ -752,8 +757,11 @@ export class ShowMenuPage implements OnInit {
           });
         }
         this.shopInfoCard = true;
+        this.barBtn = '聯繫';
+
       }
     }
+
   }
 
   presentShareCard() {
@@ -846,8 +854,9 @@ export class ShowMenuPage implements OnInit {
       if (this.speClassList[item['prodName']]) {
         var speClassList = this.orderByTime(this.speClassList[item['prodName']]);
         for (const key in speClassList) {
-          const speClass = speClassList[key];//console.log(speClass,key);
-          if (speClass['specType'] == '必選') {
+          const speClass = speClassList[key];
+          console.log(speClass, speClass['specType']); console.log(parseInt(speClass['specType']) >= 1, speClass['specType'] >= 1)
+          if (speClass['specType'] == '必選' || speClass['specType'] >= 1) {
             //requiredList.push(speClass['speClass']);
             this.bag[speClass['speClass']] = {};
             this.bagClass.push(speClass['speClass']);
@@ -879,55 +888,62 @@ export class ShowMenuPage implements OnInit {
       itemSpec['speClass'] = '價格';
     }
     //var bagClass = Object.keys(this.bag);
-    //console.log(bagClass);
-    if (this.bag[itemSpec.speClass] == itemSpec) {
-      this.bag[itemSpec.speClass] = {};
-      //this.price = this.price - this.specifyList[itemSpec['specName']]['price'];
-      var requClass = this.bagClass.some(classItem => {
-        //console.log(itemSpec.speClass, classItem);
-        return itemSpec.speClass == classItem;
-      });//console.log('requClass', requClass);
-      if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
-      //delete this.bag[itemSpec.speClass];
-      //console.log(bagClass);
+    if (itemSpec.speClass != '價格' && (this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan'] > 1)) {
+      if (this.bag[itemSpec.speClass][itemSpec.specName]) {
+        delete this.bag[itemSpec.speClass][itemSpec.specName];
+      } else {
+        if (Object.values(this.bag[itemSpec.speClass]).length == this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan']) {
+          this.presentToast('「' + itemSpec.speClass + '」最多可選擇' + this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan'])
+        } else {
+          this.bag[itemSpec.speClass][itemSpec.specName] = itemSpec;
+        }
+      }
     } else {
-      this.bag[itemSpec.speClass] = itemSpec;
-      // if (itemSpec['speClass'] == '價格') {
-      //   this.price = itemSpec['price'];
-      // } else {
-      //   this.price = this.price + this.specifyList[itemSpec['specName']]['price'];
-      // }
-      //bagClass[itemSpec.speClass] = itemSpec.speClass;
-    }//console.log('bag', this.bag);
+      if (this.bag[itemSpec.speClass] && this.bag[itemSpec.speClass][itemSpec.specName]) {
+        this.bag[itemSpec.speClass] = {};
+        var requClass = this.bagClass.some(classItem => {
+          //console.log(itemSpec.speClass, classItem);
+          return itemSpec.speClass == classItem;
+        });//console.log('requClass', requClass);
+        if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
+        //delete bagClass[itemSpec.speClass];
+        //console.log(bagClass);
+      } else {
+        this.bag[itemSpec.speClass] = {};
+        this.bag[itemSpec.speClass][itemSpec.specName] = itemSpec;
+        //bagClass[itemSpec.speClass] = itemSpec.speClass;
+      }//console.log('bag', this.bag); 
+    }
     this.checkRequired();
   }
 
 
   checkRequired() {
     var required = Object.values(this.bag).every(speClass => {
-      //console.log(speClass, Boolean(Object.values(speClass).length));
+      console.log(speClass, Boolean(Object.values(speClass).length));
       return Boolean(Object.values(speClass).length);
     });//console.log(required);
     this.required = required;
   }
 
   bagConfirm() {
-    var bagClass = Object.keys(this.bag); //console.log('bagClass', bagClass);
+    var bagClass = Object.keys(this.bag);// console.log('bag', this.bag, 'bagClass', bagClass);
     if (this.required) {
       var cartSpec = "", cartPrice: number = 0;
-      Object.values(bagClass).forEach(bagItem => {
-        //console.log(this.bag, bagItem, this.specifyList);
-        if (cartSpec == "") {
-          cartSpec += this.bag[bagItem].specName;
-        } else {
-          cartSpec += '_' + this.bag[bagItem].specName;
-        }
-        if (bagItem == '價格') {
-          cartPrice += parseInt(this.bag[bagItem]['price']);
-        } else {
-          cartPrice += parseInt(this.specifyList[this.bag[bagItem].specName]['price']);
-        }
-      }); //console.log(this.cart_itemId);
+      Object.values(bagClass).forEach(classItem => {//console.log('classItem',classItem);
+        Object.values(this.bag[classItem]).forEach(specNameItem => {//console.log(this.bag, specNameItem, this.specifyList);
+          if (cartSpec == "") {
+            cartSpec += specNameItem['specName'];
+          } else {
+            cartSpec += '_' + specNameItem['specName'];
+          }
+          if (classItem == '價格') {
+            cartPrice += parseInt(specNameItem['price']);
+          } else {
+            cartPrice += parseInt(this.specifyList[specNameItem['specName']]['price']);
+          }
+        });//console.log(cartSpec)
+      });//console.log(this.cart_itemId);
       if (this.cart_itemId) { } else { this.cart_itemId = {}; }
       var cartQuan = 0;
       var quan: number = cartQuan + this.quan;
@@ -1451,6 +1467,7 @@ export class ShowMenuPage implements OnInit {
     this.deliveryCard = false;
     this.newProdCard = false;
     this.cardType = '';
+    this.barBtn = '';
     e.target.style.background = '#000';
     //console.log(e, e.target.style.background);
   }

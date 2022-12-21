@@ -10,9 +10,12 @@
           <!-- <ion-button fill="outline" (click)="goBack()">回上頁</ion-button> -->
         </div>
         <div class="labelMiddle">
-          <ion-label style="font-size:20px; font-weight: bold; text-align: center;">選擇{{speClass}}細項</ion-label>
         </div>
         <ion-note slot="end">
+          <ion-button size="small" fill="outline" (click)="presentSlot()">
+            <ng-container *ngIf="!slot; else slotBtn;">排序</ng-container>
+            <ng-template #slotBtn>排序保存</ng-template>
+          </ion-button>
           <!-- <ion-button (click)="presentAddSpeCard()">編輯/新增</ion-button> -->
         </ion-note>
       </ion-item>
@@ -21,7 +24,56 @@
 </ion-header>
 
 <ion-content>
+  <ion-item lines="none">
+    <ion-label style="font-size:20px; font-weight: bold;">複選「{{speClass}}」細項</ion-label>
+  </ion-item>
   <div id="divSpeClass">
+    <ion-label id="inputLabel" class="endIcon">
+      <ion-icon name="ios-trash" style="opacity: 0;"></ion-icon>
+      <!-- <ion-checkbox slot="start" style="opacity: 0;" disabled></ion-checkbox> -->
+      <div style=" margin-top: 3px;margin-bottom: 3px;margin-left: 3px;border: none; height: 20px;"
+        class="twoEqualParts blackfont">細項名稱</div>
+      <div style=" margin-top: 3px;margin-bottom: 3px;margin-left: 3px;border: none; height: 20px;"
+        class="twoEqualParts blackfont">價格</div>
+    </ion-label>
+  </div>
+  <div id="divSpeClass" *ngIf="specifyList">
+    <ng-container *ngFor="let itemSpec of orderByTime(specifyList);let i=index;">
+      <ion-label id="inputLabel" class="endIcon">
+        <ng-container *ngIf="!slot; else slot_spec">
+          <ion-icon name="ios-trash" (click)="editSpec(itemSpec)"></ion-icon>
+        </ng-container>
+        <ng-template #slot_spec>
+          <ion-icon name="md-arrow-round-down" (click)="slotSpec(itemSpec,i)"></ion-icon>
+        </ng-template>
+        <input class="twoEqualParts" placeholder="如:大杯/中杯。勿用表情" tabindex={{i+1}} [(ngModel)]="itemSpec.specName"
+          (focus)="focusOldName(itemSpec,i+1)" (blur)="blurOldSpec(itemSpec)" id=oldSpec{{i+1}}
+          [ngClass]="itemSpec.stopSelling ?'grayfont':'blackfont'">
+        <input class="twoEqualParts" placeholder="價格" type="tel" tabindex={{i+1}} [(ngModel)]="itemSpec.price"
+          (focus)="focusOldPrice(itemSpec)" (blur)="blurOldPrice(itemSpec)"
+          [ngClass]="itemSpec.stopSelling ?'grayfont':'blackfont'">
+        <ng-container *ngIf="bag[itemSpec.specName]">
+          <ion-checkbox (click)="addToClass(itemSpec)" [(ngModel)]="bag[itemSpec.specName]['isChecked']">
+          </ion-checkbox>
+        </ng-container>
+        <ng-container *ngIf="!bag[itemSpec.specName]">
+          <ion-checkbox (click)="addToClass(itemSpec)"> </ion-checkbox>
+        </ng-container>
+        <!-- [ngClass]="bag[itemSpec.specName]&&bag[itemSpec.specName]['isChecked'] ?'checkbox-checked' :'cancel'"> -->
+
+      </ion-label>
+    </ng-container>
+
+    <ion-label id="inputLabel" class="endIcon">
+      <div style="display: inline-block;text-align: center;color: #f04141;font-weight: bold;">NEW</div>
+      <input id="newSpec" class="twoEqualParts blackfont" placeholder="如:大杯/中杯。勿用表情" [(ngModel)]="newSpecName"
+        (focus)="focusNewSpec()">
+      <input id="newPrice" class="twoEqualParts blackfont" placeholder="50" type="tel" [(ngModel)]="newSpecPrice"
+        (blur)="blurNewPrice()">
+    </ion-label>
+    <ion-item lines="none"></ion-item>
+  </div>
+  <!-- <div id="divSpeClass">
     <ion-item lines="none">複選下列細項</ion-item>
     <div (click)="presentAddSpeCard()" class="specButton" id="editSpecButton"
       style="color: #32cd32; font-weight: bold;">
@@ -57,14 +109,14 @@
         </ng-template>
       </ng-container>
     </ng-container>
-    <!-- <div (click)="presentAddSpeCard()" class="specButton" id="editSpecButton">
+    <! <div (click)="presentAddSpeCard()" class="specButton" id="editSpecButton">
       <ion-icon name="ios-add" id="iconAddSpec"></ion-icon>
-    </div> -->
+    </div> ->
 
     <div id="cardButton">
-      <!--<ion-button *ngIf="speClass!='規格'" (click)="deleteSpeClass()">刪除分類</ion-button>-->
+      <!<ion-button *ngIf="speClass!='規格'" (click)="deleteSpeClass()">刪除分類</ion-button> ->
     </div>
-  </div>
+  </div> -->
 
 </ion-content>
 <!--============================addSpeCard==================================-->

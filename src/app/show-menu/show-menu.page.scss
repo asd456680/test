@@ -2,7 +2,9 @@
     --background: #32cd32;
     --background-activated: #32cd32;
 }
-
+.whiteColor{
+    --color:white;
+}
 .greenIcon {
     color: #32cd32;
 }
@@ -159,21 +161,20 @@
     overflow: scroll;
 }
 
-@media (min-width: 821px) {
+@media (min-width: 900px) {
     #menu {
-        // width: 60vw;
-        width: 100vw;
+        width: 60vw;
+        // width: 100vw;
     }
 
     #listProd {
-        width: 80vw;
-
-        // width: 40vw;
+        // width: 80vw;
+        width: 40vw;
    
     }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
     #menu {
         width: 100vw;
     }
@@ -401,13 +402,13 @@ ion-card > ion-toolbar {
 
 #shopInfoCard {
     //margin: 0px;
-    width: 90vw;
-
+    //width:90vw;
     //height: 36vh;
+    width: 95vw; //90vw;
     background: white;
     overflow: scroll;
     max-height: 60vh;
-
+    margin: 2%;
     //margin-left: 3vw;
     //margin-right: 3vw;
     // display: flex; align-items: center; justify-content: center;

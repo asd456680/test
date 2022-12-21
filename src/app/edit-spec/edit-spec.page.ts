@@ -22,6 +22,7 @@ import { stringify } from 'querystring';
 import { Platform } from '@ionic/angular';
 import { ChangeDetectorRef } from '@angular/core';
 import { EditSpecPageModule } from './edit-spec.module';
+import { E } from '@angular/core/src/render3';
 
 
 @Component({
@@ -44,9 +45,15 @@ export class EditSpecPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
 
-  orderByTime(prop: string) {//  console.log(prop);
+  orderByTime(prop) {//  console.log(prop);
     var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] > two['createTime'] ? 1 : -1;
+      if (one['slot'] == two['slot']) {
+        if (one['createTime'] == two['createTime']) {
+          return one['price'] > two['price'] ? 1 : -1;
+        }
+        return one['createTime'] > two['createTime'] ? 1 : -1;
+      }
+      return parseInt(one['slot']) > parseInt(two['slot']) ? 1 : -1;
     });
     return spec;
   }
@@ -80,11 +87,11 @@ export class EditSpecPage implements OnInit {
           // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-          /*  this.storeId = 'x01f5l4t';//x01f5l4t
+          /*   this.storeId = 'x01f5l4t';//x01f5l4t
           this.prodName = 'Jjhggg';
           this.speClass = 'Kll';
           this.initData();
-          //           */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //         */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
@@ -110,6 +117,7 @@ export class EditSpecPage implements OnInit {
         for (const key in res) {
           const item = res[key];
           if (this.speClass == item['speClass']) {
+            item['isChecked'] = true;
             this.DB_bag[item['specName']] = item;
             this.bag[item['specName']] = item;
           }
@@ -350,8 +358,8 @@ export class EditSpecPage implements OnInit {
     } else {
       spec = oldSpec;
     }
-    //console.log('spec', spec);
-    const alert = await this.alertController.create({
+    /*    //console.log('spec', spec);
+const alert = await this.alertController.create({
       header: specName + ' $' + spec['price'],
       // inputs: [
       //   { name: 'price', type: 'tel', placeholder: '價格', value: spec['price'] }
@@ -376,14 +384,15 @@ export class EditSpecPage implements OnInit {
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }, {
-          text: '刪除', handler: data => {
-            //console.log(spec);
-            this.deleteSpec(spec);
-          }
-        }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
-      ]
-    });
-    await alert.present();
+          text: '刪除', handler: data => {*/
+    //console.log(spec);
+    this.deleteSpec(spec);
+    /*    }
+      }, { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', oldSpec); } }
+    ]
+  });
+  await alert.present();
+  */
   }
   async sellingSpec(oldSpec: Object) {
     //console.log(oldSpec);
@@ -467,18 +476,81 @@ export class EditSpecPage implements OnInit {
         if (this.optional) { this.required = false; this.specType = '選填'; }
       }
     }*/
+  slot = false;
+  changeSpec = [];
+  async presentSlot() {    // console.log(this.specifyList)
+    if (this.slot) {
+      this.slot = false;
+      // console.log(this.orderByTime(this.DB_specifyList), this.orderByTime(this.specifyList))
 
+      // var path = this.url + '/menuList/id/' + this.storeId + '/' + this.nametoid[prodName];
+      for (const key in this.specifyList) {
+        const spec = await this.specifyList[key];
+        console.log(this.specifyList[spec['specName']]['slot'], spec['specName']);
+
+        // for (let i = 0; i < this.changeSpec.length; i++) {
+        //   const specName = this.changeSpec[i];
+        const specName = spec['specName'];
+        let path = this.url + '/specifyList/patchSpec/' + this.storeId;
+        let body: Object = {
+          'specName': specName,
+          'slot': this.specifyList[specName]['slot']
+        };
+        console.log(body);
+        await this.fetchURL('post', path, body).then(res => {
+          console.log('done');
+          // this.DB_specifyList[spec['specName']]['slot'] = this.specifyList[spec['specName']]['slot'];
+        }).catch(e => { console.log('httpClient_error', e); });
+        // }
+        // this.changeSpec = [];
+        // }
+        // console.log(path, body);
+      }
+
+    } else {
+      this.slot = true;
+      let specList = this.orderByTime(this.specifyList);
+      for (let i = 0; i < specList.length; i++) {
+        // console.log(specList);
+        const spec = specList[i];
+        this.specifyList[spec['specName']]['slot'] = i;
+      }
+      console.log(this.specifyList);
+      this.changeRef.detectChanges();
+    }
+  }
+  slotSpec(item, i) {
+    // console.log(item, i)
+    // console.log(this.specifyList);
+    let oldSlot = this.specifyList[item['specName']]['slot'];
+    // console.log(this.orderByTime(this.specifyList)[oldSlot + 1])
+    this.specifyList[this.orderByTime(this.specifyList)[oldSlot + 1]['specName']]['slot'] = oldSlot;
+    this.specifyList[item['specName']]['slot'] = oldSlot + 1;
+    // console.log(item['specName'], this.orderByTime(this.specifyList)[oldSlot + 1]['specName'])
+    // if (this.changeSpec.includes(item['specName'])) { } else {
+    //   this.changeSpec.push(item['specName']);
+    // }
+    // if (this.changeSpec.includes(this.orderByTime(this.specifyList)[oldSlot + 1]['specName'])) { } else {
+    //   this.changeSpec.push((this.orderByTime(this.specifyList)[oldSlot + 1]['specName']))
+    // }
+    // console.log(this.specifyList);
+    // console.log(this.changeSpec);
+
+  }
   addToClass(itemSpec: { specName: string | number; }) {
-    // console.log('itemSpec', JSON.stringify(itemSpec));
+    // console.log('itemSpec', itemSpec, Boolean(this.bag[itemSpec.specName]));
     if (this.bag[itemSpec.specName]) {
       delete this.bag[itemSpec.specName];
     } else {
       this.bag[itemSpec.specName] = {
         specName: itemSpec.specName,
-        speClass: this.speClass
+        speClass: this.speClass,
+        isChecked: true
       };
     }
+    this.changeRef.detectChanges();
     // console.log('this.speClass', this.speClass);
+    // console.log(Boolean(this.bag[itemSpec.specName]));
     console.log('DB_bag', JSON.stringify(this.DB_bag));
     console.log(this.bag);
   }
