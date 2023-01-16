@@ -22,7 +22,7 @@
   </div>
 </ion-header>
 
-<ion-content scrollY="false">
+<ion-content scroll-y="false">
   <!-- #content [scrollEvents]="true" (ionScroll)="logScrolling($event)" (ionScrollEnd)="logScrollEnd($event)"> -->
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
 
@@ -33,14 +33,24 @@
       <ion-list>
         <!--=========線上接單=========-->
         <ion-list>
-          <div class="itemTitle">線上接單</div><!-- <ion-item-divider>線上接單</ion-item-divider> -->
+          <ion-item lines="none" class="itemTitle">
+            <div>線上接單</div>
+          </ion-item>
           <ion-item lines="none">
-            <ion-label>開啟客戶端點餐功能</ion-label>
+            <ion-label>選擇訂單時間</ion-label>
+            <ion-label><span style="font-size: 1.4rem; color:gray;">關閉時間即可「暫停接單」</span></ion-label>
           </ion-item>
           <ion-item>
             <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
             <ion-label>儘快</ion-label>
           </ion-item>
+          <ion-item>
+            <ion-toggle [(ngModel)]="timeReserve"> </ion-toggle>
+            <ion-label>預訂</ion-label>
+          </ion-item>
+          <ion-item lines="none"></ion-item>
+
+          <ion-item lines="none">選擇取餐方式</ion-item>
           <ng-container *ngIf="objectValues(tableClassList).length; else complateTable;">
             <ion-item>
               <ion-toggle [(ngModel)]="openStayIn" color="success"></ion-toggle>
@@ -96,11 +106,13 @@
             </ion-item>
             <!--=============================運費規則================================-->
             <!-- <ng-container *ngIf="pageType == 'deliver'"> -->
-            <div class="itemTitle">運費規則</div>
-            <!-- <ion-item-divider>運費規則</ion-item-divider> -->
-            <ion-item>
-              <ion-label>請勿輸入表情符號或非法文字。</ion-label>
+            <ion-item lines="none" class="itemTitle">
+              <ion-label>
+                <span>運費規則</span>
+                <span style="font-size: 1.4rem;">請勿輸入表情符號</span>
+              </ion-label>
             </ion-item>
+            <!-- <ion-item-divider>運費規則</ion-item-divider> -->
             <ion-item lines="none">
               <textarea style="width: 100%;" cols="20" rows="10" [(ngModel)]="setDeli" placeholder="滿300，一公里免運">
         </textarea>

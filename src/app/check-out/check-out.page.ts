@@ -92,7 +92,7 @@ export class CheckOutPage implements OnInit {
   freeShipping;
 
   timeSetting = false;
-
+  timeReserve = true;
   //============address==============
   cust;
   custKey;
@@ -208,12 +208,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-  /*    this.userId = 'x01f5l4t';
+        /* this.userId = 'x01f5l4t';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
-        this.orderkey = '1661934714302';
+        this.orderkey = '3hqv2883';
         this.initData();
-        //                 */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //        */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -259,13 +259,14 @@ export class CheckOutPage implements OnInit {
     var path = this.url + '/shopInfo/3/' + this.storeId;
     this.fetchURL('get', path, {})
       .then(res => {
-        console.log(res);
+        // console.log(res);
         var data = res[0];
         this.delivery = data['openDelivery'];
         this.stayIn = data['openStayIn'];
         this.takeOut = data['openTakeOut'];
         this.timeSetting = data['timeSetting'];
-        console.log('this.delivery', this.delivery, 'this.stayIn', this.stayIn, 'this.takeOut', this.takeOut)
+        this.timeReserve = data['timeReserve'];
+        // console.log('this.delivery', this.delivery, 'this.stayIn', this.stayIn, 'this.takeOut', this.takeOut)
         this.changeRef.detectChanges();
         //resolve(data);
       }).catch(e => {
@@ -275,7 +276,7 @@ export class CheckOutPage implements OnInit {
 
   getCart() {
     return new Promise<void>((resolve, reject) => {
-      console.log('getCart_', this.storeId, this.userId, this.orderkey);//alert('/cart/count/' + this.userId);
+      // console.log('getCart_', this.storeId, this.userId, this.orderkey);//alert('/cart/count/' + this.userId);
       var path = this.url + '/cart/count/' + this.userId;
       this.fetchURL('get', path, {})
         .then(res => {
@@ -305,7 +306,7 @@ export class CheckOutPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(data => {
         this.cart_itemId = data;
-        console.log(this.cart_itemId);
+        // console.log(this.cart_itemId);
         this.cartTotal = 0; this.DB_cartTotal = 0;// var cartTotal = 0;
         for (const key in this.cart_itemId) {
           const itemId = this.cart_itemId[key];
@@ -365,8 +366,8 @@ export class CheckOutPage implements OnInit {
           } else {
             this.road = this.cart['road'];
           }
-          console.log(this.cart['road'], Boolean(this.cart['road'] == 'NaN號'));
-          console.log('road', this.road, Boolean(this.road));
+          // console.log(this.cart['road'], Boolean(this.cart['road'] == 'NaN號'));
+          // console.log('road', this.road, Boolean(this.road));
         }
         if (this.cart['Rd']) { this.Rd = this.cart['Rd']; }
         if (this.cart['Ln']) { this.Ln = this.cart['Ln']; }
@@ -404,7 +405,7 @@ export class CheckOutPage implements OnInit {
         if (this.road) {
           if (this.road == 'NaN號') { this.road = ''; }
         }
-        console.log('road', this.road, Boolean(this.road));
+        // console.log('road', this.road, Boolean(this.road));
       });
   }
 
@@ -436,7 +437,7 @@ export class CheckOutPage implements OnInit {
     } else {
       //  feeTotal -= parseInt(this.serviceFee);    
     }
-    console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+    // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
     if (this.deliveryFeeChecked) {
       feeTotal += parseInt(this.deliveryFee);
       if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
@@ -449,7 +450,7 @@ export class CheckOutPage implements OnInit {
     }
     this.cartTotal = this.DB_cartTotal + feeTotal;
     this.income = this.cartTotal;
-    console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
+    // console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
   }
 
   report = {};
@@ -462,7 +463,7 @@ export class CheckOutPage implements OnInit {
           var account = data[key];
           if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
           this.report[account['account']] = account['accounType'];
-        } console.log('report', this.report);
+        } //console.log('report', this.report);
       }).catch(e => { alert('get' + path); });
   }
 
@@ -486,7 +487,7 @@ export class CheckOutPage implements OnInit {
             this.freeShipping = item['fee'];
           }
         } this.showDeli = this.setDeli.split('\n');
-      }).catch(e => { console.log('httpClient_error', e); });
+      }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
 
 
@@ -517,16 +518,17 @@ export class CheckOutPage implements OnInit {
   bankURL
   bankQR
   remark
+  accNum5: number;
   changePay(acc) {
     this.payment = acc['account'];
-    this.paymenType = acc['accounType'];
-    if (this.paymenType == '現金') {
-      this.change = 0;
-    }
+    this.paymenType = acc['accounType']; //console.log(this.paymenType)
+    if (this.paymenType == '現金') { this.change = 0; }
     this.accountNo = this.accountList[acc['account']]['accountNo'];
     this.bankURL = this.accountList[acc['account']]['bankURL'];
     this.bankQR = this.accountList[acc['account']]['bankQR'];
     this.bankCode = this.accountList[acc['account']]['bankCode'];
+    if (this.paymenType != '轉帳') { this.accNum5 = null; }
+    // this.showAccNum=true;
   }
   changeInvote(invote) {
     this.invote = invote;
@@ -569,7 +571,7 @@ export class CheckOutPage implements OnInit {
             }
           }
         }
-        console.log(this.road);
+        //console.log(this.road);
       } else {
         this.road = '';
         this.presentToast('輸入外送地址');
@@ -662,9 +664,9 @@ export class CheckOutPage implements OnInit {
     });
   }
   checkMeal() {
-    console.log(this.table);
+   // console.log(this.table);
     if (this.mealStyle) {
-      console.log(this.cart['date'], Boolean(this.cart['date']));
+     // console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
       if (this.mealStyle == '內用') {
         if (this.phone) {
@@ -711,19 +713,31 @@ export class CheckOutPage implements OnInit {
     this.sumUpTotal();
     this.updateDatetime();
     if (this.payment) {
-      if (this.cartTotal) {
-        this.checkOrderkey().then(orderkey => {
-          this.orderkey = orderkey;
-          this.sendOutAnOrder();
-        }).catch(newkey => {
-          this.orderkey = newkey;
-          this.sendOutAnOrder();
-        })
+      if (this.paymenType == '轉帳') {
+        //console.log(this.accNum5);console.log(this.accNum5.toString().length);
+        if (this.accNum5 && this.accNum5.toString().length == 5) {
+          this.checktotal();
+        } else {
+          this.presentToast('轉帳請先輸入帳號末五碼');
+        }
       } else {
-        this.presentToast('網路不穩，請刷新後重新嘗試。');
+        this.checktotal();
       }
     } else {
       this.presentToast('付款方式');
+    }
+  }
+  checktotal() {
+    if (this.cartTotal) {
+      this.checkOrderkey().then(orderkey => {
+        this.orderkey = orderkey;
+        this.sendOutAnOrder();
+      }).catch(newkey => {
+        this.orderkey = newkey;
+        this.sendOutAnOrder();
+      })
+    } else {
+      this.presentToast('網路不穩，請刷新後重新嘗試。');
     }
   }
   checkOrderkey() {
@@ -765,7 +779,7 @@ export class CheckOutPage implements OnInit {
               if (this.freeShippingChecked) { freeShipping = 1; }
             } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
               serviceFee = 1;
-            } else { console.log(delivery, freeShipping, serviceFee); }
+            } else { /*console.log(delivery, freeShipping, serviceFee); */}
             if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
             if (this.Floor) {
               if (this.custRemark) {
@@ -794,6 +808,7 @@ export class CheckOutPage implements OnInit {
                 'numberPlate': numberPlate,
                 'status': 'new',
                 'payment': this.payment,
+                'accNum5': this.accNum5,
                 'identity': this.userId,
                 'invote': this.invote,
                 'electronicNumber': this.electronicNumber,

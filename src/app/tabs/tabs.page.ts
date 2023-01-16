@@ -91,6 +91,7 @@ export class TabsPage implements OnInit {
   }
   ionViewWillEnter() {
     this.platform.ready().then(() => {
+
       this.check_shopInfo();
     });
     console.log('tabs_ionViewWillEnter');
@@ -218,8 +219,9 @@ export class TabsPage implements OnInit {
             this.router.navigateByUrl('/login');
           }
         }, error => { //無資料//alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
-          // this.presentToast('網路不穩，正在為你加速！');
-          this.fetchURL('get', this.url + '/checkId/' + this.nowUser, {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+          this.presentToast('錯誤，請關閉頁面或重新整理！')
+          this.router.navigateByUrl('/login');
+          /*    this.fetchURL('get', this.url + '/checkId/' + this.nowUser, {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
             if (owerId[0]['identity'] == 'store') {
               resolve(this.nowUser);
             } else {
@@ -233,7 +235,7 @@ export class TabsPage implements OnInit {
           });
           //alert('未登入_error_tab');
           //reject(userIDRandom());
-        });
+        */  });
     });
   }
 
@@ -250,7 +252,6 @@ export class TabsPage implements OnInit {
     this.checkLogin().then(nowUser => {      //identity==store
       //alert('tabs'+JSON.stringify(nowUser));
       this.nowUser = nowUser['nowUser'];
-
       this.identity = 'store';
       this.showLabel1 = '接單';
       this.showUrl1 = '/tabs/(orderList:orderList)';
@@ -317,7 +318,7 @@ export class TabsPage implements OnInit {
   checkToken(token) {
     this.fetchURL('get', this.url + '/deviceToken/count/' + this.nowUser, {})
       .then(res => {
-        console.log('tabs',res[0]['count(*)'])
+        //console.log('tabs', res[0]['count(*)'])
         if (res[0]['count(*)']) {
           this.patchToken(token);
         } else {
@@ -381,33 +382,25 @@ export class TabsPage implements OnInit {
     return new Promise<object>((resolve, reject) => {
       var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
       if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
+        // this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+          this.http_client('get', path, body) .then(res => { resolve(res); })
+          .catch(e => { reject(e); console.log('httpClient_error', e); });
+
       } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //  });
+        // this.http.post(path, body, headers).then(res => { resolve(res.data); })
+          this.http_client('post', path, body) .then(res => { resolve(res); })
+          .catch(e => { reject(e); console.log('httpClient_error', e); });
+
       } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
+        // this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+          this.http_client('patch', path, body) .then(res => { resolve(res);})
+          .catch(e => { reject(e); console.log('httpClient_error', e); });
+
       } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { reject(e); console.log('httpClient_error', e); });
-        //   });
+        // this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+          this.http_client('delete', path, {}) .then(res => { resolve(res);})
+          .catch(e => { reject(e); console.log('httpClient_error', e); });
+
       } else { alert('method不屬於其中'); }
     });
   }

@@ -79,7 +79,7 @@ ion-content {
 
 #addNew > div {
     margin-top: -10px;
-    font-size: 12px;
+    font-size: 1.2rem;
 }
 
 //----------------header-------------------
@@ -88,6 +88,7 @@ ion-content {
     --inner-padding-end:0px;
     --border-style: none;
     color: #32cd32;
+
     //padding-top: 14px;
 }
 
@@ -109,14 +110,14 @@ ion-content {
 }
 
 #dateIcon {
-    font-size: 25px;
+    font-size: 2.5rem;
     width: 10vw;
 }
 
 #titleDate {
     display: inline-block;
     font-weight: bold;
-    font-size: 20px;
+    font-size: 2.0rem;
     vertical-align: top;
 }
 
@@ -126,7 +127,7 @@ ion-content {
 
 #titleIcon {
     color: #32cd32;
-    font-size: 30px;
+    font-size: 3.0rem;
     padding: 8px;
     display: flex;
     align-items: center;
@@ -134,11 +135,11 @@ ion-content {
 }
 
 #titleIcon > ion-icon {
-    font-size: 30px;
+    font-size: 3.0rem;
 }
 
 #titleIcon > div {
-    font-size: 12px;
+    font-size: 1.2rem;
     font-weight: bold;
 }
 
@@ -150,8 +151,9 @@ ion-content {
 
 #weeks {
     text-align: center;
+
     //background: #32CD32;
-    font-size: 8px;
+    font-size: 0.8rem;
     color: black;
 }
 
@@ -166,6 +168,7 @@ ion-content {
     //overflow: hidden;
     height: 72vw;
     background: white;
+    font-size: 1.6rem;
 
     //height:40vh;
     text-align: center;
@@ -206,7 +209,7 @@ ion-content {
     --min-height:1px;
     padding-top: 1vw;
     padding-bottom: 1vw;
-    font-size: 10px;
+    font-size: 1.0rem;
     color: #555555;
     background: #F5F5F5;
 }
@@ -217,13 +220,13 @@ ion-content {
 
 #remark {
     //display: inline-block;
-    font-size: 14px;
+    font-size: 1.4rem;
     color: #555555;
 }
 
 #account {
     text-align: right;
-    font-size: 14px;
+    font-size: 1.4rem;
     color: #555555;
 }
 

@@ -188,6 +188,12 @@ export class MenuPage implements OnInit {
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
+      // alert('this.platform= '+ this.platform.platforms());
+      // if (this.platform.is('ios' || 'ipad' || 'iphone')) {
+      //   alert("this.platform.is('ios'||'ipad'||'iphone')"+ this.platform.is('ios' || 'ipad' || 'iphone'))
+      // } else {
+      //   alert("this.platform.is('ios'||'ipad'||'iphone')"+ this.platform.is('ios' || 'ipad' || 'iphone'))
+      // }
       this.navStorage.getItem('shopInfo').then(
         data => {
           this.storeId = data['nowUser'];
@@ -218,14 +224,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-          /*   this.storeId = 'faf3zmd8'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+     /*  this.storeId = 'xinyitogo'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //        */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //             */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -541,6 +547,7 @@ export class MenuPage implements OnInit {
             //console.log(item); console.log(item['specName']); console.log(this.specifyList);// console.log(this.specifyList[item['specName']]);
             if (this.specifyList.hasOwnProperty(item['specName'])) {
               item['createTime'] = this.specifyList[item['specName']]['createTime'];
+              item['slot'] = this.specifyList[item['specName']]['slot'];
               if (this.prod_speClass[item['prodName']]) { } else { this.prod_speClass[item['prodName']] = {}; }
               if (this.prod_speClass[item['prodName']][item['speClass']]) { } else { this.prod_speClass[item['prodName']][item['speClass']] = {}; }
               if (this.prod_speClass[item['prodName']][item['speClass']][item['specName']]) { } else { this.prod_speClass[item['prodName']][item['speClass']][item['specName']] = {}; }
@@ -551,7 +558,7 @@ export class MenuPage implements OnInit {
             }
             //this.prod_speClass[item['prodName']][item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
             //this.prod_speClass[item['prodName']][item['prodName']] = prod_speClass;
-            //console.log('prod_speClass', this.prod_speClass);
+            console.log('prod_speClass', this.prod_speClass);
           }//this.prod_speClass[prodName] = prod_speClass;
           resolve(res);
         }).catch(e => {
@@ -656,7 +663,8 @@ export class MenuPage implements OnInit {
         var speClassList = this.orderByTime(this.speClassList[item['prodName']]);
         for (const key in speClassList) {
           const speClass = speClassList[key];//console.log(speClass,key);
-          if (speClass['specType'] == '必選' || speClass['specType'] >= '1') {
+          //console.log(this.bag, speClass, speClass['specType'],(speClass['specType'])>='1' ,parseInt(speClass['specType']) >= 1,Boolean(speClass['specType'] >= '1'));
+          if (speClass['specType'] == '必選' || parseInt(speClass['specType']) >= 1) {
             //requiredList.push(speClass['speClass']);
             this.bag[speClass['speClass']] = {};
             this.bagClass.push(speClass['speClass']);

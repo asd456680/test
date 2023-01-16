@@ -87,6 +87,8 @@ export class StoreDetailPage implements OnInit {
   openDelivery = false;
 
   timeSetting = false;
+  timeReserve = false;
+  shopStatus = false;
 
 
   //===========QRCode==============
@@ -189,11 +191,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /*  this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';
+          /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //              */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //            */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -354,6 +356,8 @@ export class StoreDetailPage implements OnInit {
           this.openTakeOut = item['openTakeOut'];
           this.openDelivery = item['openDelivery'];
           this.timeSetting = item['timeSetting'];
+          this.timeReserve = item['timeReserve'];
+          this.shopStatus = item['shopStatus'];
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               this.shopName = data[0]['shopName'];
@@ -545,7 +549,9 @@ export class StoreDetailPage implements OnInit {
         'openStayIn': this.openStayIn,
         'openTakeOut': this.openTakeOut,
         'openDelivery': this.openDelivery//,online: online
-        ,'timeSetting':this.timeSetting
+        , 'timeSetting': this.timeSetting
+        , 'timeReserve': this.timeReserve
+        , 'shopStatus': this.shopStatus
       };
     } else if (pageType == 'deliver') {
       var path = this.url + '/fee/' + this.storeId + '/freeShipping';
@@ -604,6 +610,9 @@ export class StoreDetailPage implements OnInit {
   }
 
   //==============================店舖上線================================
+  openShop() {
+    console.log('openShop', this.shopStatus);
+  }
   changeOnlineMealstyle(type) {
     console.log(type, this.openStayIn, this.openTakeOut, this.openDelivery);
   }
@@ -1088,13 +1097,13 @@ export class StoreDetailPage implements OnInit {
       header: '遇到問題了嗎？ 立即詢問',
       buttons: [
         {
+          text: '立即LINE詢問', cssClass: 'secondary', handler: () => {
+            this.goToLINE();
+          }
+        }, {
           text: '離開', handler: () => {
             this.navCtrl.goBack();
             // this.router.navigateByUrl('/tabs/(store:store)');
-          }
-        }, {
-          text: '立即LINE詢問', cssClass: 'secondary', handler: () => {
-            this.goToLINE();
           }
         }
       ]

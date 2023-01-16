@@ -51,12 +51,25 @@ export class AddNewSpecPage implements OnInit {
   objectValues = Object.values;
   objectKeys = Object.keys;
 
-  orderByTime(prop: string) {
-    var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] > two['createTime'] ? 1 : -1;
+  orderByTime(prop: object) {//console.log(prop)
+    var spec: any[] = Object.values(prop).sort(function (one, two) {
+      //return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
+      if (one['slot'] == two['slot']) {
+        if (one['createTime'] == two['createTime']) {
+          return one['prodName'] > two['prodName'] ? 1 : -1;
+        }
+        return one['createTime'] > two['createTime'] ? 1 : -1;
+      }
+      return parseInt(one['slot']) > parseInt(two['slot']) ? 1 : -1;
     });
     return spec;
   }
+    // orderByTime(prop: string) {
+  //   var spec = Object.values(prop).sort(function (one, two) {
+  //     return one['createTime'] > two['createTime'] ? 1 : -1;
+  //   });
+  //   return spec;
+  // }
   orderByPrice(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
       return one['price'] < two['price'] ? 1 : -1;
@@ -120,13 +133,13 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-
-          /*  this.identity = 'store';
-          this.storeId = 'x01f5l4t';//'edu4tlbv';//faf3zmd8';//x01f5l4t
+   /* 
+          this.identity = 'store';
+          this.storeId = 'xinyitogo';//'edu4tlbv';//faf3zmd8';//x01f5l4t
           this.className = '大湖草莓';
-          this.prodId = '38726';
+          this.prodId = '37326';//38726';
           this.initData();
-          //                   */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //                */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -154,7 +167,7 @@ export class AddNewSpecPage implements OnInit {
       //console.log('getProd');
       var prodNameList = [];
       var path = this.url + '/menuList/checkProdName/' + this.storeId;
-      console.log('prodId', this.prodId, Boolean(this.prodId));
+      //console.log('prodId', this.prodId, Boolean(this.prodId));
       this.fetchURL('get', path, {})
         .then(data => {  //console.log(data);
           for (const key in data) {
@@ -169,7 +182,7 @@ export class AddNewSpecPage implements OnInit {
             // this.getImageSrc();
             this.getProdDetail().then(async prodName => {
               this.prodName = this.trim(prodName);
-              console.log(this.page, this.prodName);
+              //console.log(this.page, this.prodName);
               //console.log(this.prod_speClass, this.prod_specify, this.speClassList);
               await Promise.all([this.get_prod_specify(), this.get_speClassList()]).then(() => {
                 this.get_prod_speClass().then(() => {
@@ -287,14 +300,15 @@ export class AddNewSpecPage implements OnInit {
                 this.prod_speClass[item['speClass']][item['specName']] = item;
                 // console.log(this.prod_speClass[item['speClass']][item['specName']]);
                 // console.log(item['specName']);
-                console.log(this.specifyList[item['specName']]);
+                //console.log(this.specifyList[item['specName']]);
                 if (this.specifyList[item['specName']]) {
                   this.prod_speClass[item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
+                  this.prod_speClass[item['speClass']][item['specName']]['slot'] = this.specifyList[item['specName']]['slot'];
                 }
               }
               //if(this.prod_speClass[item['speClass']]){this.prod_speClass[item['speClass']]={};}
             }
-            console.log('this.prod_speClass_', this.prod_speClass);
+            //console.log('this.prod_speClass_', this.prod_speClass);
             resolve();
           }).catch(e => { /* resolve(); */console.log(e); resolve(); });
       });
@@ -327,10 +341,10 @@ export class AddNewSpecPage implements OnInit {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { /*console.log('Confirm Cancel'); */ }
         }, {
           text: '確定', handler: data => {
-            console.log(this.prod_speClass);
-            console.log(this.prod_specify);
-            console.log(this.speClassList);
-            console.log(this.specifyList);
+            // console.log(this.prod_speClass);
+            // console.log(this.prod_specify);
+            // console.log(this.speClassList);
+            // console.log(this.specifyList);
 
             this.fetchURL('patch', this.url + '/menuList/patchname/' + this.storeId, {
               oldName: this.prodName,
@@ -1209,7 +1223,18 @@ export class AddNewSpecPage implements OnInit {
             this.presentToast('成功保存');
             this.router.navigateByUrl('/tabs/(menu:menu)');
           }).catch(e => {
-            this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試')/*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            console.log(e);
+            this.loading.dismiss().then(async res => {
+              var sMsg = '請勿使用表情符號';
+              const toast = await this.toastController.create({
+                position: 'middle',  //default:"bottom" | "middle" | "top"
+                message: sMsg,
+                duration: 5000,
+                cssClass: 'toastBlack_i'
+              });
+              toast.present();
+              /*console.log(res);*/
+            }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
           });
       } else {
         var path = this.url + '/menuList/id/' + this.storeId + '/' + this.prodId;
@@ -1224,7 +1249,19 @@ export class AddNewSpecPage implements OnInit {
             this.presentToast('成功保存');
             this.router.navigateByUrl('/tabs/(menu:menu)');
           }).catch(e => {
-            this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試')/*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            console.log(e);
+            this.loading.dismiss().then(async res => {
+              var sMsg = '請勿使用表情符號';
+              const toast = await this.toastController.create({
+                position: 'middle',  //default:"bottom" | "middle" | "top"
+                message: sMsg,
+                duration: 5000,
+                cssClass: 'toastBlack_i'
+              });
+              toast.present();
+              /*console.log(res);*/
+            }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            // this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試')/*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
           });
       }
     });

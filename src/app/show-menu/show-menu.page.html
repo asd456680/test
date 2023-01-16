@@ -18,7 +18,7 @@
           <!-- <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
             <div id="titleLabel" (click)="goToShopList()">
               <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
-              <span style="font-size: 20px;">商家列表</span>
+              <span style="font-size: 2.0rem;">商家列表</span>
               <ion-label *ngIf="shopName" style="margin:0px;">
                 <div style="display: inline-flex; margin-left: 3px; margin-right: 3px;">|</div>{{shopName}}
               </ion-label>
@@ -119,8 +119,8 @@
                   <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                     [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentAddToCart(item)">
                   <ng-template #showDefaultPhoto>
-                    <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;"
-                      (click)="presentAddToCart(item)"></div>
+                    <div id="photoG_img" (click)="presentAddToCart(item)">
+                    </div>
                   </ng-template>
                   <div (click)="presentAddToCart(item)">
                     <div id="photoG_prodName">{{item.prodName}}</div>
@@ -131,8 +131,7 @@
                   <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                     [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentToast('已售完')">
                   <ng-template #showDefaultPhoto>
-                    <div style="background: #f5f5f5; width: 100%;height: 100%;min-height: 29vw;"
-                      (click)="presentToast('已售完')"></div>
+                    <div id="photoG_img" (click)="presentToast('已售完')"></div>
                   </ng-template>
                   <div style="opacity: 0.5;" (click)="presentToast('已售完')">
                     <div id="photoG_prodName">{{item.prodName}}</div>
@@ -177,8 +176,8 @@
       <ion-list id='listProd' style="width: 75vw;">
         <ng-container *ngIf="grid_menu&&className">
           <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
-            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
-              button detail="false" style="--min-height: 13vw;">
+            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)"
+              class="listItem type_grid_item" button detail="false">
               <!-- <ion-label id="prodName"> -->
               <ion-label style="margin: 0px; height:100%;">
                 <div id="prodName">{{item.prodName}}</div>
@@ -186,22 +185,22 @@
               </ion-label>
               <!-- {{item.prodName}}</ion-label> -->
               <div id="price" style="height:100%;"> ${{item.minPrice}}起</div>
-              <div id="itemIcon">
+              <ion-note slot="end" class="type_grid_icon">
                 <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
-              </div>
+              </ion-note>
             </ion-item>
             <ng-template #stopSelling>
-              <ion-item (click)="presentToast('已售完')" class="item_disabled listItem" button detail="false"
-                style="--min-height: 13vw;">
+              <ion-item (click)="presentToast('已售完')" class="item_disabled listItem type_grid_item" button
+                detail="false">
                 <!-- <ion-label id="prodName">{{item.prodName}}</ion-label> -->
                 <ion-label style="margin: 0px; height:100%;">
                   <div id="prodName">{{item.prodName}}</div>
                   <div id="desc">{{item.descript}}</div>
                 </ion-label>
                 <div id="price" style="height:100%;"> ${{item.minPrice}}起</div>
-                <div id="itemIcon">
+                <ion-note slot="end" class="type_grid_icon">
                   <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
-                </div>
+                </ion-note>
               </ion-item>
             </ng-template>
           </ng-container>
@@ -282,7 +281,7 @@
           <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
             <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
               button detail="false">
-              <ion-thumbnail id="prodImg">
+              <ion-thumbnail id="prodImg" class="type_list">
                 <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                   [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
                 <ng-template #showDefaultPhoto>
@@ -308,7 +307,7 @@
             </ion-item>
             <ng-template #stopSelling>
               <ion-item class="item_disabled listItem" button detail="false" (click)="presentToast('已售完')">
-                <ion-thumbnail id="prodImg">
+                <ion-thumbnail id="prodImg" class="type_list">
                   <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                     [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
                   <ng-template #showDefaultPhoto>
@@ -378,8 +377,13 @@
 <div *ngIf="cardType" [ngClass]="shopInfoCard||deliveryCard||discountCard||newProdCard ?'div_shopInfoCard':''"
   style="filter: drop-shadow(12px 12px 7px rgba(56, 13, 13, 0.3))">
   <ng-container *ngIf="cardType=='shopInfoCard'">
+    <ion-fab (click)="presentShopInfo()" id="shopInfoFab">
+      <ion-fab-button>
+        <ion-icon name="ios-close"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
     <ion-card *ngIf="shopInfo" id="shopInfoCard">
-      <ion-item id="cardTitle" (click)="presentShopInfo()">
+      <!-- <ion-item id="cardTitle" (click)="presentShopInfo()">
         <ion-note slot="start">
           <ion-button fill="clear">
             <ion-icon name="ios-close" style="color: #32CD32;"></ion-icon>
@@ -391,10 +395,17 @@
             <ion-icon name="ios-close"></ion-icon>
           </ion-button>
         </ion-note>
+      </ion-item> -->
+      <ion-item lines="none" class="shopInfoLabel">
+        <div>店舖公告</div>
+        <!-- <ion-note slot="end" (click)="presentShopInfo()">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close" style="font-size: 3.5rem; color: white;"></ion-icon>
+          </ion-button>
+        </ion-note> -->
       </ion-item>
-
-      <ion-item-divider>店舖公告</ion-item-divider>
-      <div padding style="color: black; font-size: 16px;">
+      <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
+      <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
         <ng-container *ngIf="showDisc">
           <div *ngFor="let str of showDisc">
             {{str}}
@@ -404,9 +415,10 @@
           > 無公告
         </ng-container>
       </div>
-
-      <ion-item-divider>運費公告</ion-item-divider>
-      <div padding style="color: black; font-size: 16px;">
+      <ion-item lines="none" class="shopInfoLabel">
+        <div>運費公告</div>
+      </ion-item>
+      <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
         <ng-container *ngIf="showDeli">
           滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
           <div *ngFor="let str of showDeli">
@@ -421,7 +433,9 @@
         <div>店鋪名稱</div>
         <ion-label>{{shopInfo.shopName}}</ion-label>
       </ion-item> -->
-      <ion-item-divider>店舖資訊</ion-item-divider>
+      <ion-item lines="none" class="shopInfoLabel">
+        <div>店舖資訊</div>
+      </ion-item>
       <ion-item id="shopInfoLabel">
         <div>營業時間</div>
         <ion-label>{{(shopInfo.openingHours).substring(0,5)}} - {{(shopInfo.closingTime).substring(0,5)}}</ion-label>
@@ -478,9 +492,9 @@
       <ion-item id="shopInfoLabel" (click)="presentDiscount()" detail>
         <div>店舖公告</div>
       </ion-item> -->
-      <ion-item id="cardFooter" lines="none" (click)="presentShopInfo()">
+      <!-- <ion-item id="cardFooter" lines="none" (click)="presentShopInfo()">
         <ion-label>確定</ion-label>
-      </ion-item>
+      </ion-item> -->
     </ion-card>
   </ng-container>
 
@@ -576,7 +590,7 @@
 <!--======================================shareCard========================================-->
 <div *ngIf="shareCard" [ngClass]="shareCard ?'div_shopInfoCard':''"
   style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">
-  <ion-card *ngIf='shareCard' id="shopInfoCard">
+  <ion-card *ngIf='shareCard' id="shopInfoCard" style="background: white;">
     <div class="equalParts">
       <ion-item id="cardTitle" (click)="presentShareCard()">
         <div class="labelStart"></div>
@@ -617,9 +631,9 @@
   style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">-->
 <div *ngIf='addToCart' [ngClass]="addToCart ?'div_addToCart':''">
   <ion-card *ngIf='addToCart' id="addToCart">
-    <div class="equalParts">
+    <div class="equalParts" style="height: 9%;">
       <ion-item>
-        <ion-label style="font-size: 20px; font-weight: bold;">{{prodName}}</ion-label>
+        <ion-label style="font-size: 2.0rem; font-weight: bold;">{{prodName}}</ion-label>
         <ion-note slot="end" (click)="presentAddToCart(false)">
           <ion-button fill="clear">
             <ion-icon id="cardTitleIcon" style="color: black;" name="ios-close"></ion-icon>
@@ -629,7 +643,7 @@
     </div>
     <div id="cardContent">
       <ng-container *ngIf="menuType=='list'; else otherDescript;">
-        <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center;">
+        <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center; font-size: 1.6rem;">
           <div style="display: flex; flex-direction: column; align-items: flex-start;">
             <div *ngFor="let str of stringSplit(menuList[prodName]['descript'])">
               {{str}}
@@ -663,13 +677,13 @@
             <ng-template #sellingSpec0>
               <div class="specButton" [ngClass]="bag['價格']&&bag['價格'][itemSpec.specName] ?'select' :'cancel'"
                 (click)="addToBag(itemSpec)">
-                <div style="font-size:18px;">{{itemSpec.specName}}</div>
+                <div style="font-size:1.8rem;">{{itemSpec.specName}}</div>
                 <div>${{itemSpec.price}}</div>
               </div>
             </ng-template>
             <ng-template #stopSellingSpec0>
               <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
-                <div style="font-size:18px;">{{itemSpec.specName}}</div>
+                <div style="font-size:1.8rem;">{{itemSpec.specName}}</div>
                 <div>${{itemSpec.price}}</div>
               </div>
             </ng-template>
@@ -690,7 +704,7 @@
           <div id="divSpeClass" *ngIf="prod_speClass[prodName]">
             <ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">
               <!--<ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">-->
-              <ng-container *ngFor="let itemSpec of objectValues(speClass)">
+              <ng-container *ngFor="let itemSpec of orderByTime(speClass)">
                 <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
                   <ng-container
                     *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec1; else sellingSpec1;">
@@ -700,13 +714,13 @@
                   <div class="specButton"
                     [ngClass]="bag[itemClass.speClass]&&bag[itemClass.speClass][itemSpec.specName] ?'select' :'cancel'"
                     (click)="addToBag(itemSpec)">
-                    <div style="font-size:18px;">{{specifyList[itemSpec.specName]['specName']}}</div>
+                    <div style="font-size:1.8rem;">{{specifyList[itemSpec.specName]['specName']}}</div>
                     <div>${{specifyList[itemSpec.specName]['price']}}</div>
                   </div>
                 </ng-template>
                 <ng-template #stopSellingSpec1>
                   <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
-                    <div style="font-size:18px;">{{specifyList[itemSpec.specName]['specName']}}</div>
+                    <div style="font-size:1.8rem;">{{specifyList[itemSpec.specName]['specName']}}</div>
                     <div>${{specifyList[itemSpec.specName]['price']}}</div>
                   </div>
                 </ng-template>
@@ -769,8 +783,8 @@
             <div class="labelStart">
               <!--<div>{{itemId.prodName}}</div><div id="cartSpec">({{itemId.specName}})</div>-->
               {{itemId.prodName}}
-              <div style="color:gray; font-size:16px;">({{itemId.specName}})</div>
-              <div style="color:gray; font-size:16px;" *ngIf="itemId.itemRemark">({{itemId.itemRemark}})</div>
+              <div style="color:gray; font-size:1.6rem;">({{itemId.specName}})</div>
+              <div style="color:gray; font-size:1.6rem;" *ngIf="itemId.itemRemark">({{itemId.itemRemark}})</div>
             </div>
             <div class="labelMiddle">${{itemId.price}}</div>
             <div class="labelEnd">
@@ -877,7 +891,7 @@
   </ion-item>
 </ion-card> -->
 <!--=======================================================================-->
-<ion-footer *ngIf="(!cartCard)&&(!addToCart)"
+<ion-footer *ngIf="(!cartCard)"
   [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
 
   <div id="fabIcon">

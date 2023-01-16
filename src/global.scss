@@ -10,16 +10,43 @@
 @import "~@ionic/angular/css/text-transformation.css";
 @import "~@ionic/angular/css/flex-utils.css";
 
-@media (min-width: 821px) {
-    ion-content {
-        // --padding-start:20vw;
-        // --padding-end:20vw;
-        // width: 40vw;
+@media (min-width: 900px) { //ipad&網頁
+    html {
+        font-size: 16px;
+    }
+
+    app-show-menu {
+        display: flex;
+        align-items: center;
+    }
+
+    app-menu {
+        display: flex;
+        align-items: center;
+    }
+
+    ion-item {
+        font-size: 1.6rem;
     }
 }
+
+@media (max-width: 900px) {
+    html {
+        font-size: 10px;
+    }
+}
+
+ion-content {
+    font-size: 1.6rem;
+}
+
 ion-footer {
     padding-bottom: 25px;
     background: white;
+}
+
+.dangerData {
+    color: #f04141 !important;
 }
 
 #inputLabel {
@@ -35,6 +62,7 @@ input {
     margin-bottom: 3px;
     margin-left: 3px;
 }
+
 ::-webkit-input-placeholder { /* Chrome/Opera/Safari */
     color: gray;
 }
@@ -50,7 +78,8 @@ input {
 :-moz-placeholder { /* Firefox 18- */
     color: gray;
 }
-.newOrderToast{
+
+.newOrderToast {
     --background: #222422;
     --color:white;
     width: 70vw;
@@ -63,6 +92,7 @@ input {
     font-weight: bold;
     margin-bottom: 40px;
 }
+
 .toastBlack_sm {
     --background: #222422;
     --color:white;
@@ -75,6 +105,7 @@ input {
     font-size: 16px;
     font-weight: bold;
 }
+
 .toastBlack {
     --background: #222422;
     --color:white;
@@ -87,6 +118,7 @@ input {
     font-size: 20px;
     font-weight: bold;
 }
+
 .toastBlack_i {
     --background: #222422;
     --color:white;
@@ -98,9 +130,8 @@ input {
     padding: 30px;
     font-size: 20px;
     font-weight: bold;
-    white-space : pre-line !important;
+    white-space: pre-line !important;
 }
-
 
 .blockCorner {
     //border: 1px solid white;

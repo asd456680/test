@@ -152,11 +152,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /* this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
-          this.storeId = 'x01f5l4t';
+           /* this.userId = 'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'xinyitogo';
           this.identity = 'store';
           this.initData();
-          //        */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //       */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -618,16 +618,23 @@ export class OrderListPage implements OnInit {
     /*  */
   }
 
-  async checkDelete(slidingItem, item, i, orderItem) {
-    console.log(slidingItem, item, i, orderItem);
+  async checkDelete(item, i, orderItem) {
+    // async checkDelete(slidingItem, item, i, orderItem) {
+    // console.log(slidingItem, item, i, orderItem);
     let button = ''; let msg = '';
-    if (item['selling']) { button = '停賣'; msg = '請確定是否停賣「' + item['prodName'] + '」，將無法復原！'; } else { button = '復原'; msg = '復原品項'; }
+    if (item['selling']) {
+      button = '停賣';
+      // var msg = `<img src="${payURL}" alt="${orderItem['payment']}" style="border-radius: 2px">`
+      msg = `<div style="font-size:16px;font-weight:bold; color:#32cd32;">「${item['prodName']}  (  ${item['specName']}  )」</div>`;
+      // <div style="font-size:16px;font-weight:bold;">將無法復原！</div>`;
+    } else { button = '復原'; msg = '復原品項'; }
     // console.log(this.orderList)
     // console.log(this.itemList[orderItem['orderKey']][i]);
     // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal']);
     // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price']);
     const alert = await this.alertController.create({
-      header: msg,//message: msg, subHeader: msg,
+      header: `停賣後將無法復原`,
+      message: msg,//message: msg, subHeader: msg,
       buttons: [
         {
           text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
@@ -676,7 +683,7 @@ export class OrderListPage implements OnInit {
               }
               this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
             });
-            slidingItem.close();
+            // slidingItem.close();
           }
         }
       ]
@@ -1984,6 +1991,7 @@ export class OrderListPage implements OnInit {
         this.deliverCard = false;
         this.carType = undefined;
         this.specialRequests = [];
+        this.deliverTime = '即刻';
       } else {
         this.deliverCard = true;
         console.log('打開card');
@@ -1993,6 +2001,7 @@ export class OrderListPage implements OnInit {
       this.deliverCard = false;
       this.carType = undefined;
       this.specialRequests = [];
+      this.deliverTime = '即刻';
     }
     //this.checkRequired();
   }
@@ -2188,7 +2197,7 @@ export class OrderListPage implements OnInit {
             let show = moment(year + '-' + data.mons.value + 'T23:00:00').format('MM月DD日 ,');
             this.showDate = show + data.hours.value + ':' + data.mins.value;//data.mons.value + '月' + data.days.value + '日 ,' + data.hours.value + ':' + data.mins.value;
             this.deliverTime = '預約';
-            this.setDateTime(this.orderItem,this.formatDate(year + mon + day + data.hours.value + data.mins.value + '00'));
+            this.setDateTime(this.orderItem, this.formatDate(year + mon + day + data.hours.value + data.mins.value + '00'));
             this.presentToast('出貨時間' + mon + '月' + day + '日 ,' + data.hours.value + ':' + data.mins.value + '取餐');
             this.changeRef.detectChanges();
           }

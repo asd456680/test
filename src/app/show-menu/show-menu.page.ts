@@ -22,6 +22,7 @@ import { CheckService } from '../check.service'
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { E } from '@angular/core/src/render3';
 
 
 @Component({
@@ -51,7 +52,7 @@ export class ShowMenuPage implements OnInit {
   //   });
   //   return spec;
   // }
-  orderByTime(prop: object) {
+  orderByTime(prop: object) {//console.log(prop)
     var spec: any[] = Object.values(prop).sort(function (one, two) {
       //return parseInt(moment(one['createTime']).format('YYYYMMDDHHmmss')) - parseInt(moment(two['createTime']).format('YYYYMMDDHHmmss'));
       if (one['slot'] == two['slot']) {
@@ -205,7 +206,7 @@ export class ShowMenuPage implements OnInit {
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           this.presentShopInfo();
-          // console.log(this.shopInfo['dist']);
+          console.log(this.shopInfo);
         });
       }).catch(data => {//alert('checkLogin_error__' + data + '__');
         this.userId = data;//'5udihppm';//
@@ -223,7 +224,7 @@ export class ShowMenuPage implements OnInit {
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           this.presentShopInfo();
-          // console.log(this.shopInfo['dist']);
+          console.log(this.shopInfo);
         });
       });
     });
@@ -562,7 +563,7 @@ export class ShowMenuPage implements OnInit {
             this.specifyList[spec['specName']] = spec;
           }
           resolve();
-          //console.log('specifyList', this.specifyList);
+          console.log('specifyList', this.specifyList);
         }).catch(e => {
           resolve();
           console.log('httpClient_error', e);
@@ -596,6 +597,7 @@ export class ShowMenuPage implements OnInit {
             //console.log(item);
             if (this.specifyList.hasOwnProperty(item['specName'])) {
               item['createTime'] = this.specifyList[item['specName']]['createTime'];
+              item['slot'] = this.specifyList[item['specName']]['slot'];
               if (this.prod_speClass[item['prodName']]) { } else { this.prod_speClass[item['prodName']] = {}; }
               if (this.prod_speClass[item['prodName']][item['speClass']]) { } else { this.prod_speClass[item['prodName']][item['speClass']] = {}; }
               if (this.prod_speClass[item['prodName']][item['speClass']][item['specName']]) { } else { this.prod_speClass[item['prodName']][item['speClass']][item['specName']] = {}; }
@@ -606,8 +608,8 @@ export class ShowMenuPage implements OnInit {
             }
             //this.prod_speClass[item['prodName']][item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
             //this.prod_speClass[item['prodName']][item['prodName']] = prod_speClass;
-            //console.log('prod_speClass', this.prod_speClass);
           }//this.prod_speClass[prodName] = prod_speClass;
+          console.log('prod_speClass', this.prod_speClass);
           resolve(res);
         }).catch(e => {
           this.prod_speClass = false;
@@ -738,7 +740,22 @@ export class ShowMenuPage implements OnInit {
       }
     }
   }
-
+  async presentClosed() {
+    function substring(prop, n) {
+      return prop.substring(0, n);
+    }
+    let msg = `${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}`
+    const alert = await this.alertController.create({
+      header: this.shopInfo['shopName'] + '目前沒有營業',
+      message: msg,//message: msg, subHeader: msg,
+      buttons: [
+        {
+          text: '瀏覽菜單', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('取消'); }
+        }
+      ]
+    });
+    await alert.present();
+  }
   presentShopInfo() {
     this.getFee();
     this.cardType = 'shopInfoCard';
@@ -750,6 +767,32 @@ export class ShowMenuPage implements OnInit {
         this.shopInfoCard = false;
         this.cardType = '';
         this.barBtn = '';
+        let now = moment().format('HH:mm:ss');
+        // console.log('now', now);
+        // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
+        // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
+        // console.log(this.shopInfo['openingHours'] < this.shopInfo['closingTime']);
+        if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
+          if (this.shopInfo['openingHours'] < now) {
+          } else {
+            this.presentClosed();
+          }
+        } else {
+          // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
+          if (now < this.shopInfo['closingTime']) {
+          } else {
+            this.presentClosed();
+          }
+        }
+        // if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
+        // }else{
+        //   this.presentClosed();
+        // }
+        // console.log(this.shopInfo['openingHours'], '21:00:00', this.shopInfo['closingTime'])
+        // console.log(this.shopInfo['openingHours'] < '21:00:00' && '21:00:00' < this.shopInfo['closingTime'])
+        // if()
+        // this.presentClosed();
+
       } else {
         if (this.shopInfo) { } else {
           this.getShopInfo().then(shopInfo => {

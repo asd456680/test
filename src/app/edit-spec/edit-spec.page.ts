@@ -87,9 +87,9 @@ export class EditSpecPage implements OnInit {
           // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-          /*   this.storeId = 'x01f5l4t';//x01f5l4t
-          this.prodName = 'Jjhggg';
-          this.speClass = 'Kll';
+          /*   this.storeId = 'xinyitogo';//x01f5l4t
+          this.prodName = '紐澳高品質Lapin空運櫻桃';
+          this.speClass = '取貨方式';
           this.initData();
           //         */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });

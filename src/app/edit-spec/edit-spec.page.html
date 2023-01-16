@@ -181,10 +181,16 @@
     </div> -->
   </ion-card>
 </div>
-
-<ion-footer *ngIf="!addSpeCard; else hidekeyboard;">
-  <ion-button expand="full" (click)="editSpeClass()">選擇完成</ion-button>
-</ion-footer>
+<ng-container *ngIf="!slot">
+  <ion-footer *ngIf="!showKeyboard; else hidekeyboard;">
+    <ion-button expand="full" (click)="editSpeClass()">選擇完成</ion-button>
+  </ion-footer>
+</ng-container>
+<ng-container *ngIf="slot">
+  <ion-footer>
+    <ion-button expand="full" (click)="presentSlot()">排序保存</ion-button>
+  </ion-footer>
+</ng-container>
 
 
 <ng-template #hidekeyboard>

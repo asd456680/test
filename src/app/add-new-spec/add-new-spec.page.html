@@ -126,7 +126,7 @@
       <div id="divSpeClass">
         <ng-container *ngIf="prod_speClass">
           <ng-container id="specButton" *ngFor="let speClass of orderByTime(prod_speClass)">
-            <ng-container id="specButton" *ngFor="let itemSpec of objectValues(speClass)">
+            <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(speClass)">
               <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
                 <div id="editSpecButton" [ngClass]="specifyList[itemSpec.specName]['stopSelling']==0 ?'':'stopSelling'"
                   class="specButton">
@@ -269,11 +269,11 @@
       <!-- color: #32cd32; text-align: center;">-->
       <!-- <ion-label>新增完成</ion-label> -->
       <ng-container *ngIf="showNext">
-        <ion-note slot="end" style="color:#32cd32; font-size: 16px; font-weight: bold;" (click)="blurTofocus()">下一步
+        <ion-note slot="end" style="color:#32cd32; font-size: 1.6rem; font-weight: bold;" (click)="blurTofocus()">下一步
         </ion-note>
       </ng-container>
       <ng-container *ngIf="!showNext">
-        <ion-note slot="end" style="color:#32cd32; font-size: 16px; font-weight: bold;"
+        <ion-note slot="end" style="color:#32cd32; font-size: 1.6rem; font-weight: bold;"
           (click)="presentAddSpeCard(false)">完成</ion-note>
       </ng-container>
     </ion-item>

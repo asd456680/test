@@ -181,7 +181,14 @@
             </ion-label>
           </ng-container>
         </ng-container>
+        <div id="field">
+          <ion-label id="inputLabel" *ngIf="paymenType=='轉帳'">
+            <input type="tel" placeholder="帳號後五碼" [(ngModel)]="accNum5"
+              style="min-height: 30px;border-bottom: 1px solid #d9d9d9;max-width: 50%;">
+          </ion-label>
+        </div>
       </div>
+
     </ion-item>
     <ng-container *ngIf="mealStyle!='內用'; else stayInField;">
       <ion-item id="field" [ngClass]="timeButton ?'fieldReady' :'fieldUnfilled'">
@@ -191,7 +198,7 @@
           <ion-button id="timeButton" *ngIf="storeId=='b7n7gw25'||timeSetting"
             [ngClass]="timeButton=='儘快出餐' ?'selectTime' :'cancelTime'" (click)="selectTimeButton('儘快出餐')">儘快
           </ion-button>
-          <ion-button id="timeButton" [ngClass]="timeButton=='預訂' ?'selectTime' :'cancelTime'"
+          <ion-button id="timeButton" *ngIf="timeReserve" [ngClass]="timeButton=='預訂' ?'selectTime' :'cancelTime'"
             (click)="selectTimeButton('預訂')">預訂</ion-button>
           <!-- <ion-button id="timeButton" [ngClass]="timeButton=='到貨通知' ?'selectTime' :'cancelTime'"
             (click)="selectTimeButton('到貨通知')">到貨通知</ion-button> -->

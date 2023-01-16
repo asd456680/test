@@ -147,10 +147,10 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-         /*
+        /*
           this.storeId = 'faf3zmd8';//x01f5l4t
           this.initData();
-          //  */this.presentToast('網路不穩，請嘗試重開或刷新'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //   */this.presentToast('網路不穩，請嘗試重開或刷新'); this.router.navigateByUrl('/login'); console.log('goToLogin');
 
         });
     });

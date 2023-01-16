@@ -173,6 +173,7 @@ ion-content {
     height: 8vw; //11vw;
     //padding-top: 2vw;
     padding-bottom: 2vw;
+    font-size: 16px;
 }
 
 .selectStatus {
@@ -279,6 +280,7 @@ ion-content {
     text-align: center;
     border-right: 1px solid #d7d8da;
     margin-bottom: 5px;
+
     //padding: 1vw;
 }
 
@@ -321,7 +323,7 @@ ion-content {
 
 #phone > a {
     display: flex;
-    align-items: center;//flex-start; // center;
+    align-items: center; //flex-start; // center;
     height: 25px;
 }
 
@@ -407,8 +409,10 @@ ion-content {
 #custData {
     --border-style: none;
     --min-height: 1px;
+
     //color: gray;
     font-size: 16px;
+
     //font-size: 14px;
 }
 
@@ -440,6 +444,7 @@ ion-content {
     --min-height: 1px;
     --border-style: none;
     font-size: 16px;
+
     //font-size: 14px;
     //color:#32CD32;
 }
@@ -469,8 +474,11 @@ ion-content {
 .specName {
     color: #30ae30;
     font-size: 18px;
-    display: inline-flex;
-    flex-wrap: wrap;
+    display: inline-block;
+    max-width: 51vw;
+
+    // display: inline-flex;
+    // flex-wrap: wrap;
 }
 
 .biggerSpecName {
@@ -830,6 +838,7 @@ ion-card > ion-toolbar {
     --padding-start: 0px;
     --inner-padding-end: 0px;
     background: #d7d8da;
+    font-size: 16px;
 }
 
 #remind > ion-label {
