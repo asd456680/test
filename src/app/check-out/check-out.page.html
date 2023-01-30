@@ -183,8 +183,7 @@
         </ng-container>
         <div id="field">
           <ion-label id="inputLabel" *ngIf="paymenType=='轉帳'">
-            <input type="tel" placeholder="帳號後五碼" [(ngModel)]="accNum5"
-              style="min-height: 30px;border-bottom: 1px solid #d9d9d9;max-width: 50%;">
+            <input type="tel" placeholder="帳號後五碼" [(ngModel)]="accNum5" id="accNum5">
           </ion-label>
         </div>
       </div>
@@ -195,16 +194,22 @@
         <!--<ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down">      -->
         <div id="fieldLabel">時間</div>
         <ion-label id="timeLabel">
-          <ion-button id="timeButton" *ngIf="storeId=='b7n7gw25'||timeSetting"
-            [ngClass]="timeButton=='儘快出餐' ?'selectTime' :'cancelTime'" (click)="selectTimeButton('儘快出餐')">儘快
-          </ion-button>
-          <ion-button id="timeButton" *ngIf="timeReserve" [ngClass]="timeButton=='預訂' ?'selectTime' :'cancelTime'"
-            (click)="selectTimeButton('預訂')">預訂</ion-button>
+          <ng-container *ngIf="timeSetting||timeReserve; else noTime;">
+            <ion-button id="timeButton" *ngIf="timeSetting" [ngClass]="timeButton=='儘快出餐' ?'selectTime' :'cancelTime'"
+              (click)="selectTimeButton('儘快出餐')">儘快
+            </ion-button>
+            <ion-button id="timeButton" *ngIf="timeReserve" [ngClass]="timeButton=='預訂' ?'selectTime' :'cancelTime'"
+              (click)="selectTimeButton('預訂')">預訂</ion-button>
           <!-- <ion-button id="timeButton" [ngClass]="timeButton=='到貨通知' ?'selectTime' :'cancelTime'"
             (click)="selectTimeButton('到貨通知')">到貨通知</ion-button> -->
-          <ng-container *ngIf="showDate!='選擇出餐時間'&&showDate!='儘快出餐'">
-            <div style="padding-left: 10px;">{{showDate}}</div>
-          </ng-container>
+            <ng-container *ngIf="showDate!='選擇出餐時間'&&showDate!='儘快出餐'">
+              <div style="padding-left: 10px;">{{showDate}}</div>
+            </ng-container>
+           </ng-container>
+          <ng-template #noTime>
+            暫停接單，請確認店舖是否營業中。
+          </ng-template>
+         
         </ion-label>
         <!--<ion-label [ngClass]="showDate=='選擇出餐時間' ?'fieldGray' :''">{{showDate}}</ion-label>-->
       </ion-item>

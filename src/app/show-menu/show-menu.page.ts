@@ -81,7 +81,7 @@ export class ShowMenuPage implements OnInit {
 
   nowUser;
   //==========================
-  menuType = 'list';//'list';//'grid';//photoG
+  menuType = 'photoG';//'list';//'grid';//photoG
   menuClass = {};
   DB_menuList;
   menuList = {};
@@ -923,7 +923,7 @@ export class ShowMenuPage implements OnInit {
 
   }
   async addToBag(itemSpec) {
-    //console.log('itemSpec', itemSpec);console.log('bag', this.bag);
+    console.log('itemSpec', itemSpec); console.log('bag', this.bag);
     if (itemSpec['speClass']) {
       //prod_speClass
     } else {
@@ -932,6 +932,7 @@ export class ShowMenuPage implements OnInit {
     }
     //var bagClass = Object.keys(this.bag);
     if (itemSpec.speClass != '價格' && (this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan'] > 1)) {
+      if (this.bag[itemSpec.speClass]) { } else { this.bag[itemSpec.speClass] = {}; }
       if (this.bag[itemSpec.speClass][itemSpec.specName]) {
         delete this.bag[itemSpec.speClass][itemSpec.specName];
       } else {

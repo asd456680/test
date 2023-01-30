@@ -699,6 +699,7 @@ export class MenuPage implements OnInit {
     }
     //var bagClass = Object.keys(this.bag);
     if (itemSpec.speClass != '價格' && (this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan'] > 1)) {
+      if (this.bag[itemSpec.speClass]) { } else { this.bag[itemSpec.speClass] = {}; }
       if (this.bag[itemSpec.speClass][itemSpec.specName]) {
         delete this.bag[itemSpec.speClass][itemSpec.specName];
       } else {

@@ -1,4 +1,17 @@
+
+@media (max-width: 900px) { //900以下，最大900
+   
+}
+@media (min-width: 900px) { //900以下，最大900
+   
+}
 //----------------分隔線--------------------
+.blackColor{
+    color: black;
+}
+.greenColor{
+    color: #32CD32;
+}
 .graybg {
     border-bottom: 3px solid #d7d8da;
 }
@@ -15,7 +28,7 @@
 }
 
 .gray_14p {
-    font-size: 14px;
+    font-size: 1.4rem;
     color: gray;
 }
 
@@ -71,7 +84,7 @@ ion-content {
 
 .div_content {
     text-align: center;
-    font-size: 30px;
+    font-size: 3.0rem;
 }
 
 //=============================================
@@ -123,7 +136,7 @@ ion-content {
 }
 
 #title > .labelEnd > ion-label > ion-icon {
-    font-size: 28px;
+    font-size: 2.8rem;
     width: 12vw;
 }
 
@@ -134,7 +147,7 @@ ion-content {
 }
 
 #titleIcon > ion-icon {
-    font-size: 25px;
+    font-size: 2.5rem;
 }
 
 #header {}
@@ -173,7 +186,7 @@ ion-content {
     height: 8vw; //11vw;
     //padding-top: 2vw;
     padding-bottom: 2vw;
-    font-size: 16px;
+    font-size: 1.6rem;
 }
 
 .selectStatus {
@@ -221,7 +234,7 @@ ion-content {
 
 //================================================
 #dateBar {
-    font-size: 14px;
+    font-size: 1.4rem;
     background: #d7d8da;
     color: black;
     padding-right: 10px;
@@ -239,7 +252,7 @@ ion-content {
 }
 
 #kitchBar > .labelStart {
-    font-size: 20px;
+    font-size: 2.0rem;
     font-weight: bold;
     padding: 1vw;
     text-align: center;
@@ -275,7 +288,7 @@ ion-content {
 }
 
 #mealBar > .labelStart {
-    font-size: 20px;
+    font-size: 2.0rem;
     font-weight: bold;
     text-align: center;
     border-right: 1px solid #d7d8da;
@@ -292,7 +305,7 @@ ion-content {
 }
 
 #mealBar > .labelMiddle {
-    font-size: 14px;
+    font-size: 1.4rem;
     padding-left: 2vw;
     width: 53vw;
 
@@ -302,20 +315,19 @@ ion-content {
 #classBtn {
     padding: 1px;
     margin: 1px;
-    min-width: 45px;
-    height: 30px;
+    min-width: 4.5rem;
+    height: 3rem;
     background: #f5f5f5;
     color: gray;
-    font-size: 12px;
+    font-size: 1.2rem;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-
 #phone {
     display: flex;
-    font-size: 18px;
+    font-size: 1.8rem;
     font-weight: bold;
 
     // align-items: center;
@@ -340,18 +352,18 @@ ion-content {
     //max-height: 50px; //7vh;
     margin-bottom: 7px;
     overflow: hidden;
-    font-size: 18px;
+    font-size: 1.8rem;
     font-weight: bold;
 }
 
 #mealBarIcon {
     margin-right: 3px;
-    font-size: 20px;
+    font-size: 2.0rem;
     max-height: 7vh;
 }
 
 #mealBar > ion-note {
-    //font-size: 14px;
+    //font-size: 1.4rem;
     display: flex;
     flex-direction: column;
     margin-left: 0px;
@@ -359,7 +371,7 @@ ion-content {
 }
 
 .actionButton {
-    font-size: 14px;
+    font-size: 1.4rem;
     vertical-align: bottom;
 }
 
@@ -372,7 +384,7 @@ ion-content {
     // //position: absolute;
     // text-align: center;
     // font-weight: bold;
-    // font-size: 14px;
+    // font-size: 1.4rem;
     // color: #f04141;
     // /* background: #f04141;
     // border: 2px solid #f04141;
@@ -411,9 +423,9 @@ ion-content {
     --min-height: 1px;
 
     //color: gray;
-    font-size: 16px;
+    font-size: 1.6rem;
 
-    //font-size: 14px;
+    //font-size: 1.4rem;
 }
 
 #custData > .labelStart {
@@ -436,16 +448,16 @@ ion-content {
 }
 
 #custData > ion-note > ion-icon {
-    font-size: 20px;
+    font-size: 2.0rem;
 }
 
 //-------------------itemDetail----------------------
 #itemDetail {
     --min-height: 1px;
     --border-style: none;
-    font-size: 16px;
+    font-size: 1.6rem;
 
-    //font-size: 14px;
+    //font-size: 1.4rem;
     //color:#32CD32;
 }
 
@@ -465,7 +477,7 @@ ion-content {
 }
 
 #prodName {
-    font-size: 20px;
+    font-size: 2.0rem;
     font-weight: bold;
     display: inline-flex;
     flex-direction: column;
@@ -473,7 +485,7 @@ ion-content {
 
 .specName {
     color: #30ae30;
-    font-size: 18px;
+    font-size: 1.8rem;
     display: inline-block;
     max-width: 51vw;
 
@@ -522,7 +534,7 @@ ion-content {
 #itemDetail_prepare {
     --border-style: none;
 
-    //font-size: 14px;
+    //font-size: 1.4rem;
     //color:#32CD32;
     margin-top: 5px;
 }
@@ -535,7 +547,7 @@ ion-checkbox {
 }
 
 // #itemDetail_prepare > ion-note > ion-icon {
-//     font-size: 20px;
+//     font-size: 2.0rem;
 // }
 
 // #itemDetail_prepare > .labelStart {
@@ -572,7 +584,7 @@ ion-checkbox {
 	position: absolute;
 	text-align: center;
 	width: 10vh;
-    font-size: 25px;
+    font-size: 2.5rem;
 }
 */
 
@@ -648,7 +660,7 @@ ion-card > ion-toolbar {
     margin: 2%;
     width: 45%;
     height: 70%;
-    font-size: 16px;
+    font-size: 1.6rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -700,12 +712,12 @@ ion-card > ion-toolbar {
     margin: 10px;
     margin-top: 0px;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 1.4rem;
 
     // --min-height: 1px;
     // margin: 5px;
     // padding: 5px;
-    // font-size: 14px;
+    // font-size: 1.4rem;
     // border-radius: 10px;
 }
 
@@ -760,7 +772,7 @@ ion-card > ion-toolbar {
     background: #32cd32; //F5F5F5; //DCDCDC;
     color: white;
 
-    //font-size: 20px;
+    //font-size: 2.0rem;
     font-weight: bold;
     text-align: center;
 }
@@ -784,7 +796,7 @@ ion-card > ion-toolbar {
 //==============================================
 
 #selectButton {
-    font-size: 16px;
+    font-size: 1.6rem;
     --background: #32cd32;
     --background-activated: #32cd32;
     --color: white;
@@ -817,7 +829,7 @@ ion-card > ion-toolbar {
     text-align: center;
     vertical-align: top;
     display: inline-block;
-    font-size: 16px;
+    font-size: 1.6rem;
 }
 
 .selectTable {
@@ -838,7 +850,7 @@ ion-card > ion-toolbar {
     --padding-start: 0px;
     --inner-padding-end: 0px;
     background: #d7d8da;
-    font-size: 16px;
+    font-size: 1.6rem;
 }
 
 #remind > ion-label {
@@ -942,7 +954,7 @@ ion-card > ion-toolbar {
 
 //================================================
 ion-item-divider {
-    font-size: 20px;
+    font-size: 2.0rem;
 }
 
 ion-item-divider > ion-label {
@@ -951,7 +963,7 @@ ion-item-divider > ion-label {
 
 #noMenu {
     text-align: center;
-    font-size: 20px;
+    font-size: 2.0rem;
 }
 
 #prodImg {
@@ -961,16 +973,16 @@ ion-item-divider > ion-label {
 }
 
 #itemName {
-    font-size: 20px; //font-weight: bold;
+    font-size: 2.0rem; //font-weight: bold;
 }
 
 #quan {
-    font-size: 14px;
+    font-size: 1.4rem;
 }
 
 #percent {
     display: inline-block;
-    font-size: 12px;
+    font-size: 1.2rem;
 }
 
 //========================================================

@@ -19,7 +19,7 @@ ion-header {
 }
 
 // #header > div {
-//     font-size: 30px;
+//     font-size: 3.0rem;
 //     font-weight: bold; //font-family字體
 // }
 
@@ -104,7 +104,7 @@ ion-icon {
 }
 
 #helpers > div {
-    font-size: 12px;
+    font-size: 1.2rem;
     color: #25b94f;
     font-weight: bold;
 }
@@ -136,7 +136,7 @@ ion-icon {
     //border: 1px solid;
     width: 38%; //44%;//38%;
     height: 15vw;
-    font-size: 20px;
+    font-size: 2.0rem;
     font-weight: bold;
     border-radius: 10px;
     background: white;
@@ -149,8 +149,8 @@ ion-icon {
 }
 
 #lineButton > img {
-    height: 35px; //40px;
-    width: 35px; //40px;
+    height: 3.5rem; //35px; //40px;
+    width: 3.5rem; //35px; //40px;
 }
 
 #lineBlock {
@@ -170,7 +170,7 @@ ion-icon {
 }
 
 #lineContent {
-    font-size: 12px;
+    font-size: 1.2rem;
     display: flex;
     justify-content: space-between;
     width: 100%;

@@ -141,10 +141,13 @@
         <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
         <textarea id="target1" class="target" readonly="true" value="{{storeUrl}}"></textarea>
         <ion-list>
-          <div class="itemTitle">
+          <ion-item lines="none" class="itemTitle">
+            <div>{{shopName}}點餐網址</div>
+          </ion-item>
+          <!--<div class="itemTitle">
             <div>{{shopName}}點餐網址</div>
           </div>
-          <!--<ion-item lines="none">
+          <ion-item lines="none">
           <ion-label>分享店舖</ion-label>
         </ion-item>-->
           <div id="QRBox">
@@ -187,7 +190,10 @@
         <ion-button>飲料</ion-button>
         <ion-button>甜點</ion-button>
       </ion-item>-->
-        <div class="itemTitle">店舖資訊</div>
+        <ion-item lines="none" class="itemTitle">
+          <div>店舖資訊</div>
+        </ion-item>
+        <!-- <div class="itemTitle">店舖資訊</div> -->
         <!-- <ion-item-divider>店舖資訊</ion-item-divider> -->
         <ion-item>
           <div [ngClass]="!shopName ?'fieldUnfilled' :'fieldReady'">店鋪名稱</div>
@@ -280,8 +286,10 @@
       </ng-template>-->
         <!--=============================店舖公告================================-->
         <!-- <ng-container *ngIf="pageType == 'discount'"> -->
-        <div class="itemTitle">店舖公告</div>
-
+        <ion-item lines="none" class="itemTitle">
+          <div>店舖公告</div>
+        </ion-item>
+        <!-- <div class="itemTitle">店舖公告</div> -->
         <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
         <ion-item>
           <ion-label>請勿輸入表情符號或非法文字。</ion-label>
@@ -484,7 +492,7 @@
   <!--=============================================================-->
 
 </ion-content>
-<ion-footer>
+<ion-footer *ngIf="!tableCard">
   <ng-container *ngIf="pageType=='cancelAccount'; else otherPage;">
     <ion-button color="danger" style="--width: 90vw;margin-left: 5vw;" (click)='deleteClient()'>
       <ion-label>註銷帳號</ion-label>
@@ -557,7 +565,7 @@
 
 <!--======================================tableCard========================================-->
 <div *ngIf='tableCard' [ngClass]="tableCard ?'div_tableCard':''">
-  <ion-card id="tableCard">
+  <ion-card id="tableCard" style="height: auto;">
     <div class="equalParts">
       <ion-item id="cardTitle">
         <div class="labelStart"></div>
@@ -593,10 +601,10 @@
           </ion-item>
         </div>
       </div> -->
-
-      <ion-item-divider>
-        <ion-label>選擇桌號</ion-label>
-      </ion-item-divider>
+      <ion-item lines="none" class="itemTitle">
+        <div>選擇桌號</div>
+      </ion-item>
+      <!-- <ion-item-divider><ion-label>選擇桌號</ion-label> </ion-item-divider> -->
       <ng-container *ngIf="objectValues(tableClassList).length">
         <div class='classList' *ngFor="let detail of orderByTime(tableClassList)">
           <ion-label style="display: flex; align-items: flex-end;" (click)="deleteTable(detail.tableClass)">
@@ -618,11 +626,11 @@
         </ion-button>
       </div>
     </div>
-    <div class="equalParts">
+    <!-- <div class="equalParts">
       <ion-item id="cardFooter">
 
       </ion-item>
-    </div>
+    </div> -->
   </ion-card>
 </div>
 <!--==============================================================================-->

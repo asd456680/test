@@ -208,12 +208,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* this.userId = 'x01f5l4t';
+       /* this.userId = 'e1sgjlcn';
         this.storeId = 'x01f5l4t';
         this.identity = 'store';
-        this.orderkey = '3hqv2883';
+        this.orderkey = 'rpk0tape';
         this.initData();
-        //        */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //          */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -664,9 +664,9 @@ export class CheckOutPage implements OnInit {
     });
   }
   checkMeal() {
-   // console.log(this.table);
+    // console.log(this.table);
     if (this.mealStyle) {
-     // console.log(this.cart['date'], Boolean(this.cart['date']));
+      // console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
       if (this.mealStyle == '內用') {
         if (this.phone) {
@@ -779,7 +779,7 @@ export class CheckOutPage implements OnInit {
               if (this.freeShippingChecked) { freeShipping = 1; }
             } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
               serviceFee = 1;
-            } else { /*console.log(delivery, freeShipping, serviceFee); */}
+            } else { /*console.log(delivery, freeShipping, serviceFee); */ }
             if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
             if (this.Floor) {
               if (this.custRemark) {

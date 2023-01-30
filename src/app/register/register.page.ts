@@ -152,6 +152,7 @@ export class RegisterPage implements OnInit {
     // } else {
       this.shopType = type;
     // }
+    // console.log(this.shopType);
   }
 
   DB_register() {
@@ -191,6 +192,8 @@ export class RegisterPage implements OnInit {
     this.storeId = IDRandom();
     return new Promise<object | void>((resolve, reject) => {
       console.log('createDefaultData');
+      // console.log(this.shopType,Boolean(this.shopType))
+      if(this.shopType){}else{this.shopType='restaurant';}
       var body: Object = {
         'storeId': this.storeId,
         'password': this.userPwd,
@@ -200,6 +203,7 @@ export class RegisterPage implements OnInit {
         'identity': 'store',
         'shopType': this.shopType //生鮮fresh 熟食Deli
       };
+      // console.log(body)
       this.fetchURL('post', this.url + '/shopInfo', body)
         .then(res => {
           var path = this.url + '/checkId';

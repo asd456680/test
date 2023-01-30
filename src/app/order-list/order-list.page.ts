@@ -152,11 +152,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /* this.userId = 'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+        /*  this.userId = 'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'xinyitogo';
           this.identity = 'store';
           this.initData();
-          //       */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //      */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -750,7 +750,7 @@ export class OrderListPage implements OnInit {
     if (this.pageType == 'orderList') {
       //this.pageType = 'kitchen';
       // } else if (this.pageType == 'kitchen') {
-      this.pageType = 'groupBuying';
+      this.pageType = 'kitchen';
       this.order_group = {};
       this.groupBuying = [];
       // for (const date in this.orderList[this.status]) {
@@ -760,6 +760,8 @@ export class OrderListPage implements OnInit {
       //   }
       // }
       console.log('order_group', this.order_group);
+    } else if (this.pageType == 'kitchen') {
+      this.pageType = 'groupBuying';
     } else if (this.pageType == 'groupBuying') {
       this.pageType = 'orderList';
     } else {

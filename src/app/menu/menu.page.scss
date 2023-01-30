@@ -309,10 +309,10 @@ ion-list {
 }
 
 //================================================
-@media (min-width: 768px) { //寬度在900px以上，最小900
+@media (min-width: 900px) { //寬度在900px以上，最小900
 
     ion-header, ion-content, ion-footer, #menu {
-        max-width: 768px;
+        max-width: 900px;
     }
 
     ion-card {
@@ -409,7 +409,7 @@ ion-list {
     }
 }
 
-@media (max-width: 768px) { //900以下，最大900
+@media (max-width: 900px) { //900以下，最大900
     .type_grid_item {
         --min-height: 13vw;
     }
