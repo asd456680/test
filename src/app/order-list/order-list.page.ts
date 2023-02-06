@@ -131,7 +131,9 @@ export class OrderListPage implements OnInit {
       }
     });
   }
-
+checkProp(prop){
+  return Boolean(prop);
+}
   ngOnDestroy() {
     console.log('ngOnDestroy');
     this.subscription.unsubscribe();
@@ -152,11 +154,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /*  this.userId = 'xinyitogo';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
-          this.storeId = 'xinyitogo';
+         /*  this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //      */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }

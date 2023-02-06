@@ -396,7 +396,7 @@
                               <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                               <!-- (press)="checkDelete(item,i,orderItem)">-->
                               <ion-note color="dark" slot="end"
-                              style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                              style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
                               <ng-container *ngIf="item.selling;">
                                   <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
                                     ${{item.quan*item.price}}
@@ -432,7 +432,8 @@
                         </ng-template>
                       </ion-item>
                       <ion-item id="itemDetail">
-                        <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                        <ng-container
+                          *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
                           <ng-container
                             *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
                             <div class="labelStart">外送費</div>
@@ -737,7 +738,7 @@
                                   </div>
                                   <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                                   <ion-note color="dark" slot="end"
-                                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
                                   <div>${{item.quan*item.price}}</div>
                                   </ion-note>
                                 </ion-item>
@@ -763,7 +764,8 @@
                           </ng-template>
                         </ion-item>
                         <ion-item id="itemDetail">
-                          <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                          <ng-container
+                            *ngIf="orderItem.deliveryFee && orderItem.deliveryFee!='false'; else deliveryFee0;">
                             <ng-container
                               *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
                               <div class="labelStart">外送費</div>
@@ -1079,7 +1081,7 @@
                       </ng-template>
                     </ion-item>
                     <ion-item id="itemDetail">
-                      <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                      <ng-container *ngIf="orderItem.deliveryFee && orderItem.deliveryFee!='false'; else deliveryFee0;">
                         <ng-container
                           *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
                           <div class="labelStart">外送費</div>
@@ -1338,8 +1340,8 @@
                         </div>
                       </div>
                       <ion-note color="dark" slot="end"
-                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
-                        <ng-container *ngIf="item.selling;">
+                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                      <ng-container *ngIf="item.selling;">
                           <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
                             ${{item.quan*item.price}}
                           </div>
@@ -1797,7 +1799,7 @@
                       </div>
                       <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                       <ion-note color="dark" slot="end"
-                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
                       <div>${{item.quan*item.price}}</div>
                       </ion-note>
                     </ion-item>
@@ -1822,7 +1824,7 @@
               </ng-template>
             </ion-item>
             <ion-item id="itemDetail">
-              <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+              <ng-container *ngIf="orderItem.deliveryFee && orderItem.deliveryFee!='false'; else deliveryFee0;">
                 <ng-container
                   *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
                   <div class="labelStart">外送費</div>

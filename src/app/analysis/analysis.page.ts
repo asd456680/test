@@ -138,15 +138,14 @@ export class AnalysisPage implements OnInit {
           this.status = data['status'];
           this.identity = data['identity']
           // console.log('analysisType',this.analysisType);
-          if(this.analysisType=='payDetail'||this.analysisType=='income'||this.analysisType=='expense'){
-          }else{
+          if (this.analysisType == 'payDetail' || this.analysisType == 'income' || this.analysisType == 'expense') {
+          } else {
             this.checkPageEncrypt();
             this.setReportAccount();
           }
-        //  console.log(JSON.stringify(this.showPayDetail))
-         
+          //  console.log(JSON.stringify(this.showPayDetail))
           //============================================
-         
+
           //============================================
         }, error => {
           /*  this.storeId = 'faf3zmd8';//faf3zmd8';//x01f5l4t
@@ -795,8 +794,8 @@ export class AnalysisPage implements OnInit {
             this.amount += itemList['quan'] * itemList['price'];
             this.orderQuan++;
           }*/
-        // }).catch(e => { console.log('httpClient_error', e); });
-      }).catch(e => { });//console.log('httpClient_error', e); });
+          // }).catch(e => { console.log('httpClient_error', e); });
+        }).catch(e => { });//console.log('httpClient_error', e); });
     }
   }
 
