@@ -287,7 +287,7 @@
                           (click)="changeStatusTo(orderItem,'cancel')">
                           修改
                         </ion-button>
-                        <ng-container *ngIf="orderItem.date == today; else noToday;">
+                        <ng-container *ngIf="orderItem.date <= today; else noToday;">
                           <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
                             <ion-button size="default" class="cancel actionButton" (click)="presentTable(orderItem)">排位
                             </ion-button>
@@ -308,9 +308,9 @@
                           </ng-template>
                         </ng-container>
                         <ng-template #noToday>
-                          <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
+                          <!-- <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
                             出貨
-                          </ion-button>
+                          </ion-button> -->
                         </ng-template>
                       </ng-template>
                     </ion-note>
@@ -396,8 +396,8 @@
                               <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                               <!-- (press)="checkDelete(item,i,orderItem)">-->
                               <ion-note color="dark" slot="end"
-                                style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                                <ng-container *ngIf="item.selling;">
+                              style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                              <ng-container *ngIf="item.selling;">
                                   <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
                                     ${{item.quan*item.price}}
                                   </div>
@@ -432,11 +432,22 @@
                         </ng-template>
                       </ion-item>
                       <ion-item id="itemDetail">
-                        <div class="labelStart">外送費</div>
-                        <div class="labelMiddle"></div>
-                        <div class="labelEnd" *ngIf="orderItem.deliveryFee; else deliveryFee0">
-                          ${{fee['deliveryFee']}}</div>
+                        <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                          <ng-container
+                            *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                            <div class="labelStart">外送費</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                          </ng-container>
+                          <ng-template #otherFee>
+                            <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+                          </ng-template>
+                        </ng-container>
                         <ng-template #deliveryFee0>
+                          <div class="labelStart">外送費</div>
+                          <div class="labelMiddle"></div>
                           <div class="labelEnd">$0</div>
                         </ng-template>
                       </ion-item>
@@ -454,8 +465,8 @@
                       </ion-item>
                       <ion-item id="itemDetail">
                         <ion-note color="dark" slot="end"
-                          style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                          <div>${{orderItem.subtotal}}</div>
+                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                        <div>${{orderItem.subtotal}}</div>
                         </ion-note>
                       </ion-item>
                       <ion-item lines="none" style="--min-height:10px;"></ion-item>
@@ -726,8 +737,8 @@
                                   </div>
                                   <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                                   <ion-note color="dark" slot="end"
-                                    style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                                    <div>${{item.quan*item.price}}</div>
+                                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                                  <div>${{item.quan*item.price}}</div>
                                   </ion-note>
                                 </ion-item>
                                 <ion-item-options>
@@ -752,11 +763,22 @@
                           </ng-template>
                         </ion-item>
                         <ion-item id="itemDetail">
-                          <div class="labelStart">外送費</div>
-                          <div class="labelMiddle"></div>
-                          <div class="labelEnd" *ngIf="orderItem.deliveryFee; else deliveryFee0">
-                            ${{fee['deliveryFee']}}</div>
+                          <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                            <ng-container
+                              *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                              <div class="labelStart">外送費</div>
+                              <div class="labelMiddle"></div>
+                              <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                            </ng-container>
+                            <ng-template #otherFee>
+                              <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+                              <div class="labelMiddle"></div>
+                              <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+                            </ng-template>
+                          </ng-container>
                           <ng-template #deliveryFee0>
+                            <div class="labelStart">外送費</div>
+                            <div class="labelMiddle"></div>
                             <div class="labelEnd">$0</div>
                           </ng-template>
                         </ion-item>
@@ -774,8 +796,8 @@
                         </ion-item>
                         <ion-item id="itemDetail">
                           <ion-note color="dark" slot="end"
-                            style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                            <div>${{orderItem.subtotal}}</div>
+                          style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                          <div>${{orderItem.subtotal}}</div>
                           </ion-note>
                         </ion-item>
                         <ion-item lines="none" style="--min-height:10px;"></ion-item>
@@ -1057,11 +1079,22 @@
                       </ng-template>
                     </ion-item>
                     <ion-item id="itemDetail">
-                      <div class="labelStart">外送費</div>
-                      <div class="labelMiddle"></div>
-                      <div class="labelEnd" *ngIf="orderItem.deliveryFee; else deliveryFee0">
-                        ${{fee['deliveryFee']}}</div>
+                      <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                        <ng-container
+                          *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                          <div class="labelStart">外送費</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                        </ng-container>
+                        <ng-template #otherFee>
+                          <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+                        </ng-template>
+                      </ng-container>
                       <ng-template #deliveryFee0>
+                        <div class="labelStart">外送費</div>
+                        <div class="labelMiddle"></div>
                         <div class="labelEnd">$0</div>
                       </ng-template>
                     </ion-item>
@@ -1079,8 +1112,8 @@
                     </ion-item>
                     <ion-item id="itemDetail">
                       <ion-note color="dark" slot="end"
-                        style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                        <div>${{orderItem.subtotal}}</div>
+                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                      <div>${{orderItem.subtotal}}</div>
                       </ion-note>
                     </ion-item>
                     <ion-item lines="none" style="--min-height:10px;"></ion-item>
@@ -1305,7 +1338,7 @@
                         </div>
                       </div>
                       <ion-note color="dark" slot="end"
-                        style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
+                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
                         <ng-container *ngIf="item.selling;">
                           <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
                             ${{item.quan*item.price}}
@@ -1764,8 +1797,8 @@
                       </div>
                       <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
                       <ion-note color="dark" slot="end"
-                        style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                        <div>${{item.quan*item.price}}</div>
+                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                      <div>${{item.quan*item.price}}</div>
                       </ion-note>
                     </ion-item>
                     <ion-item-options>
@@ -1789,11 +1822,22 @@
               </ng-template>
             </ion-item>
             <ion-item id="itemDetail">
-              <div class="labelStart">外送費</div>
-              <div class="labelMiddle"></div>
-              <div class="labelEnd" *ngIf="orderItem.deliveryFee; else deliveryFee0">
-                ${{fee['deliveryFee']}}</div>
+              <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+                <ng-container
+                  *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                  <div class="labelStart">外送費</div>
+                  <div class="labelMiddle"></div>
+                  <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                </ng-container>
+                <ng-template #otherFee>
+                  <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+                  <div class="labelMiddle"></div>
+                  <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+                </ng-template>
+              </ng-container>
               <ng-template #deliveryFee0>
+                <div class="labelStart">外送費</div>
+                <div class="labelMiddle"></div>
                 <div class="labelEnd">$0</div>
               </ng-template>
             </ion-item>
@@ -1811,8 +1855,8 @@
             </ion-item>
             <ion-item id="itemDetail">
               <ion-note color="dark" slot="end"
-                style="display: flex; align-items: flex-start; height: 100%; margin-right: 0px;">
-                <div>${{orderItem.subtotal}}</div>
+              style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+              <div>${{orderItem.subtotal}}</div>
               </ion-note>
             </ion-item>
             <ion-item lines="none" style="--min-height:10px;"></ion-item>

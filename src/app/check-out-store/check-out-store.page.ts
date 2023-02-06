@@ -29,6 +29,7 @@ import { Platform } from '@ionic/angular';
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { e } from '@angular/core/src/render3';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 
 @Component({
@@ -89,6 +90,8 @@ export class CheckOutStorePage implements OnInit {
   deliveryFee;
   freeShipping;
 
+  deliCustSetting: boolean;
+
   //============address==============
   cust;
   custKey;
@@ -136,7 +139,7 @@ export class CheckOutStorePage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-  ) { }
+    , private iab: InAppBrowser) { }
 
   ngOnInit() { console.log('ngOnInit'); }
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
@@ -191,15 +194,18 @@ export class CheckOutStorePage implements OnInit {
             this.storeId = 'store111';
             this.identity = 'client';
             this.orderkey = '16411951211dddd63';*/
-
-      /*    this.userId = 'x01f5l4t';
-        this.storeId = 'x01f5l4t';
+        /*  
+            this.storeId = 'x01f5l4t';
+            this.orderkey = '1667611998929';
+            // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
+            // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
+            //    */
+       /*   this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
+        this.userId = '000sevn8';//'ff23ym0s';//'2vt1779l';
+        this.orderkey = 'vaxu52vb';//'t84ggygj';//'qfl0nmoo';
         this.identity = 'store';
-        this.orderkey = '1667611998929';
-        // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
-        // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-        this.initData();
-        //              */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        this.initData(); //      */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+
         //this.goToMenu();
       });
   }
@@ -280,6 +286,7 @@ export class CheckOutStorePage implements OnInit {
         this.delivery = data['openDelivery'];
         this.stayIn = data['openStayIn'];
         this.takeOut = data['openTakeOut'];
+        this.deliCustSetting = data['deliCustSetting'];
         //resolve(data);
       }).catch(e => { });//});
   }
@@ -401,27 +408,6 @@ export class CheckOutStorePage implements OnInit {
     console.log('road', this.road, Boolean(this.road));
   }
 
-  sumUpTotal() {
-    var feeTotal = 0;
-    if (this.serviceFeeChecked) {
-      feeTotal += parseInt(this.serviceFee);
-    } else {
-      //  feeTotal -= parseInt(this.serviceFee);    
-    }
-    console.log(this.DB_cartTotal, parseInt(this.freeShipping))
-    if (this.deliveryFeeChecked) {
-      feeTotal += parseInt(this.deliveryFee);
-      if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
-        this.freeShippingChecked = true;
-        feeTotal -= parseInt(this.deliveryFee);
-      }
-    } else {
-      this.freeShippingChecked = false;
-      //feeTotal -= parseInt(this.deliveryFee);
-    }
-    this.cartTotal = this.DB_cartTotal + feeTotal;
-    this.income = this.cartTotal;
-  }
 
   report = {};
   getAccount() {
@@ -447,29 +433,95 @@ export class CheckOutStorePage implements OnInit {
       }).catch(e => { console.log(e) });
   }
 
+  writeCustRemark(newRemark) {
+    this.custRemark = newRemark;
+  }
+  //============================ship===============================
+  shipCard = false;
+  shipping = '';
+  presentShip() {
+    if (this.shipCard) {
+      if (this.deliCustSetting) {
+        if (Object.values(this.feeBag).length) {
+          this.shipCard = false;
+          console.log('關掉card');
+        } else {
+          this.presentToast('請選擇運費')
+        }
+      } else {
+        this.shipCard = false;
+        console.log('關掉card');
+      }
+    } else {
+      this.shipCard = true;
+      console.log('打開card');
+    }
+    // console.log(this.fee, Object.values(this.fee).length)
+  }
+  feeBag = {};
+  selectFee(feeItem) {
+    this.feeBag = feeItem;
+    this.deliveryFee = feeItem['fee'];
+    console.log(this.feeBag, this.deliveryFee, feeItem['fee']);
+    this.sumUpTotal();
+  }
 
   setDeli;
   showDeli;
+  fee = {};
+  ship = {};
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
     this.fetchURL('get', path, {})
       .then(res => {//console.log(res);
         for (const key in res) {
           const item = res[key];
-          if (item['feeKey'] == 'deliveryFee') {
-            this.deliveryFee = item['fee'];
-          }
-          if (item['feeKey'] == 'serviceFee') {
-            this.serviceFee = item['fee'];
-          }
-          if (item['feeKey'] == 'freeShipping') {
-            this.setDeli = item['freeShippingConditions'];
-            this.freeShipping = item['fee'];
+          if (item['feeKey'].includes(this.storeId)) {
+            this.ship[item['feeKey']] = item;
+          } else {
+            this.fee[item['feeKey']] = item;
+            if (item['feeKey'] == 'deliveryFee') {
+              this.deliveryFee = item['fee'];
+            }
+            if (item['feeKey'] == 'serviceFee') {
+              this.serviceFee = item['fee'];
+            }
+            if (item['feeKey'] == 'freeShipping') {
+              this.setDeli = item['freeShippingConditions'];
+              this.freeShipping = item['fee'];
+            }
           }
         } this.showDeli = this.setDeli.split('\n');
       }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
 
+  sumUpTotal() {
+    var feeTotal = 0;
+    if (this.serviceFeeChecked) {
+      feeTotal += parseInt(this.serviceFee);
+    } else {
+      //  feeTotal -= parseInt(this.serviceFee);    
+    }
+    console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+    if (Object.values(this.feeBag).length) {
+      feeTotal += parseInt(this.deliveryFee);
+      this.freeShippingChecked = false;
+      console.log(feeTotal, parseInt(this.deliveryFee))
+    } else {
+      if (this.deliveryFeeChecked) {
+        feeTotal += parseInt(this.deliveryFee);
+        if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+          this.freeShippingChecked = true;
+          feeTotal -= parseInt(this.deliveryFee);
+        }
+      } else {
+        this.freeShippingChecked = false;
+        //feeTotal -= parseInt(this.deliveryFee);
+      }
+    }
+    this.cartTotal = this.DB_cartTotal + feeTotal;
+    this.income = this.cartTotal;
+  }
 
   Rmoney(m) {
     if (m == '清空' || (m == 0 && this.income == 0) || (this.income > 9999)) {
@@ -637,12 +689,14 @@ export class CheckOutStorePage implements OnInit {
     if (this.mealStyle == '內用') {
       this.deliveryFeeChecked = false;
       this.serviceFeeChecked = true;
+      this.presentTable();
     } else if (this.mealStyle == '外送') {
       this.deliveryFeeChecked = true;
       this.serviceFeeChecked = false;
       if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
         this.freeShippingChecked = true;
       }
+      this.presentShip();
     } else {
       this.deliveryFeeChecked = false;
       this.serviceFeeChecked = false;
@@ -741,19 +795,23 @@ export class CheckOutStorePage implements OnInit {
             var year = this.cart['date'].substring(0, 4);
             var mon = this.cart['date'].substring(5, 7);
             var day = this.cart['date'].substring(8, 10);
-            var delivery = 0;
+            var delivery = 'false';
             var freeShipping = 0;
             var serviceFee = 0;
             this.formatDate(this.cart['date']);
             if (this.mealStyle == '內用' && this.table == '選擇桌號') {
               this.table = '未入座';
             }
-            if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
-              delivery = 1;
-              if (this.freeShippingChecked) { freeShipping = 1; }
-            } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
-              serviceFee = 1;
-            } else { console.log(delivery, freeShipping, serviceFee); }
+            if (Object.values(this.feeBag).length) {
+              delivery = this.feeBag['feeKey'];
+            } else {
+              if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
+                delivery = 'deliveryFee';
+                if (this.freeShippingChecked) { freeShipping = 1; }
+              } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
+                serviceFee = 1;
+              } else { console.log(delivery, freeShipping, serviceFee); }
+            }
             if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
             this.setNumberPlate().then(numberPlate => {
               var body: Object = {
@@ -796,6 +854,7 @@ export class CheckOutStorePage implements OnInit {
                 'Floor': this.Floor,
                 'custRemark': this.custRemark
               };
+              console.log(body);
               var path = this.url + '/orderList';
               this.fetchURL('post', path, body)
                 .then(data => {
@@ -918,10 +977,14 @@ export class CheckOutStorePage implements OnInit {
 
   presentTable() {
     if (this.tableCard) {
-      this.tableCard = false;
-      console.log('關掉card');
+      if (this.chooseItem) {
+        this.tableCard = false;
+        console.log('關掉card');
+      } else {
+        this.presentToast('選擇桌號');
+      }
     } else {
-      if (!this.chooseItem) { this.chooseItem = '排位取號'; }
+      // if (!this.chooseItem) { this.chooseItem = '排位取號'; }
       this.tableCard = true;
       this.getTable();
       console.log('打開card');
@@ -1343,6 +1406,11 @@ export class CheckOutStorePage implements OnInit {
     // this.payCard = false;
     this.router.navigateByUrl('/addBank/income/checkOut');
   }
+  goToBank() {
+    if (this.bankURL) {
+      this.iab.create(this.bankURL, '_blank');
+    } else { }
+  }
 
   goToAddressList() {
     if (this.mealStyle) {
@@ -1364,7 +1432,10 @@ export class CheckOutStorePage implements OnInit {
       this.presentToast('選擇取餐方式');
     }
   }
-
+  goToStoreDetail() {
+    console.log('goTo storeDetail');
+    this.router.navigateByUrl('/storeDetail/QRcode');// + this.storeId);
+  } 
   goToMenu() {
     console.log('goTo Menu');
     this.router.navigateByUrl('/tabs/(menu:menu)');// + this.storeId);

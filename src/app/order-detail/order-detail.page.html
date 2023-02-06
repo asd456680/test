@@ -151,10 +151,22 @@
       </div>
       <div class="equalParts">
         <ion-item id="itemDetail">
-          <div class="labelStart">外送費</div>
-          <div class="labelMiddle"></div>
-          <div class="labelEnd" *ngIf="orderItem.deliveryFee; else deliveryFee0">${{fee['deliveryFee']}}</div>
+          <ng-container *ngIf="orderItem.deliveryFee; else deliveryFee0;">
+            <ng-container
+              *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+              <div class="labelStart">外送費</div>
+              <div class="labelMiddle"></div>
+              <div class="labelEnd">${{fee['deliveryFee']}}</div>
+            </ng-container>
+            <ng-template #otherFee>
+              <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+              <div class="labelMiddle"></div>
+              <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+            </ng-template>
+          </ng-container>
           <ng-template #deliveryFee0>
+            <div class="labelStart">外送費</div>
+            <div class="labelMiddle"></div>
             <div class="labelEnd">$0</div>
           </ng-template>
         </ion-item>
@@ -199,7 +211,10 @@
       <div class="equalParts">
         <ion-item id="custData">
           <div class="labelStart">付款方式:</div>
-          <div class="labelMiddle">{{orderItem.payment}}</div>
+          <div class="labelMiddle">{{orderItem.payment}} <ng-container *ngIf="orderItem.payStatus">
+              (已付款)
+            </ng-container>
+          </div>
           <div class="labelEnd"></div>
         </ion-item>
       </div>

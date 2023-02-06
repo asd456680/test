@@ -69,10 +69,10 @@ export class ShareOrderPage implements OnInit {
   countDrink(orderItem) {
     //console.log(orderItem);
     return orderItem
-    .filter(item => item['selling'] == 1)
-    .reduce((pre, item, i, array) => {
-      return pre + item['quan'];
-    }, 0);
+      .filter(item => item['selling'] == 1)
+      .reduce((pre, item, i, array) => {
+        return pre + item['quan'];
+      }, 0);
     // return orderItem.reduce((count, item) => {
     //   //console.log(count, item['quan']);
     //   return count + item['quan'];
@@ -120,6 +120,7 @@ export class ShareOrderPage implements OnInit {
     cancel: '已取消'
   }
   fee = {};
+  ship = {};
 
   //==========================
 
@@ -422,21 +423,26 @@ export class ShareOrderPage implements OnInit {
         // alert('get' + path);
       });//});
     this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
-      .then(data => {
-        Object.values(data).forEach(item => {
-          if (item['feeKey'] == 'deliveryFee') {
-            this.fee['deliveryFee'] = item['fee'];
+      .then(res => {//console.log(res);
+        for (const key in res) {
+          const item = res[key];
+          if (item['feeKey'].includes(this.storeId)) {
+            this.ship[item['feeKey']] = item; console.log(this.ship)
+          } else {
+            this.fee[item['feeKey']] = item;
+            if (item['feeKey'] == 'deliveryFee') {
+              this.fee['deliveryFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'serviceFee') {
+              this.fee['serviceFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'freeShipping') {
+              this.fee['freeShipping'] = item['fee'];
+            }
           }
-          if (item['feeKey'] == 'serviceFee') {
-            this.fee['serviceFee'] = item['fee'];
-          }
-          if (item['feeKey'] == 'freeShipping') {
-            this.fee['freeShipping'] = item['fee'];
-          }
-        });
-      }).catch(e => {
-        // alert('get' + path);
-      });
+        }
+      }).catch(e => { /*console.log('httpClient_error', e);*/ });
+
   }
 
 

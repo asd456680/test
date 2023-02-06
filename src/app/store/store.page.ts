@@ -27,6 +27,7 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 //=====================================
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 import * as moment from 'moment';
+import { FetchService } from '../fetch.service';
 
 
 @Component({
@@ -51,7 +52,7 @@ export class StorePage implements OnInit {
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     public platform: Platform, private appVersion: AppVersion, private iab: InAppBrowser
-    , private push: Push
+    , private push: Push, private fetch: FetchService
 
   ) { }
 
@@ -65,7 +66,7 @@ export class StorePage implements OnInit {
       }
     });
   }
-
+  device = 'browser';
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
@@ -84,7 +85,7 @@ export class StorePage implements OnInit {
             this.version = value;
           });          //============================================
           //this.checkPageEncrypt();
-          //============================================
+          //===========================================
         }, error => {
           console.log(error);
             /*this.storeId = 'store111';
@@ -205,89 +206,15 @@ export class StorePage implements OnInit {
     });
     toast.present();
   }
-
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
+  fetchURL(method: string, path: string, body: Object) {
+    return new Promise<Object>((resolve, reject) => {
+      this.fetch.fetchURL(method, path, body)
+        .then(res => resolve(res)).catch(error => reject(error));
     });
   }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
-    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
-    if (method == 'get') {
-      return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
-      });
-    } else if (method == 'post') {
-      return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
-      });
-    } else if (method == 'patch') {
-      return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
-      });
-    } else if (method == 'delete') {
-      return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
-      });
-    } else {
-
-    }
-  }
-
-}/*checkPageEncrypt() {
+}
+/*checkPageEncrypt() {
     console.log('checkPageEncrypt');
     var encrypt;
     this.afDB.database.ref(this.userId + '/setting/encrypt/storePage')

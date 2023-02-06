@@ -89,7 +89,7 @@ export class StoreDetailPage implements OnInit {
   timeSetting = false;
   timeReserve = false;
   shopStatus = false;
-
+  deliCustSetting: boolean;
 
   //===========QRCode==============
   online;
@@ -191,11 +191,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-            /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';
-        this.userId = 'x01f5l4t';
+    /* this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
+        this.userId = 'xinyitogo';
         this.identity = 'store';
         this.initData();
-        //          */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //         */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -248,25 +248,32 @@ export class StoreDetailPage implements OnInit {
   ionViewWillLeave() { console.log('ionViewWillLeave'); }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
+  fee = {};
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
     this.fetchURL('get', path, {})
       .then(res => {
-        console.log(res);
+        // console.log(res);
         for (const key in res) {
           const item = res[key];
-          if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
-          if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
-          if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
-          if (item['feeKey'] == 'freeShipping') {
-            this.freeShipping = item['fee'];
-            if (item['freeShippingConditions']) {
-              this.setDeli = item['freeShippingConditions'];
-            } else { this.setDeli = ''; }
-          }
-          if (item['feeKey'] == 'discount') {
-            if (item['freeShippingConditions']) {
-              this.discount = item['freeShippingConditions'];
+          // console.log(item['feeKey'].includes(this.storeId));
+          if (item['feeKey'].includes(this.storeId)) {
+            this.ship[item['feeKey']] = item;
+          } else {
+            this.fee[item['feeKey']] = item;
+            if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
+            if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
+            if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
+            if (item['feeKey'] == 'freeShipping') {
+              this.freeShipping = item['fee'];
+              if (item['freeShippingConditions']) {
+                this.setDeli = item['freeShippingConditions'];
+              } else { this.setDeli = ''; }
+            }
+            if (item['feeKey'] == 'discount') {
+              if (item['freeShippingConditions']) {
+                this.discount = item['freeShippingConditions'];
+              }
             }
           }
         }
@@ -345,7 +352,7 @@ export class StoreDetailPage implements OnInit {
   getOnline() {
     this.fetchURL('get', this.url + '/shopInfo/3/' + this.storeId, {})
       .then(res => {
-        console.log(res);
+        // console.log(res);
         var item = res[0];
         if (item['online']) {
           this.online = true;
@@ -358,6 +365,8 @@ export class StoreDetailPage implements OnInit {
           this.timeSetting = item['timeSetting'];
           this.timeReserve = item['timeReserve'];
           this.shopStatus = item['shopStatus'];
+          this.deliCustSetting = item['deliCustSetting'];
+          if (this.deliCustSetting) { this.shipping = 'custom'; } else { this.shipping = 'fixed'; }
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               this.shopName = data[0]['shopName'];
@@ -519,7 +528,7 @@ export class StoreDetailPage implements OnInit {
   }
 
   save(pageType) {
-
+    // console.log(pageType);
     if (pageType == 'shopInfo') {
       //if (this.showImageSrc) { this.uploadImage(this.showImageSrc); }
       var path = this.url + '/shopInfo/' + this.storeId;
@@ -544,6 +553,8 @@ export class StoreDetailPage implements OnInit {
       /*if (this.openStayIn || this.openTakeOut || this.openDelivery) {
         var online = true;
       } else { var online = false; }*/
+      let deliCustSetting; console.log(this.shipping);
+      if (this.shipping == 'fixed') { deliCustSetting = 0; } else { deliCustSetting = 1; }
       var body: Object = {
         storeId: this.storeId,
         'openStayIn': this.openStayIn,
@@ -552,6 +563,7 @@ export class StoreDetailPage implements OnInit {
         , 'timeSetting': this.timeSetting
         , 'timeReserve': this.timeReserve
         , 'shopStatus': this.shopStatus
+        , 'deliCustSetting': deliCustSetting
       };
     } else if (pageType == 'deliver') {
       var path = this.url + '/fee/' + this.storeId + '/freeShipping';
@@ -571,7 +583,7 @@ export class StoreDetailPage implements OnInit {
       var body: Object = {
         'password': this.checkPsw
       }
-      // } else if (pageType == 'QRcode') {
+
     } else if (pageType == 'showInBrand') {
     } else if (pageType == 'cancelAccount') {
 
@@ -598,7 +610,7 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'freeshop') {
     } else if (pageType == 'service') {
     } else { }
-
+    // console.log(body);
     this.fetchURL('patch', path, body)
       .then(res => {
         console.log(path);
@@ -818,6 +830,190 @@ export class StoreDetailPage implements OnInit {
     await picker.present();
   }
 
+  //============================ship===============================
+  shipCard = false;
+  shipping = '';
+  ship = {};
+
+  presentShip(shipping) {
+    if (shipping) {
+      this.shipping = shipping;
+      if (this.shipCard) {
+        this.shipCard = false;
+        console.log('關掉card');
+      } else {
+        this.shipCard = true;
+        this.getTable();
+        console.log('打開card');
+      }
+    } else {
+      this.shipCard = false;
+      console.log('關掉card');
+    }
+  }
+
+  newSpecName: string;
+  newSpecPrice: number;
+
+  focusNewSpec() {
+    this.showNext = true;
+    this.showKeyboard = true;
+    const newSpec = document.getElementById("newSpec");
+    newSpec.scrollIntoView();
+    const newPrice = document.getElementById("newPrice");
+    newSpec.addEventListener("keypress", function (event) {
+      // If the user presses the "Enter" key on the keyboard
+      if (event.key === "Enter") {
+        // Cancel the default action, if needed
+        event.preventDefault();
+        newPrice.focus();
+      } else if (event.key === "return") {
+        event.preventDefault();
+        newPrice.focus();
+      } else {
+        console.log(event);
+      }
+    });
+  }
+  focusNewPrice() {
+    this.showNext = false;
+    this.showKeyboard = true;
+  }
+  blurTofocus() {
+    const newPrice = document.getElementById("newPrice");
+    newPrice.focus();
+  }
+  showNext = false;
+  blurNewSpec() {
+    if (this.newSpecName) {
+      this.presentToast('請輸入價格');
+      this.blurTofocus();
+    } else {
+      this.showKeyboard = false;
+      this.showNext = false;
+    }   // this.showKeyboard = false;
+    //   const newSpec = document.getElementById("newSpec");
+    // const newPrice = document.getElementById("newPrice");
+    // newPrice.focus();
+    //   console.log('newSpec', newSpec);
+    //   console.log('newPrice', newPrice);
+  }
+  blurNewPrice() {
+    this.showKeyboard = false;
+    var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
+    if (this.newSpecName) {
+      if (!this.newSpecPrice) { this.newSpecPrice = 0; }
+      let feeKey = this.storeId + (Object.values(this.ship).length + 1);
+      console.log('feeKey', feeKey);
+      var path = this.url + '/fee';
+      var newSpec = {};
+      newSpec = {
+        'storeId': this.storeId,
+        'feeName': this.newSpecName,
+        'fee': this.newSpecPrice,
+        'feeKey': feeKey
+      };
+      this.ship[feeKey] = newSpec;
+      this.ship[feeKey]['createTime'] = createTime;
+      this.fetchURL('post', path, newSpec)
+        .then(res => {
+          this.newSpecName = undefined;
+          this.newSpecPrice = undefined;
+        }).catch(e => { console.log('httpClient_error', e); });
+    } else {
+      this.presentToast('請輸入運費規格名稱');
+      const newSpec = document.getElementById("newSpec");
+      newSpec.focus();
+    }
+  }
+  oldSpecName: string | number;
+  oldSpecPrice: any;
+  focusOldName(oldSpec, id) {
+    console.log(oldSpec); this.showKeyboard = true;
+    let oldSpecId = document.getElementById('oldSpec' + id);
+    //console.log(oldSpecId);
+    oldSpecId.scrollIntoView();
+    this.oldSpecName = oldSpec['specName'];
+  }
+  focusOldPrice(oldSpec) {
+    console.log(oldSpec); this.showKeyboard = true;
+    //newSpec.scrollIntoView();
+    this.oldSpecName = oldSpec['specName'];
+    this.oldSpecPrice = oldSpec['price'];
+  }
+  blurOldSpec(feeItem) {
+    this.showKeyboard = false;
+    console.log(feeItem, Boolean(feeItem), feeItem['feeName'], Boolean(feeItem['specName']))
+    if (feeItem['feeName'] == this.oldSpecName) {
+    } else {
+      var specName = this.oldSpecName;
+      if (feeItem) {
+        // this.specifyList[specName]['price'] = feeItem['price'];
+        var path = this.url + '/fee/' + this.storeId + '/' + feeItem['feeKey'];
+        var body: Object = {
+          'feeName': feeItem['feeName']
+        }
+        this.fetchURL('patch', path, body)
+          .then(res => {
+            // console.log(this.specifyList);
+            // this.ship[feeItem['specName']] = this.specifyList[this.oldSpecName];
+            // delete this.specifyList[this.oldSpecName];
+            //console.log(path, res);
+
+          }).catch(e => {
+            this.presentToast('相同規格已存在');
+            console.log('httpClient_error', e);
+          });
+      } else {
+        // =this.oldSpecName
+      }
+    }
+  }
+
+  blurOldPrice(feeItem) {
+    this.showKeyboard = false;
+    if (feeItem['fee'] == this.oldSpecPrice) {
+    } else {
+      this.ship[feeItem['feeKey']]['fee'] = feeItem['fee'];
+      var path = this.url + '/fee/' + this.storeId + '/' + feeItem['feeKey'];
+      var body: Object = {
+        'fee': parseInt(feeItem['fee'])
+      }
+      this.fetchURL('patch', path, body)
+        .then(res => {
+          this.oldSpecName = undefined;
+          this.oldSpecPrice = undefined;
+          //console.log(path, res);
+
+        }).catch(e => { console.log('httpClient_error', e); });
+    }
+  }
+  async deleteSpec(feeItem: Object) {
+    const alert = await this.alertController.create({
+      header: '確定刪除' + feeItem['feeName'] + '？',
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel', feeItem); } },
+        {
+          text: '刪除', handler: data => {
+            console.log(feeItem);
+            delete this.ship[feeItem['feeKey']];
+            var path = this.url + '/fee/' + this.storeId + '/' + feeItem['feeKey'];
+            this.fetchURL('delete', path, {}).then(res => {
+              console.log(path, res);
+            }).catch(e => { console.log('httpClient_error', e); });
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  showKeyboard = false;
+  focuskeyboard() {
+    this.showKeyboard = true;
+  }
+  blurkeyboard() {
+    this.showKeyboard = false;
+  }
   //============================table===============================
 
   presentTable() {
@@ -1122,83 +1318,57 @@ export class StoreDetailPage implements OnInit {
   }
 
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        // this.http.get(path, {}, headers).then(res => { resolve(res.data); })
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        // this.http.post(path, body, headers).then(res => { resolve(res.data); })
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        // this.http.patch(path, body, headers).then(res => { resolve(res.data); })
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+        // this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
+    // if (method == 'get') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'post') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     // this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     this.http.post(path, body, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'patch') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     // this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'delete') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     // this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else { alert('method不屬於其中'); }
   }
 }

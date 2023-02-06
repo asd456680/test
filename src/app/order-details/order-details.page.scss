@@ -239,6 +239,7 @@
     // color: #30ae30;
     font-size: 18px;
     color: gray;
+
     // font-size: 16px;
 }
 
@@ -258,31 +259,29 @@ ion-card > ion-toolbar {
 
 //====================payCard======================
 
-#payCard {
-    background: white;
-    margin: 0px;
-    width: 100%;
-
-    //width: 90vw;
-    //height: 36vh;
-    //margin-left: 3vw;
-    //margin-right: 3vw;
-    //display: flex; align-items: center; justify-content: center;
-}
-
 .div_payCard {
     position: absolute;
-    display: flex;
-    align-items: flex-end;
-    background: #f5f5f58f;
     height: 100%;
     width: 100%;
-    padding: 5px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: #f5f5f58f;
+    z-index: 15;
+}
+
+#payCard {
+    margin: 0px;
+    //height: 80vh;
+    width: 100%;
+    margin-left: 3vw;
+    margin-right: 3vw;
+    background: white;
 }
 
 #payCard > #cardContent {
-    //height: 50vh;
-    //overflow: scroll;
+    // height: 81%; //57vh;
+    // overflow: scroll;
 }
 
 #payTitle {
@@ -472,12 +471,13 @@ ion-card > ion-toolbar {
     font-weight: bold;
     text-align: center;
     font-size: 40px;
-    margin-top: 20px;
-    margin-bottom: 20px;
+    margin-top: 10px;
+    margin-bottom: 10px;
 }
-.itemStopSelling{
-    opacity: 0.3; text-decoration:line-through;
-}
-.itemSelling{
 
+.itemStopSelling {
+    opacity: 0.3;
+    text-decoration: line-through;
 }
+
+.itemSelling {}

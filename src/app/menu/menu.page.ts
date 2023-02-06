@@ -29,6 +29,8 @@ import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 // import { AdMobFree, AdMobFreeBannerConfig } from '@ionic-native/admob-free/ngx';
 
+import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
+import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 
 @Component({
   selector: 'app-menu',
@@ -45,6 +47,7 @@ export class MenuPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef, private iab: InAppBrowser// this.changeRef.detectChanges();
+    , private push: Push, private fetch: FetchService
     // , private admobFree: AdMobFree
   ) { }
 
@@ -184,7 +187,7 @@ export class MenuPage implements OnInit {
   if (this.version == newVersion) {
   } else {    this.updateApp();  } }*/
 
-
+  
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
@@ -558,7 +561,7 @@ export class MenuPage implements OnInit {
             }
             //this.prod_speClass[item['prodName']][item['speClass']][item['specName']]['createTime'] = this.specifyList[item['specName']]['createTime'];
             //this.prod_speClass[item['prodName']][item['prodName']] = prod_speClass;
-            console.log('prod_speClass', this.prod_speClass);
+            // console.log('prod_speClass', this.prod_speClass);
           }//this.prod_speClass[prodName] = prod_speClass;
           resolve(res);
         }).catch(e => {
@@ -1976,29 +1979,61 @@ export class MenuPage implements OnInit {
 
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
-    if (method == 'get') {
-      return new Promise<Object>((resolve, reject) => {
-        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-      });
-    } else if (method == 'post') {
-      return new Promise<Object>((resolve, reject) => {
-        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-      });
-    } else if (method == 'patch') {
-      return new Promise<Object>((resolve, reject) => {
-        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-      });
-    } else if (method == 'delete') {
-      return new Promise<Object>((resolve, reject) => {
-        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-      });
-    } else { alert('method不屬於其中'); }
+    return new Promise<Object>((resolve, reject) => {
+      this.fetch.fetchURL(method, path, body)
+        .then(res => resolve(res)).catch(error => reject(error));
+    });
+    // var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+    // var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    // var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    // if (method == 'get') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //       .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     // this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'post') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //       .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     // this.http.post(path, body, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'patch') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //       .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     // this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else if (method == 'delete') {
+    //   return new Promise<Object>((resolve, reject) => {
+    //     this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    //       .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    //     // this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+    //   });
+    // } else { alert('method不屬於其中'); }
+    // // if (method == 'get') {
+    // //   return new Promise<Object>((resolve, reject) => {
+    // //     this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+    // //   });
+    // // } else if (method == 'post') {
+    // //   return new Promise<Object>((resolve, reject) => {
+    // //     // this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    // //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    // //     this.http.post(path, body, headers).then(res => { resolve(res.data); })
+    // //   });
+    // // } else if (method == 'patch') {
+    // //   return new Promise<Object>((resolve, reject) => {
+    // //     // this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    // //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    // //     this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+    // //   });
+    // // } else if (method == 'delete') {
+    // //   return new Promise<Object>((resolve, reject) => {
+    // //     // this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+    // //     //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+    // //     this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+    // //   });
+    // // } else { alert('method不屬於其中'); }
   }
   //================================================================
 

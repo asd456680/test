@@ -639,6 +639,7 @@ ion-card > ion-toolbar {
     background: #32cd32;
     --background-activated: #32cd32;
     color: white;
+    font-size: 1.6rem;
 }
 
 .cancel {
@@ -889,8 +890,8 @@ ion-footer {
     background: white;
 
     //height: 7vh;
-    margin-bottom: 5px;
-    margin-top: 5px;
+    padding-bottom: 5px;
+    padding-top: 5px;
 }
 
 #footer > .labelMiddle {}
@@ -903,6 +904,7 @@ ion-footer {
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 3px;
 }
 
 .selectFooter {

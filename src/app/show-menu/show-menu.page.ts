@@ -1293,6 +1293,7 @@ export class ShowMenuPage implements OnInit {
               } else {
                 this.prod_specify[item['prodName']][spec]['price'] = price[0]['price'];
               }
+              console.log(newTotal);
               resolve(newTotal);
             });
         });

@@ -121,6 +121,7 @@ export class OrderDetailsPage implements OnInit {
     cancel: '已取消'
   }
   fee = {};
+  ship = {};
 
   //==========================
 
@@ -201,10 +202,14 @@ export class OrderDetailsPage implements OnInit {
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-        console.log('無資料199'); console.log(this.userId, this.orderKey);
-   /* this.storeId = 'x01f5l4t';
-        this.userId = "pa0irg3n";
-        this.orderKey = this.route.snapshot.paramMap.get('orderkey');
+     /*    this.storeId = 'xinyitogo';
+        this.userId = "aghyu6y6";
+        this.orderKey = 'tvetlt5e';//this.route.snapshot.paramMap.get('orderkey');
+
+        // this.storeId = 'xinyitogo';
+        // this.userId = "aghyu6y6";
+        // this.orderKey = '5b0dzjqj';//this.route.snapshot.paramMap.get('orderkey');
+
         this.initData().then(orderItem => {//alert(data);
           this.getShopInfo();
           this.getItemList(orderItem);//this.orderKey);
@@ -218,29 +223,7 @@ export class OrderDetailsPage implements OnInit {
             //this.router.navigateByUrl('/showMenu/store111');
           });
         });
-
-        //      */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
-
-        /* this.router.navigateByUrl('/trade');
-        //alert('無資料，請重新下單');/
-        //this.orderKey = "tyzxqohc";
-        this.userId = "tsllnz3d";
-        this.orderKey = this.route.snapshot.paramMap.get('orderkey');
-        this.storeId = 'store111';
-        this.identity = 'client';
-        this.initData().then(data => {//alert(data);
-          this.getShopInfo();
-          this.getItemList(this.orderKey);
-          this.getAccount().then(data => {
-            if (this.accountList[this.payment]['accountNo']) { this.accountNo = this.accountList[this.payment]['accountNo']; }
-            if (this.accountList[this.payment]['bankURL']) { this.bankURL = this.accountList[this.payment]['bankURL']; }
-            if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
-            if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
-            if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
-            this.presentPayCard();
-            //this.router.navigateByUrl('/showMenu/store111');
-          });
-        });*/
+        //     */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
       });
       //============================================
     });
@@ -282,6 +265,7 @@ export class OrderDetailsPage implements OnInit {
       // });
     });
   }
+
   itemClass = {};
   getItemList(orderItem) {
     // console.log(this.itemList, orderKey)
@@ -476,10 +460,10 @@ export class OrderDetailsPage implements OnInit {
   }
   goToURL() {
     if (this.bankURL) {
-      window.open(this.bankURL);
+      window.open(this.bankURL, '_blank');
     } else {
       if (this.lineURL) {
-        window.open(this.lineURL);
+        window.open(this.lineURL, '_blank');
       } else {
       }
     }
@@ -536,22 +520,28 @@ export class OrderDetailsPage implements OnInit {
         alert('get' + path);
       });//});
     this.fetchURL('get', this.url + '/fee/' + this.storeId, {})
-      .then(data => {
-        Object.values(data).forEach(item => {
-          if (item['feeKey'] == 'deliveryFee') {
-            this.fee['deliveryFee'] = item['fee'];
+      .then(res => {//console.log(res);
+        for (const key in res) {
+          const item = res[key];
+          if (item['feeKey'].includes(this.storeId)) {
+            this.ship[item['feeKey']] = item; console.log(this.ship)
+          } else {
+            this.fee[item['feeKey']] = item;
+            if (item['feeKey'] == 'deliveryFee') {
+              this.fee['deliveryFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'serviceFee') {
+              this.fee['serviceFee'] = item['fee'];
+            }
+            if (item['feeKey'] == 'freeShipping') {
+              this.fee['freeShipping'] = item['fee'];
+            }
           }
-          if (item['feeKey'] == 'serviceFee') {
-            this.fee['serviceFee'] = item['fee'];
-          }
-          if (item['feeKey'] == 'freeShipping') {
-            this.fee['freeShipping'] = item['fee'];
-          }
-        });
-      }).catch(e => {
-        alert('get' + path);
-      });
+        }
+      }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
+
+
 
 
   //====================================fetchURL====================================================
