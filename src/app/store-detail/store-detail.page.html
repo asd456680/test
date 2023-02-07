@@ -596,7 +596,7 @@
               <ion-icon name="ios-trash" (click)="deleteSpec(feeItem)"></ion-icon>
             </ion-label>
           </ng-container>
-          <ng-container *ngIf="objectValues(ship).length < 6">
+          <ng-container *ngIf="storeId=='store111'||storeId=='faf3zmd8'; else otherStore;">
             <ion-label id="inputLabel" class="endIcon">
               <input id="newSpec" class="twoEqualParts blackfont" placeholder="運費規格" [(ngModel)]="newSpecName"
                 (focus)="focusNewSpec()" style="width:50vw;">
@@ -605,6 +605,18 @@
               <span style="font-size: 1.6rem;font-weight:bold; color:#f04141;padding-left:10px;">NEW</span>
             </ion-label>
           </ng-container>
+          <ng-template #otherStore>
+            <ng-container *ngIf="objectValues(ship).length < 6">
+              <ion-label id="inputLabel" class="endIcon">
+                <input id="newSpec" class="twoEqualParts blackfont" placeholder="運費規格" [(ngModel)]="newSpecName"
+                  (focus)="focusNewSpec()" style="width:50vw;">
+                <input id="newPrice" class="twoEqualParts blackfont" placeholder="運費" type="tel"
+                  [(ngModel)]="newSpecPrice" (blur)="blurNewPrice()" style="width:18vw;">
+                <span style="font-size: 1.6rem;font-weight:bold; color:#f04141;padding-left:10px;">NEW</span>
+              </ion-label>
+            </ng-container>
+          </ng-template>
+
           <ng-container>
             <ion-label id="inputLabel" class="endIcon">範例：(最多新增6組)</ion-label>
             <ion-label id="inputLabel" class="endIcon">

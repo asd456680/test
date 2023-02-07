@@ -22,7 +22,7 @@ export class FetchService {
 
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-  let device='ios';
+    let device = 'ios';
     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';

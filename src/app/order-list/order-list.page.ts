@@ -154,11 +154,11 @@ checkProp(prop){
           this.initData();
           //============================================
         }, error => {//console.log(error);
-         /*  this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
-          this.storeId = 'x01f5l4t';
+        /* this.userId = 'xinyitogo';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'xinyitogo';
           this.identity = 'store';
           this.initData();
-          //     */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //       */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -442,7 +442,7 @@ checkProp(prop){
       this.navStorage.setItem(this.storeId, this.orderList).then(() => {
         this.patchOrder(orderItem);
         this.navStorage.getItem(this.storeId).then(data => {
-          console.log(JSON.stringify(data['new'][orderItem['date']][orderItem['orderKey']]));
+          //console.log(JSON.stringify(data['new'][orderItem['date']][orderItem['orderKey']]));
         })
       })
     }
@@ -600,7 +600,7 @@ checkProp(prop){
 
   openGroup = {};
   openGroupDetail(classList) {
-    console.log(classList);
+    //console.log(classList);
     if (Object.values(this.openGroup).length) {
       if (this.openGroup['date'] == classList['date']) {
         if (this.openGroup['class'] == classList['class']) {
@@ -616,7 +616,7 @@ checkProp(prop){
       this.openGroup['date'] = classList['date'];
       this.openGroup['class'] = classList['class'];
     }
-    console.log('openGroup', this.openGroup);
+    //console.log('openGroup', this.openGroup);
     /*  */
   }
 
@@ -645,7 +645,7 @@ checkProp(prop){
           text: button, handler: () => {
             this.loading.create({ message: '處理中...' }).then((response) => {
               response.present();
-              console.log(this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey']);
+              //console.log(this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey']);
               if (item['selling']) {
                 this.fetchURL('patch', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], { 'selling': 0 }).then(res => {
                   this.itemList[orderItem['orderKey']][i]['selling'] = 0;
@@ -761,7 +761,7 @@ checkProp(prop){
       //     this.getItemList(this.status, orderItem);
       //   }
       // }
-      console.log('order_group', this.order_group);
+      //console.log('order_group', this.order_group);
     } else if (this.pageType == 'kitchen') {
       this.pageType = 'groupBuying';
     } else if (this.pageType == 'groupBuying') {
@@ -925,10 +925,10 @@ checkProp(prop){
   callDeliver(orderItem) {
     this.fetchURL('get', this.url + '/deliverInfo/2/' + orderItem['deliverId'], {})
       .then(data => {
-        console.log(data);
+       // console.log(data);
 
         this.deliPhone[orderItem['orderKey']] = data[0]['phone'];
-        console.log(this.deliPhone);
+       // console.log(this.deliPhone);
         document.getElementById('deliverPhone').click();
       })
   }
@@ -994,7 +994,7 @@ checkProp(prop){
         for (const key in res) {
           const item = res[key];
           if (item['feeKey'].includes(this.storeId)) {
-            this.ship[item['feeKey']] = item;console.log(this.ship)
+            this.ship[item['feeKey']] = item;//console.log(this.ship)
           } else {
             this.fee[item['feeKey']] = item;
             if (item['feeKey'] == 'deliveryFee') {
@@ -1144,7 +1144,7 @@ checkProp(prop){
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                    console.log(this.orderList);
+                   // console.log(this.orderList);
                     this.navStorage.setItem(this.storeId, this.orderList);
                     this.changeRef.detectChanges();
                   }).catch(e => { console.log('httpClient_error', e); });
@@ -1176,7 +1176,7 @@ checkProp(prop){
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                    console.log(this.orderList);
+                   // console.log(this.orderList);
                     this.navStorage.setItem(this.storeId, this.orderList);
                     this.changeRef.detectChanges();
                   }).catch(e => { console.log('httpClient_error', e); });
@@ -1290,7 +1290,7 @@ checkProp(prop){
 
   }
   async patchitemRemark(item) {
-    console.log(item); console.log(this.itemClass);
+    //console.log(item); console.log(this.itemClass);
     const alert = await this.alertController.create({
       header: '修改「' + item['prodName'] + '」備註',
       inputs: [{ name: 'itemRemark', type: 'text', placeholder: '改價/特規/備註', value: item['itemRemark'] }],
@@ -1356,7 +1356,7 @@ checkProp(prop){
         delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
         if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
         if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-        console.log(this.orderList);
+        //console.log(this.orderList);
         this.navStorage.setItem(this.storeId, this.orderList);
         this.changeRef.detectChanges();
         // console.log(this.newOrderKeyList, this.newOrderKeyList.indexOf(orderItem['orderKey']));
@@ -1557,21 +1557,21 @@ checkProp(prop){
       this.orderCard = spec['orderKey'];
     }
     this.orderItem = this.orderList['new'][this.openGroup['date']][this.orderCard];
-    console.log(this.orderItem);
-    console.log(this.orderCard);
+    // console.log(this.orderItem);
+    // console.log(this.orderCard);
   }
   shareMore = false;
   moreOrderList = {};//'';
   moreOrder = '';
   selectMore(orderItem) {
     this.moreOrder = '';
-    console.log(orderItem);
+    // console.log(orderItem);
     if (this.moreOrderList[orderItem['orderKey']]) {
       delete this.moreOrderList[orderItem['orderKey']]
     } else {
       this.moreOrderList[orderItem['orderKey']] = orderItem;
     }
-    console.log(this.moreOrderList, Object.values(this.moreOrderList).length);
+    // console.log(this.moreOrderList, Object.values(this.moreOrderList).length);
 
     //this.changeRef.detectChanges();
   }

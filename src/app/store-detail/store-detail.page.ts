@@ -48,9 +48,10 @@ export class StoreDetailPage implements OnInit {
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {
-      return one['createTime'] - two['createTime'];
+      return one['createTime'] > two['createTime'] ? 1 : -1;
     });
     return spec;
+    // return one['createTime'] - two['createTime'];
   }
   percent(one, two) {
     var percent = Math.round((one / two) * 1000) / 10;
