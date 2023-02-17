@@ -32,10 +32,10 @@
         <!--=========線上接單=========-->
         <ion-list>
           <ion-item lines="none" class="itemTitle">
-            <div>線上接單</div>
+            <div>設定取餐方式</div>
           </ion-item>
 
-          <ion-item lines="none">選擇取餐方式</ion-item>
+          <!-- <ion-item lines="none">設定取餐方式</ion-item> -->
           <ng-container *ngIf="objectValues(tableClassList).length; else complateTable;">
             <ion-item>
               <ion-toggle [(ngModel)]="openStayIn" color="success"></ion-toggle>
@@ -46,12 +46,7 @@
             </ion-item>
           </ng-container>
 
-          <ion-item style="padding-left: 50px;">
-            <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
-            <ion-label id="inputLabel">
-              <input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee">
-            </ion-label>
-          </ion-item>
+
           <ng-template #complateTable>
             <ion-item (click)="presentToast('請先設定桌號')">
               <ion-toggle disabled [(ngModel)]="openStayIn" color="success"></ion-toggle>
@@ -69,19 +64,11 @@
             <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
             <ion-label>外送<span style="margin-left:10px; color:gray;">店家自行配送</span></ion-label>
           </ion-item>
+
           <ion-list>
-            <!--<ion-item>
-              <ion-label [ngClass]="!deliveryArea ?'fieldUnfilled' :'fieldReady'">配送範圍</ion-label>
-              <ion-label id="inputLabel">
-        <input id="field" placeholder="1-3" (ionBlur)="checkInputField('deliveryArea')"
-                [(ngModel)]="deliveryArea">km
-            </ion-item>-->
-            <ion-item lines="none"></ion-item>
-
-
-            <ion-item lines="none">
-              <ion-label>選擇訂單時間</ion-label>
-              <ion-label><span style="font-size: 1.4rem; color:gray;">關閉時間即可「暫停接單」</span></ion-label>
+            <ion-item lines="none" class="itemTitle">
+              <div>設定取餐時間</div>
+              <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label>
             </ion-item>
             <ion-item>
               <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
@@ -93,10 +80,20 @@
             </ion-item>
 
             <ion-item lines="none" class="itemTitle">
-              <div>運費設定</div>
+              <div>設定內用服務費</div>
+            </ion-item>
+            <ion-item>
+              <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
+              <ion-label id="inputLabel">
+                <input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee">
+              </ion-label>
+            </ion-item>
+
+            <ion-item lines="none" class="itemTitle">
+              <div>設定外送運費</div>
             </ion-item>
             <ion-list>
-              <ion-radio-group [(ngModel)]="shipping" (ionChange)="checkShipping($event)">
+              <ion-radio-group [(ngModel)]="shipping">
                 <ion-item>
                   <ion-label>全店滿額自動免運</ion-label>
                   <ion-radio slot="start" value="fixed"></ion-radio>

@@ -157,19 +157,34 @@
       </div>
       <div class="equalParts" *ngIf="itemClass">
         <ng-container *ngFor="let iClass of objectValues(itemClass);  let i = index;">
-          <ion-item id="itemDetail">
+            <ion-item id="itemDetail">
             <span style="font-size: 24px; font-weight:bold">{{objectKeys(itemClass)[i]}}</span>
           </ion-item>
           <ng-container *ngFor="let item of objectValues(iClass);">
-            <ion-item id="itemDetail" class="greenIcon" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'">
-              <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
-              <div class="labelStart" id="prodName">{{item.prodName}}
-                <div id="specName">({{item.specName}})
-                  <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            <ng-container *ngIf="item.className!='價格調整'; else showdiscount;">
+              <ion-item id="itemDetail" class="greenIcon" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'">
+                <div class="labelMiddle" id="prodName"> x {{item.quan}}</div>
+                <div class="labelStart" id="prodName">{{item.prodName}}
+                  <div id="specName">({{item.specName}})
+                    <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                  </div>
                 </div>
-              </div>
-              <div class="labelEnd">${{item.quan*item.price}}</div>
-            </ion-item>
+                <div class="labelEnd">${{item.quan*item.price}}</div>
+              </ion-item>
+            </ng-container>
+            <ng-template #showdiscount>
+              <ion-item id="itemDetail">
+                <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+              </ion-item>
+              <ion-item id="itemDetail">
+                <div class="labelStart">{{item.prodName}}</div>
+                <div class="labelMiddle"></div>
+                <div class="labelEnd">
+                  <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                  <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                </div>
+              </ion-item>
+            </ng-template>
           </ng-container>
         </ng-container>
         <!-- <ion-item id="itemDetail" class="greenIcon" *ngFor="let item of objectValues(itemList);  let i = index;">
@@ -184,7 +199,7 @@
       </div>
 
       <div class="equalParts">
-        <ion-item id="itemDetail">
+        <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
           <div class="labelStart">服務費</div>
           <div class="labelMiddle"></div>
           <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">${{fee['serviceFee']}}</div>
@@ -193,42 +208,67 @@
           </ng-template>
         </ion-item>
       </div>
-      <div class="equalParts">
-        <ion-item id="itemDetail">
-          <ng-container *ngIf="orderItem.deliveryFee && (orderItem.deliveryFee!='false'); else deliveryFee0;">
-            <ng-container
-              *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+      <ng-container *ngIf="orderItem.mealStyle=='外送'">
+
+        <div class="equalParts">
+          <ion-item id="itemDetail">
+            <ng-container *ngIf="orderItem.deliveryFee && (orderItem.deliveryFee!='false'); else deliveryFee0;">
+              <ng-container
+                *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                <div class="labelStart">外送費</div>
+                <div class="labelMiddle"></div>
+                <div class="labelEnd">${{fee['deliveryFee']}}</div>
+              </ng-container>
+              <ng-template #otherFee>
+                <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                  <div class="labelStart">{{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                  <div class="labelMiddle"></div>
+                  <div class="labelEnd">${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                </ng-container>
+                <ng-template #showship>
+                  <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
+                  <div class="labelMiddle"></div>
+                  <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+                </ng-template>
+              </ng-template>
+            </ng-container>
+            <ng-template #deliveryFee0>
               <div class="labelStart">外送費</div>
               <div class="labelMiddle"></div>
-              <div class="labelEnd">${{fee['deliveryFee']}}</div>
-            </ng-container>
-            <ng-template #otherFee>
-              <div class="labelStart">{{ship[orderItem.deliveryFee]['feeName']}}</div>
-              <div class="labelMiddle"></div>
-              <div class="labelEnd">${{ship[orderItem.deliveryFee]['fee']}}</div>
+              <div class="labelEnd">$0</div>
             </ng-template>
-          </ng-container>
-          <ng-template #deliveryFee0>
-            <div class="labelStart">外送費</div>
-            <div class="labelMiddle"></div>
-            <div class="labelEnd">$0</div>
-          </ng-template>
-        </ion-item>
-      </div>
+          </ion-item>
+        </div>
 
-      <div class="equalParts">
-        <ion-item id="itemDetail">
-          <div class="labelStart">
-            <div *ngIf="orderItem.freeShipping">滿${{fee['freeShipping']}}免運</div>
-            <div *ngIf="!orderItem.freeShipping">滿額免運</div>
-          </div>
-          <div class="labelMiddle"></div>
-          <div class="labelEnd" *ngIf="orderItem.freeShipping; else freeShipping0">- ${{fee['deliveryFee']}}</div>
-          <ng-template #freeShipping0>
-            <div class="labelEnd">$0</div>
-          </ng-template>
-        </ion-item>
-      </div>
+        <div class="equalParts">
+          <ng-container *ngIf="orderItem.freeShipping">
+            <ion-item id="itemDetail">
+              <ng-container
+                *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                <div class="labelMiddle"></div>
+                <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+              </ng-container>
+              <ng-template #otherFeeShipp>
+                <ng-container *ngIf="ship&&ship[orderItem.deliveryFee]">
+
+                  <div class="labelStart">店家免運</div>
+                  <div class="labelMiddle"></div>
+                  <div class="labelEnd">- ${{ship[orderItem.deliveryFee]['fee']}}</div>
+                </ng-container>
+              </ng-template>
+            </ion-item>
+          </ng-container>
+          <ng-container *ngIf="!orderItem.freeShipping">
+            <ion-item id="itemDetail">
+              <div class="labelStart">滿額免運</div>
+              <div class="labelMiddle"></div>
+              <div class="labelEnd">$0</div>
+            </ion-item>
+          </ng-container>
+        </div>
+      </ng-container>
+
       <div class="equalParts" *ngIf="itemList">
         <ion-item id="itemDetail">
           <div class="labelStart"></div>

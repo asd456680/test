@@ -192,11 +192,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-    /* this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
+       /*   this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
         this.userId = 'xinyitogo';
         this.identity = 'store';
         this.initData();
-        //         */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //       */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -872,7 +872,7 @@ export class StoreDetailPage implements OnInit {
         event.preventDefault();
         newPrice.focus();
       } else {
-        console.log(event);
+        //console.log(event);
       }
     });
   }
@@ -899,12 +899,21 @@ export class StoreDetailPage implements OnInit {
     //   console.log('newSpec', newSpec);
     //   console.log('newPrice', newPrice);
   }
+  checkfeeIndex(index) {
+    if (Object.keys(this.ship).includes(this.storeId + index)) {
+      return this.checkfeeIndex(parseInt(index + 1))
+    } else {
+      return index;
+    }
+  }
   blurNewPrice() {
     this.showKeyboard = false;
     var createTime = moment().format('YYYY-MM-DDTHH:mm:ss');
     if (this.newSpecName) {
       if (!this.newSpecPrice) { this.newSpecPrice = 0; }
-      let feeKey = this.storeId + (Object.values(this.ship).length + 1);
+      // console.log(Object.keys(this.ship),Object.values(this.ship).length);
+      let feeKey = this.storeId + this.checkfeeIndex(Object.values(this.ship).length)
+      //this.storeId + (Object.values(this.ship).length + 1);
       console.log('feeKey', feeKey);
       var path = this.url + '/fee';
       var newSpec = {};

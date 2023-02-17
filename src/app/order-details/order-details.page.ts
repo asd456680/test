@@ -23,13 +23,13 @@ import 'rxjs/add/observable/interval';
 import 'rxjs/add/operator/mergeMapTo';
 import 'rxjs/add/operator/map';
 
-import { format, resolve } from 'url';
-import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { Clipboard } from '@ionic-native/clipboard/ngx';
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { Platform } from '@ionic/angular';
+import * as CryptoJS from 'crypto-js';
+import { L } from '@angular/core/src/render3';
 
 
 @Component({
@@ -124,7 +124,17 @@ export class OrderDetailsPage implements OnInit {
   ship = {};
 
   //==========================
-
+  substrFee(str: string) {
+    let feeName = str.substring(0, str.indexOf('_&$'));
+    let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
+    return { 'feeName': feeName, 'fee': fee };
+  }
+  indexOf(str: string,search) {
+    return str.indexOf(search);
+  }
+  minusDiscount(price: number) {
+    return `-$${price - price * 2}`;
+  }
 
   formatDate(date: string) {
     //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
@@ -196,20 +206,20 @@ export class OrderDetailsPage implements OnInit {
             if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
             if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
             if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
-            this.presentPayCard();
+            if(this.payment=='linePay'){}else{this.presentPayCard();}
+
           });
         }).catch(e => {//無資料
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-     /*    this.storeId = 'xinyitogo';
-        this.userId = "aghyu6y6";
-        this.orderKey = 'tvetlt5e';//this.route.snapshot.paramMap.get('orderkey');
-
+       /*  this.storeId = 'xinyitogo';
+        this.userId = "aiu0ros3";
+        this.orderKey = '2t13u63a';//this.route.snapshot.paramMap.get('orderkey');
         // this.storeId = 'xinyitogo';
         // this.userId = "aghyu6y6";
         // this.orderKey = '5b0dzjqj';//this.route.snapshot.paramMap.get('orderkey');
-
+        
         this.initData().then(orderItem => {//alert(data);
           this.getShopInfo();
           this.getItemList(orderItem);//this.orderKey);
@@ -228,6 +238,49 @@ export class OrderDetailsPage implements OnInit {
       //============================================
     });
   }
+  uuid() {
+    function _uuid() {
+      var d = Date.now();
+      if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+        d += performance.now(); //use high-precision timer if available
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+    var uuid: string = _uuid(); //5fc84f46-5743-4ed3-a94d-1ba63b8022a5
+    return uuid;// console.log(uuid);
+  }
+  sendconfirm() {
+    this.route.queryParams.subscribe(params => {
+      console.log(params);
+      let transactionId = params.transactionId;
+      if (transactionId) {
+        this.fetchURL('post', `${this.url}/linepay/confirm/${transactionId}`,
+          { "amount": this.cartTotal, "currency": "TWD" })
+          .then(res => {
+            console.log(res);
+            // res = Boolean(res['returnCode'] == '0000');
+            if (res['returnCode'] == '0000') {
+              var body: Object = {
+                'payStatus': 1
+              }
+              this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + this.orderItem['orderKey'], body)
+                .then(res => {
+                  console.log('已付款');
+                  this.orderItem['orderKey']['payStatus'] = 1;
+                  this.changeRef.detectChanges();
+                });
+            }
+
+          });
+      }
+    });
+  }
+  res
+
   initData() {
     return new Promise<Object>((resolve, reject) => {
       /* this.navStorage.getItem('orderDetail')
@@ -249,13 +302,14 @@ export class OrderDetailsPage implements OnInit {
       var path = this.url + '/orderList/trade/client/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
-          //console.log(data);
+          console.log(data);
           for (const key in data) {
             const item = data[key];
             if (this.orderKey == item['orderKey']) {
               this.orderItem = item;
               this.payment = item['payment'];
               this.cartTotal = item['subtotal'];
+              this.sendconfirm();
               //console.log(this.payment);
               resolve(item);
             }
@@ -524,7 +578,7 @@ export class OrderDetailsPage implements OnInit {
         for (const key in res) {
           const item = res[key];
           if (item['feeKey'].includes(this.storeId)) {
-            this.ship[item['feeKey']] = item; console.log(this.ship)
+            this.ship[item['feeKey']] = item; //console.log(this.ship)
           } else {
             this.fee[item['feeKey']] = item;
             if (item['feeKey'] == 'deliveryFee') {
@@ -545,86 +599,31 @@ export class OrderDetailsPage implements OnInit {
 
 
   //====================================fetchURL====================================================
-  fetchURL(method, path, body) {
-    return new Promise<object>((resolve, reject) => {
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
-      if (method == 'get') {
-        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('get', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('getURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'post') {
-        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('post', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('postURL' + path); reject(); console.log('httpClient_error', e); });
-        //  });
-      } else if (method == 'patch') {
-        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('patch', path, body)
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('patchURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else if (method == 'delete') {
-        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
-        this.http_client('delete', path, {})
-          .then(res => {
-            resolve(res);
-          }).catch(e => { alert('deleteURL' + path); reject(); console.log('httpClient_error', e); });
-        //   });
-      } else { alert('method不屬於其中'); }
-    });
-  }
-  //====================================http_client====================================================
-
-  http_client(method: string, path: string, body: Object) {
+  fetchURL(method: string, path: string, body: Object) {
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
-        try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
-              resolve(res);
-            }).subscribe(res => { });
-        } catch (error) { console.log('httpClient_error', error); reject(error); }
+        this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
       });
-    } else {
-
-    }
+    } else { alert('method不屬於其中'); }
   }
-
 
 
 }

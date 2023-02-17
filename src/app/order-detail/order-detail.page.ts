@@ -117,7 +117,17 @@ export class OrderDetailPage implements OnInit {
   fee = {};
   ship = {};
 
-
+  substrFee(str: string) {
+    let feeName = str.substring(0, str.indexOf('_&$'));
+    let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
+    return { 'feeName': feeName, 'fee': fee };
+  }
+  indexOf(str: string,search) {
+    return str.indexOf(search);
+  }
+  minusDiscount(price: number) {
+    return `-$${price - price * 2}`;
+  }
 
   formatDate(date: string) {
     //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
@@ -161,7 +171,19 @@ export class OrderDetailPage implements OnInit {
         });
     });
   }
-
+  sendconfirm() {
+    this.route.queryParams.subscribe(params => {
+      console.log(params);
+      let transactionId = params.transactionId;
+      if (transactionId) {
+        this.fetchURL('post', `${this.url}/linepay/confirm/${transactionId}`,
+          { "amount": this.orderItem['subtotal'], "currency": "TWD" })
+          .then(res => {
+            console.log(res);
+          });
+      }
+    });
+  }
   ngOnInit() {
     this.checkLogin().then(data => {
       this.nowUser = data;
@@ -176,6 +198,7 @@ export class OrderDetailPage implements OnInit {
         //alert('initData' + JSON.stringify(data));
         this.getShopInfo();
         this.getItemList(this.orderKey);
+        // this.sendconfirm();
       }).catch(e => {//無資料
         this.router.navigateByUrl('/showMenu/store111');
         alert('請關閉視窗，重新下單');

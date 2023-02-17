@@ -30,6 +30,7 @@ import { Platform } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { e } from '@angular/core/src/render3';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import * as CryptoJS from 'crypto-js';
 
 
 @Component({
@@ -200,7 +201,7 @@ export class CheckOutStorePage implements OnInit {
             // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
             // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
             //    */
-       /*   this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
+         /* this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
         this.userId = '000sevn8';//'ff23ym0s';//'2vt1779l';
         this.orderkey = 'vaxu52vb';//'t84ggygj';//'qfl0nmoo';
         this.identity = 'store';
@@ -209,6 +210,124 @@ export class CheckOutStorePage implements OnInit {
         //this.goToMenu();
       });
   }
+  uuid() {
+    // function _uuid() {
+    //   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0, v = c == 'x' ? r : r & 0x3 | 0x8; return v.toString(16); });
+    // }
+    function _uuid() {
+      var d = Date.now();
+      if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+        d += performance.now(); //use high-precision timer if available
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+    var uuid: string = _uuid(); //5fc84f46-5743-4ed3-a94d-1ba63b8022a5
+
+    return uuid;// console.log(uuid);
+  }
+  linepay() {
+    let channelId = '1657882140'
+    let key = '8e05e0caac3dbd7b27038700b765d706';
+    let nonce = this.uuid();
+    let request = '/v3/payments/request'
+
+    let body = {
+      amount: 500,
+      currency: 'TWD',
+      orderId: moment().unix().toString(),
+      packages: [
+        {
+          id: "20210921003",
+          amount: 500,
+          products: [
+            {
+              name: "買不起的iphone13pro",
+              quantity: 1,
+              price: 500
+            }
+          ]
+        }
+      ],
+      redirectUrls: {
+        confirmUrl: `http://localhost:8080/checkOut_store?nonce=${nonce}`,
+        cancelUrl: "http://localhost:8080/cs/xinyitogo"
+      },
+      options: {
+        payment: {
+          capture: true
+        }
+      }
+    }
+
+    let encrypt = CryptoJS.HmacSHA256(key + request + JSON.stringify(body) + nonce, key)
+    let hmacBase64 = CryptoJS.enc.Base64.stringify(encrypt)
+    var option = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'X-LINE-ChannelId': channelId,
+        'X-LINE-Authorization-Nonce': nonce,
+        'X-LINE-Authorization': hmacBase64
+      })
+    };
+    this.navStorage.setItem("nonce", option);
+    var proxy = 'https://cors-anywhere.herokuapp.com/';
+    let production = "https://api-pay.line.me";
+    let sandbox = 'https://sandbox-api-pay.line.me';
+
+    this.httpClient.post(`${proxy}${sandbox}${request}`, body, option)
+      .subscribe(res => {
+        //resolve(res);
+        console.log(res);
+        // this.iab.create(res['info']['paymentUrl']['web'])
+
+        window.open(res['info']['paymentUrl']['web'])
+
+      });
+  }
+  confirm() {
+
+    let transactionId = '';
+    let nonce = '';
+    this.route.queryParams.subscribe(params => {
+      console.log(params); // { brand: "bmw" }
+      transactionId = params.transactionId;
+      let nonce = this.uuid();
+      // nonce = params.nonce;
+      let proxy = 'https://cors-anywhere.herokuapp.com/';
+      let production = "https://api-pay.line.me";
+      let sandbox = 'https://sandbox-api-pay.line.me';
+      let channelId = '1657882140'
+      let key = '8e05e0caac3dbd7b27038700b765d706';
+
+      let confirm = `/v3/payments/${transactionId}/confirm`;
+      let confirmbody = { "amount": 500, "currency": "TWD" };
+      console.log(confirmbody, option)
+
+      let encrypt = CryptoJS.HmacSHA256(key + confirm + JSON.stringify(confirmbody) + nonce, key)
+      let hmacBase64 = CryptoJS.enc.Base64.stringify(encrypt)
+      var option = {
+        headers: new HttpHeaders({
+          'Content-Type': 'application/json',
+          'X-LINE-ChannelId': channelId,
+          'X-LINE-Authorization-Nonce': nonce,
+          'X-LINE-Authorization': hmacBase64
+        })
+      };
+      this.httpClient.post(`${proxy}${sandbox}${confirm}`, confirmbody, option)
+        .subscribe(res => {
+          console.log(res);
+        }, error => {
+          // reject(error);
+          console.log('httpClient_error', error);
+        });
+    });
+
+  }
+
   initData() {
     this.getCart().then(v => {
       this.changeRef.detectChanges();
@@ -462,6 +581,7 @@ export class CheckOutStorePage implements OnInit {
   selectFee(feeItem) {
     this.feeBag = feeItem;
     this.deliveryFee = feeItem['fee'];
+    this.freeShippingChecked = false;
     console.log(this.feeBag, this.deliveryFee, feeItem['fee']);
     this.sumUpTotal();
   }
@@ -504,9 +624,16 @@ export class CheckOutStorePage implements OnInit {
     }
     console.log(this.DB_cartTotal, parseInt(this.freeShipping))
     if (Object.values(this.feeBag).length) {
-      feeTotal += parseInt(this.deliveryFee);
-      this.freeShippingChecked = false;
-      console.log(feeTotal, parseInt(this.deliveryFee))
+      if (this.deliveryFeeChecked) {
+        if (this.freeShippingChecked) {
+
+        } else {
+          feeTotal += parseInt(this.deliveryFee);
+        }
+        // console.log(feeTotal, parseInt(this.deliveryFee))
+      } else {
+        this.freeShippingChecked = false;
+      }
     } else {
       if (this.deliveryFeeChecked) {
         feeTotal += parseInt(this.deliveryFee);
@@ -710,41 +837,48 @@ export class CheckOutStorePage implements OnInit {
     if (this.mealStyle) {
       console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
-      if (this.mealStyle == '內用') {
-        if (this.table && this.table != '選擇桌號') {// / 排位取號') {
-          this.checkPayment();
-        } else {
-          this.presentToast('選擇桌號');// / 排位取號');
-        }
-        // if (this.phone) {} else {  this.presentToast('電話必填');}
-      } else if (this.mealStyle == '自取') {
-        this.checkPayment();
+      if (this.payment) {
+        this.checkmealStyle();
       } else {
-        if (this.showDate != '選擇出餐時間') {
-          if (this.phone) {
-            if (this.dist) {
-              if (this.road && this.road != 'NaN號' && this.road != '') {
-                this.checkPayment();
-              } else {
-                this.presentToast('輸入外送地址');
-              }
-            } else {
-              this.presentToast('選擇縣市');
-            }
-
-          } else {
-            this.presentToast('電話必填');
-          }
-        } else {
-          this.presentToast('選擇時間');
-        }
+        this.presentToast('付款方式');
       }
     } else {
       this.presentToast('選擇取餐');
     }
   }
-  checkPayment() {
-    if (this.payment) {
+  checkmealStyle() {
+    if (this.mealStyle == '內用') {
+      if (this.table && this.table != '選擇桌號') {// / 排位取號') {
+        this.checktotal();
+      } else {
+        this.presentToast('選擇桌號');// / 排位取號');
+      }
+      // if (this.phone) {} else {  this.presentToast('電話必填');}
+    } else if (this.mealStyle == '自取') {
+      this.checktotal();
+    } else {
+      if (this.showDate != '選擇出餐時間') {
+        if (this.phone) {
+          if (this.dist) {
+            if (this.road && this.road != 'NaN號' && this.road != '') {
+              this.checktotal();
+            } else {
+              this.presentToast('輸入外送地址');
+            }
+          } else {
+            this.presentToast('選擇縣市');
+          }
+
+        } else {
+          this.presentToast('電話必填');
+        }
+      } else {
+        this.presentToast('選擇時間');
+      }
+    }
+  }
+  checktotal() {
+    if (this.cartTotal) {
       this.checkOrderkey().then(orderkey => {
         this.orderkey = orderkey;
         this.sendOutAnOrder();
@@ -753,10 +887,10 @@ export class CheckOutStorePage implements OnInit {
         this.sendOutAnOrder();
       })
     } else {
-      this.presentToast('付款方式');
+      this.sumUpTotal();
+      this.presentToast('網路不穩，請刷新後重新嘗試。');
     }
   }
-
   checkOrderkey() {
     return new Promise<string>((resolve, reject) => {
       var path = this.url + '/orderList/checkKey/' + this.storeId + '/' + this.orderkey;
@@ -803,7 +937,7 @@ export class CheckOutStorePage implements OnInit {
               this.table = '未入座';
             }
             if (Object.values(this.feeBag).length) {
-              delivery = this.feeBag['feeKey'];
+              delivery = `${this.feeBag['feeName']}_&$${this.feeBag['fee']}`;//feeKey'];
             } else {
               if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
                 delivery = 'deliveryFee';
@@ -860,12 +994,25 @@ export class CheckOutStorePage implements OnInit {
                 .then(data => {
                   this.presentToast('成功送出訂單');
                   //======================================================
+                  let nowtime = moment().format('YYYY-MM-DD HH:mm:ss')
+                  this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { updateOrder: nowtime })
+                    .then(data => {
+                      console.log(nowtime)
+                    });
+                  //======================================================
                   var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
                   this.fetchURL('delete', path, {})
                     .then(data => {
                       //this.presentPayCard();
                       console.log('removeCart');
+                      // this.router.navigateByUrl('/tabs/(menu:menu)');
+                      // if (this.payment == 'linePay' || this.payment == 'linepay') {
+                      //   this.sendrequest().then(url => {
+                      //     this.iab.create(url['web']);//app
+                      //   })
+                      // } else {
                       this.router.navigateByUrl('/tabs/(menu:menu)');
+                      // }
                     }).catch(e => {
                       this.router.navigateByUrl('/tabs/(menu:menu)');
                       // this.presentToast('deleteError' + JSON.stringify(e));
@@ -891,6 +1038,43 @@ export class CheckOutStorePage implements OnInit {
     await alert.present();
   }
 
+  sendrequest() {
+    return new Promise<string>((resolve, reject) => {
+      console.log(this.cartTotal);
+      let body = {
+        amount: this.cartTotal,
+        currency: 'TWD',
+        orderId: this.orderkey.toString(),
+        packages: [
+          {
+            id: "20210921003",
+            amount: this.cartTotal,
+            products: [
+              {
+                name: "買不起的iphone13pro",
+                quantity: 1,
+                price: this.cartTotal
+              }
+            ]
+          }
+        ],
+        redirectUrls: {
+          confirmUrl: `http://www.freeshops.co/orderDetail/${this.orderkey}`,
+          cancelUrl: `http://www.freeshops.co/cs/xinyitogo`
+        },
+        options: {
+          payment: {
+            capture: true
+          }
+        }
+      }
+      console.log(body);
+      this.fetchURL('post', this.url + '/linepay/request', body).then(res => {
+        console.log(res);
+        resolve(res['info']['paymentUrl']);
+      })
+    })
+  }
   checkOrderDetail() {
     return new Promise<object>((resolve, reject) => {
       this.navStorage.getItem('orderDetails').then(data => {
@@ -1287,7 +1471,7 @@ export class CheckOutStorePage implements OnInit {
     var dists;
     switch (this.city) {
       case '台北市': { //dists=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
-        dists = [{ text: '文山區', value: '文山區' }, { text: '信義區', value: '信義區' }, { text: '大安區', value: '大安區' }, { text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '萬華區', value: '萬華區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }]; break;
+        dists = [{ text: '信義區', value: '信義區' },{ text: '文山區', value: '文山區' },  { text: '大安區', value: '大安區' }, { text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '萬華區', value: '萬華區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }]; break;
       } case '新北市': { //dists=['板橋區','新莊區','中和區','永和區','土城區','樹林區','三峽區','鶯歌區','三重區','蘆洲區','五股區','泰山區','林口區','八里區','淡水區','三芝區','石門區','金山區','萬里區','汐止區','瑞芳區','貢寮區','平溪區','雙溪區','新店區','深坑區','石碇區','坪林區','烏來區'];
         dists = [{ text: '新店區', value: '新店區' }, { text: '中和區', value: '中和區' }, { text: '永和區', value: '永和區' }, { text: '板橋區', value: '板橋區' }, { text: '三重區', value: '三重區' }, { text: '蘆洲區', value: '蘆洲區' }, { text: '新莊區', value: '新莊區' }, { text: '土城區', value: '土城區' }, { text: '樹林區', value: '樹林區' }, { text: '三峽區', value: '三峽區' }, { text: '鶯歌區', value: '鶯歌區' }, { text: '五股區', value: '五股區' }, { text: '泰山區', value: '泰山區' }, { text: '林口區', value: '林口區' }, { text: '八里區', value: '八里區' }, { text: '淡水區', value: '淡水區' }, { text: '三芝區', value: '三芝區' }, { text: '石門區', value: '石門區' }, { text: '金山區', value: '金山區' }, { text: '萬里區', value: '萬里區' }, { text: '汐止區', value: '汐止區' }, { text: '瑞芳區', value: '瑞芳區' }, { text: '貢寮區', value: '貢寮區' }, { text: '平溪區', value: '平溪區' }, { text: '雙溪區', value: '雙溪區' }, { text: '深坑區', value: '深坑區' }, { text: '石碇區', value: '石碇區' }, { text: '坪林區', value: '坪林區' }, { text: '烏來區', value: '烏來區' }]; break;
       } case '基隆市': { //dists=['仁愛區','中正區','信義區','中山區','安樂區','暖暖區','七堵區'];
@@ -1435,7 +1619,7 @@ export class CheckOutStorePage implements OnInit {
   goToStoreDetail() {
     console.log('goTo storeDetail');
     this.router.navigateByUrl('/storeDetail/QRcode');// + this.storeId);
-  } 
+  }
   goToMenu() {
     console.log('goTo Menu');
     this.router.navigateByUrl('/tabs/(menu:menu)');// + this.storeId);

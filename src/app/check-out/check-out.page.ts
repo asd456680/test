@@ -30,6 +30,7 @@ import { Platform } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { CheckService } from '../check.service'
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import * as CryptoJS from 'crypto-js';
 
 
 @Component({
@@ -211,7 +212,7 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-         /* this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
+       /* this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
         this.userId = '000sevn8';//'ff23ym0s';//'2vt1779l';
         this.orderkey = 'vaxu52vb';//'t84ggygj';//'qfl0nmoo';
         this.identity = 'store';
@@ -606,7 +607,7 @@ export class CheckOutPage implements OnInit {
 
   goToBank() {
     if (this.bankURL) {
-      this.iab.create(this.bankURL,'_blank');
+      this.iab.create(this.bankURL, '_blank');
     } else { }
     this.presentPayCard();
   }
@@ -749,42 +750,7 @@ export class CheckOutPage implements OnInit {
     if (this.mealStyle) {
       // console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
-      if (this.mealStyle == '內用') {
-        if (this.phone) {
-          if (this.table && this.table != '選擇桌號') {// / 排位取號') {
-            this.checkPayment();
-          } else {
-            this.presentToast('選擇桌號');// / 排位取號');
-          }
-        } else {
-          this.presentToast('電話必填');
-        }
-      } else {
-        if (this.showDate != '選擇出餐時間') {
-          if (this.phone) {
-            if (this.mealStyle == '外送') {
-              if (this.dist) {
-                if (this.road && this.road != 'NaN號' && this.road != '') {
-                  this.checkPayment();
-                } else {
-                  this.presentToast('輸入外送地址');
-                }
-              } else {
-                this.presentToast('選擇縣市');
-              }
-            } else {
-              if (this.table && this.table != '選擇桌號 ') { // / 排位取號') {
-                //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
-              }
-              this.checkPayment();
-            }
-          } else {
-            this.presentToast('電話必填');
-          }
-        } else {
-          this.presentToast('選擇時間');
-        }
-      }
+      this.checkPayment();
     } else {
       this.presentToast('選擇取餐');
     }
@@ -797,25 +763,63 @@ export class CheckOutPage implements OnInit {
       if (this.paymenType == '轉帳') {
         //console.log(this.accNum5);console.log(this.accNum5.toString().length);
         if (this.accNum5 && this.accNum5.toString().length == 5) {
-          this.checktotal();
+          this.checkmealStyle();
         } else {
           this.presentToast('轉帳請先輸入帳號末五碼');
         }
       } else {
-        this.checktotal();
+        this.checkmealStyle();
       }
     } else {
       this.presentToast('付款方式');
+    }
+  }
+  checkmealStyle() {
+    if (this.mealStyle == '內用') {
+      if (this.phone) {
+        if (this.table && this.table != '選擇桌號') {// / 排位取號') {
+          this.checktotal();
+        } else {
+          this.presentToast('選擇桌號');// / 排位取號');
+        }
+      } else {
+        this.presentToast('電話必填');
+      }
+    } else {
+      if (this.showDate != '選擇出餐時間') {
+        if (this.phone) {
+          if (this.mealStyle == '外送') {
+            if (this.dist) {
+              if (this.road && this.road != 'NaN號' && this.road != '') {
+                this.checktotal();
+              } else {
+                this.presentToast('輸入外送地址');
+              }
+            } else {
+              this.presentToast('選擇縣市');
+            }
+          } else {
+            if (this.table && this.table != '選擇桌號 ') { // / 排位取號') {
+              //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
+            }
+            this.checktotal();
+          }
+        } else {
+          this.presentToast('電話必填');
+        }
+      } else {
+        this.presentToast('選擇時間');
+      }
     }
   }
   checktotal() {
     if (this.cartTotal) {
       this.checkOrderkey().then(orderkey => {
         this.orderkey = orderkey;
-        this.sendOutAnOrder();
+        this.sendOutAnOrder();//console.log('sendOutAnOrder');//
       }).catch(newkey => {
         this.orderkey = newkey;
-        this.sendOutAnOrder();
+        this.sendOutAnOrder();//console.log('sendOutAnOrder');// 
       })
     } else {
       this.presentToast('網路不穩，請刷新後重新嘗試。');
@@ -856,7 +860,7 @@ export class CheckOutPage implements OnInit {
               this.table = '未入座';
             }
             if (Object.values(this.feeBag).length) {
-              delivery = this.feeBag['feeKey'];
+              delivery = `${this.feeBag['feeName']}_&$${this.feeBag['fee']}`;//feeKey'];
             } else {
               if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
                 delivery = 'deliveryFee';
@@ -932,12 +936,25 @@ export class CheckOutPage implements OnInit {
                   });
                   toast.present();
                   //======================================================
+                  let nowtime = moment().format('YYYY-MM-DD HH:mm:ss')
+                  this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { updateOrder: nowtime })
+                    .then(data => {
+                      console.log(nowtime)
+                    });
+                  //======================================================
                   var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
                   this.fetchURL('delete', path, {})
                     .then(data => {
                       //this.presentPayCard();
                       console.log('removeCart');
+                      // if (this.payment == 'linePay'||this.payment == 'linepay') {
+                      //   this.sendrequest().then(url => {
+                      //     this.iab.create(url['web']);//app
+                      //   })
+                      // } else {
                       this.router.navigateByUrl('/orderDetails/' + this.orderkey);
+                      // }
+                      // this.router.navigateByUrl('/orderDetails/' + this.orderkey);
                     }).catch(e => {
                       this.presentToast('deleteError' + JSON.stringify(e));
                     });
@@ -962,6 +979,43 @@ export class CheckOutPage implements OnInit {
     await alert.present();
   }
 
+  sendrequest() {
+    return new Promise<string>((resolve, reject) => {
+      console.log(this.cartTotal);
+      let body = {
+        amount: this.cartTotal,
+        currency: 'TWD',
+        orderId: this.orderkey.toString(),
+        packages: [
+          {
+            id: "20210921003",
+            amount: this.cartTotal,
+            products: [
+              {
+                name: "買不起的iphone13pro",
+                quantity: 1,
+                price: this.cartTotal
+              }
+            ]
+          }
+        ],
+        redirectUrls: {
+          confirmUrl: `http://www.freeshops.co/orderDetails/${this.orderkey}`,
+          cancelUrl: `http://www.freeshops.co/cs/xinyitogo`
+        },
+        options: {
+          payment: {
+            capture: true
+          }
+        }
+      }
+      console.log(body);
+      this.fetchURL('post', this.url + '/linepay/request', body).then(res => {
+        console.log(res);
+        resolve(res['info']['paymentUrl']);
+      })
+    })
+  }
   checkOrderDetail() {
     return new Promise<object>((resolve, reject) => {
       this.navStorage.getItem('orderDetails').then(data => {

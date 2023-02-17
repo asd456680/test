@@ -131,9 +131,9 @@ export class OrderListPage implements OnInit {
       }
     });
   }
-checkProp(prop){
-  return Boolean(prop);
-}
+  checkProp(prop) {
+    return Boolean(prop);
+  }
   ngOnDestroy() {
     console.log('ngOnDestroy');
     this.subscription.unsubscribe();
@@ -154,11 +154,11 @@ checkProp(prop){
           this.initData();
           //============================================
         }, error => {//console.log(error);
-        /* this.userId = 'xinyitogo';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.userId = 'xinyitogo';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'xinyitogo';
           this.identity = 'store';
           this.initData();
-          //       */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //      /*    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -227,8 +227,8 @@ checkProp(prop){
     }, 2000);
   }
 
-  newOrder = [];
-  updateOrder = [];
+  // newOrder = [];
+  // updateOrder = [];
 
   order_group = {};
   keyList = {};
@@ -627,7 +627,16 @@ checkProp(prop){
     if (item['selling']) {
       button = '停賣';
       // var msg = `<img src="${payURL}" alt="${orderItem['payment']}" style="border-radius: 2px">`
-      msg = `<div style="font-size:16px;font-weight:bold; color:#32cd32;">「${item['prodName']}  (  ${item['specName']}  )」</div>`;
+      msg = `<div style="font-size:16px;font-weight:bold; color:#32cd32;">
+      「${item['prodName']}  (  ${item['specName']}  )」
+      </div>
+      `;
+      // if (orderItem['payment'] == 'linepay' || orderItem['payment'] == 'linePay') {
+      //   msg += `<div style="font-size:14px; ">
+      //   <div>linepay無法重新請款</div>
+      //   <div>或利用「退單退款」發起linepay退款</div>
+      //   </div>`;
+      // }
       // <div style="font-size:16px;font-weight:bold;">將無法復原！</div>`;
     } else { button = '復原'; msg = '復原品項'; }
     // console.log(this.orderList)
@@ -636,6 +645,7 @@ checkProp(prop){
     // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price']);
     const alert = await this.alertController.create({
       header: `停賣後將無法復原`,
+      // subHeader:'linepay退部分差額請利用「新增退款項目」，或利用「退單退款」發起訂單全額退款',
       message: msg,//message: msg, subHeader: msg,
       buttons: [
         {
@@ -662,6 +672,7 @@ checkProp(prop){
                   }).then(res => {
                     this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
                     this.navStorage.setItem(this.storeId, this.orderList);
+                    this.updateOrder();
                     this.changeRef.detectChanges();
                   });
                 });
@@ -679,6 +690,7 @@ checkProp(prop){
                   }).then(res => {
                     this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
                     this.navStorage.setItem(this.storeId, this.orderList);
+                    this.updateOrder();
                     this.changeRef.detectChanges();
                   });
                 });
@@ -692,7 +704,83 @@ checkProp(prop){
     });
     await alert.present();
   }
-
+  minusDiscount(price: number) {
+    return `-$${price - price * 2}`;
+  }
+  async discountItem(orderItem) {
+    const alert = await this.alertController.create({
+      header: `新增價格調整`,
+      inputs: [
+        { name: 'name', type: 'text', placeholder: '自訂價格調整名稱' },
+        { name: 'price', type: 'number', placeholder: '折扣:「-40」或 費用:「50」' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+            console.log('this.itemList', this.itemList)
+            console.log('this.itemClass', this.itemClass)
+          }
+        }, {
+          text: '確定', handler: data => {
+            if (typeof (this.parseInt(data.price)) == 'number' && this.parseInt(data.price) != NaN) {
+              // console.log(data.name, data.price);
+              // this.fetchURL('patch', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], { 'selling': 1 }).then(res => {
+              console.log('this.itemList', this.itemList)
+              console.log('this.itemClass', this.itemClass)
+              var itemKey = moment().valueOf();
+              var body: Object = {
+                'prodName': data.name,
+                'className': '價格調整',
+                'specName': '價格調整',
+                'quan': 1,
+                'price': data.price,
+                'itemRemark': '',
+                'storeId': this.storeId,
+                'identity': orderItem['identity'],
+                'orderkey': orderItem['orderKey'],
+                'itemKey': itemKey,
+              };
+              console.log(body);//alert(JSON.stringify(body));
+              this.fetchURL('post', this.url + '/itemList', body)
+                .then(itemId => {//console.log(itemId);
+                  if (this.itemClass[orderItem['orderKey']]['價格調整']) { } else { this.itemClass[orderItem['orderKey']]['價格調整'] = {}; }
+                  this.itemClass[orderItem['orderKey']]['價格調整'][itemKey] = body;
+                  let i = Object.values(this.itemList[orderItem['orderKey']]).length;
+                  this.itemList[orderItem['orderKey']][i] = body;
+                  let newPrice = orderItem['subtotal'] + this.parseInt(data.price);
+                  this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
+                    'subtotal': newPrice
+                  }).then(res => {
+                    this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
+                    this.updateOrder();
+                    this.changeRef.detectChanges();
+                  });
+                  console.log(orderItem['orderKey'], this.itemList, this.itemClass)
+                }).catch(e => {
+                  console.log(e);
+                })
+              // this.itemList[orderItem['orderKey']][i]['selling'] = 1;
+              //   this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']]['selling'] = 1;
+              // this.getItemList('new', orderItem);
+              // // this.order_group[orderItem['date']][item['className']]
+              // let temp = item['price'] * item['quan'];
+              // let newPrice = orderItem['subtotal'] + temp;
+              // this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
+              //   'subtotal': newPrice,
+              //   'arrivalNotice': 1
+              // }).then(res => {
+              //   this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
+              //   this.navStorage.setItem(this.storeId, this.orderList);
+              this.changeRef.detectChanges();
+              // });
+            } else {
+              this.presentToast('請確認格式，僅准輸入數字及半形負號(-)')
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   fontType = 'standard';
   bigFont() {
     if (this.fontType == 'standard') {
@@ -925,10 +1013,10 @@ checkProp(prop){
   callDeliver(orderItem) {
     this.fetchURL('get', this.url + '/deliverInfo/2/' + orderItem['deliverId'], {})
       .then(data => {
-       // console.log(data);
+        // console.log(data);
 
         this.deliPhone[orderItem['orderKey']] = data[0]['phone'];
-       // console.log(this.deliPhone);
+        // console.log(this.deliPhone);
         document.getElementById('deliverPhone').click();
       })
   }
@@ -984,7 +1072,14 @@ checkProp(prop){
     //console.log(orderTime,orderTime > nowTime,nowTime);
     return orderTime > nowTime;//nowTime-orderTime;
   }
-
+  substrFee(str: string) {
+    let feeName = str.substring(0, str.indexOf('_&$'));
+    let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
+    return { 'feeName': feeName, 'fee': fee };
+  }
+  indexOf(str: string,search) {
+    return str.indexOf(search);
+  }
   fee = {};
   ship = {};
   getFee() {
@@ -1007,11 +1102,58 @@ checkProp(prop){
               this.fee['freeShipping'] = item['fee'];
             }
           }
-        } 
+        }
       }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
 
+  async openFreeShip(orderItem) {
+    console.log(orderItem);
+    // console.log(this.ship[orderItem.deliveryFee]['fee'], this.fee['deliveryFee']);
+    let deliveryFee = 0;
+    if (orderItem.deliveryFee && (orderItem.deliveryFee != 'false')) {
+      if (orderItem.deliveryFee == 'deliveryFee' || orderItem.deliveryFee == 1 || orderItem.deliveryFee == 0) {
+        deliveryFee = this.fee['deliveryFee'];
+      } else {
+        if(orderItem.deliveryFee.indexOf('_&$')){
+          deliveryFee = this.substrFee(orderItem.deliveryFee)['fee']
+        }else{
+          deliveryFee = this.ship[orderItem.deliveryFee]['fee'];
+        }
+      }
+    }
+    console.log('deliveryFee', deliveryFee);
 
+    const alert = await this.alertController.create({
+      header: '請確定將' + orderItem['numberPlate'] + '免運',
+      subHeader: orderItem['subtotal'] + "-" + deliveryFee + " = " + (orderItem['subtotal'] - deliveryFee).toString(),
+      buttons: [
+        {
+          text: '取消', role: 'cancel', handler: () => {
+            console.log(this.orderList)
+            console.log(orderItem)
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: '確定免運', cssClass: 'secondary', handler: data => {
+            let newtotal = orderItem['subtotal'] - deliveryFee;
+            let body = {
+              'subtotal': newtotal,
+              'freeShipping': 1
+            }
+            this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+              .then(() => {
+                // let orderItem = this.orderItem;
+                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['subtotal'] = newtotal;
+                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['freeShipping'] = 1;
+                this.updateOrder();
+                this.changeRef.detectChanges();
+              });
+          }
+        }]
+    });
+    await alert.present();
+  }
 
 
 
@@ -1144,7 +1286,7 @@ checkProp(prop){
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                   // console.log(this.orderList);
+                    // console.log(this.orderList);
                     this.navStorage.setItem(this.storeId, this.orderList);
                     this.changeRef.detectChanges();
                   }).catch(e => { console.log('httpClient_error', e); });
@@ -1176,7 +1318,7 @@ checkProp(prop){
                     delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
                     if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
                     if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                   // console.log(this.orderList);
+                    // console.log(this.orderList);
                     this.navStorage.setItem(this.storeId, this.orderList);
                     this.changeRef.detectChanges();
                   }).catch(e => { console.log('httpClient_error', e); });
@@ -1260,25 +1402,45 @@ checkProp(prop){
               this.patchRemark(orderItem);
             }
           }, {
-            text: '退單', cssClass: 'secondary', handler: () => {
-              var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
-              var body: Object = {
-                'status': newStatus
-              }
-              this.fetchURL('patch', path, body)
-                .then(res => {
-                  //console.log(this.orderList);
-                  var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
-                  if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
-                  this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
-                  delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-                  if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-                  if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-                  //console.log(this.orderList);
-                  this.navStorage.setItem(this.storeId, this.orderList);
-                  this.changeRef.detectChanges();
-                }).catch(e => { console.log('httpClient_error', e); });
+            text: '退單退款', cssClass: 'secondary', handler: async () => {
+              // if (orderItem['payment'] == 'linepay' || orderItem['payment'] == 'linePay') {
+              //   this.linepayRefund(orderItem);
+              // } else {
+              let msg = `<div style="font-size:14px;">
+                <div>如已付款，請聯繫客人進行退款。</div>
+                <div>折價或部分退款，也可使用<span style="font-weight:bold;">「新增退款項目」</span> </div>
+                </div>`;
+              const alert = await this.alertController.create({
+                header: '請確定退單',
+                // subHeader: '',
+                message: msg,
+                buttons: [
+                  { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
+                  {
+                    text: '退單退款', cssClass: 'secondary', handler: data => {
+                      var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                      var body: Object = {
+                        'status': newStatus
+                      }
+                      this.fetchURL('patch', path, body)
+                        .then(res => {
+                          //console.log(this.orderList);
+                          var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                          if (this.orderList[newStatus]) { } else { this.orderList[newStatus] = {}; }
+                          if (this.orderList[newStatus][orderItem['date']]) { } else { this.orderList[newStatus][orderItem['date']] = {}; }
+                          this.orderList[newStatus][orderItem['date']][orderItem['orderKey']] = temp;
+                          delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+                          if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+                          if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+                          //console.log(this.orderList);
+                          this.navStorage.setItem(this.storeId, this.orderList);
+                          this.changeRef.detectChanges();
+                        }).catch(e => { console.log('httpClient_error', e); });
+                    }
+                  }]
+              });
+              await alert.present();
+              // }
             }
           }
         ]
@@ -1286,8 +1448,57 @@ checkProp(prop){
       await alert.present();
     }
   }
-  changeViewOrder() {
+  async linepayRefund(orderItem) {
+    // <div>如要部分退款請<span style="font-weight:bold;">「重新下單」</span>使用linePay付款</div>
+    let msg = `<div style="font-size:14px;">
+    <div>折價或部分退款</div>
+    <div>也可使用<span style="font-weight:bold;">「新增退款項目」</span> </div>
+    </div>`;
+    const alert = await this.alertController.create({
+      header: 'linepay將會取消已付款的交易',//取消請款',
+      message: msg,//'如要部分退款請「重新下單」使用linePay付款，或利用「新增退款項目」商家自行退現金，以維持報表正確。',
+      // inputs: [{ name: 'itemRemark', type: 'text', placeholder: '改價/特規/備註', value: item['itemRemark'] }],
+      buttons: [
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
+        {
+          text: '退單退款', cssClass: 'secondary', handler: data => {
+            var path = this.url + '/linepay/refund/' + orderItem['transactionId'];
+            var body: Object = {};
+            this.fetchURL('post', path, body)
+              .then(res => {
+                if (res['returnCode'] == '0000') {
+                  console.log('成功');
+                  var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
+                  var body: Object = {
+                    'payStatus': 0
+                  }
+                  this.fetchURL('patch', path, body)
+                    .then(res => {
+                      this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['payStatus'] = 0;
+                      console.log('成功');
+                      this.changeRef.detectChanges();
+                    });
+                } else if (res['returnCode'] == '1165') {
+                  this.presentToast('已經退款而關閉的交易');
+                } else if (res['returnCode'] == '1150' || res['returnCode'] == '1155' || res['returnCode'] == '1163') {
+                  this.presentToast('無法退款，請核對');
+                  // '請輸入訂單金額'
+                  // 1124	金額有誤（scale）   
+                  // 1164	退款金額超過限制金額
 
+                  // 1165	已經退款而關閉的交易
+
+                  // 1150	交易記錄不存在
+                  // 1155	交易編號不符合退款資格
+                  // 1163	可退款期限已過無法退款
+                } else {
+
+                }
+              });
+          }
+        }]
+    });
+    await alert.present();
   }
   async patchitemRemark(item) {
     //console.log(item); console.log(this.itemClass);
@@ -1305,7 +1516,7 @@ checkProp(prop){
               .then(() => {
                 this.itemClass[item['orderKey']][item['className']][item['itemKey']]['itemRemark'] = data.itemRemark;
                 this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + item['orderKey'], { 'arrivalNotice': 1 })
-                  .then(() => { });
+                  .then(() => { this.updateOrder(); });
                 this.changeRef.detectChanges();
               });
           }
@@ -1330,6 +1541,7 @@ checkProp(prop){
               .then(() => {
                 // let orderItem = this.orderItem;
                 this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['orderRemarks'] = data.orderRemarks;
+                this.updateOrder();
                 this.changeRef.detectChanges();
               });
           }
@@ -1338,6 +1550,14 @@ checkProp(prop){
     await alert.present();
   }
 
+  updateOrder() {
+    let nowTime = moment().format('YYYY-MM-DD HH:mm:ss');
+    let body: Object = {
+      'updateOrder': nowTime
+    }
+    this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, body)
+      .then(res => { console.log('updateOrder') });
+  }
   patchlalaOrder(orderItem, newStatus) {
     var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
     var body: Object = {
@@ -2236,6 +2456,7 @@ checkProp(prop){
             // delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]
             this.loading.dismiss().then(() => { });
             this.navStorage.setItem(this.storeId, this.orderList);
+            this.updateOrder();
             this.changeRef.detectChanges();
           }).catch(e => { console.log(e); this.loading.dismiss().then(() => { }); })
       } else {
@@ -2269,6 +2490,7 @@ checkProp(prop){
               console.log("delete")
               this.navStorage.setItem(this.storeId, this.orderList);
               this.loading.dismiss().then(() => { });
+              this.updateOrder();
               this.changeRef.detectChanges();
             }).catch(e => { console.log(e); this.loading.dismiss().then(() => { }); })
         }).catch(e => {

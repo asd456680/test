@@ -42,12 +42,14 @@ const routes: Routes = [
   { path: 'brand', loadChildren: './shop-list/shop-list.module#ShopListPageModule' },
   { path: 'cartList', loadChildren: './cart-list/cart-list.module#CartListPageModule' },
   { path: 'trade', loadChildren: './trade/trade.module#TradePageModule' },
-  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'line', loadChildren: './line/line.module#LinePageModule' },
   { path: 'updateApp', loadChildren: './update-app/update-app.module#UpdateAppPageModule' },
   { path: 'deliverOrder', loadChildren: './deliver-order/deliver-order.module#DeliverOrderPageModule' },
   { path: 'deliReport', loadChildren: './deli-report/deli-report.module#DeliReportPageModule' },
-  { path: 'identity', loadChildren: './identity/identity.module#IdentityPageModule' }
+  { path: 'identity', loadChildren: './identity/identity.module#IdentityPageModule' },
+  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
+  { path: 'testA/:storeId', loadChildren: './test-a/test-a.module#TestAPageModule' },
+  { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' }
 
 ];
 @NgModule({

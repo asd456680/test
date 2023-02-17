@@ -123,7 +123,17 @@ export class ShareOrderPage implements OnInit {
   ship = {};
 
   //==========================
-
+  substrFee(str: string) {
+    let feeName = str.substring(0, str.indexOf('_&$'));
+    let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
+    return { 'feeName': feeName, 'fee': fee };
+  }
+  indexOf(str: string,search) {
+    return str.indexOf(search);
+  }
+  minusDiscount(price: number) {
+    return `-$${price - price * 2}`;
+  }
 
   formatDate(date: string) {
     //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
