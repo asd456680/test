@@ -22,9 +22,9 @@ import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
 
-//import { BLE } from '@ionic-native/ble/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClientModule } from '@angular/common/http';
+
 import { Clipboard } from '@ionic-native/clipboard/ngx';
 //import { FetchService } from './fetch.service';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
@@ -33,6 +33,8 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Push } from '@ionic-native/push/ngx';
 import { AppVersion } from '@ionic-native/app-version/ngx';
 // import { AdMobFree, AdMobFreeBannerConfig } from '@ionic-native/admob-free/ngx';
+import {BluetoothSerial} from '@ionic-native/bluetooth-serial/ngx';
+import { BLE } from '@ionic-native/ble/ngx';
 
 // const firebaseConfig = {
 //   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
@@ -71,11 +73,12 @@ import { AppVersion } from '@ionic-native/app-version/ngx';
     //FCM,
     //Firebase,
     Push,
-    //BLE,
+    BLE,
     Clipboard,
     //FetchService,
     InAppBrowser,
     AppVersion,//AdMobFree,
+    BluetoothSerial,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

@@ -41,7 +41,15 @@ import * as CryptoJS from 'crypto-js';
 })
 export class TestCPage implements OnInit {
 
-
+  constructor(private localNotifications: LocalNotifications,
+    public alertController: AlertController, public toastController: ToastController,
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    , public check: CheckService, private iab: InAppBrowser
+  ) { }
   objectValues = Object.values;
   objectKeys = Object.keys;
 
@@ -137,15 +145,7 @@ export class TestCPage implements OnInit {
   payCard = false;
 
 
-  constructor(private localNotifications: LocalNotifications,
-    public alertController: AlertController, public toastController: ToastController,
-    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
-    public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage,
-    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
-    private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
-    , public check: CheckService, private iab: InAppBrowser
-  ) { }
+
   lineLogin() {
     var path = 'https://access.line.me/oauth2/v2.1/authorize?response_type=code&client_id=1657626280&redirect_uri=http://www.freeshops.co/identity&state=' + this.userId + '_' + this.orderkey + '&scope=profile%20openid';
     this.iab.create(path);
@@ -229,7 +229,7 @@ export class TestCPage implements OnInit {
       this.changeRef.detectChanges();
     }).catch(e => {//alert(''initData>getCart_catch');
       this.presentToast('無資料');
-     
+
       //this.goToMenu();
       //this.router.navigateByUrl('/cs/store111'); //+ this.storeId); console.log('goToLogin');
     });
@@ -579,16 +579,16 @@ export class TestCPage implements OnInit {
     //   this.payment = 'linePay';
     //   this.paymenType = 'linePay';
     // } else {
-      this.payment = acc['account'];
-      this.paymenType = acc['accounType']; //console.log(this.paymenType)
-      if (this.paymenType == '現金') { this.change = 0; }
-      this.accountNo = this.accountList[acc['account']]['accountNo'];
-      this.bankURL = this.accountList[acc['account']]['bankURL'];
-      this.bankQR = this.accountList[acc['account']]['bankQR'];
-      this.bankCode = this.accountList[acc['account']]['bankCode'];
-      if (this.paymenType == '轉帳') {
-        this.presentPayCard();
-      } else { this.accNum5 = null; }
+    this.payment = acc['account'];
+    this.paymenType = acc['accounType']; //console.log(this.paymenType)
+    if (this.paymenType == '現金') { this.change = 0; }
+    this.accountNo = this.accountList[acc['account']]['accountNo'];
+    this.bankURL = this.accountList[acc['account']]['bankURL'];
+    this.bankQR = this.accountList[acc['account']]['bankQR'];
+    this.bankCode = this.accountList[acc['account']]['bankCode'];
+    if (this.paymenType == '轉帳') {
+      this.presentPayCard();
+    } else { this.accNum5 = null; }
     // }
     // this.showAccNum=true;
   }

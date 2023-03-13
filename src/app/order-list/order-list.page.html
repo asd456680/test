@@ -5,13 +5,10 @@
     <!--class="whiteBG">-->
     <div class="equalParts">
       <ion-item id="title">
-        <ion-note>
-          <ion-button id="titleButton" fill="outline" [ngClass]="status=='cancel' ?'cancel' :'select'"
-            (click)="showStatus('cancel')">
-            已取消</ion-button>
-          <!-- <ion-button (click)="clear()">clear</ion-button> -->
-        </ion-note>
-        <ion-label>上次更新:{{updateTime}}</ion-label>
+        <ion-label>上次更新:
+          <ng-container *ngIf="updateTime; else showDFUT;">{{updateTime.substring(11,16)}}</ng-container>
+          <ng-template #showDFUT>更新中</ng-template>
+        </ion-label>
         <!-- <div class="labelMiddle">
         </div> -->
         <ion-note slot="end">
@@ -53,11 +50,11 @@
     </div>
     <div id="statusList">
       <!--<div (click)="showStatus('new')" [ngClass]="status=='new' ?'selectStatus' :'cancelStatus'"> 新訂單 </div> -->
-      <!--<div (click)="showStatus('cancel')" [ngClass]="status=='cancel' ?'selectStatus' :'cancelStatus'"> 已取消 </div> -->
       <!--<div (click)="showStatus('預約中')" [ngClass]="status=='預約中' ?'selectStatus' :'cancelStatus'"> 預約中 </div>-->
       <div (click)="showStatus('new')" [ngClass]="status=='new' ?'selectStatus' :'cancelStatus'"> 新訂單 </div>
       <div (click)="showStatus('deliver')" [ngClass]="status=='deliver' ?'selectStatus' :'cancelStatus'"> 配送中 </div>
       <div (click)="showStatus('success')" [ngClass]="status=='success' ?'selectStatus' :'cancelStatus'"> 已完成 </div>
+      <div (click)="showStatus('cancel')" [ngClass]="status=='cancel' ?'selectStatus' :'cancelStatus'"> 已取消 </div>
     </div>
   </div>
 </ion-header>
@@ -194,13 +191,17 @@
                   </ion-item>
                 </ng-container>
                 <ng-template #showDetail>
-                  <div *ngIf="itemClass&&itemClass[orderItem.orderKey]"
-                    style="padding:0.5rem; display: flex;flex-wrap: wrap;">
-                    <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
-                      <div id="classBtn">
-                        {{(objectValues(iClass)[0]['className']).substring(0,4)}}
-                      </div>
-                    </ng-container>
+                  <div style="padding:0.5rem; display: flex;flex-wrap: wrap;">
+                    <!-- <div id="classBtn"(click)="autoConnBT(orderItem['date'],orderItem['orderKey'])">
+                      重新列印
+                    </div> -->
+                    <div id="classBtn" *ngIf="itemClass&&itemClass[orderItem.orderKey]">
+                      <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                        <div id="classBtn">
+                          {{(objectValues(iClass)[0]['className']).substring(0,4)}}
+                        </div>
+                      </ng-container>
+                    </div>
                   </div>
                   <ion-item id="mealBar" [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
                     <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">

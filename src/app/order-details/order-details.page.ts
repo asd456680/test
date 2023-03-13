@@ -206,7 +206,9 @@ export class OrderDetailsPage implements OnInit {
             if (this.accountList[this.payment]['bankQR']) { this.bankQR = this.accountList[this.payment]['bankQR']; }
             if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
             if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
-            if(this.payment=='linePay'){}else{this.presentPayCard();}
+            // if(this.payment=='linePay'){} else{
+              this.presentPayCard();
+            // }
 
           });
         }).catch(e => {//無資料
@@ -309,7 +311,7 @@ export class OrderDetailsPage implements OnInit {
               this.orderItem = item;
               this.payment = item['payment'];
               this.cartTotal = item['subtotal'];
-              this.sendconfirm();
+              // this.sendconfirm();
               //console.log(this.payment);
               resolve(item);
             }

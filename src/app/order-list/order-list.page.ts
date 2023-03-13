@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
-import { NavController } from '@ionic/angular';
+import { Content, NavController } from '@ionic/angular';
 import { Data, Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
@@ -36,6 +36,8 @@ import * as CryptoJS from 'crypto-js';
 
 //import { ClientModule, Config, QuotationPayloadBuilder, OrderPayloadBuilder, IQuotation } from '../../delivery-nodejs-sdk/src';
 import { AppVersion } from '@ionic-native/app-version/ngx';
+import { BLE } from '@ionic-native/ble/ngx';
+import { TextEncoder, TextDecoder } from 'text-encoding';
 import { E } from '@angular/core/src/render3';
 
 @Component({
@@ -54,7 +56,7 @@ export class OrderListPage implements OnInit {
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private appVersion: AppVersion
     , private iab: InAppBrowser, private clipboard: Clipboard
-    , private fetch: FetchService
+    , private fetch: FetchService, private ble: BLE
     //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder,
   ) { }
 
@@ -138,6 +140,28 @@ export class OrderListPage implements OnInit {
     console.log('ngOnDestroy');
     this.subscription.unsubscribe();
   }
+  clear() {
+    this.orderList = {};
+    this.keyList = {};
+    this.navStorage.setItem(this.storeId, this.orderList);
+  }
+  doRefresh(event) {
+    this.order_group = {};
+    this.groupBuying = [];
+    this.orderItem = {};
+    this.itemList = {};
+    this.getOrder().then(() => {
+      //console.log('getAllOrder', 'orderList', JSON.stringify(this.orderList), 'keyList_new', this.keyList_new);
+      this.navStorage.setItem(this.storeId, this.orderList);
+      this.navStorage.setItem('updateOrder', this.updateTime);
+
+      this.changeRef.detectChanges();
+    });
+
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
@@ -147,6 +171,7 @@ export class OrderListPage implements OnInit {
           this.identity = data['identity'];
           this.userId = data['nowUser'];
           this.storeId = data['storeId'];
+          this.updateTime = false;
           this.orderList = {};
           this.order_group = {};
           this.groupBuying = [];
@@ -154,11 +179,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-          this.userId = 'xinyitogo';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
-          this.storeId = 'xinyitogo';
+          /*this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //      /*    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //          */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -189,10 +214,8 @@ export class OrderListPage implements OnInit {
         this.changeRef.detectChanges();
       });
       //     });
-    }, 120000);//30000);//6000);//120000);
+    }, 60000);//30000);//6000);//120000);
   }
-
-
 
   showStatus(status) {
     if (this.pageType == 'groupBuying') { this.changeView(); }
@@ -206,26 +229,6 @@ export class OrderListPage implements OnInit {
       this.changeRef.detectChanges();
     });
   }
-  clear() {
-    this.orderList = {};
-    this.keyList = {};
-    this.navStorage.setItem(this.storeId, this.orderList);
-  }
-  doRefresh(event) {
-    this.order_group = {};
-    this.groupBuying = [];
-    this.orderItem = {};
-    this.itemList = {};
-    this.getOrder().then(() => {
-      //console.log('getAllOrder', 'orderList', JSON.stringify(this.orderList), 'keyList_new', this.keyList_new);
-      this.navStorage.setItem(this.storeId, this.orderList);
-      this.changeRef.detectChanges();
-    });
-
-    setTimeout(() => {
-      event.target.complete();
-    }, 2000);
-  }
 
   // newOrder = [];
   // updateOrder = [];
@@ -235,11 +238,73 @@ export class OrderListPage implements OnInit {
   keyDetail = {};
   changeOrder = {};
   getOrder() {
+    return new Promise<void>((resovle, reject) => {
+      // console.log(this.updateTime, Boolean(this.updateTime));
+      this.getUpdateOrder().then(updateOrder => {
+        console.log('updateOrder > this.updateTime', updateOrder, updateOrder > this.updateTime, this.updateTime)
+        this.navStorage.getItem(this.storeId).then(data => {
+          //   this.updateTime = data;
+          for (const key in data[this.status]) {
+            // console.log(JSON.stringify(data))
+            let item = data[this.status][key];
+            for (const orderkey in item) {
+              let orderItem = item[orderkey];
+              // console.log('orderItem',JSON.stringify(orderItem))
+              // console.log('orderkey',Boolean(this.keyDetail[orderkey]))
+              if (this.keyDetail[orderkey]) {
+              } else {
+                this.keyDetail[orderkey] = {};
+                this.keyDetail[orderkey]['date'] = orderItem['date'];
+                this.keyDetail[orderkey]['status'] = orderItem['status'];
+                if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
+                if (this.orderList[orderItem['status']][orderItem['date']]) { } else { this.orderList[orderItem['status']][orderItem['date']] = {}; }
+                this.orderList[orderItem['status']][orderItem['date']][orderkey] = orderItem;
+                //this.printNewOrder(orderItem['date'], orderkey);
+              }
+            }
+          }
+          this.changeRef.detectChanges();
+        }).catch(e => { console.log(e); })
+        if (this.updateTime) {
+          // console.log('updateOrder > this.updateTime', updateOrder, updateOrder > this.updateTime, this.updateTime)
+          //console.log(this.status)
+          if (this.status == 'new') {
+            if (updateOrder > this.updateTime) {
+              this.checkNewOrder().then(() => {
+                //console.log('checkNewOrder');
+              })
+            } else {
+              // console.log('orderList', JSON.stringify(this.orderList));
+            }
+          } else {
+            this.checkNewOrder().then(() => {
+              //console.log('checkNewOrder');
+            })
+          }
+        } else {
+          this.getAllOrder()
+        }
+      });
+    });
+  }
+
+  getUpdateOrder() {
+    return new Promise<string>((resovle, reject) => {
+      this.fetchURL('get', this.url + '/shopInfo/checkupdate/' + this.storeId, {}).then(data => {
+        resovle(moment(data[0]['updateOrder']).format('YYYY-MM-DDTHH:mm:ss'));
+        console.log('getUpdateOrder', moment(data[0]['updateOrder']).format('YYYY-MM-DDTHH:mm:ss')
+        )
+      })
+    });
+
+  }
+
+  checkNewOrder() {
     this.today = moment().format('YYYY-MM-DD');
     if (this.status == 'new') { } else { this.pageType = 'orderList'; }
     //console.log('getOrder', moment().format('HH:mm:ss'), this.pageType);
     return new Promise<void>((resovle, reject) => {
-      this.fetchURL('get', this.url + '/orderList/orderKeyList/' + this.storeId + '/new', {})
+      this.fetchURL('get', this.url + '/orderList/orderKeyList/' + this.storeId + '/' + this.status, {})
         .then(DBKeyList => {
           return new Promise<object>((resovle, reject) => {
             let keyList = {}; let changeStatus = {};
@@ -280,7 +345,7 @@ export class OrderListPage implements OnInit {
         }).then(() => {
           this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/' + this.status, {})
             .then(async data => {
-              this.updateTime = moment().format('HH:mm');
+              this.updateTime = moment().format('YYYY-MM-DDTHH:mm:ss');
               // console.log(data[0]['count(*)']);
               if (this.status == 'deliver') {
                 this.fetchURL('get', this.url + '/orderList/new/' + this.storeId + '/call', {})
@@ -310,6 +375,13 @@ export class OrderListPage implements OnInit {
                       this.keyDetail[orderItem['orderKey']] = {} // 新訂單 手機沒有
                       this.keyDetail[orderItem['orderKey']]['date'] = orderItem['date'];
                       this.keyDetail[orderItem['orderKey']]['status'] = orderItem['status'];
+                      if (orderItem['notification']) {
+                        if (this.printArea && this.printArea[0]) {
+                          this.printNewOrder(orderItem['date'], orderItem['orderKey'])
+                        } else {
+
+                        }
+                      }
                     }
                     if (orderItem['status'] == 'success') {
                       if (orderItem['date'] == this.today) {
@@ -350,8 +422,143 @@ export class OrderListPage implements OnInit {
         });
     });
   }
+  printArea
+  printNewOrder(date, orderkey) {
+    console.log(this.printArea);
+
+    console.log('printNewOrder', date, orderkey)
+
+    let order = this.orderList['new'][date][orderkey];
+    let deviceId = this.printArea[0]['deviceId'];
+    let serviceId = this.printArea[0]['serviceId'];
+    let charaId = this.printArea[0]['charaId'];
+    // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+    let type = 'sticker';
+    if (type == 'sticker') {
+      let ESC = "\u001B";
+      let BoldOn = ESC + "E" + "\u0001";
+      let BoldOff = ESC + "E" + "\0";
+      let content = '';
+      for (const key in this.itemClass[order['orderKey']]) {
+        const iClass = this.itemClass[order['orderKey']][key];
+        for (const key in iClass) {
+          const item = iClass[key]; console.log(item['quan'])
+          for (let i = 1; i <= item['quan']; i++) {
+            content = `${order['numberPlate']}${order['mealStyle']}\t$${item['price']}\n`
+            content += `${BoldOn}${item['prodName']}${BoldOff}\t${i}\n`//$${item['price']}\n
+            content += `(${item['specName']})\n\n`
+            if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+              .then(() => { console.log('success') })
+          }
+        }
+      }
+    } else if (type == 'receipt') {
+      let content = this.formatContent(type, order);//('receipt', order);
+      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+        .then(() => { console.log('success') })
+    } else {
+
+    }
+
+    function stringToArrayBuffer(string) {
+      var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
+      return array.buffer as ArrayBuffer;
+    }
+  }
+  autoConnBT(date, orderkey) {
+    //   if (this.printArea) {
+    //  let checkOnline=  Object.values(this.printArea).some(device=>{
+    //      return device['online']==1;
+    //     })
+    //     for (const i in this.printArea) {
+    //       const device = this.printArea[i];
+    //       device['deviceId']
+    //     }
+    //   } else {
+    this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
+      if (item) {
+        // for (const key in item) {
+        //     const device = item[key];
+        //     this.printArea[device['deviceId']] = item;
+        // }
+        this.printArea = item;
+      } else {
+        this.printArea = {};
+      }
+    }).then(item => {
+      console.log(this.printArea);
+      let that = this;
+      let deviceId = this.printArea[0]['deviceId'];
+      let onConnected = function () {
+        that.printNewOrder(date, orderkey)
+        // that.fetchURL('post', that.url + '/printArea/patch/' + that.storeId, { 'deviceId': deviceId, 'online': 1 }).then(() => {
+        //   that.printArea[0]['online'] = 1;
+        // })
+      }
+      let onDisconnected = function () {
+        that.presentToast('error')
+      }
+      this.ble.autoConnect(deviceId, onConnected, onDisconnected)
+    });
+    // }
+
+  }
+  formatContent(type, order) {
+    let ESC = "\u001B";
+    let GS = "\u001D";
+    let InitializePrinter = ESC + "@";
+    let BoldOn = ESC + "E" + "\u0001";
+    let BoldOff = ESC + "E" + "\0";
+    let DoubleHeight = GS + "!" + "\u0001";
+    let DoubleWidth = GS + "!" + "\u0010";
+    let DoubleOn = GS + "!" + "\u0011"; // 2x sized text (double-high + double-wide)
+    let DoubleOff = GS + "!" + "\0";
+    let PrintAndFeedMaxLine = ESC + "J" + "\u00FF"; // 打印並走紙 最大255
+    let TextAlignLeft = ESC + "a" + "0";
+    let TextAlignCenter = ESC + "a" + "1";
+    let TextAlignRight = ESC + "a" + "2";
+    let content = '';
+    if (type == 'receipt') {
+      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content += `------------------------------\n`
+      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
+      content += `${TextAlignLeft}出餐時間：${order['date']} ${(order['time']).substring(0, 5)}\n`
+      content += `客戶資料：${order['name']} ${order['phone']}\n`
+      content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
+      if (order['mealStyle'] == '外送') {
+        if (order['custRemark']) {
+          content += `外送地址：${order['city']}${order['dist']} ${order['road']}(${order['custRemark']})\n`
+        } else {
+          content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
+        }
+      }
+      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      for (const key in this.itemClass[order['orderKey']]) {
+        const iClass = this.itemClass[order['orderKey']][key];
+        content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
+        for (const key in iClass) {
+          const item = iClass[key];
+          content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
+          content += `\t(${item['specName']})\n`
+          if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        }
+      }
+      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
+      content += `${TextAlignRight}${BoldOn}${order['pament']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
+    } else if (type == 'kitchen') {//
+    } else if (type == 'sticker') {//
+
+    } else {
+    }
+    content += `\n\n\n`
+
+    console.log('content:', content);
+    return content;
+  }
 
   getAllOrder() {
+    console.log('getAllOrder', this.status)
     return new Promise<void>((resovle, reject) => {
       if (this.status == 'deliver') {
         this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/call', {})
@@ -376,7 +583,7 @@ export class OrderListPage implements OnInit {
         .then(async data => {
           if (data[0]['count(*)']) {
             // if (this.status == 'new') { this.keyList_new = []; }
-            this.updateTime = moment().format('HH:mm');
+            this.updateTime = moment().format('YYYY-MM-DDTHH:mm:ss');
             this.fetchURL('get', this.url + '/orderList/new/' + this.storeId + '/' + this.status, {})
               .then(data => {//console.log(data);
                 for (const key in data) {
@@ -406,7 +613,7 @@ export class OrderListPage implements OnInit {
                 resovle();
               }).catch(e => { console.log('httpClient_error', e); });
           } else {
-            this.updateTime = moment().format('HH:mm');
+            this.updateTime = moment().format('YYYY-MM-DDTHH:mm:ss');
             reject();
           }
         }).catch(e => {
@@ -645,7 +852,7 @@ export class OrderListPage implements OnInit {
     // console.log(this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] - item['price']);
     const alert = await this.alertController.create({
       header: `停賣後將無法復原`,
-      // subHeader:'linepay退部分差額請利用「新增退款項目」，或利用「退單退款」發起訂單全額退款',
+      // subHeader:'linepay退部分差額請利用「新增折扣項目」，或利用「退單退款」發起訂單全額退款',
       message: msg,//message: msg, subHeader: msg,
       buttons: [
         {
@@ -1077,7 +1284,7 @@ export class OrderListPage implements OnInit {
     let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
     return { 'feeName': feeName, 'fee': fee };
   }
-  indexOf(str: string,search) {
+  indexOf(str: string, search) {
     return str.indexOf(search);
   }
   fee = {};
@@ -1114,9 +1321,9 @@ export class OrderListPage implements OnInit {
       if (orderItem.deliveryFee == 'deliveryFee' || orderItem.deliveryFee == 1 || orderItem.deliveryFee == 0) {
         deliveryFee = this.fee['deliveryFee'];
       } else {
-        if(orderItem.deliveryFee.indexOf('_&$')){
+        if (orderItem.deliveryFee.indexOf('_&$')) {
           deliveryFee = this.substrFee(orderItem.deliveryFee)['fee']
-        }else{
+        } else {
           deliveryFee = this.ship[orderItem.deliveryFee]['fee'];
         }
       }
@@ -1204,7 +1411,8 @@ export class OrderListPage implements OnInit {
                   });
                 } else { }
               });
-            }
+            } this.updateOrder();
+
           }
         }
       ]
@@ -1408,7 +1616,7 @@ export class OrderListPage implements OnInit {
               // } else {
               let msg = `<div style="font-size:14px;">
                 <div>如已付款，請聯繫客人進行退款。</div>
-                <div>折價或部分退款，也可使用<span style="font-weight:bold;">「新增退款項目」</span> </div>
+                <div>折價或部分退款，也可使用<span style="font-weight:bold;">「新增折扣項目」</span> </div>
                 </div>`;
               const alert = await this.alertController.create({
                 header: '請確定退單',
@@ -1447,16 +1655,17 @@ export class OrderListPage implements OnInit {
       });
       await alert.present();
     }
+    this.updateOrder();
   }
   async linepayRefund(orderItem) {
     // <div>如要部分退款請<span style="font-weight:bold;">「重新下單」</span>使用linePay付款</div>
     let msg = `<div style="font-size:14px;">
     <div>折價或部分退款</div>
-    <div>也可使用<span style="font-weight:bold;">「新增退款項目」</span> </div>
+    <div>也可使用<span style="font-weight:bold;">「新增折扣項目」</span> </div>
     </div>`;
     const alert = await this.alertController.create({
       header: 'linepay將會取消已付款的交易',//取消請款',
-      message: msg,//'如要部分退款請「重新下單」使用linePay付款，或利用「新增退款項目」商家自行退現金，以維持報表正確。',
+      message: msg,//'如要部分退款請「重新下單」使用linePay付款，或利用「新增折扣項目」商家自行退現金，以維持報表正確。',
       // inputs: [{ name: 'itemRemark', type: 'text', placeholder: '改價/特規/備註', value: item['itemRemark'] }],
       buttons: [
         { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
@@ -1583,6 +1792,7 @@ export class OrderListPage implements OnInit {
         // console.log(this.newOrderKeyList)
         this.presentDeliver(false);
       }).catch(e => { console.log('httpClient_error', e); });
+    this.updateOrder();
   }
   accountList = {};
   getAccount() {
@@ -1635,6 +1845,8 @@ export class OrderListPage implements OnInit {
               this.navStorage.setItem(this.storeId, this.orderList);
               this.changeRef.detectChanges();
             });
+          this.updateOrder();
+
         }
       }, {
         text: '已付款', handler: data => {
@@ -1650,6 +1862,7 @@ export class OrderListPage implements OnInit {
               this.navStorage.setItem(this.storeId, this.orderList);
               this.changeRef.detectChanges();
             });
+          this.updateOrder();
         }
       }]
     });
@@ -1698,7 +1911,7 @@ export class OrderListPage implements OnInit {
   copyMore() {
     for (const key in this.moreOrderList) {
       const item = this.moreOrderList[key];
-      if (item['payStatus']) { var payStatus = ''; } else { var payStatus = '__未付款'; }
+      if (item['payStatus']) { var payStatus = ''; } else { var payStatus = `__未付款 ${item['subtotal']}`; }
       this.moreOrder +=
         item['numberPlate'] + payStatus + '\n' +
         "姓名: " + item['name'] + '\n' +

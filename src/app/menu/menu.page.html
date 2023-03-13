@@ -63,6 +63,7 @@
 
 </ion-header>
 <ion-content scrollY="false">
+
   <!-- <ion-backdrop
     *ngIf='cartCard||addToCart||tableCard||QRCard||shareCard||shopInfoCard||discountCard||deliveryCard||newProdCard'
     (ionBackdropTap)='ionBackdropTap($event)'>
@@ -660,7 +661,7 @@
         </ion-button>
       </ion-item>
       <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
-        滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
+        <!-- 滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}} -->
         <div *ngFor="let str of showDeli">
           {{str}}
         </div>

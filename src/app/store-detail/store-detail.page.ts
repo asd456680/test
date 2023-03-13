@@ -35,6 +35,9 @@ import { File } from '@ionic-native/file/ngx';
 import { Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { BLE } from '@ionic-native/ble/ngx';
+import { TextEncoder, TextDecoder } from 'text-encoding';
+import { BluetoothService } from '../bluetooth.service';
 
 @Component({
   selector: 'app-store-detail',
@@ -123,7 +126,7 @@ export class StoreDetailPage implements OnInit {
   //===========invoicePayflow===========
   //===========bonus============
   //===========printArea==============
-  printArea;
+  printArea = {};
   printCard;
   print = {};
   printName;
@@ -141,7 +144,7 @@ export class StoreDetailPage implements OnInit {
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private imagePicker: ImagePicker, private crop: Crop, private file: File
-    , private iab: InAppBrowser
+    , private iab: InAppBrowser, private ble: BLE, private BTService: BluetoothService
   ) { }
   setDeli: string;
 
@@ -192,11 +195,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /*   this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
+      /*  this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
         this.userId = 'xinyitogo';
         this.identity = 'store';
         this.initData();
-        //       */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //         */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -298,6 +301,12 @@ export class StoreDetailPage implements OnInit {
       } else if (pageType == 'invoicePayflow') {
       } else if (pageType == 'bonus') {
       } else if (pageType == 'printArea') {
+        var path = this.url + '/printArea/' + this.storeId;
+        // this.navStorage.getItem('BLE').then(device => {
+        //   this.printArea = device;
+        // }).catch(error => { // console.log('error', error, typeof (error), Boolean(error));
+        //   this.printArea = {};
+        // })
       } else if (pageType == 'clientInfo') {
         var path = this.url + '/clientInfo/' + this.userId;
       } else if (pageType == 'freeshop') {
@@ -336,6 +345,12 @@ export class StoreDetailPage implements OnInit {
 
           } else if (pageType == 'bonus') {
           } else if (pageType == 'printArea') {
+            if (item) {
+              this.printArea[item['deviceId']] = item;
+            } else {
+              this.printArea = {};
+            }
+            console.log('get printArea', JSON.stringify(item));
           } else if (pageType == 'clientInfo') {
             this.userId = item['userId'];
             this.userName = item['userName'];
@@ -1147,9 +1162,163 @@ export class StoreDetailPage implements OnInit {
 
   //=============================列印設定================================
 
+  deleteBLE() {
+    this.navStorage.remove('BLE')
+  }
+  bluetoothList: any = {};
+  selectedPrinter: any;
+
+  // startScanBlueT() {
+  //   this.ble.startScan([]).subscribe(device => {
+  //     var alreadyHasItem = this.bluetoothList.some(item => {
+  //       return item['name'] == device['name'];
+  //     });
+  //     if (!alreadyHasItem && device['name'] != '' && device['name']) {
+  //       this.bluetoothList[device['id']] = device;
+  //     } else { }
+  //   });
+
+  //   setTimeout(() => {
+  //     this.ble.stopScan().then(() => { console.log('scan stopped'); });
+  //   }, 3000);
+  // }
+
+  startScanBlueT() {
+    this.loading.create({}).then((response) => {
+      response.present();
+      this.ble.startScan([]).subscribe(device => {
+        // console.log(device)
+        // console.log(JSON.stringify(device), device['id'])
+        // var alreadyHasItem = Object.values(this.bluetoothList).some(item => {
+        //   return item['name'] == device['name'];
+        // });
+        if (this.printArea && (this.printArea.hasOwnProperty(device['id']))) {
+        } else {
+          if (this.bluetoothList && (this.bluetoothList.hasOwnProperty(device['id']))) {
+          } else {
+            if (device['name'] != '' && device['name']) {
+              this.bluetoothList[device['id']] = device;
+            } else { }
+          }
+        }
+        console.log('bluetoothList', JSON.stringify(this.bluetoothList));
+        // this.changeRef.detectChanges();
+      });
+      setTimeout(() => {
+        this.ble.stopScan().then(() => {
+          this.loading.dismiss();//.then(() => { this.presentToast('請新增菜品，或更換網路後重新嘗試') });
+          console.log('scan stopped');
+        });
+      }, 3000);
+    });
+  }
+
+  connectBlueT(bt_id) {
+    console.log('connectBlueT');
+    let name = this.bluetoothList[bt_id]['name'];
+    this.ble.connect(bt_id).subscribe(connect => {// console.log(JSON.stringify(connect));
+      let som = Object.values(connect['characteristics']).filter(aa => { return (aa['properties']).includes('Write'); })
+      let charaId = som[0]['characteristic'];
+      let serviceId = som[0]['service'];
+      // console.log('som', JSON.stringify((som)));
+      // this.navStorage.getItem('BLE').then(data => {
+      //   if (data) { } else { data = {}; }
+      //   if (data[bt_id]) {
+      //   } else {
+      //     data[bt_id] = {
+      //       id: bt_id,
+      //       name: name,
+      //       showname: name,
+      //       serviceId: serviceId,
+      //       charaId: charaId
+      //     };
+      //     this.navStorage.setItem('BLE', data)
+      //   }
+      // }).catch(error => { // console.log('error', error, typeof (error), Boolean(error));
+      //   let ble = {};
+      //   ble[bt_id] = {
+      //     id: bt_id,
+      //     name: name,
+      //     showname: name,
+      //     serviceId: serviceId,
+      //     charaId: charaId
+      //   };
+      //   this.navStorage.setItem('BLE', ble)
+      // })
+      let createTime = moment().format('YYYY-MM-DDTHH:mm:ss')
+      let body = {
+        storeId: this.storeId,
+        printName: name,
+        type: name,
+        deviceId: bt_id,
+        serviceId: serviceId,
+        charaId: charaId,
+        printStatus: 1,
+      };
+
+      this.fetchURL('post', this.url + '/printArea', body)
+        .then(data => {
+          this.printArea[bt_id] = body; console.log(this.printArea);
+          delete this.bluetoothList[bt_id];
+          this.changeRef.detectChanges();
+        })
+      this.printBlueT(bt_id, serviceId, charaId);//[0]['services'], connect['characteristics'][0]['characteristic']);
+      // alert(JSON.stringify(peripheralData));
+    }, disconnect => {
+      alert('disconnected');
+    });
+  }
+
+  printBlueT(bt_id, serviceId, charaId) {
+    var connect = "藍芽連接成功。 bluetooth connect. \n\n\n";
+    console.log('service:', serviceId, 'chara:', charaId);
+    this.ble.write(bt_id, serviceId, charaId, stringToArrayBuffer(connect))
+      .then(() => { console.log('success') })
+    function stringToArrayBuffer(string) {
+      var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
+      // var array = new TextEncoder().encode(string); console.log(JSON.stringify(array))
+      // var array = new Uint8Array(string.length);
+      // for (var i = 0, l = string.length; i < l; i++) {
+      //   array[i] = encodeURIComponent(string).charCodeAt(i);
+      // }
+      return array.buffer as ArrayBuffer;
+    }
+  }
+
+
+  deleteBlueT(deviceId) {
+    // const alert = await this.alertController.create({
+    //   header: '添加設備',
+    //   inputs: [{ name: 'printName', type: 'text', placeholder: '印表機名稱' }],
+    //   buttons: [
+    //     {
+    //       text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+    //     }, {
+    //       text: '確定', handler: data => {
+    //         var currenTime = moment().format('YYYYMMDDHHmmss');
+    //         /* this.afDB.list(this.userId + '/setting/printArea')
+    //            .set(data.printName, {
+    //              name: data.printName,
+    //              createTime: currenTime
+    //            });*/
+    //       }
+    //     }
+    //   ]
+    // });
+    // await alert.present();
+    this.fetchURL('post', this.url + '/printArea/delete/' + this.storeId, { deviceId: deviceId }).then(() => {
+      console.log('success')
+      delete this.printArea[deviceId];
+      console.log(this.printArea);
+      this.changeRef.detectChanges();
+    })
+  }
+
+
+
   changePrintStatus(className, status) {
     console.log(className, status);
-    //  var DBPrintArea = this.userId + '/setting/printArea/' + this.printName + '/printClass'
+    //  var DBPrintArea = this.userId + '/setting/printArea/' + this.printName + '/type'
     //this.afDB.list(DBPrintArea).set(className, status);
   }
 
@@ -1199,15 +1368,15 @@ export class StoreDetailPage implements OnInit {
         this.printCard = true;
         this.printName = print['name'];
         this.print = print;
-        var menuClass, printClass;/*
+        var menuClass, type;/*
         this.afDB.database.ref(this.userId + '/menuClass').orderByChild('createTime')
           .once('value', snapshot => { menuClass = snapshot.val(); }).then(e => {
             Object.values(menuClass).forEach(classItem => {
               var className = classItem['className'];
               this.print['classList'] = menuClass;
-              this.afDB.database.ref(this.userId + '/setting/printArea/' + print['name'] + '/printClass')
-                .once('value', snapshot => { printClass = snapshot.val(); }).then(e => {
-                  if (printClass) { this.print['classList'][className]['status'] = printClass[className]; }
+              this.afDB.database.ref(this.userId + '/setting/printArea/' + print['name'] + '/type')
+                .once('value', snapshot => { type = snapshot.val(); }).then(e => {
+                  if (type) { this.print['classList'][className]['status'] = type[className]; }
                 });
             }); //console.log(this.print);
           });*/

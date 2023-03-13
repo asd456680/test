@@ -9,11 +9,11 @@
         </div>
         <div class="labelMiddle" *ngIf="orderItem">
           <ion-label *ngIf="orderItem.mealStyle=='內用';else takeOut;">
-            {{orderItem.table}}桌 {{orderItem.mealStyle}}
+            {{orderItem.mealStyle}} {{orderItem.table}}桌
           </ion-label>
           <ng-template #takeOut>
             <ion-label>
-              {{orderItem.numberPlate}} {{orderItem.mealStyle}}
+              {{orderItem.mealStyle}} {{orderItem.numberPlate}}
             </ion-label>
           </ng-template>
         </div>

@@ -23,7 +23,6 @@ import { CheckService } from '../check.service'
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { E } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-test-a',
@@ -31,6 +30,7 @@ import { E } from '@angular/core/src/render3';
   styleUrls: ['./test-a.page.scss'],
 })
 export class TestAPage implements OnInit {
+
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
     private route: ActivatedRoute, private router: Router,
@@ -39,7 +39,6 @@ export class TestAPage implements OnInit {
     , private changeRef: ChangeDetectorRef, public loading: LoadingController
     , public platform: Platform// this.changeRef.detectChanges();
     , public check: CheckService, private iab: InAppBrowser
-    //,private admob: AdMob
   ) { }
 
   objectValues = Object.values;

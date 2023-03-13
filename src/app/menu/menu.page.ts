@@ -23,7 +23,6 @@ import 'rxjs/add/operator/map';
 import { ChangeDetectorRef } from '@angular/core';
 
 import { Platform } from '@ionic/angular';
-
 import { LoginPage } from '../login/login.page';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
@@ -32,6 +31,7 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { FetchService } from '../fetch.service';//1. 增加HeroService並移除HEROES
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 
+
 @Component({
   selector: 'app-menu',
   templateUrl: './menu.page.html',
@@ -39,7 +39,6 @@ import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 })
 
 export class MenuPage implements OnInit {
-
   constructor(private localNotifications: LocalNotifications,
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
@@ -47,8 +46,7 @@ export class MenuPage implements OnInit {
     private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef, private iab: InAppBrowser// this.changeRef.detectChanges();
-    , private push: Push, private fetch: FetchService
-    // , private admobFree: AdMobFree
+    , private push: Push, private fetch: FetchService//,private admob: AdMob// , private admobFree: AdMobFree
   ) { }
 
   objectValues = Object.values;
@@ -187,7 +185,7 @@ export class MenuPage implements OnInit {
   if (this.version == newVersion) {
   } else {    this.updateApp();  } }*/
 
-  
+
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
@@ -227,7 +225,7 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-     /*  this.storeId = 'xinyitogo'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+         /* this.storeId = 'x01f5l4t'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';

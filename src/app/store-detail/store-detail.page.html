@@ -383,26 +383,83 @@
     </ng-container>
     <!--=============================列印設定================================-->
     <ng-container *ngIf="pageType == 'printArea'">
-      <ion-item class="itemGrayTitle">列印區域</ion-item>
-      <div class="whiteBlock">
-        <ion-item *ngFor="let print of printArea;" detail (click)="presentPrintCard(print)">
-          <ion-icon name="ios-settings"></ion-icon>
-          <ion-label>{{print.name}}</ion-label>
-          <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>-->
-        </ion-item>
-        <div padding id="addNewButton">
-          <ion-button class="yellowButton" (click)="addPrintArea()">
-            <ion-icon name="ios-add"></ion-icon>新增列印區域
-          </ion-button>
-        </div>
-      </div>
-      <ion-item lines="none"> </ion-item>
-      <div class="whiteBlock">
+      <!-- <div class="whiteBlock">
         <ion-item lines="none">
           <ion-toggle color="success"></ion-toggle>
           <ion-label>自動出票</ion-label>
         </ion-item>
       </div>
+      <ion-item lines="none"> </ion-item>
+ -->
+      <div class="whiteBlock" *ngIf="printArea&&objectValues(printArea).length;">
+        <ion-item class="itemGrayTitle">已綁定</ion-item>
+        <ion-item *ngFor="let print of objectValues(printArea);">
+          <ion-icon src="assets/icon/print-outline.svg"></ion-icon>
+          <div (click)="printBlueT(print.deviceId, print.serviceId, print.charaId)" style="display: flex;
+          align-items: center;">
+            <ion-label>{{print.printName}}</ion-label>
+            <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>-->
+            <!-- <ion-button size="small" fill="outline">測試訊息</ion-button> -->
+          </div>
+          <ion-note slot="end">
+            <ion-icon src="/assets/icon/settings-outline.svg" style="font-size: 20px; color: black;"></ion-icon>
+            <!-- 預覽
+            定義（type)
+            刪除 -->
+            <!-- (click)="deleteBlueT(print.deviceId)"> -->
+          </ion-note>
+        </ion-item>
+      </div>
+
+
+      <div padding id="addNewButton">
+        <ion-button class="yellowButton" (click)="startScanBlueT()">
+          <ion-icon name="ios-add"></ion-icon>搜尋新裝置
+        </ion-button>
+      </div>
+      <ng-container *ngIf="bluetoothList && objectValues(bluetoothList).length">
+        <div class="whiteBlock">
+          <ion-item class="itemGrayTitle">新裝置</ion-item>
+          <ion-item *ngFor="let bt of objectValues(bluetoothList)" (click)="connectBlueT(bt.id)">
+            <ng-container *ngIf="bt.name">
+              <div>{{bt.name}}</div>
+            </ng-container>
+            <ion-note slot="end">
+              <ion-button size="small" fill="outline">綁定</ion-button>
+            </ion-note>
+          </ion-item>
+        </div>
+      </ng-container>
+
+      <!-- <div style="height:50vh; width:100vw;">
+        <ion-button expand="full" (click)="startScanBlueT()">
+          startScanBlueT
+        </ion-button>
+        <ion-item-divider>BLE</ion-item-divider>
+        <ng-container *ngIf="bluetoothList">
+          <ion-item *ngFor="let bt of objectValues(bluetoothList)" (click)="connectBlueT(bt.id)">
+            <ng-container *ngIf="bt.name">
+              <div>{{bt.name}}</div>
+            </ng-container>
+          </ion-item>
+        </ng-container>
+    <ion-button (click)="deleteBLE()">delete</ion-button> -->
+      <!-- <ion-button expand="full" (click)="listPrinter()">
+          listPrinter
+        </ion-button>
+        <ion-item-divider>serial</ion-item-divider>
+        <ion-list>
+          <ion-item *ngFor="let item of bluetoothList" (click)="selectPrinter(item.id)">
+            {{item.name}} {{item.id}}
+          </ion-item>
+        </ion-list>
+        <div>
+          Selected Printer: {{selectedPrinter}}
+        </div>-->
+      <!-- <ion-button expand="full" color="danger" (click)="printBlueT()">
+          PRINT!
+        </ion-button>   
+          </div> -->
     </ng-container>
     <!--=============================更改密碼================================-->
     <ng-container *ngIf="pageType == 'modifyPSW'">

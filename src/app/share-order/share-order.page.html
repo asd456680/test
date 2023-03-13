@@ -43,7 +43,7 @@
     <div style="text-align: center; padding-top: 0px;" padding>
       <div style="font-size: 30px;  padding:2vw;">
         <!--border: 3px solid black;>-->
-        {{orderItem.numberPlate}} {{orderItem.mealStyle}}
+        {{orderItem.mealStyle}} {{orderItem.numberPlate}}
       </div>
       <ion-item id="mealBar" *ngIf="lineURL; else callPhone;" (click)="goline()">
         <ion-label>
