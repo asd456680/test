@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="freeshop333" ios-CFBundleVersion="4" version="2.9.3" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="freeshop333" ios-CFBundleVersion="16" version="2.9.5" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>快速點單</name>
     <description>快速點單</description>
     <author email="asd456680@gmail.com" href="http://www.freeshops.co/" />
@@ -47,7 +47,7 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSPhotoLibraryUsageDescription">
             <string>開啟相簿權限，來上傳菜單圖片及店鋪Logo</string>
         </edit-config>
-        <edit-config file="*-Info.plist" mode="merge" target="NSBluetoothAlwaysUsageDescription">
+        <edit-config file="*-Info.plist" mode="merge" target="NSBluetoothPeripheralUsageDescription">
             <string>開啟藍芽權限，用以新增藍芽出單機</string>
         </edit-config>
         <edit-config file="*-Info.plist" mode="add" target="ITSAppUsesNonExemptEncryption">

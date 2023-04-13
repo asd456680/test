@@ -27,9 +27,9 @@
                   <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
                   <ion-label>
                     <!-- 訂單/團購 -->
-                    <span [ngClass]="pageType=='orderList' ?'blackColor' :'greenColor'">訂單</span>
+                    <span [ngClass]="pageType=='orderList' ?'blackColor' :'greenColor'">牌號</span>
+                    /<span [ngClass]="pageType=='groupBuying' ?'blackColor' :'greenColor'">團購</span>
                     /<span [ngClass]="pageType=='kitchen' ?'blackColor' :'greenColor'">後廚</span>
-                    /<span [ngClass]="pageType=='groupBuying' ?'blackColor' :'greenColor'">分類</span>
                     <!-- <ng-container *ngIf="pageType=='orderList'">分類統計</ng-container>
                     <ng-container *ngIf="pageType=='groupBuying'">訂單匯總</ng-container>
                     <ng-container *ngIf="pageType=='kitchen'">後廚模式</ng-container> -->
@@ -191,17 +191,25 @@
                   </ion-item>
                 </ng-container>
                 <ng-template #showDetail>
-                  <div style="padding:0.5rem; display: flex;flex-wrap: wrap;">
+                  <div
+                    style="padding:0.5rem; display: flex;flex-wrap: wrap; justify-content: space-between; font-size: 24px;align-items: center;">
                     <!-- <div id="classBtn"(click)="autoConnBT(orderItem['date'],orderItem['orderKey'])">
                       重新列印
                     </div> -->
+
                     <div id="classBtn" *ngIf="itemClass&&itemClass[orderItem.orderKey]">
                       <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
-                        <div id="classBtn">
+                        <div id="classBtn" style="background: #f5f5f5;">
                           {{(objectValues(iClass)[0]['className']).substring(0,4)}}
                         </div>
                       </ng-container>
                     </div>
+
+                    <ion-note style="padding-left: 15px;padding-right: 10px;color: black;display: flex;"
+                      (click)="printNewOrder(orderItem['date'],orderItem['orderKey'])">
+                      <!-- (click)="printNewOrder('sticker',orderItem['date'],orderItem['orderKey'])"> -->
+                      <ion-icon src="assets/icon/print-outline.svg"> </ion-icon>
+                    </ion-note>
                   </div>
                   <ion-item id="mealBar" [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
                     <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
@@ -1049,10 +1057,14 @@
                     <div id="phone">
                       <a href="tel:{{orderItem.phone}}">
                         <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
-                        <span *ngIf="orderItem.mealStyle!='外送'" style="font-size: 1.8rem;">{{orderItem.phone}}</span>
-                        <span *ngIf="orderItem.mealStyle=='外送'" style="font-size: 1.6rem;">
-                          <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
                       </a>
+                      <div>
+                        <a href="tel:{{orderItem.phone}}">
+                          <span *ngIf="orderItem.mealStyle!='外送'" style="font-size: 1.8rem;">{{orderItem.phone}}</span>
+                          <span *ngIf="orderItem.mealStyle=='外送'" style="font-size: 1.6rem;">
+                            <span style="color:#30ae30;">{{orderItem.phone}}</span>|{{orderItem.name}}</span>
+                        </a>
+                      </div>
                     </div>
                     <div id="address">
                       <ng-container *ngIf="orderItem.mealStyle=='外送'">

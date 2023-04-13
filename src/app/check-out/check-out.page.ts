@@ -212,7 +212,7 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-       /* this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
+       /*  this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
         this.userId = '000sevn8';//'ff23ym0s';//'2vt1779l';
         this.orderkey = 'vaxu52vb';//'t84ggygj';//'qfl0nmoo';
         this.identity = 'store';
@@ -758,7 +758,6 @@ export class CheckOutPage implements OnInit {
 
   checkPayment() {
     this.sumUpTotal();
-    this.updateDatetime();
     if (this.payment) {
       if (this.paymenType == '轉帳') {
         //console.log(this.accNum5);console.log(this.accNum5.toString().length);
@@ -774,8 +773,9 @@ export class CheckOutPage implements OnInit {
       this.presentToast('付款方式');
     }
   }
-  checkmealStyle() {
+  checkmealStyle() {//console.log(this.timeButton,Boolean(this.timeButton))
     if (this.mealStyle == '內用') {
+      this.updateDatetime();
       if (this.phone) {
         if (this.table && this.table != '選擇桌號') {// / 排位取號') {
           this.checktotal();
@@ -785,7 +785,8 @@ export class CheckOutPage implements OnInit {
       } else {
         this.presentToast('電話必填');
       }
-    } else {
+    } else {//console.log(this.showDate);console.log(this.timeButton);
+      if (this.timeButton) { this.updateDatetime(); } else { }
       if (this.showDate != '選擇出餐時間') {
         if (this.phone) {
           if (this.mealStyle == '外送') {
@@ -819,7 +820,10 @@ export class CheckOutPage implements OnInit {
         this.sendOutAnOrder();//console.log('sendOutAnOrder');//
       }).catch(newkey => {
         this.orderkey = newkey;
-        this.sendOutAnOrder();//console.log('sendOutAnOrder');// 
+        this.checkOrderkey().then(orderkey => {
+          this.orderkey = orderkey;
+          this.sendOutAnOrder();
+        });//console.log('sendOutAnOrder');// 
       })
     } else {
       this.presentToast('網路不穩，請刷新後重新嘗試。');
@@ -1188,7 +1192,7 @@ export class CheckOutPage implements OnInit {
     // console.log(mon_day)
     // console.log(now.format('HH'))
     var hour = [{ text: '時', value: (now.format('HH')) }];
-    var startTime = 6; var endTime = 23;
+    var startTime = 4; var endTime = 23;
     for (var i = 0; i < (endTime - startTime + 1); i++) {
       // hour[0]='時';
       if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
@@ -1255,7 +1259,7 @@ export class CheckOutPage implements OnInit {
       } else {
         this.sentHeader = '送出訂單？';
         //this.presentToast('預訂時間已過，更改為「儘快出餐」');
-      }
+      }// console.log(this.showDate) // console.log(this.timeButton)
       this.showDate = '儘快出餐';
       this.timeButton = '儘快出餐';
       this.setDateTime(this.formatDate(nowTime));

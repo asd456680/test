@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
 import { NavController } from '@ionic/angular';
-import { Router } from '@angular/router';
+import { Data, Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
 
@@ -39,6 +39,9 @@ import { BLE } from '@ionic-native/ble/ngx';
 import { TextEncoder, TextDecoder } from 'text-encoding';
 import { BluetoothService } from '../bluetooth.service';
 
+import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
+import { E } from '@angular/core/src/render3';
+
 @Component({
   selector: 'app-store-detail',
   templateUrl: './store-detail.page.html',
@@ -59,6 +62,23 @@ export class StoreDetailPage implements OnInit {
   percent(one, two) {
     var percent = Math.round((one / two) * 1000) / 10;
     return percent;
+  }
+
+  substr(str: string, star, end) {
+    return str.substring(star, end);
+  }
+  substrTag(str: string) {
+    return str.substring(0, 12);
+  }
+  countDrink(orderItem) {
+    return Object.values(orderItem)
+      // .filter(item => item['selling'] == 1)
+      .reduce((pre, item, i, array) => {
+        return pre + item['quan'];
+      }, 0);
+    // return Object.values(orderItem).reduce((count, item) => {
+    //   return count + item['quan'];
+    // }, 0);
   }
 
   //==========================
@@ -140,7 +160,7 @@ export class StoreDetailPage implements OnInit {
     public alertController: AlertController, public toastController: ToastController,
     public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
     public actionSheetController: ActionSheetController, private picker: PickerController,
-    private navStorage: NativeStorage,
+    private navStorage: NativeStorage, private push: Push,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private imagePicker: ImagePicker, private crop: Crop, private file: File
@@ -195,11 +215,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-      /*  this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';
-        this.userId = 'xinyitogo';
+       /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+        this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //         */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //            */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -342,11 +362,42 @@ export class StoreDetailPage implements OnInit {
           } else if (pageType == 'showInBrand') {
           } else if (pageType == 'cancelAccount') {
             // this.pageName = '註銷帳號';
-
           } else if (pageType == 'bonus') {
           } else if (pageType == 'printArea') {
-            if (item) {
-              this.printArea[item['deviceId']] = item;
+            if (res) {
+              for (const key in res) {
+                const element = res[key];
+                let deviceId = element['deviceId'];
+                this.printArea[deviceId] = element;
+                this.autoConn(element).then(print => {
+                  this.printArea[print['deviceId']]['isconn'] = true;
+                  this.printBlueT(deviceId, print['serviceId'], print['charaId']);
+                }).catch(error => {
+                  if (error) {
+
+                  } else {
+                    this.presentToast('無法連線，請再試一次');
+                    //this.presentToast('請再試一次'); 
+                  }
+
+                  // if (this.first) {
+                  //   this.first = false;
+                  //   reject(print);
+                  //   this.ble.autoConnect(print['deviceId'], onConnected.bind(this), onDisconnected.bind(this));//this.printNewOrder(print), this.presentToast('請再試一次'));
+                  // } else {
+                  //   reject(false); this.presentToast('請再試一次');
+                  //   //可能有密碼
+                  //   this.checkConnect(print['deviceId']);
+                  // }
+                })
+                // this.ble.isConnected(deviceId)
+                //   .then(connected => {
+                //     this.printArea[deviceId]['isconn'] = true;
+                //   }, () => {
+                //     this.printArea[deviceId]['isconn'] = false;
+                //   })
+              }
+              this.changeRef.detectChanges();
             } else {
               this.printArea = {};
             }
@@ -365,6 +416,7 @@ export class StoreDetailPage implements OnInit {
         }).catch(e => { console.log('httpClient_error', e); });
     }
   }
+
   getOnline() {
     this.fetchURL('get', this.url + '/shopInfo/3/' + this.storeId, {})
       .then(res => {
@@ -613,6 +665,8 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
+      //this.navCtrl.goBack();//this.goBack();
+
     } else if (pageType == 'clientInfo') {
       var path = this.url + '/clientInfo/' + this.userId;
       var body: Object = {
@@ -627,13 +681,17 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'service') {
     } else { }
     // console.log(body);
-    this.fetchURL('patch', path, body)
-      .then(res => {
-        console.log(path);
-        this.presentToast('保存成功');
-        this.navCtrl.goBack();//this.goBack();
-      }).catch(e => { this.presentToast('保存失敗，請勿輸入表情符號，或檢查網路連線') });
-    //this.goBack();
+    if (pageType == 'printArea') {
+    } else {
+      this.fetchURL('patch', path, body)
+        .then(res => {
+          console.log(path);
+          this.presentToast('保存成功');
+          this.navCtrl.goBack();//this.goBack();
+        }).catch(e => { this.presentToast('保存失敗，請勿輸入表情符號，或檢查網路連線') });
+      //this.goBack();
+    }
+
 
   }
 
@@ -1186,24 +1244,34 @@ export class StoreDetailPage implements OnInit {
   startScanBlueT() {
     this.loading.create({}).then((response) => {
       response.present();
-      this.ble.startScan([]).subscribe(device => {
-        // console.log(device)
-        // console.log(JSON.stringify(device), device['id'])
-        // var alreadyHasItem = Object.values(this.bluetoothList).some(item => {
-        //   return item['name'] == device['name'];
-        // });
-        if (this.printArea && (this.printArea.hasOwnProperty(device['id']))) {
-        } else {
-          if (this.bluetoothList && (this.bluetoothList.hasOwnProperty(device['id']))) {
-          } else {
-            if (device['name'] != '' && device['name']) {
-              this.bluetoothList[device['id']] = device;
-            } else { }
-          }
-        }
-        console.log('bluetoothList', JSON.stringify(this.bluetoothList));
-        // this.changeRef.detectChanges();
-      });
+      this.ble.isEnabled().then(
+        (isenabled) => {
+          console.log("Bluetooth is enabled", isenabled);
+          this.ble.startScan([]).subscribe(device => {
+            // console.log(device)
+            // console.log(JSON.stringify(device), device['id'])
+            // var alreadyHasItem = Object.values(this.bluetoothList).some(item => {
+            //   return item['name'] == device['name'];
+            // });
+            if (this.printArea && (this.printArea.hasOwnProperty(device['id']))) {
+            } else {
+              if (this.bluetoothList && (this.bluetoothList.hasOwnProperty(device['id']))) {
+              } else {
+                if (device['name'] != '' && device['name']) {
+                  this.bluetoothList[device['id']] = device;
+                } else { }
+              }
+            }
+            console.log('bluetoothList', JSON.stringify(this.bluetoothList));
+            // this.changeRef.detectChanges();
+          });
+        },
+        (notenabled) => {
+          this.presentToast('請先開啟手機藍芽');
+          console.log("Bluetooth is *not* enabled", notenabled);
+        }).catch(e => {
+          this.loading.dismiss();
+        })
       setTimeout(() => {
         this.ble.stopScan().then(() => {
           this.loading.dismiss();//.then(() => { this.presentToast('請新增菜品，或更換網路後重新嘗試') });
@@ -1212,62 +1280,90 @@ export class StoreDetailPage implements OnInit {
       }, 3000);
     });
   }
-
   connectBlueT(bt_id) {
-    console.log('connectBlueT');
     let name = this.bluetoothList[bt_id]['name'];
-    this.ble.connect(bt_id).subscribe(connect => {// console.log(JSON.stringify(connect));
-      let som = Object.values(connect['characteristics']).filter(aa => { return (aa['properties']).includes('Write'); })
-      let charaId = som[0]['characteristic'];
-      let serviceId = som[0]['service'];
-      // console.log('som', JSON.stringify((som)));
-      // this.navStorage.getItem('BLE').then(data => {
-      //   if (data) { } else { data = {}; }
-      //   if (data[bt_id]) {
-      //   } else {
-      //     data[bt_id] = {
-      //       id: bt_id,
-      //       name: name,
-      //       showname: name,
-      //       serviceId: serviceId,
-      //       charaId: charaId
-      //     };
-      //     this.navStorage.setItem('BLE', data)
-      //   }
-      // }).catch(error => { // console.log('error', error, typeof (error), Boolean(error));
-      //   let ble = {};
-      //   ble[bt_id] = {
-      //     id: bt_id,
-      //     name: name,
-      //     showname: name,
-      //     serviceId: serviceId,
-      //     charaId: charaId
-      //   };
-      //   this.navStorage.setItem('BLE', ble)
-      // })
-      let createTime = moment().format('YYYY-MM-DDTHH:mm:ss')
-      let body = {
-        storeId: this.storeId,
-        printName: name,
-        type: name,
-        deviceId: bt_id,
-        serviceId: serviceId,
-        charaId: charaId,
-        printStatus: 1,
-      };
+    this.loading.create({}).then((response) => {
+      response.present();
+      this.ble.connect(bt_id).subscribe(connect => {
+        console.log(JSON.stringify(connect));
+        let som = Object.values(connect['characteristics']).filter(aa => { return (aa['properties']).includes('Write'); })
+        let charaId = som[0]['characteristic'];
+        let serviceId = som[0]['service'];
+        console.log('som', JSON.stringify((som)));
+        // this.navStorage.getItem('BLE').then(data => {
+        //   if (data) { } else { data = {}; }
+        //   if (data[bt_id]) {
+        //   } else {
+        //     data[bt_id] = {
+        //       id: bt_id,
+        //       name: name,
+        //       showname: name,
+        //       serviceId: serviceId,
+        //       charaId: charaId
+        //     };
+        //     this.navStorage.setItem('BLE', data)
+        //   }
+        // }).catch(error => { // console.log('error', error, typeof (error), Boolean(error));
+        //   let ble = {};
+        //   ble[bt_id] = {
+        //     id: bt_id,
+        //     name: name,
+        //     showname: name,
+        //     serviceId: serviceId,
+        //     charaId: charaId
+        //   };
+        //   this.navStorage.setItem('BLE', ble)
+        // })
 
-      this.fetchURL('post', this.url + '/printArea', body)
-        .then(data => {
-          this.printArea[bt_id] = body; console.log(this.printArea);
-          delete this.bluetoothList[bt_id];
-          this.changeRef.detectChanges();
+        getToken.call(this).then(token => {
+          this.token = token;
+          console.log('getToken', token);
+          let createTime = moment().format('YYYY-MM-DDTHH:mm:ss')
+          let body = {
+            storeId: this.storeId,
+            token: token,
+            printName: name,
+            type: 'sticker',
+            deviceId: bt_id,
+            serviceId: serviceId,
+            charaId: charaId,
+            printStatus: 1,
+          };
+          this.fetchURL('post', this.url + '/printArea', body)
+            .then(data => {
+              this.printArea[bt_id] = body; console.log(this.printArea);
+              this.printArea[bt_id]['isconn'] = true;
+              delete this.bluetoothList[bt_id];
+              this.changeRef.detectChanges();
+              this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+            })
+          this.printBlueT(bt_id, serviceId, charaId);//[0]['services'], connect['characteristics'][0]['characteristic']);
         })
-      this.printBlueT(bt_id, serviceId, charaId);//[0]['services'], connect['characteristics'][0]['characteristic']);
-      // alert(JSON.stringify(peripheralData));
-    }, disconnect => {
-      alert('disconnected');
+        // alert(JSON.stringify(peripheralData));
+      }, disconnect => {
+        this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+        alert('disconnected');
+      });
+
+      function getToken() {
+        return new Promise<string>((resolve, reject) => {
+          const options: PushOptions = {
+            android: {},
+            ios: { alert: 'true', badge: true, sound: 'true' },
+            windows: {},
+            browser: { pushServiceURL: 'http://push.api.phonegap.com/v1/push' }
+          }
+          const pushObject: PushObject = this.push.init(options);
+          pushObject.on('notification').subscribe((data: any) => { });
+          pushObject.on('registration').subscribe((data: Data) => {
+            console.log('data.registrationId', data.registrationId);
+            resolve(data.registrationId)
+          });
+        });
+      }
     });
   }
+  token
 
   printBlueT(bt_id, serviceId, charaId) {
     var connect = "藍芽連接成功。 bluetooth connect. \n\n\n";
@@ -1285,35 +1381,39 @@ export class StoreDetailPage implements OnInit {
     }
   }
 
+  async deleteBlueT(deviceId) {
+    const alert = await this.alertController.create({
+      header: '取消綁定後，可以重啟印表機開關，以重新配對',
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+        }, {
+          text: '確定', handler: data => {
+            this.loading.create({}).then((response) => {
+              response.present();
+              this.fetchURL('post', this.url + '/printArea/delete/' + this.storeId, { 'deviceId': deviceId }).then(() => {
+                console.log('success')
+                delete this.printArea[deviceId];
+                this.changeRef.detectChanges();
+                console.log(this.printArea);
+                this.ble.disconnect(deviceId).then(() => {
+                  console.log('Disconnected');
+                  this.loading.dismiss();
+                  this.presentPrintCard(false);
+                }, (error) => { console.log('error Disconnected');});
 
-  deleteBlueT(deviceId) {
-    // const alert = await this.alertController.create({
-    //   header: '添加設備',
-    //   inputs: [{ name: 'printName', type: 'text', placeholder: '印表機名稱' }],
-    //   buttons: [
-    //     {
-    //       text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-    //     }, {
-    //       text: '確定', handler: data => {
-    //         var currenTime = moment().format('YYYYMMDDHHmmss');
-    //         /* this.afDB.list(this.userId + '/setting/printArea')
-    //            .set(data.printName, {
-    //              name: data.printName,
-    //              createTime: currenTime
-    //            });*/
-    //       }
-    //     }
-    //   ]
-    // });
-    // await alert.present();
-    this.fetchURL('post', this.url + '/printArea/delete/' + this.storeId, { deviceId: deviceId }).then(() => {
-      console.log('success')
-      delete this.printArea[deviceId];
-      console.log(this.printArea);
-      this.changeRef.detectChanges();
-    })
+              });
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+    console.log('deviceId', deviceId)
+
+
+
   }
-
 
 
   changePrintStatus(className, status) {
@@ -1357,6 +1457,240 @@ export class StoreDetailPage implements OnInit {
     });
     await alert.present();
   }
+  order
+  itemList
+  printNewOrder(print) {
+    console.log('printNewOrder', JSON.stringify(print));//, JSON.stringify(this.print));
+    //console.log('printNewOrder', date, orderkey)
+
+    let deviceId = print['deviceId'];
+    let serviceId = print['serviceId'];
+    let charaId = print['charaId'];
+    console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+    //let type = 'sticker';
+    if (this.printType == 'sticker') {
+      let ESC = "\u001B";
+      let BoldOn = ESC + "E" + "\u0001";
+      let BoldOff = ESC + "E" + "\0";
+      let content = '';
+      let count = 0;
+      for (const key in this.itemList) {
+        const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
+        if (this.order.hasOwnProperty(key)) {
+          for (const keys in iClass) {
+            const item = iClass[keys];//console.log(item)
+            // for (let i = 0; i < item['quan']; i++) { //console.log(i)
+            // content += `\t${order[key]['shopName']}\t${i + 1}/${item['quan']}\n`
+            count++;
+            content += `\t${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}\t${count}/${this.countDrink(Object.values(key).length)}\n`
+            content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
+            if (item['specName'].length <= 12) {
+              content += `\t(${item['specName']})\n`
+            } else {
+              content += `\t(${item['specName'].substring(0, 12)}`
+              content += `\t${item['specName'].substring(12)})\n`
+            }
+            if (item['itemRemark']) {
+              content += `\t(${item['itemRemark']})\n`
+              content += `\t$${item['price']}\n`
+              content += `\n\n\n\n`
+            } else {
+              content += `\t$${item['price']}\n`
+              content += `\n\n\n\n\n`
+            }
+            // }
+          }
+        }
+      }
+      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+        .then(() => { console.log('success') });
+      console.log(content)
+    } else if (this.printType == 'receipt') {
+      let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
+      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+        .then(() => { console.log('success') })
+    } else if (this.printType == 'kitchen') {
+      let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
+      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+        .then(() => { console.log('success') })
+    } else {
+
+    }
+    function stringToArrayBuffer(string) {
+      var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
+      return array.buffer as ArrayBuffer;
+    }
+  }
+  first = true;
+  autoConn(print) {
+    return new Promise<void>((resolve, reject) => {
+      // this.loading.create({}).then(response => {
+      //   response.present();
+      console.log('autoConn', print['deviceId']);
+      this.ble.isConnected(print['deviceId']).then(
+        () => {
+          console.log('connected');
+          resolve(print);//this.printNewOrder(print);
+          this.printArea[print['deviceId']]['isconn'] = true;
+          this.changeRef.detectChanges();
+          // this.first = true;
+          //this.printBlueT(print['deviceId'], print['serviceId'], print['charaId']);
+          this.loading.dismiss();
+        },
+        error => {
+          this.printArea[print['deviceId']]['isconn'] = false;
+          this.changeRef.detectChanges();
+          console.log('not connected');
+          let onConnected = function () {
+            resolve(print);//this.printNewOrder(print);
+            this.first = true;
+          }
+          let onDisconnected = function () {
+            if (this.first) {
+              this.first = false;
+              reject(print);
+              this.ble.autoConnect(print['deviceId'], onConnected.bind(this), onDisconnected.bind(this));//this.printNewOrder(print), this.presentToast('請再試一次'));
+            } else {
+              reject(false);
+              //可能有密碼
+              //this.checkConnect(print['deviceId']);
+            }
+          }
+          this.ble.autoConnect(print['deviceId'], onConnected.bind(this), onDisconnected.bind(this));
+          // }).then(() => {
+          this.loading.dismiss();
+        }).catch(e => {
+          this.presentToast('藍芽不可用');
+          this.loading.dismiss();
+        })
+      // });
+    });
+  }
+  checkConnect(device_id) {
+    this.ble.connect(device_id).subscribe(connect => {
+      console.log(JSON.stringify(connect));
+      let som = Object.values(connect['characteristics']).filter(aa => { return (aa['properties']).includes('Read'); })
+      let serviceId = som[0]['service'];
+      let charaId = som[0]['characteristic'];
+      console.log('som', JSON.stringify((som)));
+      this.ble.startNotification(device_id, serviceId, charaId);
+      //, console.log('success'), console.log('error'));
+
+    });
+
+  }
+  formatContent(type, order) {
+    let ESC = "\u001B";
+    let GS = "\u001D";
+    let InitializePrinter = ESC + "@";
+    let BoldOn = ESC + "E" + "\u0001";
+    let BoldOff = ESC + "E" + "\0";
+    let DoubleHeight = GS + "!" + "\u0001";
+    let DoubleWidth = GS + "!" + "\u0010";
+    let DoubleOn = GS + "!" + "\u0011"; // 2x sized text (double-high + double-wide)
+    let DoubleOff = GS + "!" + "\0";
+    let PrintAndFeedMaxLine = ESC + "J" + "\u00FF"; // 打印並走紙 最大255
+    let TextAlignLeft = ESC + "a" + "0";
+    let TextAlignCenter = ESC + "a" + "1";
+    let TextAlignRight = ESC + "a" + "2";
+    let content = '';
+
+    if (type == 'receipt') {
+      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content += `------------------------------\n`
+      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
+      content += `${TextAlignLeft}出餐時間：${order['date']} ${(order['time']).toString().substring(0, 5)}\n`
+      content += `客戶資料：${order['name']} ${order['phone']}\n`
+      if (order['mealStyle'] == '外送') {
+        if (order['custRemark']) {
+          content += `外送地址：${order['city']}${order['dist']} ${order['road']}(${order['custRemark']})\n`
+        } else {
+          content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
+        }
+      }
+      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      for (const key in this.itemList[order['orderKey']]) {
+        // const iClass = this.itemList[order['orderKey']][key];
+        // content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
+        // for (const keys in iClass) {
+        const item = this.itemList[order['orderKey']][key];
+        content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
+        content += `\t(${item['specName']})\n`
+        if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        // }
+      }
+      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
+      content += `${TextAlignRight}${BoldOn}${order['pament']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
+    } else if (type == 'kitchen') {
+      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content += `------------------------------\n`
+      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
+      content += `${TextAlignLeft}${order['date']} ${(order['time']).toString().substring(0, 5)}\n`
+      content += `共 ${this.countDrink(this.itemList['testtest'])} 件\n`
+      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      for (const key in this.itemList[order['orderKey']]) {
+        const item = this.itemList[order['orderKey']][key];
+        // content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
+        // for (const keys in iClass) {
+        // const item = iClass[keys];
+        content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
+        content += `\t(${item['specName']})\n`
+        if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        // }
+      }
+      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
+      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
+    } else {
+    }
+    content += `\n\n\n`
+    console.log('content:', content);
+    return content;
+  }
+
+  showTestCard
+  showTest = 'sticker';
+  showTestPrint(type) {
+    this.showTest = type;
+    console.log('showTest', this.showTest)
+    if (type) {
+      if (this.showTestCard) {
+        this.showTestCard = false;
+        console.log('關掉showTestCard');
+      } else {
+        this.showTestCard = true;
+
+        console.log('打開showTestCard');
+      }
+    } else {
+      this.showTestCard = false;
+      console.log('關掉showTestCard');
+    }
+  }
+
+  printType;
+
+  selectPrintType() {
+    console.log(this.printType);
+    this.fetchURL('post', this.url + '/printArea/patch/' + this.storeId, {
+      'deviceId': this.print['deviceId'],
+      'type': this.printType
+    }).then(() => { console.log('success') })
+  }
+  isAuto = 'manualPrint';
+  selectIsAuto() {
+    console.log(this.printType);
+    let isAuto = false;
+    if (this.isAuto == 'manualPrint') {
+      isAuto = false;
+    } else {
+      isAuto = true;
+    }
+    this.fetchURL('post', this.url + '/printArea/patch/' + this.storeId, {
+      'deviceId': this.print['deviceId'],
+      'isAuto': isAuto
+    }).then(() => { console.log('success') })
+  }
+
 
   presentPrintCard(print) {
     console.log(print);
@@ -1366,25 +1700,82 @@ export class StoreDetailPage implements OnInit {
         console.log('關掉printCard');
       } else {
         this.printCard = true;
-        this.printName = print['name'];
         this.print = print;
-        var menuClass, type;/*
-        this.afDB.database.ref(this.userId + '/menuClass').orderByChild('createTime')
-          .once('value', snapshot => { menuClass = snapshot.val(); }).then(e => {
-            Object.values(menuClass).forEach(classItem => {
-              var className = classItem['className'];
-              this.print['classList'] = menuClass;
-              this.afDB.database.ref(this.userId + '/setting/printArea/' + print['name'] + '/type')
-                .once('value', snapshot => { type = snapshot.val(); }).then(e => {
-                  if (type) { this.print['classList'][className]['status'] = type[className]; }
-                });
-            }); //console.log(this.print);
-          });*/
+        this.printType = print['type'];
         console.log('打開printCard');
       }
     } else {
       this.printCard = false;
       console.log('關掉printCard');
+    }
+    this.order = {
+      testtest: {
+        orderKey: 'testtest',
+        itemKey: 'testtest',
+        numberPlate: 888,
+        mealStyle: '外送',
+        date: '2023-03-23',
+        time: '17:00:00',
+        name: '快速點餐',
+        phone: '0900000000',
+        city: '台北市',
+        dist: '信義區',
+        road: '信義路五段7號',
+        custRemark: '101購物中心 打電話',
+        orderRemarks: '需要收據',
+        pament: '現金',
+        shopName: '快速點餐餐餐',
+        subtotal: 8888
+      }
+    };
+
+    this.itemList = {
+      testtest: {//orderKey
+        test1: {
+          itemKey: 'testtest',
+          className: '特調飲品',
+          prodName: '一二三四五六七八九十一二',
+          specName: '半糖_微冰_加波霸',
+          price: 60,
+          quan: 2
+        },
+        test11: {
+          itemKey: 'testtest',
+          className: '特調飲品',
+          prodName: '一二三四五六七八九十一二',
+          specName: '半糖_微冰_加波霸',
+          price: 60,
+          quan: 2
+        },
+        test2: {
+          itemKey: 'testtest',
+          className: '熱燙燙',
+          prodName: '黃金魚丸湯',
+          specName: '加胡椒',
+          price: 40,
+          quan: 1,
+          itemRemark: '不要香菜'
+        },
+        test3: {
+          itemKey: 'testtest',
+          className: '熱燙燙',
+          prodName: '一二三四五六七八九十一二三四五六七八九',
+          specName: '一二三四五六七八九十一二三四五六七八九',
+          price: 50,
+          quan: 1,
+          itemRemark: '不要油蔥'
+        }
+      },
+      testtest2: {
+        test22: {
+          itemKey: 'testtest2',
+          className: '特調飲品',
+          prodName: '鮮奶茶',
+          specName: '半糖_微冰',
+          price: 60,
+          quan: 1
+        },
+      }
     }
   }
 

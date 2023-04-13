@@ -39,6 +39,7 @@ import { AppVersion } from '@ionic-native/app-version/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
 import { TextEncoder, TextDecoder } from 'text-encoding';
 import { E } from '@angular/core/src/render3';
+import { resolve } from 'url';
 
 @Component({
   selector: 'app-order-list',
@@ -150,11 +151,10 @@ export class OrderListPage implements OnInit {
     this.groupBuying = [];
     this.orderItem = {};
     this.itemList = {};
-    this.getOrder().then(() => {
+    this.getAllOrder().then(() => {
       //console.log('getAllOrder', 'orderList', JSON.stringify(this.orderList), 'keyList_new', this.keyList_new);
       this.navStorage.setItem(this.storeId, this.orderList);
-      this.navStorage.setItem('updateOrder', this.updateTime);
-
+      //this.navStorage.setItem('updateOrder', this.updateTime);
       this.changeRef.detectChanges();
     });
 
@@ -179,11 +179,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-          /*this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+           /*this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //          */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //            */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -202,7 +202,6 @@ export class OrderListPage implements OnInit {
     this.getDeviceToken();
     this.getShopInfo()//.then(res => { console.log(res['data']); })
     this.showStatus('new');
-
     setInterval(() => {//60秒檢查一次
       //   //this.updateKey = []; let newOrder = []; let changeOrder = [];
       //   this.fetchURL('get', this.url + '/orderList/orderKeyList/' + this.storeId + '/new', {})
@@ -216,7 +215,6 @@ export class OrderListPage implements OnInit {
       //     });
     }, 60000);//30000);//6000);//120000);
   }
-
   showStatus(status) {
     if (this.pageType == 'groupBuying') { this.changeView(); }
     //this.order_group = {};
@@ -225,7 +223,7 @@ export class OrderListPage implements OnInit {
     this.status = status;
     if (this.openDetail) { this.openDetail = []; }
 
-    this.getOrder().then(() => {
+    this.checkNewOrder().then(() => {
       this.changeRef.detectChanges();
     });
   }
@@ -259,7 +257,6 @@ export class OrderListPage implements OnInit {
                 if (this.orderList[orderItem['status']]) { } else { this.orderList[orderItem['status']] = {}; }
                 if (this.orderList[orderItem['status']][orderItem['date']]) { } else { this.orderList[orderItem['status']][orderItem['date']] = {}; }
                 this.orderList[orderItem['status']][orderItem['date']][orderkey] = orderItem;
-                //this.printNewOrder(orderItem['date'], orderkey);
               }
             }
           }
@@ -375,13 +372,10 @@ export class OrderListPage implements OnInit {
                       this.keyDetail[orderItem['orderKey']] = {} // 新訂單 手機沒有
                       this.keyDetail[orderItem['orderKey']]['date'] = orderItem['date'];
                       this.keyDetail[orderItem['orderKey']]['status'] = orderItem['status'];
-                      if (orderItem['notification']) {
-                        if (this.printArea && this.printArea[0]) {
-                          this.printNewOrder(orderItem['date'], orderItem['orderKey'])
-                        } else {
-
-                        }
-                      }
+                    //  console.log("orderItem['notification']",orderItem['notification'],Boolean(orderItem['notification']))
+                      // if (orderItem['notification']) {
+                      //   this.printNewOrder(orderItem['date'], orderItem['orderKey'])
+                      // }
                     }
                     if (orderItem['status'] == 'success') {
                       if (orderItem['date'] == this.today) {
@@ -422,87 +416,162 @@ export class OrderListPage implements OnInit {
         });
     });
   }
-  printArea
-  printNewOrder(date, orderkey) {
-    console.log(this.printArea);
 
-    console.log('printNewOrder', date, orderkey)
-
-    let order = this.orderList['new'][date][orderkey];
-    let deviceId = this.printArea[0]['deviceId'];
-    let serviceId = this.printArea[0]['serviceId'];
-    let charaId = this.printArea[0]['charaId'];
-    // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
-    let type = 'sticker';
-    if (type == 'sticker') {
-      let ESC = "\u001B";
-      let BoldOn = ESC + "E" + "\u0001";
-      let BoldOff = ESC + "E" + "\0";
-      let content = '';
-      for (const key in this.itemClass[order['orderKey']]) {
-        const iClass = this.itemClass[order['orderKey']][key];
-        for (const key in iClass) {
-          const item = iClass[key]; console.log(item['quan'])
-          for (let i = 1; i <= item['quan']; i++) {
-            content = `${order['numberPlate']}${order['mealStyle']}\t$${item['price']}\n`
-            content += `${BoldOn}${item['prodName']}${BoldOff}\t${i}\n`//$${item['price']}\n
-            content += `(${item['specName']})\n\n`
-            if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
-            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-              .then(() => { console.log('success') })
-          }
+  getPrinter() {
+    return new Promise<any[]>((resolve, reject) => {
+      this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
+        // console.log('getPrinter_token', this.token);
+        // console.log(item);
+        if (item) {
+          let printList = Object.values(item).filter(print => {
+            return print['token'] == this.token;
+          });
+          // console.log(printList)
+          resolve(printList);
+        }
+      })
+    }).then(printList => {
+      // console.log('printList', JSON.stringify(printList), Boolean(printList));
+      let first = true;
+      if (printList) {
+        for (const key in printList) {
+          const print = printList[key];
+          // console.log('for_printList', JSON.stringify(print));
+          this.autoConn(print).then(printer => {
+            // console.log('autoConnTHEN', JSON.stringify(printer))
+            this.printArea[printer['deviceId']] = printer;
+            this.printArea[printer['deviceId']]['isconn'] = true;
+            this.changeRef.detectChanges();
+            // console.log('printArea', JSON.stringify(this.printArea));
+          }).catch(e => {
+            console.log('autoConn_error', JSON.stringify(e))
+          })
         }
       }
-    } else if (type == 'receipt') {
-      let content = this.formatContent(type, order);//('receipt', order);
-      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-        .then(() => { console.log('success') })
-    } else {
+    });
+  }
 
+  printArea = {};
+  printNewOrder(date, orderkey) {
+    // return new Promise<any[]>((resolve, reject) => {
+    //   this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
+    //     if (item) {
+    //       console.log(item);
+    //       let printList = Object.values(item).filter(print => {
+    //         return print['token'] == this.token;
+    //       });
+    //       // console.log(printList)
+    //       resolve(printList);
+    //     }
+    //   })
+    // }).then(printList => {
+    //   this.printArea[print['deviceId']]['isconn'] = true;
+    console.log('printNewOrder_printArea', JSON.stringify(this.printArea));
+    for (const key in this.printArea) {
+      const print = this.printArea[key];
+      // console.log(JSON.stringify(print));
+      //      this.autoConn(printer).then(print => {
+      // let deviceId = print['deviceId'];
+      let type = print['type'];
+      // printNewOrder(type, date, orderkey) {
+      //console.log(this.printArea);
+      // console.log('printType', type);
+      // console.log('printNewOrder', date, orderkey)
+      let order = this.orderList[this.status][date][orderkey];
+      let deviceId = print['deviceId'];
+      let serviceId = print['serviceId'];
+      let charaId = print['charaId'];
+      // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+      if (type == 'sticker') {
+        let ESC = "\u001B";
+        let BoldOn = ESC + "E" + "\u0001";
+        let BoldOff = ESC + "E" + "\0";
+        let content = '';
+        let count = 0;
+        for (const key in this.itemClass[order['orderKey']]) {
+          const iClass = this.itemClass[order['orderKey']][key];
+          for (let index = 0; index < Object.values(iClass).length; index++) {
+            const item = Object.values(iClass)[index];
+            for (let i = 1; i <= item['quan']; i++) {
+              count++;
+              content += `\t${order['numberPlate']} ${order['mealStyle']}\t${count}/${this.countDrink(this.itemList[order['orderKey']])}\n`
+              content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
+              if (item['specName'].length <= 12) {
+                content += `\t(${item['specName']})\n`
+              } else {
+                content += `\t(${item['specName'].substring(0, 12)}`
+                content += `\t${item['specName'].substring(12)})\n`
+              }
+              if (item['itemRemark']) {
+                content += `\t(${item['itemRemark']})\n`
+                content += `\t$${item['price']}\n`
+                content += `\n\n\n\n`
+              } else {
+                content += `\t$${item['price']}\n`
+                content += `\n\n\n\n\n`
+              }
+              // console.log('foreach', content)
+            }
+          }
+        }
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => { console.log('success', content) })
+        console.log('forend', content)
+      } else if (type == 'receipt') {
+        let content = this.formatContent(type, order);//('receipt', order);
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => { console.log('success') })
+      } else if (type == 'kitchen') {
+        let content = this.formatContent(type, order); console.log(content);//('receipt', order);
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => { console.log('success') })
+      } else {
+
+      }
+      //      }).catch(e => { console.log('autoConn_catch', JSON.stringify(e)) })
     }
-
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
       return array.buffer as ArrayBuffer;
     }
   }
-  autoConnBT(date, orderkey) {
-    //   if (this.printArea) {
-    //  let checkOnline=  Object.values(this.printArea).some(device=>{
-    //      return device['online']==1;
-    //     })
-    //     for (const i in this.printArea) {
-    //       const device = this.printArea[i];
-    //       device['deviceId']
-    //     }
-    //   } else {
-    this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
-      if (item) {
-        // for (const key in item) {
-        //     const device = item[key];
-        //     this.printArea[device['deviceId']] = item;
-        // }
-        this.printArea = item;
-      } else {
-        this.printArea = {};
-      }
-    }).then(item => {
-      console.log(this.printArea);
-      let that = this;
-      let deviceId = this.printArea[0]['deviceId'];
-      let onConnected = function () {
-        that.printNewOrder(date, orderkey)
-        // that.fetchURL('post', that.url + '/printArea/patch/' + that.storeId, { 'deviceId': deviceId, 'online': 1 }).then(() => {
-        //   that.printArea[0]['online'] = 1;
-        // })
-      }
-      let onDisconnected = function () {
-        that.presentToast('error')
-      }
-      this.ble.autoConnect(deviceId, onConnected, onDisconnected)
-    });
-    // }
 
+  first = true;
+  autoConn(print) {
+    return new Promise<void>((resolve, reject) => {
+      // this.loading.create({}).then(response => {
+      //   response.present();
+      // console.log('autoConn', print['deviceId']);
+      this.ble.isConnected(print['deviceId']).then(
+        () => {
+          console.log('connected');
+          resolve(print);//this.printNewOrder(print);
+          // this.printArea[print['deviceId']]['isconn'] = true;
+          // this.changeRef.detectChanges();
+          // this.first = true;
+          //this.printBlueT(print['deviceId'], print['serviceId'], print['charaId']);
+          // this.loading.dismiss();
+        },
+        error => {
+          // this.printArea[print['deviceId']]['isconn'] = false;
+          // this.changeRef.detectChanges();
+          console.log('not connected');
+          let onConnected = function () {
+            resolve(print);//this.printNewOrder(print);
+            this.first = true;
+            // this.loading.dismiss();
+          }
+          let onDisconnected = function () {
+            if (this.first) {
+              this.first = false;
+              this.ble.autoConnect(print['deviceId'], onConnected.bind(this), onDisconnected.bind(this));//this.printNewOrder(print), this.presentToast('請再試一次'));
+            } else {
+              reject(false);//可能有密碼
+            }
+          }
+          this.ble.autoConnect(print['deviceId'], onConnected.bind(this), onDisconnected.bind(this));
+        });
+    });
   }
   formatContent(type, order) {
     let ESC = "\u001B";
@@ -525,7 +594,6 @@ export class OrderListPage implements OnInit {
       //content += `訂單狀態：${this.statusCN[order['status']]}\n`
       content += `${TextAlignLeft}出餐時間：${order['date']} ${(order['time']).substring(0, 5)}\n`
       content += `客戶資料：${order['name']} ${order['phone']}\n`
-      content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
       if (order['mealStyle'] == '外送') {
         if (order['custRemark']) {
           content += `外送地址：${order['city']}${order['dist']} ${order['road']}(${order['custRemark']})\n`
@@ -533,6 +601,7 @@ export class OrderListPage implements OnInit {
           content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
         }
       }
+      content += `共 ${this.countDrink(this.itemList[order['orderKey']])} 件\n`
       content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
       for (const key in this.itemClass[order['orderKey']]) {
         const iClass = this.itemClass[order['orderKey']][key];
@@ -545,20 +614,36 @@ export class OrderListPage implements OnInit {
         }
       }
       content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
-      content += `${TextAlignRight}${BoldOn}${order['pament']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
-    } else if (type == 'kitchen') {//
+      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
     } else if (type == 'sticker') {//
-
+    } else if (type == 'kitchen') {//
+      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content += `------------------------------\n`
+      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
+      content += `${TextAlignLeft}${order['date']} ${(order['time']).toString().substring(0, 5)}\n`
+      content += `共 ${this.countDrink(this.itemList[order['orderKey']])} 件\n`
+      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      for (const key in this.itemClass[order['orderKey']]) {
+        const iClass = this.itemClass[order['orderKey']][key];
+        content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
+        for (const key in iClass) {
+          const item = iClass[key];
+          content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
+          content += `\t(${item['specName']})\n`
+          if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        }
+      }
+      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
+      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
     } else {
     }
     content += `\n\n\n`
-
     console.log('content:', content);
     return content;
   }
 
   getAllOrder() {
-    console.log('getAllOrder', this.status)
+    // console.log('getAllOrder', this.status)
     return new Promise<void>((resovle, reject) => {
       if (this.status == 'deliver') {
         this.fetchURL('get', this.url + '/orderList/countStatus/' + this.storeId + '/call', {})
@@ -633,6 +718,7 @@ export class OrderListPage implements OnInit {
       this.getItemList(orderItem['status'], orderItem);
 
       if (this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification']) {
+        this.printNewOrder(orderItem['date'], orderItem['orderKey'])
         var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
         var body: Object = {
           'notification': 0,
@@ -1047,9 +1133,9 @@ export class OrderListPage implements OnInit {
     if (this.pageType == 'orderList') {
       //this.pageType = 'kitchen';
       // } else if (this.pageType == 'kitchen') {
-      this.pageType = 'kitchen';
-      this.order_group = {};
-      this.groupBuying = [];
+      this.pageType = 'groupBuying';
+      // this.order_group = {};
+      // this.groupBuying = [];
       // for (const date in this.orderList[this.status]) {
       //   for (const key in this.orderList[this.status][date]) {
       //     const orderItem = this.orderList[this.status][date][key];
@@ -1057,9 +1143,9 @@ export class OrderListPage implements OnInit {
       //   }
       // }
       //console.log('order_group', this.order_group);
-    } else if (this.pageType == 'kitchen') {
-      this.pageType = 'groupBuying';
     } else if (this.pageType == 'groupBuying') {
+      this.pageType = 'kitchen';
+    } else if (this.pageType == 'kitchen') {
       this.pageType = 'orderList';
     } else {
       this.pageType = 'orderList';
@@ -1070,44 +1156,34 @@ export class OrderListPage implements OnInit {
   }
 
   getDeviceToken() {
-    this.push.hasPermission()
-      .then(async (res: any) => {
-        if (res.isEnabled) {
-          console.log('We have permission to send push notifications');
-        } else {
-          const alert = await this.alertController.create({
-            header: '將主動通知「您有新訂單！」',//message: msg,
-            subHeader: '點擊「開啟通知」來開啟訂單響鈴',
-            buttons: [
-              {
-                text: '開啟通知', role: 'cancel', cssClass: 'secondary', handler: () => {
-                  this.localNotifications.requestPermission().catch(e => {
-                    console.log('We do not have permission to send push notifications', e);
-                  });
-                }
+    this.push.hasPermission().then(async (res: any) => {
+      if (res.isEnabled) {
+        console.log('We have permission to send push notifications');
+      } else {
+        const alert = await this.alertController.create({
+          header: '將主動通知「您有新訂單！」',//message: msg,
+          subHeader: '點擊「開啟通知」來開啟訂單響鈴',
+          buttons: [
+            {
+              text: '開啟通知', role: 'cancel', cssClass: 'secondary', handler: () => {
+                this.localNotifications.requestPermission().catch(e => {
+                  console.log('We do not have permission to send push notifications', e);
+                });
               }
-            ]
-          });
-          await alert.present();
-
-        }
-      });
+            }
+          ]
+        });
+        await alert.present();
+      }
+    });
 
     const options: PushOptions = {
       android: {},
-      ios: {
-        alert: 'true',
-        badge: true,
-        sound: 'true'
-      },
+      ios: { alert: 'true', badge: true, sound: 'true' },
       windows: {},
-      browser: {
-        pushServiceURL: 'http://push.api.phonegap.com/v1/push'
-      }
+      browser: { pushServiceURL: 'http://push.api.phonegap.com/v1/push' }
     }
-
     const pushObject: PushObject = this.push.init(options);
-
     pushObject.on('notification').subscribe((data: any) => {
       // console.log('notification', JSON.stringify(data));
       // console.log('message', data.message);
@@ -1121,9 +1197,13 @@ export class OrderListPage implements OnInit {
       // console.log('registration', JSON.stringify(data));
       console.log('registrationId', data.registrationId);
       this.checkToken(data.registrationId);
+      this.token = data.registrationId;
+      this.getPrinter();
     });
     pushObject.on('error').subscribe(error => console.error('Error with Push plugin', error));
   }
+  token;
+
   checkToken(token) {
     // console.log(this.url + '/deviceToken/count/' + this.storeId)
     // console.log(token);

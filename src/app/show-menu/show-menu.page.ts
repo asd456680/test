@@ -1181,42 +1181,48 @@ export class ShowMenuPage implements OnInit {
               await this.checkSelling_menu(item, key).then(() => { });
               await this.checkSelling_prod_specify(item, key)
                 .then(newTotal => {
-                  //烏龍鮮奶茶（10升＿5分糖＿多冰）
-                  //愛文芒果乾（1包）
-                  if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
-                    this.checkSpecSelling_specifyList(newTotal, item, key)
-                      .then(newTotals => {
-                        if (this.cart_itemId[key]['price'] == newTotals) {
-                        } else {
-                          this.cart_itemId[key]['price'] = newTotals;
-                          var body: Object = { 'price': newTotals }
-                          this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
-                            .then(data => {
-                              // this.navStorage.getItem('itemList').then(data => {
-                              //   data[key]['price'] = newTotals;
-                              //   this.navStorage.setItem('itemList', data).then(res => {
-                              //     console.log(JSON.stringify(res));
-                              //   })
-                              // })
-                            }).catch(e => { console.log('httpClient_error', e); });
-                        }
-                      });
-                  } else {
-                    if (this.cart_itemId[key]['price'] == newTotal) {
+                  return new Promise<void>(async (resolve, reject) => {
+                    //烏龍鮮奶茶（10升＿5分糖 ＿多冰）
+                    //愛文芒果乾（1包）
+                    if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
+                      await this.checkSpecSelling_specifyList(newTotal, item, key)
+                        .then(newTotals => {
+                          if (this.cart_itemId[key]['price'] == newTotals) {
+                            resolve();
+                          } else {
+                            this.cart_itemId[key]['price'] = newTotals;
+                            var body: Object = { 'price': newTotals }
+                            this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+                              .then(data => {
+                                // this.navStorage.getItem('itemList').then(data => {
+                                //   data[key]['price'] = newTotals;
+                                //   this.navStorage.setItem('itemList', data).then(res => {
+                                //     console.log(JSON.stringify(res));
+                                //   })
+                                // })
+                                resolve();
+                              }).catch(e => { console.log('httpClient_error', e); });
+                          }
+                        });
                     } else {
-                      this.cart_itemId[key]['price'] = newTotal;
-                      var body: Object = { 'price': newTotal }
-                      this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
-                        .then(data => {
-                          // this.navStorage.getItem('itemList').then(data => {
-                          //   data[key]['price'] = newTotal;
-                          //   this.navStorage.setItem('itemList', data).then(res => {
-                          //     console.log(JSON.stringify(res));
-                          //   })
-                          // })
-                        }).catch(e => { console.log('httpClient_error', e); });
+                      if (this.cart_itemId[key]['price'] == newTotal) {
+                        resolve();
+                      } else {
+                        this.cart_itemId[key]['price'] = newTotal;
+                        var body: Object = { 'price': newTotal }
+                        this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+                          .then(data => {
+                            // this.navStorage.getItem('itemList').then(data => {
+                            //   data[key]['price'] = newTotal;
+                            //   this.navStorage.setItem('itemList', data).then(res => {
+                            //     console.log(JSON.stringify(res));
+                            //   })
+                            // })
+                            resolve();
+                          }).catch(e => { console.log('httpClient_error', e); });
+                      }
                     }
-                  }
+                  })
                 }).then(() => {
                   console.log('sumUpTotal', item['prodName']);
                   this.sumUpTotal();

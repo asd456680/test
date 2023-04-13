@@ -225,7 +225,7 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-         /* this.storeId = 'x01f5l4t'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+           /*  this.storeId = 'x01f5l4t'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
@@ -1797,9 +1797,29 @@ export class MenuPage implements OnInit {
                   //愛文芒果乾（1包）
                   // console.log(item['specName'], item['specName'].indexOf('_') >= 0)
                   // console.log(this.cart_itemId[key]['price'], this.cart_itemId[key]['price'] == newTotal, newTotal)
-                  if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
-                    this.checkSpecSelling_specifyList(newTotal, item, key).then(newTotal => {
+                  return new Promise<void>(async (resolve, reject) => {
+                    if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
+                      this.checkSpecSelling_specifyList(newTotal, item, key).then(newTotal => {
+                        if (this.cart_itemId[key]['price'] == newTotal) {
+                          resolve();
+                        } else {
+                          this.cart_itemId[key]['price'] = newTotal;
+                          var body: Object = { 'price': newTotal }
+                          this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+                            .then(data => {
+                              // this.navStorage.getItem('itemList').then(data => {
+                              //   data[key]['price'] = newTotal;
+                              //   this.navStorage.setItem('itemList', data).then(res => {
+                              //     console.log(JSON.stringify(res));//console.log('itemList', data);//
+                              //   })
+                              // })
+                              resolve();
+                            }).catch(e => { console.log('httpClient_error', e); });
+                        }
+                      });
+                    } else {
                       if (this.cart_itemId[key]['price'] == newTotal) {
+                        resolve();
                       } else {
                         this.cart_itemId[key]['price'] = newTotal;
                         var body: Object = { 'price': newTotal }
@@ -1811,25 +1831,11 @@ export class MenuPage implements OnInit {
                             //     console.log(JSON.stringify(res));//console.log('itemList', data);//
                             //   })
                             // })
+                            resolve();
                           }).catch(e => { console.log('httpClient_error', e); });
                       }
-                    });
-                  } else {
-                    if (this.cart_itemId[key]['price'] == newTotal) {
-                    } else {
-                      this.cart_itemId[key]['price'] = newTotal;
-                      var body: Object = { 'price': newTotal }
-                      this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
-                        .then(data => {
-                          // this.navStorage.getItem('itemList').then(data => {
-                          //   data[key]['price'] = newTotal;
-                          //   this.navStorage.setItem('itemList', data).then(res => {
-                          //     console.log(JSON.stringify(res));//console.log('itemList', data);//
-                          //   })
-                          // })
-                        }).catch(e => { console.log('httpClient_error', e); });
                     }
-                  }
+                  });
                 }).then(() => {
                   console.log('sumUpTotal', item['prodName']);
                   this.sumUpTotal();
@@ -1955,6 +1961,7 @@ export class MenuPage implements OnInit {
   }
 
   copy() {
+    console.log(this.shopUrl);
     var clipboard = new ClipboardJS('.btn');
     this.presentLoading(1200).then(res => { this.presentToast('成功複製') });
   }
