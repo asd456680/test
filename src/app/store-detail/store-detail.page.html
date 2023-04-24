@@ -32,7 +32,7 @@
         <!--=========線上接單=========-->
         <ion-list>
           <ion-item lines="none" class="itemTitle">
-            <div>設定取餐方式</div>
+            <div>取餐方式</div>
           </ion-item>
 
           <!-- <ion-item lines="none">設定取餐方式</ion-item> -->
@@ -67,7 +67,7 @@
 
           <ion-list>
             <ion-item lines="none" class="itemTitle">
-              <div>設定取餐時間</div>
+              <div>取餐時間</div>
               <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label>
             </ion-item>
             <ion-item>
@@ -80,7 +80,7 @@
             </ion-item>
 
             <ion-item lines="none" class="itemTitle">
-              <div>設定內用服務費</div>
+              <div>內用服務費</div>
             </ion-item>
             <ion-item>
               <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
@@ -90,7 +90,7 @@
             </ion-item>
 
             <ion-item lines="none" class="itemTitle">
-              <div>設定外送運費</div>
+              <div>外送運費</div>
             </ion-item>
             <ion-list>
               <ion-radio-group [(ngModel)]="shipping">
@@ -397,7 +397,7 @@
             <ion-item class="itemGrayTitle">我的裝置</ion-item>
             <ion-item *ngFor="let print of objectValues(printArea);">
               <ion-icon src="assets/icon/print-outline.svg"></ion-icon>
-              <div (click)="autoConn(print)" style="display: flex;align-items: center;">
+              <div (click)="checkConn(print)" style="display: flex;align-items: center;">
                 <ion-label>{{print.printName}}</ion-label>
                 <!-- <ion-toggle [(ngModel)]=print.status color="success" (ionChange)="changePrintStatus(print)"></ion-toggle>-->
                 <!-- <ion-button size="small" fill="outline">測試訊息</ion-button> -->
@@ -857,17 +857,10 @@
       <ion-item lines="none" class="itemTitle">
         <div>選擇此印表機列印的分類</div>
       </ion-item>
-      <ion-list> 
+      <ion-list>
         <ion-radio-group [(ngModel)]="printType" (ionChange)="selectPrintType()">
           <ion-item>
-            <ion-label>單品貼紙小標籤</ion-label>
-            <ion-radio slot="start" value="sticker"></ion-radio>
-            <ion-note (click)="showTestPrint('sticker')">
-              <ion-button size="small" fill="outline">預覽</ion-button>
-            </ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>完整訂單（電商/宅配）</ion-label>
+            <ion-label>完整訂單</ion-label>
             <ion-radio slot="start" value="receipt"></ion-radio>
             <ion-note (click)="showTestPrint('receipt')">
               <ion-button size="small" fill="outline">預覽</ion-button>
@@ -880,6 +873,13 @@
               <ion-button size="small" fill="outline">預覽</ion-button>
             </ion-note>
           </ion-item>
+          <ion-item>
+            <ion-label>單品貼紙標籤機</ion-label>
+            <ion-radio slot="start" value="sticker"></ion-radio>
+            <ion-note (click)="showTestPrint('sticker')">
+              <ion-button size="small" fill="outline">預覽</ion-button>
+            </ion-note>
+          </ion-item>
         </ion-radio-group>
       </ion-list>
       <ion-item lines="none" class="itemTitle">
@@ -888,11 +888,11 @@
       <ion-list>
         <ion-radio-group [(ngModel)]="isAuto" (ionChange)="selectIsAuto()">
           <ion-item>
-            <ion-label>手動出單</ion-label>
+            <ion-label>手動出單(建議團購、網購)</ion-label>
             <ion-radio slot="start" value="manualPrint"></ion-radio>
           </ion-item>
           <ion-item disabled>
-            <ion-label>自動出單(未開放)</ion-label>
+            <ion-label>自動出單(建議餐飲)</ion-label>
             <ion-radio slot="start" value="autoPrint"></ion-radio>
           </ion-item>
         </ion-radio-group>
@@ -968,7 +968,7 @@
           <div style="text-align: center;">
             <div style="font-weight: bold;font-size: 20px;">{{order['testtest'].numberPlate}}
               {{order['testtest'].mealStyle}}</div>
-            <div>------------------------------</div>
+            <div>----------------------------</div>
           </div>
           <div>出餐時間：{{order['testtest'].date}} {{substr(order['testtest'].time,0, 5)}}</div>
           <div>客戶資料：{{order['testtest'].name}} {{order['testtest'].phone}}</div>
@@ -976,11 +976,13 @@
             外送地址：{{order['testtest'].city}}{{order['testtest'].dist}} {{order['testtest'].road}}
             <span *ngIf="order['testtest'].custRemark">({{order['testtest'].custRemark}})</span>
             <ion-item lines="none" style="--min-height:10px;"></ion-item>
-            <div>數量 品名</div>
+            <!-- <div>數量 品名</div> -->
+            <div>共{{countDrink(itemList['testtest'])}}件</div>
             <ng-container *ngFor="let item of objectValues(itemList['testtest'])">
               <div>x{{item.quan}} <span style="font-weight: bold;">{{item.prodName}}</span></div>
-              <div>({{item.specName}})</div>
-              <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+              <div style="font-size: 20px;">({{item.specName}})</div>
+              <div style="font-size: 20px;" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+              <div>_________________________</div>              
             </ng-container>
             <ion-item lines="none" style="--min-height:10px;"></ion-item>
             <div>訂單備註：<span style="font-weight: bold;">{{order['testtest'].orderRemarks}}</span></div>
@@ -996,20 +998,20 @@
           <div style="text-align: center;">
             <div style="font-weight: bold;font-size: 20px;">{{order['testtest'].numberPlate}}
               {{order['testtest'].mealStyle}}</div>
-            <div>------------------------------</div>
-          </div>
+              <div>----------------------------</div>
+            </div>
           <div>{{order['testtest'].date}} {{substr(order['testtest'].time, 0, 5)}}</div>
           <ng-container *ngFor="let item of objectValues(itemList['testtest']); let i = index;">
             <div *ngIf="i==0">
               <div>共{{countDrink(itemList['testtest'])}}件</div>
               <ion-item lines="none" style="--min-height:10px;"></ion-item>
-              <div>數量 品名</div>
+              <!-- <div>數量 品名</div> -->
             </div>
             <div>x{{item.quan}} <span style="font-weight: bold;">{{item.prodName}}</span></div>
-            <div>({{item.specName}})</div>
-            <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            <div style="font-size: 20px;">({{item.specName}})</div>
+            <div style="font-size: 20px;" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+            <div>_________________________</div>              
           </ng-container>
-          <ion-item lines="none"></ion-item>
           <div style="font-weight: bold;">訂單備註：{{order['testtest'].orderRemarks}}</div>
         </div>
       </ng-container>

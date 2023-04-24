@@ -231,13 +231,32 @@ export class ShowMenuPage implements OnInit {
   }
 
   changeView() {
-    if (this.menuType == 'list') {
-      this.menuType = 'grid';
-    } else if (this.menuType == 'grid') {
-      this.menuType = 'photoG';
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'grid';
+    // } else if (this.menuType == 'grid') {
+    //   this.menuType = 'photoG';
+    // } else {
+    //   this.menuType = 'list';
+    // }
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'grid';
+    // } else 
+
+    if (this.menuType == 'photoG') {
+      if (this.picture) {
+        this.menuType = 'list';
+      } else {
+        this.menuType = 'grid';
+      }
     } else {
-      this.menuType = 'list';
+      this.menuType = 'photoG';
     }
+
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'photoG';
+    // } else {
+    //   this.menuType = 'list';
+    // }
   }
   register() {//alert('register');
     var path = this.url + '/checkId';
@@ -432,6 +451,9 @@ export class ShowMenuPage implements OnInit {
             toast.dismiss();//.then(() => console.log('getPic_then_toast.dismiss'));
           });
         }).catch(e => {
+          console.log(e);
+          this.picture = false;
+          this.menuType = 'grid';
           //console.log(JSON.stringify(e));
           reject();
         });
@@ -771,17 +793,25 @@ export class ShowMenuPage implements OnInit {
         // console.log('now', now);
         // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
         // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'] < this.shopInfo['closingTime']);
+        // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
         if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
-          if (this.shopInfo['openingHours'] < now) {
+          // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
+          if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
           } else {
             this.presentClosed();
           }
+        } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
+          this.presentClosed();
         } else {
           // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
-          if (now < this.shopInfo['closingTime']) {
+          //15:00 - 02:00
+          // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
+          if (now > this.shopInfo['openingHours']) {
           } else {
-            this.presentClosed();
+            if (now > this.shopInfo['closingTime']) {
+              this.presentClosed();
+            } else {
+            }
           }
         }
         // if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
@@ -865,7 +895,10 @@ export class ShowMenuPage implements OnInit {
         }).catch(e => { });
     });
   }
-
+  checkClass(className) {
+    this.className = className;
+    console.log(className);
+  }
   async showList(className) {
     return new Promise<void>(async (resolve, reject) => {
       console.log('showList_' + className);

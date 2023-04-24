@@ -8,8 +8,6 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 
-import { catchError, map, tap } from 'rxjs/operators';
-
 @Injectable({
   providedIn: 'root'
 })
@@ -22,7 +20,7 @@ export class FetchService {
 
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-    let device = 'ios';
+    let device = 'browser';
     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';

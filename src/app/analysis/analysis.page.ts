@@ -109,6 +109,8 @@ export class AnalysisPage implements OnInit {
   //==========================
   menuList = {};
   menuClass = {};
+  menuClass_other = {};
+  menuList_other = {};
   className: string;
 
   quan: number = 0;
@@ -148,10 +150,10 @@ export class AnalysisPage implements OnInit {
 
           //============================================
         }, error => {
-          /*  this.storeId = 'faf3zmd8';//faf3zmd8';//x01f5l4t
+          /*this.storeId = 'faf3zmd8';//faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //             */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //              */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -172,7 +174,39 @@ export class AnalysisPage implements OnInit {
       }).catch(e => { });//console.log('httpClient_error', e); });
   }
   presentAddToCart(item) {
-    console.log(item);
+    if (this.menuList.hasOwnProperty(item['prodName']) && this.menuList_other.hasOwnProperty(item['prodName'])) {
+      if (this.menuList[item['prodName']]['className'] == this.menuList_other[item['prodName']]['className']) {
+      } else {
+        if (item['className'] == this.menuList[item['prodName']]['className']) {
+          this.presentToast('此分類曾經被編輯/刪除，請往下尋找原始分類');
+          // this.presentToast('此分類曾經被編輯或刪除，報表將顯示此期間原始紀錄')
+          // this.presentToast('此分類或產品曾經被編輯或刪除，報表將顯示原訂單紀錄')
+
+        } else {
+          this.presentToast('此分類曾經被編輯/刪除，在菜單中發現不同分類但同名產品')//菜單中依然存在此產品
+        }
+      }
+    }
+    if (this.menuList_other.hasOwnProperty(item['prodName']) && (!this.menuList.hasOwnProperty(item['prodName']))) {
+      //已刪除此產品
+      this.presentToast('此產品曾經被編輯或刪除，報表將顯示此期間原始紀錄')
+    }
+
+    /*  // console.log(item);    // console.log(this.menuList_other);
+    if (this.menuList_other.hasOwnProperty(item['prodName'])) {
+      console.log(item['className'])
+      console.log(this.className)
+      if (this.menuList.hasOwnProperty(item['prodName'])) {
+        if (this.menuClass_other.hasOwnProperty(item['className'])) {
+        } else {
+          this.presentToast('此產品曾經被編輯或刪除，報表將顯示此期間原始紀錄')
+        }
+      }
+    }
+    // )) {
+    // } else {     
+    // }
+  ]*/
   }
   //=====================================================================================================
   getCategory() {
@@ -338,6 +372,8 @@ export class AnalysisPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(data => {
         this.DB_menuList = data;
+        this.menuClass_other = {};
+        this.menuList_other = {};
         this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
           .then(res => {
             //console.log(res); console.log(this.DB_menuList);
@@ -347,6 +383,7 @@ export class AnalysisPage implements OnInit {
               this.menuClass[item['className']]['quanPercent'] = 0;
               this.menuClass[item['className']]['amount'] = 0;
               this.menuClass[item['className']]['amountPercent'] = 0;
+
             });
             for (let prod of this.DB_menuList) {//this.wait(prod, className); // wait(prod, className) {    if (prod['className'] == className) {      this.menuList[prod['prodName']] = prod;    }    this.getProdDetail(prod['prodName']); }
               // if (this.grid_menu[prod['className']]) { } else { this.grid_menu[prod['className']] = {}; }
@@ -361,6 +398,7 @@ export class AnalysisPage implements OnInit {
               this.menuList[prod['prodName']]['amount'] = 0;
               this.menuList[prod['prodName']]['amountPercent'] = 0;
             }
+
             let firstClass = this.orderByTime(res)[0]['className'];
             this.showList(firstClass).then(v => {
               this.loading.dismiss();//.then(() => { this.presentToast('圖片載入失敗，請重新整理') });//.then(res => { console.log(res); })
@@ -384,6 +422,7 @@ export class AnalysisPage implements OnInit {
       //console.log('showList_' + className);
       this.className = className;
       this.getProdDetail();
+      if (this.menuClass_other.hasOwnProperty(className)) { this.presentToast('此分類曾經被編輯或刪除，報表將顯示原訂單紀錄'); }
       //console.log(this.grid_menu[className]);
       //console.log(this.picture);
       resolve();
@@ -574,12 +613,15 @@ export class AnalysisPage implements OnInit {
       } else {
         this.quan = 0;
         this.amount = 0;
+        this.menuClass_other = {};
+        this.menuList_other = {};
         Object.values(this.menuClass).forEach(className => {//{className: "3", createTime: 20200213133333}
           this.menuClass[className['className']]['quan'] = 0;
           this.menuClass[className['className']]['quanPercent'] = 0;
           this.menuClass[className['className']]['amount'] = 0;
           this.menuClass[className['className']]['amountPercent'] = 0;
         });
+
         Object.values(this.menuList).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
           // Object.values(this.grid_menu[className['className']]).forEach(itemName => {//{createTime: 20200220130451, descript: "", minPrice: 20, name: "dsdasd", speClass: {…}, …}
           //   this.grid_menu[className['className']][itemName['prodName']]['finished'] = {};
@@ -755,10 +797,10 @@ export class AnalysisPage implements OnInit {
         .then(res => {
           for (const key in res) {
             var itemList = res[key]; //console.log('itemList', itemList);
-            if (this.menuList.hasOwnProperty(itemList['prodName'])) {
-              this.quan += itemList['quan'];
-              this.amount += itemList['quan'] * itemList['price'];
-            }
+            // if (this.menuList.hasOwnProperty(itemList['prodName'])) {
+            this.quan += itemList['quan'];
+            this.amount += itemList['quan'] * itemList['price'];
+            // }else{}
           }
         }).catch(e => { });//console.log('httpClient_error', e); });
       this.changeRef.detectChanges();
@@ -772,20 +814,63 @@ export class AnalysisPage implements OnInit {
             //console.log(res);
             var item = await res[key]; //console.log(key, item);
             //console.log(this.menuList[item['prodName']])
-            if (this.menuList.hasOwnProperty(item['prodName'])) {
-              this.quan += item['quan'];
-              this.amount += item['quan'] * item['price'];
+            this.quan += item['quan'];
+            this.amount += item['quan'] * item['price'];
+            console.log(item['className'], item['prodName'], this.menuList.hasOwnProperty(item['prodName']))
+            if (this.menuClass.hasOwnProperty(item['className'])) {
               this.menuClass[item['className']]['quan'] += item['quan'];
               this.menuClass[item['className']]['amount'] += item['quan'] * item['price'];
+
+              if (this.menuList.hasOwnProperty(item['prodName'])) {
+                if (keyList['status'] == 'success') {
+                  this.menuList[item['prodName']]['finished']['quan'] += item['quan'];
+                  this.menuList[item['prodName']]['finished']['amount'] += item['quan'] * item['price'];
+                } else if (keyList['status'] == 'cancel') {
+                } else {
+                  this.menuList[item['prodName']]['unFinished']['quan'] += item['quan'];
+                  this.menuList[item['prodName']]['unFinished']['amount'] += item['quan'] * item['price'];
+                }
+              }
+            } else {
+              if (this.menuClass_other[item['className']]) { } else {
+                this.menuClass_other[item['className']] = {};
+                this.menuClass_other[item['className']]['className'] = item['className'];
+                this.menuClass_other[item['className']]['quan'] = 0;
+                this.menuClass_other[item['className']]['amount'] = 0;
+              }
+              this.menuClass_other[item['className']]['quan'] += item['quan'];
+              this.menuClass_other[item['className']]['amount'] += item['quan'] * item['price'];
+
+              if (this.menuList_other[item['prodName']]) { } else {
+                this.menuList_other[item['prodName']] = {};
+                this.menuList_other[item['prodName']]['prodName'] = item['prodName'];
+                this.menuList_other[item['prodName']]['className'] = item['className'];
+                this.menuList_other[item['prodName']]['finished'] = {};
+                this.menuList_other[item['prodName']]['finished']['quan'] = 0;
+                this.menuList_other[item['prodName']]['finished']['quanPercent'] = 0;
+                this.menuList_other[item['prodName']]['finished']['amount'] = 0;
+                this.menuList_other[item['prodName']]['finished']['amountPercent'] = 0;
+
+                this.menuList_other[item['prodName']]['unFinished'] = {};
+                this.menuList_other[item['prodName']]['unFinished']['quan'] = 0;
+                this.menuList_other[item['prodName']]['unFinished']['quanPercent'] = 0;
+                this.menuList_other[item['prodName']]['unFinished']['amount'] = 0;
+                this.menuList_other[item['prodName']]['unFinished']['amountPercent'] = 0;
+              }
               if (keyList['status'] == 'success') {
-                this.menuList[item['prodName']]['finished']['quan'] += item['quan'];
-                this.menuList[item['prodName']]['finished']['amount'] += item['quan'] * item['price'];
+                this.menuList_other[item['prodName']]['finished']['quan'] += item['quan'];
+                this.menuList_other[item['prodName']]['finished']['amount'] += item['quan'] * item['price'];
               } else if (keyList['status'] == 'cancel') {
               } else {
-                this.menuList[item['prodName']]['unFinished']['quan'] += item['quan'];
-                this.menuList[item['prodName']]['unFinished']['amount'] += item['quan'] * item['price'];
+                this.menuList_other[item['prodName']]['unFinished']['quan'] += item['quan'];
+                this.menuList_other[item['prodName']]['unFinished']['amount'] += item['quan'] * item['price'];
               }
-            } else { }//console.log(item);
+            }
+            // if (this.menuList.hasOwnProperty(item['prodName'])) {
+
+            // } else {
+
+            // }//console.log(item);
           }
           //console.log(this.menuClass, this.amount, this.quan);
           this.changeRef.detectChanges();
@@ -1081,16 +1166,19 @@ export class AnalysisPage implements OnInit {
     var endYear = [];
     var thisYear = parseInt(moment().format('YYYY'));
     var years = 2021;
+    var selectedThisYearIndex, selectedEndYearIndex;
     console.log('years', years);
     for (let i = 0; i < 6; i++) {
       startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
       endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+      if ((years + i).toString() == moment().format('YYYY')) { selectedThisYearIndex = i; selectedEndYearIndex = i; }
     }
     let now = moment()
+
     const picker = await this.picker.create({
       cssClass: 'pickerFont',
       columns: [
-        { name: 'startYear', options: startYear, selectedIndex: 1 },
+        { name: 'startYear', options: startYear, selectedIndex: selectedThisYearIndex },
         { name: 'startMons', options: startMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'startDays', options: startDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
         //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
         // { name: 'endYear', options: endYear },
@@ -1130,10 +1218,12 @@ export class AnalysisPage implements OnInit {
     var endYear = [];
     var thisYear = parseInt(moment().format('YYYY'));
     var years = 2021;
+    var selectedThisYearIndex, selectedEndYearIndex;
     console.log('years', years);
     for (let i = 0; i < 6; i++) {
       startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
       endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+      if ((years + i).toString() == moment().format('YYYY')) { selectedThisYearIndex = i; selectedEndYearIndex = i; }
     }
     const picker = await this.picker.create({
       cssClass: 'pickerFont',
@@ -1141,7 +1231,7 @@ export class AnalysisPage implements OnInit {
         // { name: 'startYear', options: startYear },
         // { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
         //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
-        { name: 'endYear', options: endYear, selectedIndex: 1 },
+        { name: 'endYear', options: endYear, selectedIndex: selectedEndYearIndex },
         { name: 'endMons', options: endMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'endDays', options: endDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
       ],
       buttons: [{

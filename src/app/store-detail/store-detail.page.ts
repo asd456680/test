@@ -215,11 +215,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+     /*   this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //            */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //           */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -1323,7 +1323,7 @@ export class StoreDetailPage implements OnInit {
             storeId: this.storeId,
             token: token,
             printName: name,
-            type: 'sticker',
+            type: 'receipt',//kitchen',//sticker',
             deviceId: bt_id,
             serviceId: serviceId,
             charaId: charaId,
@@ -1366,10 +1366,10 @@ export class StoreDetailPage implements OnInit {
   token
 
   printBlueT(bt_id, serviceId, charaId) {
-    var connect = "藍芽連接成功。 bluetooth connect. \n\n\n";
+    var connect = "藍芽連接成功。bluetooth connect.\n\n\n\n\n";
     console.log('service:', serviceId, 'chara:', charaId);
     this.ble.write(bt_id, serviceId, charaId, stringToArrayBuffer(connect))
-      .then(() => { console.log('success') })
+      .then(() => { console.log('success') }).catch(e => { console.log(e) })
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
       // var array = new TextEncoder().encode(string); console.log(JSON.stringify(array))
@@ -1400,7 +1400,7 @@ export class StoreDetailPage implements OnInit {
                   console.log('Disconnected');
                   this.loading.dismiss();
                   this.presentPrintCard(false);
-                }, (error) => { console.log('error Disconnected');});
+                }, (error) => { console.log('error Disconnected'); });
 
               });
             });
@@ -1521,6 +1521,15 @@ export class StoreDetailPage implements OnInit {
       return array.buffer as ArrayBuffer;
     }
   }
+  checkConn(print) {
+    this.autoConn(print).then(print => {
+      let deviceId = print['deviceId'];
+      this.printArea[print['deviceId']]['isconn'] = true;
+      this.printBlueT(deviceId, print['serviceId'], print['charaId']);
+    });
+  }
+
+
   first = true;
   autoConn(print) {
     return new Promise<void>((resolve, reject) => {
@@ -1608,15 +1617,17 @@ export class StoreDetailPage implements OnInit {
           content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
         }
       }
-      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      content += `共 ${this.countDrink(this.itemList['testtest'])} 件${BoldOff}\n`
+      // content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
       for (const key in this.itemList[order['orderKey']]) {
         // const iClass = this.itemList[order['orderKey']][key];
         // content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
         // for (const keys in iClass) {
         const item = this.itemList[order['orderKey']][key];
-        content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
-        content += `\t(${item['specName']})\n`
-        if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
+        content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
+        if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+        content += `${TextAlignCenter}______________________________\n`//connect += `${TextAlignRight}金額\n`
         // }
       }
       content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
@@ -1625,24 +1636,25 @@ export class StoreDetailPage implements OnInit {
       content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
       content += `------------------------------\n`
       //content += `訂單狀態：${this.statusCN[order['status']]}\n`
-      content += `${TextAlignLeft}${order['date']} ${(order['time']).toString().substring(0, 5)}\n`
-      content += `共 ${this.countDrink(this.itemList['testtest'])} 件\n`
-      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      content += `${TextAlignLeft}${order['date']} ${(order['time']).toString().substring(0, 5)}。${BoldOn}共 ${this.countDrink(this.itemList['testtest'])} 件${BoldOff}\n`
+      // content += `\n`
+      // content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
       for (const key in this.itemList[order['orderKey']]) {
         const item = this.itemList[order['orderKey']][key];
         // content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
         // for (const keys in iClass) {
         // const item = iClass[keys];
-        content += `x${item['quan']}\t${item['prodName']}\n`//$${item['price']}\n
-        content += `\t(${item['specName']})\n`
-        if (item['itemRemark']) { content += `\t(${item['itemRemark']})\n` }
+        content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
+        content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
+        if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+        content += `${TextAlignCenter}______________________________${TextAlignLeft}\n`//connect += `${TextAlignRight}金額\n`
         // }
       }
       content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
-      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
+      // content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
     } else {
     }
-    content += `\n\n\n`
+    content += `\n\n\n\n\n`
     console.log('content:', content);
     return content;
   }

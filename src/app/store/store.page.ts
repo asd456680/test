@@ -28,6 +28,7 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 import * as moment from 'moment';
 import { FetchService } from '../fetch.service';
+import { ChangeDetectorRef } from '@angular/core';
 
 
 @Component({
@@ -52,7 +53,7 @@ export class StorePage implements OnInit {
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     public platform: Platform, private appVersion: AppVersion, private iab: InAppBrowser
-    , private push: Push, private fetch: FetchService
+    , private push: Push, private fetch: FetchService, private changeRef: ChangeDetectorRef
 
   ) { }
 
@@ -88,7 +89,7 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-            /*this.storeId = 'store111';
+       /*  this.storeId = 'store111';
           this.userId = 'store111';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
@@ -96,8 +97,8 @@ export class StorePage implements OnInit {
               console.log(data);
               this.shopName = data[0]['shopName'];
             });
-         // this.getDeviceToken();
-          //   */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+          // this.getDeviceToken();
+          //     */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -136,7 +137,35 @@ export class StorePage implements OnInit {
 
   version = '1.0.0';
 
-
+  changeStore() {
+    if (this.storeId == 'store111') {
+      this.storeId = 'faf3zmd8';
+      this.navStorage.setItem('shopInfo', {
+        lastPage: 'login',
+        status: 'logged_in',
+        nowUser: this.storeId,
+        shopPhone: '0919102886',
+        identity: 'store',
+        storeId: this.storeId
+      }).then(()=>{
+        this.onEnter();
+        this.changeRef.detectChanges();
+      });
+    } else {
+      this.storeId = 'store111';
+      this.navStorage.setItem('shopInfo', {
+        lastPage: 'login',
+        status: 'logged_in',
+        nowUser: this.storeId,
+        shopPhone: '0919272932',
+        identity: 'store',
+        storeId: this.storeId
+      }).then(()=>{
+        this.onEnter();
+        this.changeRef.detectChanges();
+      });
+    }
+  }
 
   logout() {
     if (this.identity == 'store') {
@@ -164,8 +193,6 @@ export class StorePage implements OnInit {
           .then(res => { this.presentToast('已登出'); })
           .catch(e => { console.log(e); });
       });
-
-
     } else {
       this.navStorage.remove('nowUser');
       this.router.navigateByUrl('/clientLogin');

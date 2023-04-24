@@ -65,11 +65,11 @@
     <ion-item (click)="goToAddressList()" button>
       <ion-label>會員管理</ion-label>
     </ion-item>-->
-   
+
     <ion-item (click)="checkPage('printArea')" button>
-      <ion-label>列印設定</ion-label>
+      <ion-label><span style="color: #f04141; font-weight:bold">NEW! </span> 列印設定</ion-label>
     </ion-item>
-   
+
     <!--
     <ion-item (click)="deleteStore()" button>
       <ion-label>註銷帳戶</ion-label>
@@ -112,7 +112,15 @@
     <ion-label>{{shopName}}登出</ion-label>
   </ion-item>
 
+  <ion-item lines="none">
 
+  </ion-item>
+  <ion-item (click)="changeStore()" button *ngIf="storeId=='store111'">
+    切換為 建國晨光
+  </ion-item>
+  <ion-item (click)="changeStore()" button *ngIf="storeId=='faf3zmd8'">
+    切換為 酪農初茶
+  </ion-item>
   <!-- <ion-button href="/deliverOrder">外送測試</ion-button> -->
   <!--====================三均等====================-->
   <!-->

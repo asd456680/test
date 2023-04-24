@@ -18,7 +18,7 @@
             <ion-label>{{pay}}</ion-label>
           </ng-template>
         </div>
-        <div class="labelEnd">
+        <div class="labelEnd" style="font-size: 14px; font-weight: bold;">
           <div>{{start}}</div>
           <div *ngIf="start!=end">{{end}}</div>
         </div>
@@ -106,10 +106,35 @@
           </div>
         </div>
       </ion-item>
+      <ng-container *ngIf="menuList_other">
+        <ion-item class="listItem" *ngFor="let classItem of orderByTime(menuClass_other)">
+          <div (click)="showList(classItem.className)"
+            [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
+            <div>
+              <div>{{classItem.className}}</div>
+              <div id="quan">{{classItem.quan}}件
+                <div id="percent" *ngIf="classItem.quan!=0; else classItem0;">{{percent(classItem.quan,quan)}}%</div>
+                <ng-template #classItem0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </div>
+              <div id="quan">${{classItem.amount}}
+                <div id="percent" *ngIf="classItem.amount!=0; else classItem0;">{{percent(classItem.amount,amount)}}%
+                </div>
+                <ng-template #classItem0>
+                  <div id="percent">0%</div>
+                </ng-template>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+      </ng-container>
     </ion-list>
-    <ion-list id='listProd' *ngIf="menuList; else noMenuList;"><!-- *ngIf="grid_menu&&grid_menu[className]">-->
+    <ion-list id='listProd' *ngIf="menuList; else noMenuList;">
+      <!-- *ngIf="grid_menu&&grid_menu[className]">-->
       <ng-container *ngFor="let prod of orderByTime(menuList)">
-        <ion-item class="listItem" button detail="false" *ngIf="prod.className==className" (click)="presentAddToCart(item)">
+        <ion-item class="listItem" button detail="false" *ngIf="prod.className==className"
+          (click)="presentAddToCart(prod)">
           <div id="itemDetail">
             <div id="prodName">{{prod.prodName}}</div>
             <div id="quan">
@@ -165,6 +190,71 @@
             </div> -->
           </div>
         </ion-item>
+      </ng-container>
+      <ng-container *ngIf="menuList_other">
+        <ng-container *ngFor="let prod of orderByTime(menuList_other)">
+          <ion-item class="listItem" button detail="false" *ngIf="prod.className==className"
+            (click)="presentAddToCart(prod)">
+            <div id="itemDetail">
+              <div id="prodName">{{prod.prodName}}</div>
+              <div id="quan">
+                <span style="font-size: 12px;">已完成 </span>
+                <ng-container>{{prod.finished.quan}}件
+                  <div id="percent" *ngIf="prod.finished.quan!=0; else item0;">
+                    <span style="color:gray;">{{percent(prod.finished.quan,menuClass_other[className]['quan'])}}%
+                    </span>
+                  </div>
+                  <ng-template #item0>
+                    <div id="percent">0%</div>
+                  </ng-template>
+                </ng-container>
+              </div>
+              <div id="quan">
+                <span style="color: white;font-size: 12px;">已完成 </span>
+                <ng-container>
+                  ${{prod.finished.amount}}
+                  <div id="percent" *ngIf="prod.finished.amount!=0; else item0;">
+                    <span style="color:gray;">{{percent(prod.finished.amount,menuClass_other[className]['amount'])}}%
+                    </span>
+                  </div>
+                  <ng-template #item0>
+                    <div id="percent">0%</div>
+                  </ng-template>
+                </ng-container>
+              </div>
+              <div id="quan">
+                <span style="font-size: 12px;">未完成 </span>
+                <ng-container>{{prod.unFinished.quan}}件
+                  <div id="percent" *ngIf="prod.unFinished.quan!=0; else item0;">
+                    <span style="color:gray;">{{percent(prod.unFinished.quan,menuClass_other[className]['quan'])}}%
+                    </span>
+                  </div>
+                  <ng-template #item0>
+                    <div id="percent">0%</div>
+                  </ng-template>
+                </ng-container>
+              </div>
+              <div id="quan">
+                <span style="color: white;font-size: 12px;">未完成 </span>
+                <ng-container>${{prod.unFinished.amount}}
+                  <div id="percent" *ngIf="prod.unFinished.amount!=0; else item0;">
+                    <span style="color:gray;">{{percent(prod.unFinished.amount,menuClass_other[className]['amount'])}}%
+                    </span>
+                  </div>
+                  <ng-template #item0>
+                    <div id="percent">0%</div>
+                  </ng-template>
+                </ng-container>
+              </div>
+              <!-- <div id="itemList"><div id="itemDesc">
+                  <div id="price"> ${{item.minPrice}}起</div>
+                </div><div id="itemIcon">
+                      <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                    </div>
+              </div> -->
+            </div>
+          </ion-item>
+        </ng-container>
       </ng-container>
     </ion-list>
     <!-- <ion-list id='listProd' *ngIf="menuList; else noMenuList;">
