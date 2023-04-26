@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
-import { of } from 'rxjs/observable/of';
 import { Data, Router } from '@angular/router';
 
 
@@ -8,19 +6,29 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 
+import { ToastController } from '@ionic/angular';
+
 @Injectable({
   providedIn: 'root'
 })
 export class FetchService {
 
-  constructor(private http: HTTP, private httpClient: HttpClient
-    , private push: Push) { }
+  constructor(private http: HTTP, private httpClient: HttpClient, public toastController: ToastController, private push: Push) { }
 
   url = 'http://www.freeshops.co:3000';
 
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',
+      message: message,
+      duration: 1500,
+      cssClass: 'toastBlack'
+    });
+    toast.present();
+  }
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-    let device = 'browser';
+    let device = 'ios';
     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';
@@ -53,25 +61,25 @@ export class FetchService {
     } else {
       if (method == 'get') {
         return new Promise<Object>((resolve, reject) => {
-          this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+          this.http.get(path, {}, headers).then(res => { resolve(res.data); }).catch(e=>{reject();});
         });
       } else if (method == 'post') {
         return new Promise<Object>((resolve, reject) => {
           // this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-          this.http.post(path, body, headers).then(res => { resolve(res.data); })
+          this.http.post(path, body, headers).then(res => { resolve(res.data); }).catch(e=>{reject();});
         });
       } else if (method == 'patch') {
         return new Promise<Object>((resolve, reject) => {
           // this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-          this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+          this.http.patch(path, body, headers).then(res => { resolve(res.data); }).catch(e=>{reject();});
         });
       } else if (method == 'delete') {
         return new Promise<Object>((resolve, reject) => {
           // this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
           //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-          this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+          this.http.delete(path, {}, headers).then(res => { resolve(res.data); }).catch(e=>{reject();});
         });
       } else { alert('method不屬於其中'); }
     }

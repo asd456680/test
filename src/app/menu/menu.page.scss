@@ -316,7 +316,7 @@ ion-list {
     }
 
     ion-card {
-        max-width: 600px;
+        max-width: 800px;
         width: 80%;
         border-radius: 10px;
     }
@@ -433,8 +433,9 @@ ion-list {
     }
 
     #shopInfoFab {
-        right: 15%;
-        top: 13%;
+        left: 1%; //2%; //right: 2%;//15%;
+        top: 1%; //2%; //13%;
+        margin-left: 0px;
     }
 }
 
@@ -444,8 +445,9 @@ ion-list {
     }
 
     #shopInfoFab {
-        right: 5%;
-        top: 9%;
+        left: 1%; //2%; //right: 2%;//5%;
+        top: 1%; //2%; //9%;
+        margin-left: 0px;
     }
 }
 
@@ -465,6 +467,7 @@ ion-list {
     --background-activated: white;
     --inner-padding-end: 0px;
     --padding-start: 0px;
+
     // padding-top: 15px; //8px;//3vh;
     // padding-bottom: 15px; //8px;//3vh;
     text-align: center;
@@ -644,11 +647,32 @@ ion-card > ion-toolbar {
     font-size: 25px;
 }
 
-#cardFooter > div > input {
+// #cardFooter > div > input {
+//     margin: 0px;
+//     width: 50px;
+//     height: 30px;
+//     font-size: 2.0rem;
+//     text-align: center;
+// }
+
+#quanList {
+    display: flex;
+    align-items: center;
+}
+
+#quanList > input {
     margin: 0px;
     width: 50px;
     height: 30px;
     font-size: 2.0rem;
+    text-align: center;
+    border: 1px solid gray;
+    border-radius: 5px;
+}
+#quanList > ion-icon {
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 25px;
 }
 
 //====================addToCart======================
@@ -711,12 +735,16 @@ ion-card > ion-toolbar {
     border: 1px solid #32cd32;
     background: #32cd32;
     color: white;
+    --background: #32cd32;
+    --color: white;
 }
 
 .unReadyConfirm {
     border: 1px solid #d7d8da;
     background: #d7d8da;
     color: black;
+    --background: #d7d8da;
+    --color: black;
 }
 
 //====================shopInfoCard======================
@@ -732,17 +760,16 @@ ion-card > ion-toolbar {
 
 #shopInfoCard {
     //margin: 0px;
-    width: 90vw;
-
-    //height: 36vh;
-    background: #35363a; // #d7d8da;//white;
-    color: white;
-
+    //height: 36vh;//75vh;
     //margin-left: 3vw;
     //margin-right: 3vw;
     // display: flex; align-items: center; justify-content: center;
-    height: 75vh;
+    width: 95vw; //90vw;
+    background: #35363a; // #d7d8da;//white;
+    color: white;
     overflow: scroll;
+    max-height: 60vh;
+    margin: 2%;
 }
 
 #shopInfoFab > ion-fab-button {
@@ -771,12 +798,14 @@ ion-card > ion-toolbar {
     text-align: right;
 }
 
-#shopInfoCard > #cardTitle > ion-label {
-    text-align: center;
+#shopInfoCard > #cardTitle {
+    // text-align: center;
+    background: none;
+    --min-height: 1px;
 }
 
 #shopInfoCard > #cardTitle > ion-note > ion-button > ion-icon {
-    font-size: 35px;
+    font-size: 3.5rem;
     color: white;
 }
 
@@ -788,9 +817,10 @@ ion-card > ion-toolbar {
 }
 
 #shopInfoCard > #cardContent {
-    height: 45vh;
+    height: 56vh; //45vh;
     overflow: scroll;
-    color: black;
+    background: #35363a;
+    color: white;
     font-size: 17px;
     padding: 12px;
 }
@@ -925,6 +955,10 @@ ion-card > ion-toolbar {
     width: 30vw;
 }
 
+#cartListIcon {
+    display: flex;
+}
+
 #cartListIcon > ion-icon {
     width: 9vw;
     vertical-align: middle;
@@ -1040,7 +1074,7 @@ ion-fab-button > ion-icon {
 }
 
 #photoG_prod {
-    width: 34vw;//31vw;
+    width: 34vw; //31vw;
     margin-right: 1vw;
     padding: 3px;
 

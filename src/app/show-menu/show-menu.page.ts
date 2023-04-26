@@ -395,7 +395,7 @@ export class ShowMenuPage implements OnInit {
       response.present();
       var path = this.url + '/menuList/showMenu/' + this.storeId;
       this.fetchURL('get', path, {})
-        .then(data => {
+        .then(data => {console.log(data);
           this.DB_menuList = data;
           this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
             .then(res => {//console.log(res);

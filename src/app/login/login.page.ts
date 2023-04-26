@@ -20,6 +20,7 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 import { Platform } from '@ionic/angular';
+import { FetchService } from '../fetch.service';
 
 @Component({
   selector: 'app-login',
@@ -34,7 +35,7 @@ export class LoginPage implements OnInit {
     private route: ActivatedRoute, private router: Router,
     public actionSheetController: ActionSheetController, private navStorage: NativeStorage,
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController
-    ,private platform: Platform, private iab: InAppBrowser) { }
+    , private fetch: FetchService, private platform: Platform, private iab: InAppBrowser) { }
 
   shopPhone;
   storeId;
@@ -64,28 +65,28 @@ export class LoginPage implements OnInit {
   check_shopInfo() {
     this.platform.ready().then(() => {
       if (this.shopPhone) {
-      if (this.shopPhone.substring(0, 2) == '09') {
-        if (this.shopPhone.length == 10) {
-          this.DB_login();
-        } else {
-          this.presentToast('請輸入正確的手機格式');
-        }
-      } else {
-        if (this.shopPhone.substring(0, 1) == '0') {
-          if (this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
+        if (this.shopPhone.substring(0, 2) == '09') {
+          if (this.shopPhone.length == 10) {
             this.DB_login();
           } else {
-            this.presentToast('請輸入正確的電話格式，字數不正確');
+            this.presentToast('請輸入正確的手機格式');
           }
         } else {
-          this.presentToast('須為0開頭。市話請加上區碼');
+          if (this.shopPhone.substring(0, 1) == '0') {
+            if (this.shopPhone.length >= 9 && this.shopPhone.length <= 10) {
+              this.DB_login();
+            } else {
+              this.presentToast('請輸入正確的電話格式，字數不正確');
+            }
+          } else {
+            this.presentToast('須為0開頭。市話請加上區碼');
+          }
         }
+      } else {
+        this.verifyEmail = false;
+        this.presentToast('請輸入帳號');
       }
-    } else {
-      this.verifyEmail = false;
-      this.presentToast('請輸入帳號');
-    }
-  });
+    });
   }
   DB_login() {
     var path = this.url + '/shopInfo/sp/' + this.shopPhone;
@@ -96,7 +97,10 @@ export class LoginPage implements OnInit {
         } else {
           this.goToRegister();
         }
-      }).catch(e => { console.log('httpClient_error', e); });
+      }).catch(e => {
+        this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
+        console.log('httpClient_error', e);
+      });
   }
   error
   checkIdentity(userDB) {
@@ -106,7 +110,7 @@ export class LoginPage implements OnInit {
     } else {
       this.storeId = userDB[0]['storeId'];
     }
-  this.loading.create({ message: '正在確認身份...', }).then((respond) => {
+    this.loading.create({ message: '正在確認身份...', }).then((respond) => {
       respond.present();
       this.fetchURL('get', this.url + '/checkId/' + this.storeId, {})
         .then(owerId => {//alert('已註冊' + JSON.stringify(owerId));
@@ -166,6 +170,7 @@ export class LoginPage implements OnInit {
                 this.userPwd = '';
               }
             }).catch(e => {
+              this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
               // this.loading.dismiss().then(res => { this.presentToast('網路不穩請重新嘗試'); }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
               console.log('httpClient_error', e);
             });
@@ -222,23 +227,31 @@ export class LoginPage implements OnInit {
   // }
 
   async goToRegister() {
-    const alert = await this.alertController.create({
-      header: '帳號未註冊，註冊新帳戶？',
-      buttons: [
-        {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
-        }, {
-          text: '註冊', handler: data => {
-            this.navStorage.setItem('register', {
-              shopPhone: this.shopPhone,
-              password: this.userPwd
-            });
-            this.router.navigateByUrl('/register');
-          }
-        }
-      ]
-    });
-    await alert.present();
+    var path = this.url + '/shopInfo/sp/0909313614';
+    this.fetchURL('get', path, {})
+      .then(async res => {
+        const alert = await this.alertController.create({
+          header: '帳號未註冊，註冊新帳戶？',
+          buttons: [
+            {
+              text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+            }, {
+              text: '註冊', handler: data => {
+                this.navStorage.setItem('register', {
+                  shopPhone: this.shopPhone,
+                  password: this.userPwd
+                });
+                this.router.navigateByUrl('/register');
+              }
+            }
+          ]
+        });
+        await alert.present();
+      }).catch(e => {
+        this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
+        console.log('httpClient_error', e);
+      });
+
   }
 
 
@@ -294,49 +307,10 @@ export class LoginPage implements OnInit {
 
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
-    const waitConn = setTimeout(() => {
-      this.presentToast('請檢查網路連線。Check your connection.');
-    }, 5000);
-    if (method == 'get') {
-      return new Promise<Object>((resolve, reject) => {
-        this.loading.create().then((response) => {
-          response.present();
-          this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-            .subscribe(res => {
-              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
-            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-        });
-      });
-    } else if (method == 'post') {
-      return new Promise<Object>((resolve, reject) => {
-        this.loading.create().then((response) => {
-          response.present(); this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-            .subscribe(res => {
-              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
-            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-        });
-      });
-    } else if (method == 'patch') {
-      return new Promise<Object>((resolve, reject) => {
-        this.loading.create().then((response) => {
-          response.present(); this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-            .subscribe(res => {
-              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
-            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-        });
-      });
-    } else if (method == 'delete') {
-      return new Promise<Object>((resolve, reject) => {
-        this.loading.create().then((response) => {
-          response.present(); this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
-            .subscribe(res => {
-              this.loading.dismiss(); clearTimeout(waitConn); resolve(res);
-            }, error => { this.loading.dismiss(); reject(error); console.log('httpClient_error', JSON.stringify(error)); });
-        });
-      });
-    } else { alert('method不屬於其中'); }
+    return new Promise<Object>((resolve, reject) => {
+      this.fetch.fetchURL(method, path, body)
+        .then(res => resolve(res)).catch(error => reject(error));
+    });
   }
   //======================================================================================
 }

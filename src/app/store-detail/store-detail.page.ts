@@ -215,11 +215,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-     /*   this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+       this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //           */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //       /*     */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -903,6 +903,66 @@ export class StoreDetailPage implements OnInit {
     });
     await picker.present();
   }
+
+  async chooseOpen() {
+      var startMon = [];
+      var endMon = [];
+      for (var i = 0; i < 12; i++) {
+        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+        //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+        //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
+        startMon[i] = { text: d, value: d };//console.log(day[i]);
+        endMon[i] = { text: d, value: d };//console.log(day[i]);
+      }
+      var endDay = [];
+      var startDay = [];
+      for (var i = 0; i < 31; i++) {
+        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+        startDay[i] = { text: d, value: d };//console.log(day[i]);
+        endDay[i] = { text: d, value: d };//console.log(day[i]);
+      }
+      var startYear = [];
+      var endYear = [];
+      var thisYear = parseInt(moment().format('YYYY'));
+      var years = 2021;
+      var selectedThisYearIndex, selectedEndYearIndex;
+      console.log('years', years);
+      for (let i = 0; i < 6; i++) {
+        startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+        endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
+        if ((years + i).toString() == moment().format('YYYY')) { selectedThisYearIndex = i; selectedEndYearIndex = i; }
+      }
+      const picker = await this.picker.create({
+        cssClass: 'pickerFont',
+        columns: [
+          // { name: 'startYear', options: startYear },
+          // { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
+          //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
+          { name: 'endYear', options: endYear, selectedIndex: selectedEndYearIndex },
+          { name: 'endMons', options: endMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'endDays', options: endDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
+        ],
+        buttons: [{
+          text: '取消', handler: () => { }
+        }, {
+          text: '確定結束日期', handler: data => {
+            this.period = '';
+            // if (data.startMons.value <= data.endMons.value) {
+            // this.start = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
+            this.end = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
+            // } else {
+            //   this.start = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
+            //   this.end = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
+            // }
+            //this.ngOnInit();
+            //this.changeDuringTime('pickerDate');
+            console.log(this.end);
+            this.calcDuringTime();
+          }
+        }]
+      });
+      picker.onDidDismiss();
+      await picker.present();
+    }
 
   //============================ship===============================
   shipCard = false;
@@ -1680,13 +1740,12 @@ export class StoreDetailPage implements OnInit {
   }
 
   printType;
-
   selectPrintType() {
     console.log(this.printType);
     this.fetchURL('post', this.url + '/printArea/patch/' + this.storeId, {
       'deviceId': this.print['deviceId'],
       'type': this.printType
-    }).then(() => { console.log('success') })
+    }).then(() => { this.changeRef.detectChanges(); this.presentToast('修改成功'); console.log('success') })
   }
   isAuto = 'manualPrint';
   selectIsAuto() {

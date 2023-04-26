@@ -28,9 +28,9 @@ import { Platform } from '@ionic/angular';
 
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
-import { e } from '@angular/core/src/render3';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import * as CryptoJS from 'crypto-js';
+
 
 
 @Component({
@@ -191,21 +191,17 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* this.userId = 'store111';//faf3zmd8';
-            this.storeId = 'store111';
-            this.identity = 'client';
-            this.orderkey = '16411951211dddd63';*/
+        /* this.userId = 'faf3zmd8';//faf3zmd8';
+         this.storeId = 'faf3zmd8';
+         this.orderkey = 'xi8u4gwl';
+         this.initData();     */
         /*  
             this.storeId = 'x01f5l4t';
             this.orderkey = '1667611998929';
             // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
             // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-            //    */
-         /* this.storeId = 'xinyitogo';//'faf3zmd8';//'xinyitogo';
-        this.userId = '000sevn8';//'ff23ym0s';//'2vt1779l';
-        this.orderkey = 'vaxu52vb';//'t84ggygj';//'qfl0nmoo';
-        this.identity = 'store';
-        this.initData(); //      */alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+            // this.initData();       */
+        alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
@@ -1471,7 +1467,7 @@ export class CheckOutStorePage implements OnInit {
     var dists;
     switch (this.city) {
       case '台北市': { //dists=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
-        dists = [{ text: '信義區', value: '信義區' },{ text: '文山區', value: '文山區' },  { text: '大安區', value: '大安區' }, { text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '萬華區', value: '萬華區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }]; break;
+        dists = [{ text: '信義區', value: '信義區' }, { text: '文山區', value: '文山區' }, { text: '大安區', value: '大安區' }, { text: '中正區', value: '中正區' }, { text: '大同區', value: '大同區' }, { text: '中山區', value: '中山區' }, { text: '松山區', value: '松山區' }, { text: '萬華區', value: '萬華區' }, { text: '士林區', value: '士林區' }, { text: '北投區', value: '北投區' }, { text: '內湖區', value: '內湖區' }, { text: '南港區', value: '南港區' }]; break;
       } case '新北市': { //dists=['板橋區','新莊區','中和區','永和區','土城區','樹林區','三峽區','鶯歌區','三重區','蘆洲區','五股區','泰山區','林口區','八里區','淡水區','三芝區','石門區','金山區','萬里區','汐止區','瑞芳區','貢寮區','平溪區','雙溪區','新店區','深坑區','石碇區','坪林區','烏來區'];
         dists = [{ text: '新店區', value: '新店區' }, { text: '中和區', value: '中和區' }, { text: '永和區', value: '永和區' }, { text: '板橋區', value: '板橋區' }, { text: '三重區', value: '三重區' }, { text: '蘆洲區', value: '蘆洲區' }, { text: '新莊區', value: '新莊區' }, { text: '土城區', value: '土城區' }, { text: '樹林區', value: '樹林區' }, { text: '三峽區', value: '三峽區' }, { text: '鶯歌區', value: '鶯歌區' }, { text: '五股區', value: '五股區' }, { text: '泰山區', value: '泰山區' }, { text: '林口區', value: '林口區' }, { text: '八里區', value: '八里區' }, { text: '淡水區', value: '淡水區' }, { text: '三芝區', value: '三芝區' }, { text: '石門區', value: '石門區' }, { text: '金山區', value: '金山區' }, { text: '萬里區', value: '萬里區' }, { text: '汐止區', value: '汐止區' }, { text: '瑞芳區', value: '瑞芳區' }, { text: '貢寮區', value: '貢寮區' }, { text: '平溪區', value: '平溪區' }, { text: '雙溪區', value: '雙溪區' }, { text: '深坑區', value: '深坑區' }, { text: '石碇區', value: '石碇區' }, { text: '坪林區', value: '坪林區' }, { text: '烏來區', value: '烏來區' }]; break;
       } case '基隆市': { //dists=['仁愛區','中正區','信義區','中山區','安樂區','暖暖區','七堵區'];

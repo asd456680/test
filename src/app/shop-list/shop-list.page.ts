@@ -120,13 +120,12 @@ export class ShopListPage implements OnInit {
   shopArea_verify = {};
   freshList = {};
   initData() {
-    //this.getshop(shopType, city, dist);
-    this.getshop('restaurant', '台北市', '文山區');
-    this.getshop('restaurant', '新北市', '新店區');
-    this.getshop('fresh', '台北市', '文山區');
-    this.getshop('fresh', '新北市', '新店區');
-    // this.getOnline('fresh');
-    // this.getOnline('restaurant');
+    // this.getshop('restaurant', '台北市', '文山區');
+    // this.getshop('restaurant', '新北市', '新店區');
+    // this.getshop('fresh', '台北市', '文山區');
+    // this.getshop('fresh', '新北市', '新店區');
+    this.getOnline('fresh');
+    this.getOnline('restaurant');
   }
   getOnline(shopType) {
     var path = this.url + '/shopInfo/allOnline';

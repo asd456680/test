@@ -45,6 +45,17 @@ ion-footer {
     background: white;
 }
 
+#backBtn {
+    --width: 6.0rem;
+    padding-right: 10px;
+    // --background:yellow;
+}
+
+#backBtn > ion-icon {
+    color: black;
+    font-size: 25px;
+}
+
 .dangerData {
     color: #f04141 !important;
 }

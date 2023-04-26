@@ -1,4 +1,3 @@
-
 import { Component, OnInit, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
 import { ChangeDetectorRef } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
@@ -30,7 +29,6 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
   styleUrls: ['./test-a.page.scss'],
 })
 export class TestAPage implements OnInit {
-
   constructor(public navCtrl: NavController,
     public toastController: ToastController, public alertController: AlertController,
     private route: ActivatedRoute, private router: Router,
@@ -39,6 +37,7 @@ export class TestAPage implements OnInit {
     , private changeRef: ChangeDetectorRef, public loading: LoadingController
     , public platform: Platform// this.changeRef.detectChanges();
     , public check: CheckService, private iab: InAppBrowser
+    //,private admob: AdMob
   ) { }
 
   objectValues = Object.values;
@@ -229,13 +228,32 @@ export class TestAPage implements OnInit {
   }
 
   changeView() {
-    if (this.menuType == 'list') {
-      this.menuType = 'grid';
-    } else if (this.menuType == 'grid') {
-      this.menuType = 'photoG';
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'grid';
+    // } else if (this.menuType == 'grid') {
+    //   this.menuType = 'photoG';
+    // } else {
+    //   this.menuType = 'list';
+    // }
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'grid';
+    // } else 
+
+    if (this.menuType == 'photoG') {
+      if (this.picture) {
+        this.menuType = 'list';
+      } else {
+        this.menuType = 'grid';
+      }
     } else {
-      this.menuType = 'list';
+      this.menuType = 'photoG';
     }
+
+    // if (this.menuType == 'list') {
+    //   this.menuType = 'photoG';
+    // } else {
+    //   this.menuType = 'list';
+    // }
   }
   register() {//alert('register');
     var path = this.url + '/checkId';
@@ -375,6 +393,7 @@ export class TestAPage implements OnInit {
       var path = this.url + '/menuList/showMenu/' + this.storeId;
       this.fetchURL('get', path, {})
         .then(data => {
+          console.log(data);
           this.DB_menuList = data;
           this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
             .then(res => {//console.log(res);
@@ -430,6 +449,9 @@ export class TestAPage implements OnInit {
             toast.dismiss();//.then(() => console.log('getPic_then_toast.dismiss'));
           });
         }).catch(e => {
+          console.log(e);
+          this.picture = false;
+          this.menuType = 'grid';
           //console.log(JSON.stringify(e));
           reject();
         });
@@ -769,17 +791,25 @@ export class TestAPage implements OnInit {
         // console.log('now', now);
         // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
         // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'] < this.shopInfo['closingTime']);
+        // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
         if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
-          if (this.shopInfo['openingHours'] < now) {
+          // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
+          if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
           } else {
             this.presentClosed();
           }
+        } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
+          this.presentClosed();
         } else {
           // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
-          if (now < this.shopInfo['closingTime']) {
+          //15:00 - 02:00
+          // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
+          if (now > this.shopInfo['openingHours']) {
           } else {
-            this.presentClosed();
+            if (now > this.shopInfo['closingTime']) {
+              this.presentClosed();
+            } else {
+            }
           }
         }
         // if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
@@ -863,7 +893,10 @@ export class TestAPage implements OnInit {
         }).catch(e => { });
     });
   }
-
+  checkClass(className) {
+    this.className = className;
+    console.log(className);
+  }
   async showList(className) {
     return new Promise<void>(async (resolve, reject) => {
       console.log('showList_' + className);
@@ -1179,42 +1212,48 @@ export class TestAPage implements OnInit {
               await this.checkSelling_menu(item, key).then(() => { });
               await this.checkSelling_prod_specify(item, key)
                 .then(newTotal => {
-                  //烏龍鮮奶茶（10升＿5分糖＿多冰）
-                  //愛文芒果乾（1包）
-                  if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
-                    this.checkSpecSelling_specifyList(newTotal, item, key)
-                      .then(newTotals => {
-                        if (this.cart_itemId[key]['price'] == newTotals) {
-                        } else {
-                          this.cart_itemId[key]['price'] = newTotals;
-                          var body: Object = { 'price': newTotals }
-                          this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
-                            .then(data => {
-                              // this.navStorage.getItem('itemList').then(data => {
-                              //   data[key]['price'] = newTotals;
-                              //   this.navStorage.setItem('itemList', data).then(res => {
-                              //     console.log(JSON.stringify(res));
-                              //   })
-                              // })
-                            }).catch(e => { console.log('httpClient_error', e); });
-                        }
-                      });
-                  } else {
-                    if (this.cart_itemId[key]['price'] == newTotal) {
+                  return new Promise<void>(async (resolve, reject) => {
+                    //烏龍鮮奶茶（10升＿5分糖 ＿多冰）
+                    //愛文芒果乾（1包）
+                    if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
+                      await this.checkSpecSelling_specifyList(newTotal, item, key)
+                        .then(newTotals => {
+                          if (this.cart_itemId[key]['price'] == newTotals) {
+                            resolve();
+                          } else {
+                            this.cart_itemId[key]['price'] = newTotals;
+                            var body: Object = { 'price': newTotals }
+                            this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+                              .then(data => {
+                                // this.navStorage.getItem('itemList').then(data => {
+                                //   data[key]['price'] = newTotals;
+                                //   this.navStorage.setItem('itemList', data).then(res => {
+                                //     console.log(JSON.stringify(res));
+                                //   })
+                                // })
+                                resolve();
+                              }).catch(e => { console.log('httpClient_error', e); });
+                          }
+                        });
                     } else {
-                      this.cart_itemId[key]['price'] = newTotal;
-                      var body: Object = { 'price': newTotal }
-                      this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
-                        .then(data => {
-                          // this.navStorage.getItem('itemList').then(data => {
-                          //   data[key]['price'] = newTotal;
-                          //   this.navStorage.setItem('itemList', data).then(res => {
-                          //     console.log(JSON.stringify(res));
-                          //   })
-                          // })
-                        }).catch(e => { console.log('httpClient_error', e); });
+                      if (this.cart_itemId[key]['price'] == newTotal) {
+                        resolve();
+                      } else {
+                        this.cart_itemId[key]['price'] = newTotal;
+                        var body: Object = { 'price': newTotal }
+                        this.fetchURL('patch', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], body)
+                          .then(data => {
+                            // this.navStorage.getItem('itemList').then(data => {
+                            //   data[key]['price'] = newTotal;
+                            //   this.navStorage.setItem('itemList', data).then(res => {
+                            //     console.log(JSON.stringify(res));
+                            //   })
+                            // })
+                            resolve();
+                          }).catch(e => { console.log('httpClient_error', e); });
+                      }
                     }
-                  }
+                  })
                 }).then(() => {
                   console.log('sumUpTotal', item['prodName']);
                   this.sumUpTotal();
@@ -1470,7 +1509,7 @@ export class TestAPage implements OnInit {
   }
   goToCheckOut() {
     console.log('goToCheckOut');
-    this.router.navigateByUrl('/testC');
+    this.router.navigateByUrl('/checkOut');
     this.cartCard = false;
     this.navStorage.setItem('nowUser', {
       storeId: this.storeId,
@@ -1571,4 +1610,133 @@ export class TestAPage implements OnInit {
       });
     } else { alert('method不屬於其中'); }
   }
-}
+}/*
+    //================================================================
+    async datetimePicker() {
+      var now = moment();//.add(9, 'months');
+      var nowMon = now.format('MM');
+      var nextMon = now.add(1, 'months').format('MM');
+      var mon = [];
+      mon[0] = { text: parseInt(nowMon) + '月', value: nowMon };
+      mon[1] = { text: parseInt(nextMon) + '月', value: nextMon };
+      //console.log(mon);
+      var day = [];
+      for (var i = 0; i < 31; i++) {
+        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
+        day[i] = { text: parseInt(d) + '日', value: d };//console.log(day[i]);
+      } //console.log(day);
+      var hour = [];
+      var startTime = 8; var endTime = 23;
+      for (var i = 0; i < (endTime - startTime + 1); i++) {
+        if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
+        hour[i] = { text: h, value: h };
+      } //console.log(hour);
+      var min = [];
+      min = [{ text: '00', value: '00' }, { text: '15', value: 15 }, { text: '30', value: 30 }, { text: '45', value: 45 }];
+      const picker = await this.picker.create({
+        columns: [
+          { name: 'space', options: [{ text: '', value: '' }] }, { name: 'mons', options: mon }, { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 }, { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 8 },
+          { name: 'space', options: [{ text: ':', value: '' }] }, { name: 'mins', options: min }, { name: 'space', options: [{ text: '', value: '' }] }
+        ], buttons: [{
+          text: '取消', handler: () => {
+            this.showDate = '立即出餐';
+            var nowDate = moment().format('YYYY-MM-DDTHH:mm:ss');
+            this.setDateTime(nowDate);
+          }
+        }, {
+          text: '確定', handler: data => {
+            var nowTime = moment().format('YYYYMMDDHHmmss');// console.log(parseInt(nowDate.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value));
+  
+            if (parseInt(nowTime.substring(0, 4) + data.mons.value + data.days.value + data.hours.value + data.mins.value) < parseInt(nowTime)) {
+              this.presentToast('時間已過，更改為「立即出餐」');
+              this.showDate = '立即出餐';
+              this.setDateTime(nowTime);
+            } else {
+              this.showDate = data.mons.value + '月' + data.days.value + '日 , ' + data.hours.value + ':' + data.mins.value;
+              this.setDateTime(nowTime);
+              console.log('預訂取餐');
+              this.presentToast('預訂取餐');
+            }
+            this.ngOnInit();
+          }
+        }]
+      });
+      await picker.present();
+    }
+    updateDatetime() {
+      //alert('updateDatetime＿cart＿'+ this.cart);
+      var cart = this.cart;
+      if (cart && cart['date']) {
+        var day: string = cart['date'];
+        var time: string = cart['time'];
+      } else {
+        var day = moment().format('YYYYMMDD');
+        var time = moment().format('HHmmss');
+      }
+      var nowTime = moment().format('YYYYMMDDHHmmss');
+      console.log(parseInt(day + time), parseInt(nowTime));
+      //console.log(this.showDate);
+      if (parseInt(moment(day + 'T' + time).format('YYYYMMDDHHmmss')) <= parseInt(nowTime)) {
+        if (this.showDate != '立即出餐') {
+          this.presentToast('updateDatetime,時間已過，更改為「立即出餐」');
+        }
+        this.showDate = '立即出餐';
+        this.setDateTime(nowTime);
+        //this.initData();
+      } else {
+        var updateDay = moment(day + 'T' + time);
+        this.showDate = updateDay.format('MM') + '月' + updateDay.format('DD') + '日 ,' + updateDay.format('HH') + ':' + updateDay.format('mm');
+        console.log('updateDatetime,預訂取餐');
+      }
+    }
+    formatDate(date: string) {
+      //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
+      var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
+      return newDate;
+    }
+  
+  
+    setDateTime(nowDate) {
+      console.log('setDateTime', nowDate);
+      var dateTime = this.formatDate(nowDate);
+      console.log(this.cartTotal, 'cart', this.cart);
+  
+      var body: Object = {
+        'storeId': this.storeId,
+        'orderkey': this.orderkey,
+        'identity': this.userId,
+        'date': moment(dateTime).format('YYYY-MM-DD'),
+        'date_': moment(dateTime).format('YYYY-MM-DD'),
+        'time': moment(dateTime).format('HH:mm:ss'),
+        'shopName': this.shopName,
+        'mealStyle': this.mealStyle
+      };
+      console.log(body);
+      if (this.cart) {
+        var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        this.http.patch(path, body, headers)
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+            this.goToCheckOut();
+          }).catch(e => {
+            this.http_client('patch', path, body)
+              .then(res => {
+                this.goToCheckOut();
+              }).catch(e => { console.log('httpClient_error', e); });
+          });
+      } else {
+        var path = this.url + '/cart';
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+        this.http.post(path, body, headers)
+          .then(res => {
+            var data = Object.values(JSON.parse(res.data));
+            this.goToCheckOut();
+          }).catch(e => {
+            this.http_client('post', path, body)
+              .then(res => {
+                this.goToCheckOut();
+              }).catch(e => { console.log('httpClient_error', e); });
+          });
+      }
+    }*/

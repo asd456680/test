@@ -1,22 +1,19 @@
 <ion-header>
+  <!-- <app-back-to></app-back-to> -->
   <div id="header">
-    <div class="equalParts">
-      <ion-item id="title">
-        <ion-note slot="start" (click)="goToMenu()">
-          <ion-button fill="clear">
-            <ion-icon name="ios-arrow-back"></ion-icon>
-          </ion-button>
-        </ion-note>
-        <ion-label></ion-label>
-        <ion-note slot="end">
-          <!-- <ion-button size="small" (click)="sendrequest()">sendrequest</ion-button>
-          <ion-button size="small" (click)="linepay()">linepay</ion-button>
-          <ion-button size="small" (click)="confirm()">confirm</ion-button> -->
-        </ion-note>
-      </ion-item>
-    </div>
+    <ion-item id="title">
+      <ion-note slot="start" (click)="goToMenu()">
+        <ion-button fill="clear" id="backBtn">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </ion-note>
+      <ion-label></ion-label>
+      <ion-note slot="end">
+      </ion-note>
+    </ion-item>
   </div>
 </ion-header>
+
 
 <ion-content>
   <ion-backdrop *ngIf='payCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>

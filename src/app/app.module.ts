@@ -33,7 +33,7 @@ import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { Push } from '@ionic-native/push/ngx';
 import { AppVersion } from '@ionic-native/app-version/ngx';
 // import { AdMobFree, AdMobFreeBannerConfig } from '@ionic-native/admob-free/ngx';
-import {BluetoothSerial} from '@ionic-native/bluetooth-serial/ngx';
+import { BluetoothSerial } from '@ionic-native/bluetooth-serial/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
 
 // const firebaseConfig = {
@@ -68,7 +68,7 @@ import { BLE } from '@ionic-native/ble/ngx';
     SplashScreen,
     NativeStorage,
     ImagePicker, Crop,
-    File, 
+    File,
     LocalNotifications,
     //FCM,
     //Firebase,

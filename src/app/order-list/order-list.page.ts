@@ -179,11 +179,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-        /* this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+       /* this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //               */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //                   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -373,10 +373,10 @@ export class OrderListPage implements OnInit {
                       this.keyDetail[orderItem['orderKey']]['date'] = orderItem['date'];
                       this.keyDetail[orderItem['orderKey']]['status'] = orderItem['status'];
                       //  console.log("orderItem['notification']",orderItem['notification'],Boolean(orderItem['notification']))
-                      if (orderItem['notification']) {
-                        this.openItemDetail(orderItem);
-                        //   this.printNewOrder(orderItem['date'], orderItem['orderKey'])
-                      }
+                      // if (orderItem['notification']) {
+                      //   this.openItemDetail(orderItem);
+                      //   //   this.printNewOrder(orderItem['date'], orderItem['orderKey'])
+                      // }
                     }
                     if (orderItem['status'] == 'success') {
                       if (orderItem['date'] == this.today) {
@@ -425,7 +425,7 @@ export class OrderListPage implements OnInit {
         // console.log(item);
         if (item) {
           let printList = Object.values(item).filter(print => {
-            return print['token'] == this.token;
+            return print['storeId'] == this.storeId;
           });
           // console.log(printList)
           resolve(printList);
@@ -519,7 +519,7 @@ export class OrderListPage implements OnInit {
         this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
           .then(() => {
             console.log('success', content);
-            if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
           })
         console.log('forend', content)
       } else if (type == 'receipt') {
@@ -527,15 +527,15 @@ export class OrderListPage implements OnInit {
         this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
           .then(() => {
             console.log('success', content);
-            if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-          })
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+          }).catch(e => { console.log(JSON.stringify(e)) })
       } else if (type == 'kitchen') {
         let content = this.formatContent(type, order); console.log(content);//('receipt', order);
         this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
           .then(() => {
             console.log('success', content);
-            if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-          })
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+          }).catch(e => { console.log(JSON.stringify(e)) })
       } else {
 
       }
@@ -631,26 +631,6 @@ export class OrderListPage implements OnInit {
         }
       }
       content += `共 ${this.countDrink(this.itemList[order['orderKey']])} 件\n`
-      content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
-      for (const key in this.itemClass[order['orderKey']]) {
-        const iClass = this.itemClass[order['orderKey']][key];
-        content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
-        for (const key in iClass) {
-          const item = iClass[key];
-          content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
-          content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
-          if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
-          content += `${TextAlignCenter}______________________________\n`//connect += `${TextAlignRight}金額\n`
-        }
-      }
-      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
-      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
-    } else if (type == 'sticker') {
-    } else if (type == 'kitchen') {
-      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
-      content += `------------------------------\n`
-      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
-      content += `${TextAlignLeft}${order['date']} ${(order['time']).toString().substring(0, 5)}。${BoldOn}共 ${this.countDrink(this.itemList['testtest'])} 件${BoldOff}\n`
       // content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
       for (const key in this.itemClass[order['orderKey']]) {
         const iClass = this.itemClass[order['orderKey']][key];
@@ -660,7 +640,27 @@ export class OrderListPage implements OnInit {
           content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
           content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
           if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
-          content += `${TextAlignCenter}______________________________\n`//connect += `${TextAlignRight}金額\n`
+          content += `${TextAlignCenter}______________________________${TextAlignLeft}\n`//connect += `${TextAlignRight}金額\n`
+        }
+      }
+      content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
+      content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
+    } else if (type == 'sticker') {
+    } else if (type == 'kitchen') {
+      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content += `------------------------------\n`
+      //content += `訂單狀態：${this.statusCN[order['status']]}\n`
+      content += `${TextAlignLeft}${order['date']} ${(order['time']).substring(0, 5)}。${BoldOn}共 ${this.countDrink(this.itemList[order['orderKey']])} 件${BoldOff}\n`
+      // content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
+      for (const key in this.itemClass[order['orderKey']]) {
+        const iClass = this.itemClass[order['orderKey']][key];
+        content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
+        for (const key in iClass) {
+          const item = iClass[key];
+          content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
+          content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
+          if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+          content += `${TextAlignCenter}______________________________${TextAlignLeft}\n`//connect += `${TextAlignRight}金額\n`
         }
       }
       content += `訂單備註：${BoldOn}${order['orderRemarks']}${BoldOff}\n`//$${item['price']}\n
@@ -747,8 +747,8 @@ export class OrderListPage implements OnInit {
       this.openDetail.push(orderItem['orderKey']);
       this.getItemList(orderItem['status'], orderItem);
 
-      if (this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification']) {
-        this.printNewOrder(orderItem['date'], orderItem['orderKey'])
+      if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
+        this.printNewOrder(orderItem['date'], orderItem['orderKey']);
         var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
         var body: Object = {
           'notification': 0,
@@ -756,7 +756,7 @@ export class OrderListPage implements OnInit {
         }
         this.fetchURL('patch', path, body)
           .then(res => {
-            this.orderList['new'][orderItem['date']][orderItem['orderKey']]['notification'] = 0;
+            this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification'] = 0;
             this.navStorage.setItem(this.storeId, this.orderList);
             //console.log(this.orderList);
             this.changeRef.detectChanges();
