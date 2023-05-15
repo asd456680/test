@@ -89,13 +89,14 @@
     </ion-label>
     <div id="divSpeClass" *ngIf="prod_specify">
       <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(prod_specify)">
-        <div id="editSpecButton" [ngClass]="itemSpec.stopSelling==0  ?'':'stopSelling'" class="specButton">
+        <div id="editSpecButton" [ngClass]="itemSpec.stopSelling==0  ?'':'stopSelling'" class="specButton"
+          (click)="sellSpec(itemSpec)">
           <div>{{itemSpec.specName}}</div>
           <div class="spec_opt">
             <div class="spec_opt" id="spec_name">
               <!--(click)="goToEditSpec(itemClass.speClass)"-->${{itemSpec.price}}
             </div>
-            <div class="spec_opt" id="spec_setting" (click)="sellSpec(itemSpec)">
+            <div class="spec_opt" id="spec_setting">
               <ion-icon name="ios-eye-off"></ion-icon>
             </div>
           </div>
@@ -129,14 +130,14 @@
             <ng-container id="specButton" *ngFor="let itemSpec of orderByTime(speClass)">
               <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
                 <div id="editSpecButton" [ngClass]="specifyList[itemSpec.specName]['stopSelling']==0 ?'':'stopSelling'"
-                  class="specButton">
+                  class="specButton" (click)="sellSpec(itemSpec)">
                   <div>{{itemSpec.specName}}
                     <!--{{specifyList[itemSpec.specName]['specName']}}-->
                   </div>
                   <div class="spec_opt">
                     <div class="spec_opt" id="spec_name">
                       ${{specifyList[itemSpec.specName]['price']}}</div>
-                    <div class="spec_opt" id="spec_setting" (click)="sellSpec(itemSpec)">
+                    <div class="spec_opt" id="spec_setting">
                       <ion-icon name="ios-eye-off"></ion-icon>
                     </div>
                   </div>

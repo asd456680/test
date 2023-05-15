@@ -192,16 +192,16 @@ export class CheckOutStorePage implements OnInit {
         //============================================
       }).catch(error => {
         /* this.userId = 'faf3zmd8';//faf3zmd8';
-         this.storeId = 'faf3zmd8';
-         this.orderkey = 'xi8u4gwl';
-         this.initData();     */
-        /*  
-            this.storeId = 'x01f5l4t';
-            this.orderkey = '1667611998929';
-            // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
-            // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-            // this.initData();       */
-        alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        this.storeId = 'faf3zmd8';
+        this.orderkey = 'xi8u4gwl';
+        this.initData();       */
+
+        /*  this.storeId = 'x01f5l4t';
+       this.orderkey = '1667611998929';
+       // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
+       // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
+       // this.initData();          */
+        // alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
@@ -443,6 +443,9 @@ export class CheckOutStorePage implements OnInit {
         for (const key in this.cart_itemId) {
           const itemId = this.cart_itemId[key];
           if (itemId['price'] > 0) {
+            this.cartTotal += itemId['price'] * itemId['quan'];
+            this.DB_cartTotal += itemId['price'] * itemId['quan'];
+          }else{
             this.cartTotal += itemId['price'] * itemId['quan'];
             this.DB_cartTotal += itemId['price'] * itemId['quan'];
           }
@@ -1552,6 +1555,78 @@ export class CheckOutStorePage implements OnInit {
       console.log('打開card');
     }
   }*/
+  async discountItem() {
+    const alert = await this.alertController.create({
+      header: `新增價格調整`,
+      inputs: [
+        { name: 'name', type: 'text', placeholder: '自訂價格調整名稱' },
+        { name: 'price', type: 'number', placeholder: '折扣:「-40」或 費用:「50」' }],
+      buttons: [
+        {
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+          }
+        }, {
+          text: '確定', handler: data => {
+            if (typeof (parseInt(data.price)) == 'number' && parseInt(data.price) != NaN) {
+              // console.log(data.name, data.price);
+              // this.fetchURL('patch', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], { 'selling': 1 }).then(res => {
+
+              var itemKey = moment().valueOf();
+              var body: Object = {
+                'prodName': data.name,
+                'className': '價格調整',
+                'specName': '價格調整',
+                'quan': 1,
+                'price': data.price,
+                'itemRemark': '',
+                'storeId': this.storeId,
+                'identity': this.storeId,
+                'orderkey': this.orderkey,
+                'itemKey': itemKey,
+              };
+              console.log(body);//alert(JSON.stringify(body));
+              this.fetchURL('post', this.url + '/itemList', body)
+                .then(itemId => {//console.log(itemId);
+                  // if (this.itemClass[orderItem['orderKey']]['價格調整']) { } else { this.itemClass[orderItem['orderKey']]['價格調整'] = {}; }
+                  // this.itemClass[orderItem['orderKey']]['價格調整'][itemKey] = body;
+                  // let i = Object.values(this.itemList[orderItem['orderKey']]).length;
+                  // this.itemList[orderItem['orderKey']][i] = body;
+                  this.cart_itemId.push(body);
+                  let newPrice = this.cartTotal + parseInt(data.price);
+                  this.fetchURL('patch', this.url + '/cart/' + this.storeId + '/' + this.orderkey, {
+                    'subtotal': newPrice
+                  }).then(res => {
+                    this.cartTotal = newPrice;
+                    this.income = this.cartTotal;
+                    this.changeRef.detectChanges();
+                  });
+                  console.log(this.cart_itemId);
+                }).catch(e => {
+                  console.log(e);
+                })
+              // this.itemList[orderItem['orderKey']][i]['selling'] = 1;
+              //   this.itemClass[orderItem['orderKey']][item['className']][item['itemKey']]['selling'] = 1;
+              // this.getItemList('new', orderItem);
+              // // this.order_group[orderItem['date']][item['className']]
+              // let temp = item['price'] * item['quan'];
+              // let newPrice = orderItem['subtotal'] + temp;
+              // this.fetchURL('patch', this.url + '/orderList/' + orderItem['storeId'] + '/' + orderItem['orderKey'], {
+              //   'subtotal': newPrice,
+              //   'arrivalNotice': 1
+              // }).then(res => {
+              //   this.orderList['new'][orderItem['date']][orderItem['orderKey']]['subtotal'] = newPrice;
+              //   this.navStorage.setItem(this.storeId, this.orderList);
+              this.changeRef.detectChanges();
+              // });
+            } else {
+              this.presentToast('請確認格式，僅准輸入數字及半形負號(-)')
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   //================================================================
   copy() {
     var clipboard = new ClipboardJS('.btn');

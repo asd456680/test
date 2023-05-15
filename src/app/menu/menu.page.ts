@@ -71,6 +71,15 @@ export class MenuPage implements OnInit {
   stringSplit(str: string) {
     return str.split('\n');
   }
+  substr(prop, start, end) {
+    return prop.toString().substring(start, end);
+  }
+  orderByCreatTime(prop) {
+    var spec: any[] = Object.values(prop).sort(function (one, two) {
+      return one['createOrderTime'] > two['createOrderTime'] ? 1 : -1;
+    });
+    return spec;
+  }
   //==========================
   storeId: string;
 
@@ -225,14 +234,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-       /*  this.storeId = 'faf3zmd8'//'faf3zmd8';'store111';//'elfmxkzg';//素環真//'t5rsngsi'//展弟;//'x01f5l4t';
+          /*     this.storeId = 'faf3zmd8'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //              */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //          */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -649,6 +658,11 @@ export class MenuPage implements OnInit {
               this.openAddToCart(item);
             }
           }
+          if (this.orderList[this.prodName]) {
+            console.log(this.orderList)
+          } else {
+            this.getOrder();
+          }
         }
       } else {
         this.bag = [];
@@ -656,6 +670,52 @@ export class MenuPage implements OnInit {
         this.quan = 1;
       }
     }
+  }
+  orderList = {};
+  getOrder() {
+    this.fetchURL('get', this.url + '/orderList/menu/' + this.storeId, {})
+      .then(orderList => {
+        // console.log(orderList);
+        for (const key in orderList) {
+          const orderItem = orderList[key];
+          let orderKey = orderItem['orderKey'];
+          let name = '';
+          if (orderItem['name'] == '現場顧客') {
+            name = '現ＯＯＯ';
+          } else {
+            for (let i = 0; i < orderItem['name'].length; i++) {
+              if (i == 0) {
+                name += (orderItem['name']).substring(0, 1);
+              } else {
+                name += 'Ｏ';
+              }
+            }
+          }
+
+          // let date = orderItem['date_'];
+          // let time = orderItem['time'];
+          let createOrderTime = orderItem['createOrderTime'];
+          this.fetchURL('get', this.url + '/itemList/menuList/' + this.storeId + '/' + orderKey, {})
+            .then(itemList => {
+              // console.log(itemList);
+              for (const key in itemList) {
+                const item = itemList[key];
+                if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = {}; }
+                // if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
+                // console.log(this.orderList);
+
+                this.orderList[item['prodName']].push({
+                  'name': name,
+                  'createOrderTime': createOrderTime,
+                  // 'date': date,
+                  // 'time': time,
+                  "quan": item['quan']
+                });
+                // console.log(this.orderList)
+              }
+            })
+        }
+      })
   }
   //========================================================================================
 

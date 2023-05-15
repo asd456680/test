@@ -38,8 +38,7 @@ import * as CryptoJS from 'crypto-js';
 import { AppVersion } from '@ionic-native/app-version/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
 import { TextEncoder, TextDecoder } from 'text-encoding';
-import { E } from '@angular/core/src/render3';
-import { resolve } from 'url';
+
 
 @Component({
   selector: 'app-order-list',
@@ -123,6 +122,34 @@ export class OrderListPage implements OnInit {
   }
   //============deliverCard==============
   deliverCard = false;
+
+  //============UberCard==============
+
+  UberCard = false;
+  isUber = '';
+  isPanda = '';
+  selectU(type) {
+    this.isUber = type;
+    console.log(this.isUber);
+  }
+  selectP(type) {
+    this.isPanda = type;
+    console.log(this.isPanda);
+  }
+  sendShip() {
+    if (this.isUber && this.isPanda) {
+      this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, {
+        'uber': this.isUber,
+        'panda': this.isPanda
+      }).then(v => {
+        this.UberCard = false;
+      }).catch(e => { console.log(e); })
+    } else {
+      this.presentToast('請先選擇後送出');
+    }
+
+
+  }
   //==========================
   async ngOnInit() {
     console.log('ngOnInit');
@@ -179,11 +206,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-       /* this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+           /*   this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //                   */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //                 */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -748,7 +775,12 @@ export class OrderListPage implements OnInit {
       this.getItemList(orderItem['status'], orderItem);
 
       if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
-        this.printNewOrder(orderItem['date'], orderItem['orderKey']);
+        for (const key in this.printArea) {
+          const print = this.printArea[key];console.log(print['isAuto'])
+          if (print['isAuto']) {
+            this.printNewOrder(orderItem['date'], orderItem['orderKey']);
+          }
+        }
         var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
         var body: Object = {
           'notification': 0,
@@ -1047,7 +1079,7 @@ export class OrderListPage implements OnInit {
           }
         }, {
           text: '確定', handler: data => {
-            if (typeof (this.parseInt(data.price)) == 'number' && this.parseInt(data.price) != NaN) {
+            if (typeof (this.parseInt(data.price)) == 'number' && (!Number.isNaN(data.price))) {
               // console.log(data.name, data.price);
               // this.fetchURL('patch', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], { 'selling': 1 }).then(res => {
               console.log('this.itemList', this.itemList)
@@ -1121,6 +1153,8 @@ export class OrderListPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(res => {
         this.shopInfo = res[0];
+        this.isUber = res[0]['uber']; console.log('this.isUber', this.isUber)
+        if (this.isUber) { this.UberCard = false; } else { this.UberCard = true; }
         //console.log('shopInfo', this.shopInfo);
       }).catch(e => { console.log('httpClient_error', e); });
 

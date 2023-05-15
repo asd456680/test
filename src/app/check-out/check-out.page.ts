@@ -212,12 +212,12 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /*   this.storeId = 'faf3zmd8';//'faf3zmd8';//'xinyitogo';
-        this.userId = 'faf3zmd8';//'ff23ym0s';//'2vt1779l';
-        this.orderkey = 'xi8u4gwl';//'t84ggygj';//'qfl0nmoo';
+         /* this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
+        this.userId = 'scvt3dtu';//'ff23ym0s';//'2vt1779l';
+        this.orderkey = 'nnijvziz';//'t84ggygj';//'qfl0nmoo';
         this.identity = 'store';
         this.initData();
-        //      */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -761,10 +761,10 @@ export class CheckOutPage implements OnInit {
     if (this.payment) {
       if (this.paymenType == '轉帳') {
         //console.log(this.accNum5);console.log(this.accNum5.toString().length);
-        if (this.accNum5 && this.accNum5.toString().length == 5) {
+        if (this.accNum5 && (this.accNum5.toString().length <= 5) && (4 <= this.accNum5.toString().length)) {
           this.checkmealStyle();
         } else {
-          this.presentToast('轉帳請先輸入帳號末五碼');
+          this.presentToast('轉帳請先輸入帳號末四碼');
         }
       } else {
         this.checkmealStyle();

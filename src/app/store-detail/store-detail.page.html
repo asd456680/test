@@ -241,11 +241,11 @@
         </ion-item>
         <ion-item id="address">
           <div [ngClass]="!city||!dist||!road ?'fieldUnfilled' :'fieldReady'">店舖地址</div>
-          <ion-item (click)="chooseCity()" button detailIcon="ios-arrow-down">
+          <ion-item (click)="chooseCity()" detail detailIcon="ios-arrow-down">
             <div *ngIf="!city">縣市</div>
             <div>{{city}}</div>
           </ion-item>
-          <ion-item (click)="chooseDist()" button detailIcon="ios-arrow-down">
+          <ion-item (click)="chooseDist()" detail detailIcon="ios-arrow-down">
             <div *ngIf="!dist">鄉/鎮/區</div>
             <div>{{dist}}</div>
           </ion-item>
@@ -256,14 +256,20 @@
           </ion-label>
         </ion-item>
 
-        <ion-item button detailIcon="ios-arrow-down">
-          <div>開店時間</div>
-          <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours" enterkeyhint="next">
-          </ion-datetime>
+        <ion-item (click)="chooseOpen()" detail detailIcon="ios-arrow-down">
+          <div style="display: flex;justify-content: space-between; width:100%;">
+            <div>開店時間</div>
+            <div>{{substr(openingHours,0,5)}}</div>
+          </div>
+          <!-- <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="openingHours" enterkeyhint="next">
+          </ion-datetime> -->
         </ion-item>
-        <ion-item button detailIcon="ios-arrow-down">
-          <div>打烊時間</div>
-          <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime>
+        <ion-item (click)="chooseClose()" detail detailIcon="ios-arrow-down">
+          <div style="display: flex;justify-content: space-between; width:100%;">
+            <div>打烊時間</div>
+            <div>{{substr(closingTime,0,5)}}</div>
+          </div>
+          <!-- <ion-datetime displayFormat="HH:mm" minuteValues="0,15,30,45" [(ngModel)]="closingTime"></ion-datetime> -->
         </ion-item>
         <ion-item>
           <div [ngClass]="!ownerName ?'fieldUnfilled' :'fieldReady'">負責人姓名</div>
@@ -433,8 +439,15 @@
           </ng-container>
         </div>
         <div padding id="addNewButton">
-          <ion-button class="yellowButton" href="http://www.freeshops.co/cs/freeshops">
-            訂購印表機
+          <ion-button class="yellowButton" href="http://www.freeshops.co/cs/freeshops" style="--height:80px;">
+            <div id="goPrintBtn">
+              <div>如無法配對、已連線但未列印成功</div>
+              <div>點擊訂購我們合作的印表機</div>
+              <div style="display: flex;
+              justify-content: flex-end;
+              margin-top: 10px;">點擊訂購<ion-icon name="ios-arrow-forward"></ion-icon>
+              </div>
+            </div>
           </ion-button>
         </div>
         <div style="display: flex;  justify-content: center;">
@@ -479,19 +492,49 @@
     </ng-container>
     <!--=============================更改密碼================================-->
     <ng-container *ngIf="pageType == 'modifyPSW'">
-      <ion-item-divider>更改密碼</ion-item-divider>
-      <ion-item>
-        <ion-label>請輸入新密碼</ion-label>
-        <ion-label id="inputLabel">
-          <input id="field" type="password" [(ngModel)]="newPsw">
-        </ion-label>
+      <!-- <div style="filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.3))"> -->
+      <ion-item lines="none" class="itemTitle">
+        <div>更改密碼</div>
       </ion-item>
-      <ion-item>
-        <ion-label>請再次輸入密碼</ion-label>
-        <ion-label id="inputLabel">
-          <input id="field" type="password" [(ngModel)]="checkPsw">
-        </ion-label>
+      <!-- <div style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))"> -->
+      <div style="background: white;">
+        <ion-item>
+          <ion-label>請輸入新密碼</ion-label>
+          <ion-label id="inputLabel">
+            <input id="field" type="password" [(ngModel)]="newPsw" style="border: 1px solid gray;
+          border-radius: 6px;">
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>請再次輸入密碼</ion-label>
+          <ion-label id="inputLabel">
+            <input id="field" type="password" [(ngModel)]="checkPsw" style="border: 1px solid gray;
+          border-radius: 6px;">
+          </ion-label>
+        </ion-item>
+
+        <ion-button style="--width: 90vw;margin-left: 5vw;" (click)='checkField()'>
+          <ion-label>保存</ion-label>
+        </ion-button>
+        <!--   </div><div style="filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.3))"> -->
+        <ion-item lines="none"></ion-item>
+      </div>
+
+      <ion-item lines="none" class="itemTitle">
+        <div>註銷帳號</div>
       </ion-item>
+      <div style="background: white;">
+        <ion-item lines="none">
+          <ion-label>註銷後無法復原</ion-label>
+        </ion-item>
+        <!-- <ng-container *ngIf="pageType=='cancelAccount'; else otherPage;"> -->
+        <ion-button color="danger" style="--width: 90vw;margin-left: 5vw;" (click)='deleteClient()'>
+          <ion-label>點擊註銷帳號</ion-label>
+        </ion-button>
+        <ion-item lines="none"></ion-item>
+      </div>
+      <!-- </ng-container> -->
+      <!-- </div> -->
     </ng-container>
 
     <!--=============================申請商家曝光================================-->
@@ -573,30 +616,30 @@
 
 </ion-content>
 <ion-footer *ngIf="!tableCard && !shipCard">
-  <ng-container *ngIf="pageType=='cancelAccount'; else otherPage;">
+  <!-- <ng-container *ngIf="pageType=='cancelAccount'; else otherPage;">
     <ion-button color="danger" style="--width: 90vw;margin-left: 5vw;" (click)='deleteClient()'>
       <ion-label>註銷帳號</ion-label>
     </ion-button>
-  </ng-container>
+  </ng-container> -->
 
-  <ng-template #otherPage>
-    <ng-container *ngIf="pageType=='QRcode';">
-      <ng-container *ngIf="online">
-        <ion-button style="--width: 90vw;margin-left: 5vw;" (click)='checkField()'>
-          <ion-label>保存</ion-label>
-        </ion-button>
-        <!-- <ion-item lines="none" id="footer" (click)='checkField()'>
-          <ion-label>保存</ion-label>
-        </ion-item> -->
-      </ng-container>
-    </ng-container>
-
-    <ng-container *ngIf="pageType!='QRcode'&&pageType!='service'&&pageType!='printArea'">
+  <!-- <ng-template #otherPage> -->
+  <ng-container *ngIf="pageType=='QRcode';">
+    <ng-container *ngIf="online">
       <ion-button style="--width: 90vw;margin-left: 5vw;" (click)='checkField()'>
         <ion-label>保存</ion-label>
       </ion-button>
+      <!-- <ion-item lines="none" id="footer" (click)='checkField()'>
+          <ion-label>保存</ion-label>
+        </ion-item> -->
     </ng-container>
-  </ng-template>
+  </ng-container>
+
+  <ng-container *ngIf="pageType!='modifyPSW'&&pageType!='QRcode'&&pageType!='service'&&pageType!='printArea'">
+    <ion-button style="--width: 90vw;margin-left: 5vw;" (click)='checkField()'>
+      <ion-label>保存</ion-label>
+    </ion-button>
+  </ng-container>
+  <!-- </ng-template> -->
 </ion-footer>
 
 
@@ -888,14 +931,15 @@
       <ion-list>
         <ion-radio-group [(ngModel)]="isAuto" (ionChange)="selectIsAuto()">
           <ion-item>
-            <ion-label>手動出單(建議團購、網購)</ion-label>
-            <ion-radio slot="start" value="manualPrint"></ion-radio>
-          </ion-item>
-          <ion-item disabled>
-            <ion-label>自動出單(建議餐飲)</ion-label>
+            <ion-label>新訂單點擊展開即出單</ion-label>
             <ion-radio slot="start" value="autoPrint"></ion-radio>
           </ion-item>
+          <ion-item>
+            <ion-label>點列印按鈕後出單</ion-label>
+            <ion-radio slot="start" value="manualPrint"></ion-radio>
+          </ion-item>
         </ion-radio-group>
+        <ion-img src="assets/images/orderList.jpg"> </ion-img>
       </ion-list>
       <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
     </div>
@@ -919,7 +963,7 @@
         </ion-note>
       </ion-item>
     </div>
-    <div id="cardContent">
+    <div id="cardContent" style="height:89%;">
       <ng-container *ngIf="showTest=='sticker'">
         <div style="padding:2px;  font-size:12px;" *ngIf="itemList">
           <ng-container *ngFor="let key of objectValues(itemList)">
@@ -982,7 +1026,7 @@
               <div>x{{item.quan}} <span style="font-weight: bold;">{{item.prodName}}</span></div>
               <div style="font-size: 20px;">({{item.specName}})</div>
               <div style="font-size: 20px;" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
-              <div>_________________________</div>              
+              <div>_________________________</div>
             </ng-container>
             <ion-item lines="none" style="--min-height:10px;"></ion-item>
             <div>訂單備註：<span style="font-weight: bold;">{{order['testtest'].orderRemarks}}</span></div>
@@ -998,8 +1042,8 @@
           <div style="text-align: center;">
             <div style="font-weight: bold;font-size: 20px;">{{order['testtest'].numberPlate}}
               {{order['testtest'].mealStyle}}</div>
-              <div>----------------------------</div>
-            </div>
+            <div>----------------------------</div>
+          </div>
           <div>{{order['testtest'].date}} {{substr(order['testtest'].time, 0, 5)}}</div>
           <ng-container *ngFor="let item of objectValues(itemList['testtest']); let i = index;">
             <div *ngIf="i==0">
@@ -1010,7 +1054,7 @@
             <div>x{{item.quan}} <span style="font-weight: bold;">{{item.prodName}}</span></div>
             <div style="font-size: 20px;">({{item.specName}})</div>
             <div style="font-size: 20px;" *ngIf="item.itemRemark">({{item.itemRemark}})</div>
-            <div>_________________________</div>              
+            <div>_________________________</div>
           </ng-container>
           <div style="font-weight: bold;">訂單備註：{{order['testtest'].orderRemarks}}</div>
         </div>

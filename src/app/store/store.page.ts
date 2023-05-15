@@ -89,7 +89,7 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-       /*  this.storeId = 'store111';
+         /*this.storeId = 'store111';
           this.userId = 'store111';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})

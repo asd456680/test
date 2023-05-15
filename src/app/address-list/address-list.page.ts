@@ -104,6 +104,8 @@ export class AddressListPage implements OnInit {
   //page = 'add';
   nowUser;
 
+  lastPage;
+
   ngOnInit() { }
 
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
@@ -148,25 +150,36 @@ export class AddressListPage implements OnInit {
         this.getCustList();
         this.updateDatetime();
       }).catch(e => {
-        alert('請關閉視窗重新再試');
+        this.navStorage.getItem('lastPage').then(lastPage => {
+          if (lastPage == 'report') {
+            this.getCustList();
+            this.updateDatetime();
+          } else {
+            alert('請關閉視窗重新再試');
+            this.goBack();
+          }
+        })
+        // this.getCustList();
+        // this.updateDatetime();
+        //alert('請關閉視窗重新再試');
       });
       //============================================
     }, error => {
       //alert('請關閉視窗重新再試');
       //this.goBack();
-      /*   console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
-          this.userId = 'store111';
-          this.storeId = 'store111';
-          this.identity = 'store';
-          this.getCart().then(data => {
-            this.getCustList().then(data => {
-              console.log(this.custDetail);
-              this.changeRef.detectChanges();
-            });
-            console.log('then');
-            // this.updateDatetime();
-          }).catch(e => {
-          });       */
+      console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
+      /*  this.userId = 'xinyitogo';
+     this.storeId = 'xinyitogo';
+     this.identity = 'store';
+     this.getCart().then(data => {
+       this.getCustList().then(data => {
+         console.log(this.custDetail);
+         this.changeRef.detectChanges();
+       });
+       console.log('then');
+       // this.updateDatetime();
+     }).catch(e => {
+     });    */
     });
   }
 
@@ -176,11 +189,8 @@ export class AddressListPage implements OnInit {
       var path = this.url + '/cart/count/' + this.userId;
       this.fetchURL('get', path, {}).then(res => {
         console.log('cart/count/' + this.userId, res);
-        var data = res[0];
-        if (data['count(*)'] == 0) {
-          alert('請關閉視窗重新再試');
-          this.goBack();
-        } else {
+        var data = res[0]; console.log(data)
+        if (this.lastPage == 'report') {
           var path = this.url + '/cart/' + this.userId;
           this.fetchURL('get', path, {}).then(res => {
             console.log(res[0]);
@@ -205,6 +215,36 @@ export class AddressListPage implements OnInit {
             this.cust = data['custKey'];
             resolve(data['custKey']);
           }).catch(e => { });
+        } else {
+          if (data['count(*)'] == 0) {
+            alert('請關閉視窗重新再試');
+            this.goBack();
+          } else {
+            var path = this.url + '/cart/' + this.userId;
+            this.fetchURL('get', path, {}).then(res => {
+              console.log(res[0]);
+              var data = res[0];
+              this.cart = data;
+              this.custKey = data['custKey'];
+              this.phone = data['phone'];
+              this.name = data['name'];
+              this.city = data['city'];
+              this.dist = data['dist'];
+              this.road = data['road'];
+              this.Rd = data['Rd'];
+              this.Ln = data['Ln'];
+              this.Aly = data['Aly'];
+              this.No = data['No'];
+              this.No2 = data['No2'];
+              this.Floor = data['Floor'];
+              this.custRemark = data['custRemark'];
+
+              this.mealStyle = data['mealStyle'];
+              this.orderkey = data['orderkey'];
+              this.cust = data['custKey'];
+              resolve(data['custKey']);
+            }).catch(e => { });
+          }
         }
       }).catch(e => {
         alert('請關閉視窗重新再試');
@@ -389,7 +429,7 @@ export class AddressListPage implements OnInit {
             resolve(cart);
           });
         }).then(cart => {
-          console.log('then=>then',cart);
+          console.log('then=>then', cart);
           this.navStorage.setItem('cart', cart);
         });
 
@@ -556,9 +596,10 @@ export class AddressListPage implements OnInit {
 
             this.fetchURL('delete', path, {})
               .then(res => {
-                this.getCustList().then(() => {
-                  this.changeRef.detectChanges();
-                });
+                // delete 
+                // this.getCustList().then(() => {
+                this.changeRef.detectChanges();
+                // });
               }).catch(e => { console.log('httpClient_error', e); });
           }
         }
@@ -707,6 +748,8 @@ export class AddressListPage implements OnInit {
     //   //this.router.navigateByUrl('/tabs/(menu:menu)');
     this.navCtrl.goBack();
     // }
+    this.navStorage.setItem('lastPage', 'addressList');
+
   }
 
   doRefresh(event) {

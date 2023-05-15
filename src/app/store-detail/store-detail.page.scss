@@ -566,6 +566,7 @@ ion-card > ion-toolbar {
     height: 81%; //57vh;
     overflow: scroll;
 }
+
 //====================printCard======================
 .div_printCard {
     position: absolute;
@@ -669,4 +670,20 @@ ion-card > ion-toolbar {
     text-align: center;
     background: #32CD32;
     color: white;
+}
+
+//=======================goPrintBtn============================
+
+#goPrintBtn {
+    height: 100%;
+    font-size: 18px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+}
+
+#goPrintBtn > div {
+    margin: 3px;
 }

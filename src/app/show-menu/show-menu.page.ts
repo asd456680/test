@@ -68,7 +68,15 @@ export class ShowMenuPage implements OnInit {
   stringSplit(str: string) {
     return str.split('\n');
   }
-
+  substr(prop, start, end) {
+    return prop.substring(start, end);
+  }
+  orderByCreatTime(prop) {
+    var spec: any[] = Object.values(prop).sort(function (one, two) {
+      return one['createOrderTime'] > two['createOrderTime'] ? 1 : -1;
+    });
+    return spec;
+  }
   url = 'http://www.freeshops.co:3000';
   //==========================
   storeId: string;
@@ -395,7 +403,8 @@ export class ShowMenuPage implements OnInit {
       response.present();
       var path = this.url + '/menuList/showMenu/' + this.storeId;
       this.fetchURL('get', path, {})
-        .then(data => {console.log(data);
+        .then(data => {
+          console.log(data);
           this.DB_menuList = data;
           this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
             .then(res => {//console.log(res);
@@ -486,6 +495,11 @@ export class ShowMenuPage implements OnInit {
           // }
           // }
         }
+        if (this.orderList[this.prodName]) {
+          console.log(this.orderList)
+        } else {
+          this.getOrder();
+        }
       } else {
         this.bag = [];
         this.addToCart = false;
@@ -493,6 +507,55 @@ export class ShowMenuPage implements OnInit {
       }
     }
   }
+  orderList = {};
+  getOrder() {
+    this.fetchURL('get', this.url + '/orderList/menu/' + this.storeId, {})
+      .then(orderList => {
+        console.log(orderList);
+        for (const key in orderList) {
+          const orderItem = orderList[key];
+          let orderKey = orderItem['orderKey'];
+          let name = '';
+          if (orderItem['name'] == '現場顧客') {
+            name = '現ＯＯＯ';
+          } else {
+            for (let i = 0; i < orderItem['name'].length; i++) {
+              if (i == 0) {
+                name += (orderItem['name']).substring(0, 1);
+              } else {
+                name += 'Ｏ';
+              }
+            }
+          }
+          console.log(orderItem);
+
+          let createOrderTime = orderItem['createOrderTime'];
+          this.fetchURL('get', this.url + '/itemList/menuList/' + this.storeId + '/' + orderKey, {})
+            .then(itemList => {
+              // console.log(itemList);
+              for (const key in itemList) {
+                const item = itemList[key];
+                if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = []; }
+                if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
+                // console.log(this.orderList);
+
+                this.orderList[item['prodName']][orderKey] = {
+                  'name': name,
+                  'createOrderTime': createOrderTime,
+                  "quan": item['quan']
+                };
+                // this.orderList[item['prodName']].push({
+                //   'name': name,
+                //   'createOrderTime': createOrderTime,
+                //   "quan": item['quan']
+                // });
+                // console.log(this.orderList)
+              }
+            })
+        }
+      })
+  }
+  //========================================================================================
 
   presentCart() {
     if (this.addToCart || this.cardType || this.shareCard) {//這個開著就先關掉

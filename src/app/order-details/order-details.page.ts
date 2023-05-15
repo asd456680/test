@@ -129,7 +129,7 @@ export class OrderDetailsPage implements OnInit {
     let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
     return { 'feeName': feeName, 'fee': fee };
   }
-  indexOf(str: string,search) {
+  indexOf(str: string, search) {
     return str.indexOf(search);
   }
   minusDiscount(price: number) {
@@ -207,7 +207,7 @@ export class OrderDetailsPage implements OnInit {
             if (this.accountList[this.payment]['bankCode']) { this.bankCode = this.accountList[this.payment]['bankCode']; }
             if (this.accountList[this.payment]['remark']) { this.remark = this.accountList[this.payment]['remark']; }
             // if(this.payment=='linePay'){} else{
-              this.presentPayCard();
+            this.presentPayCard();
             // }
 
           });
@@ -568,7 +568,7 @@ export class OrderDetailsPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(res => {
         var data = res[0];
-        this.shopPhone = data['shopPhone'];
+        if (data['homePhone']) { this.shopPhone = data['homePhone']; } else { this.shopPhone = data['shopPhone']; }
         this.lineURL = data['lineURL'];
         console.log(this.lineURL);
         //resolve(data);

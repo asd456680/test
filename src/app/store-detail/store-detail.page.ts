@@ -215,11 +215,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+      /*   this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //       /*     */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //           */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -374,12 +374,10 @@ export class StoreDetailPage implements OnInit {
                   this.printBlueT(deviceId, print['serviceId'], print['charaId']);
                 }).catch(error => {
                   if (error) {
-
                   } else {
                     this.presentToast('無法連線，請再試一次');
                     //this.presentToast('請再試一次'); 
                   }
-
                   // if (this.first) {
                   //   this.first = false;
                   //   reject(print);
@@ -905,64 +903,61 @@ export class StoreDetailPage implements OnInit {
   }
 
   async chooseOpen() {
-      var startMon = [];
-      var endMon = [];
-      for (var i = 0; i < 12; i++) {
-        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
-        //  startMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
-        //  endMon[i] = { text: parseInt(d) + '月', value: d };//console.log(day[i]);
-        startMon[i] = { text: d, value: d };//console.log(day[i]);
-        endMon[i] = { text: d, value: d };//console.log(day[i]);
-      }
-      var endDay = [];
-      var startDay = [];
-      for (var i = 0; i < 31; i++) {
-        if (i < 9) { var d = '0' + (i + 1).toString(); } else { var d = (i + 1).toString(); }
-        startDay[i] = { text: d, value: d };//console.log(day[i]);
-        endDay[i] = { text: d, value: d };//console.log(day[i]);
-      }
-      var startYear = [];
-      var endYear = [];
-      var thisYear = parseInt(moment().format('YYYY'));
-      var years = 2021;
-      var selectedThisYearIndex, selectedEndYearIndex;
-      console.log('years', years);
-      for (let i = 0; i < 6; i++) {
-        startYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
-        endYear[i] = { text: years + i, value: years + i };//console.log(day[i]);
-        if ((years + i).toString() == moment().format('YYYY')) { selectedThisYearIndex = i; selectedEndYearIndex = i; }
-      }
-      const picker = await this.picker.create({
-        cssClass: 'pickerFont',
-        columns: [
-          // { name: 'startYear', options: startYear },
-          // { name: 'startMons', options: startMon }, { name: 'startDays', options: startDay },
-          //  { name: 'space2', options: [{ text: '-', value: '-' }] },         // { name: 'space3', options: [{ text: '', value: '' }] }
-          { name: 'endYear', options: endYear, selectedIndex: selectedEndYearIndex },
-          { name: 'endMons', options: endMon, selectedIndex: parseInt(moment().format('MM')) - 1 }, { name: 'endDays', options: endDay, selectedIndex: parseInt(moment().format('DD')) - 1 },
-        ],
-        buttons: [{
-          text: '取消', handler: () => { }
-        }, {
-          text: '確定結束日期', handler: data => {
-            this.period = '';
-            // if (data.startMons.value <= data.endMons.value) {
-            // this.start = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
-            this.end = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
-            // } else {
-            //   this.start = data.endYear.value + '-' + data.endMons.value + '-' + data.endDays.value;
-            //   this.end = data.startYear.value + '-' + data.startMons.value + '-' + data.startDays.value;
-            // }
-            //this.ngOnInit();
-            //this.changeDuringTime('pickerDate');
-            console.log(this.end);
-            this.calcDuringTime();
-          }
-        }]
-      });
-      picker.onDidDismiss();
-      await picker.present();
-    }
+    var now = moment();//.add(9, 'months');
+    var hour = [{ text: '時', value: (now.format('HH')) }];
+    var startTime = 0; var endTime = 23;
+    for (var i = 0; i < (endTime - startTime + 1); i++) {
+      // hour[0]='時';
+      if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
+      hour.push({ text: h, value: h });
+    } //console.log(hour);
+    var min = [];
+    min = [{ text: '分', value: '00' }, { text: '00', value: '00' }, { text: '15', value: '15' }, { text: '30', value: '30' }, { text: '45', value: '45' }];
+    const picker = await this.picker.create({
+      columns: [//name: 'year',prefix: 'Year',options: [  { text: '2020', value: 1 },{ text: '2019', value: 2 }]
+        { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) + 1 },//6-4},//parseInt(now.format('HH')) - 4 },
+        { name: 'mins', options: min, selectedIndex: 1 },
+      ], buttons: [{
+        text: '取消', handler: () => { }
+      }, {
+        text: '確定', handler: data => {
+          //openingHours
+          this.openingHours = data.hours.value + ':' + data.mins.value;
+          //closingTime
+        }
+      }]
+    });
+    picker.onDidDismiss();
+    await picker.present();
+  }
+
+  async chooseClose() {
+    var now = moment();//.add(9, 'months');
+    var hour = [{ text: '時', value: (now.format('HH')) }];
+    var startTime = 0; var endTime = 23;
+    for (var i = 0; i < (endTime - startTime + 1); i++) {
+      // hour[0]='時';
+      if ((i + startTime) < 10) { var h = '0' + (i + startTime).toString(); } else { var h = (i + startTime).toString(); }
+      hour.push({ text: h, value: h });
+    } //console.log(hour);
+    var min = [];
+    min = [{ text: '分', value: '00' }, { text: '00', value: '00' }, { text: '15', value: '15' }, { text: '30', value: '30' }, { text: '45', value: '45' }];
+    const picker = await this.picker.create({
+      columns: [
+        { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) + 1 },
+        { name: 'mins', options: min, selectedIndex: 1 },
+      ], buttons: [{
+        text: '取消', handler: () => { }
+      }, {
+        text: '確定', handler: data => {
+          this.closingTime = data.hours.value + ':' + data.mins.value;
+        }
+      }]
+    });
+    picker.onDidDismiss();
+    await picker.present();
+  }
+
 
   //============================ship===============================
   shipCard = false;
@@ -1553,10 +1548,18 @@ export class StoreDetailPage implements OnInit {
             if (item['itemRemark']) {
               content += `\t(${item['itemRemark']})\n`
               content += `\t$${item['price']}\n`
-              content += `\n\n\n\n`
+              if (item['specName'].length <= 12) {
+                content += `\n\n\n\n`
+              } else {
+                content += `\n\n\n`
+              }
             } else {
               content += `\t$${item['price']}\n`
-              content += `\n\n\n\n\n`
+              if (item['specName'].length <= 12) {
+                content += `\n\n\n\n\n`
+              } else {
+                content += `\n\n\n\n`
+              }
             }
             // }
           }
@@ -1747,7 +1750,7 @@ export class StoreDetailPage implements OnInit {
       'type': this.printType
     }).then(() => { this.changeRef.detectChanges(); this.presentToast('修改成功'); console.log('success') })
   }
-  isAuto = 'manualPrint';
+  isAuto = '';
   selectIsAuto() {
     console.log(this.printType);
     let isAuto = false;
@@ -1759,12 +1762,20 @@ export class StoreDetailPage implements OnInit {
     this.fetchURL('post', this.url + '/printArea/patch/' + this.storeId, {
       'deviceId': this.print['deviceId'],
       'isAuto': isAuto
-    }).then(() => { console.log('success') })
+    }).then(() => {
+      console.log('success');
+      this.presentToast('修改成功');
+    })
   }
 
 
   presentPrintCard(print) {
     console.log(print);
+    if (print['isAuto']) {
+      this.isAuto = 'autoPrint';
+    } else {
+      this.isAuto = 'manualPrint';
+    }
     if (print) {
       if (this.printCard) {
         this.printCard = false;
@@ -1813,10 +1824,10 @@ export class StoreDetailPage implements OnInit {
         test11: {
           itemKey: 'testtest',
           className: '特調飲品',
-          prodName: '一二三四五六七八九十一二',
+          prodName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九',
           specName: '半糖_微冰_加波霸',
           price: 60,
-          quan: 2
+          quan: 1
         },
         test2: {
           itemKey: 'testtest',
@@ -1831,7 +1842,7 @@ export class StoreDetailPage implements OnInit {
           itemKey: 'testtest',
           className: '熱燙燙',
           prodName: '一二三四五六七八九十一二三四五六七八九',
-          specName: '一二三四五六七八九十一二三四五六七八九',
+          specName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九',
           price: 50,
           quan: 1,
           itemRemark: '不要油蔥'

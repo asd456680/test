@@ -780,8 +780,24 @@
           <ion-input placeholder="如需額外備註「人名/編號」，請在此填寫" [(ngModel)]="itemRemark"></ion-input>
         </ion-item>
       </div>
+      <div class='classList' *ngIf="orderList[prodName]">
+        <ion-label style="color:black">訂單列表</ion-label>
+        <ion-item lines="none" style="--min-height:1px; color: gray; --padding-start:0px;">
+          <ion-note slot="start" style="width: 33%;">下單時間</ion-note>
+          <ion-note>姓名</ion-note>
+          <ion-note slot="end">數量</ion-note>
+        </ion-item>
+        <ng-container *ngFor="let orderItem of orderByCreatTime(orderList[prodName])">
+          <ion-item lines="none" style="--min-height:1px; color: gray; --padding-start:0px;">
+            <ion-note slot="start" style="width: 33%;">{{substr(orderItem.createOrderTime,5,10)}}
+              {{substr(orderItem.createOrderTime,11,16)}}</ion-note>
+            <ion-note>{{substr(orderItem.name,0,6)}}</ion-note>
+            <ion-note slot="end">+{{orderItem.quan}}</ion-note>
+          </ion-item>
+        </ng-container>
+      </div>
     </div>
-    <div class="equalParts">
+    <div>
       <ion-item [ngClass]="required ?'readyConfirm' :'unReadyConfirm'" (click)='bagConfirm()'>
         <ion-label style="text-align: center; font-weight:bold;">確定</ion-label>
         <!-- <div id="bagConfirmButton" [ngClass]="required ?'readyConfirm' :'unReadyConfirm'" (click)='bagConfirm()'>確定

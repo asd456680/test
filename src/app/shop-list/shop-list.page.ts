@@ -195,11 +195,11 @@ export class ShopListPage implements OnInit {
             }/* */
           }
         }
-        console.log(this.shopArea);
-        console.log(this.shopArea_verify);
+        // console.log(this.shopArea);
+        // console.log(this.shopArea_verify);
         // console.log(this.shopList);
       }).catch(e => {
-        console.log('shopList/' + this.shopType + '/' + this.city + '/' + this.dist);
+        // console.log('shopList/' + this.shopType + '/' + this.city + '/' + this.dist);
       });
   }
 
@@ -268,11 +268,11 @@ export class ShopListPage implements OnInit {
             // } else { }
           }
         }
-        console.log(this.shopArea);
-        console.log(this.shopArea_verify);
+        // console.log(this.shopArea);
+        // console.log(this.shopArea_verify);
         // console.log(this.shopList);
       }).catch(e => {
-        console.log('shopList/' + this.shopType + '/' + this.city + '/' + this.dist);
+        // console.log('shopList/' + this.shopType + '/' + this.city + '/' + this.dist);
       });
     //this.getCart();
     console.log('ngOnInit');
@@ -481,6 +481,12 @@ export class ShopListPage implements OnInit {
       'clicks': clicks
     });
     console.log('goTo Menu');
+    let shopName_N;
+    if (this.shopList[shop['storeId']]&&this.shopList[shop['storeId']]['shopName']) {
+      shopName_N = this.shopList[shop['storeId']]['shopName'];
+    } else {
+      shopName_N = this.shopList_verify[shop['storeId']]['shopName'];
+    }
     this.navStorage.setItem('nowUser', {
       lastPage: 'clientLogin',
       status: 'logged_in',
@@ -488,7 +494,7 @@ export class ShopListPage implements OnInit {
       storeId: shop['storeId'],
       identity: this.identity,
       mealStyle: this.mealStyle,
-      shopName: this.shopList[shop['storeId']]['shopName']
+      shopName: shopName_N
     });
     //this.updataData();
     this.router.navigateByUrl('/cs/' + shop['storeId']);

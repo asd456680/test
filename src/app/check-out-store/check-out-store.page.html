@@ -43,7 +43,7 @@
         </ng-container>
         <ng-template #deliveryDisable>
           <ion-button id="timeButton" size="small" class="disableMealStyle cancelMealStyle"
-            (click)="presentToast('請完成帳戶驗證')">
+            (click)="presentToast('請至「帳戶」>「線上點餐、運費規格」中開啟')">
             <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
             外送
           </ion-button>
@@ -58,8 +58,8 @@
         </ng-container>
         <ng-template #stayInDisable>
           <ion-button id="timeButton" size="small" class="disableMealStyle cancelMealStyle"
-            (click)="presentToast('請完成帳戶驗證')">
-            <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
+          (click)="presentToast('請至「帳戶」>「線上點餐、運費規格」中開啟')">
+          <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
             內用
           </ion-button>
         </ng-template>
@@ -319,8 +319,9 @@
           <div class="labelStart">訂單明細</div>
           <div class="labelMiddle">數量</div>
           <div class="labelEnd">單價</div>
-          <ion-note slot="end">
-            <ion-icon name="md-create" style="color: white;"></ion-icon>
+          <ion-note slot="end" style="margin: 0px;">
+            調整
+            <!-- <ion-icon name="md-create" style="color: white;"></ion-icon> -->
           </ion-note>
         </ion-item>
       </div>
@@ -404,7 +405,7 @@
         <div class="labelStart"></div>
         <div class="labelMiddle">小計</div>
         <div class="labelEnd">${{cartTotal}}</div>
-        <ion-note slot="end" style="opacity: 0;">
+        <ion-note slot="end" (click)="discountItem()">
           <!-- (click)="patchOrder()"> -->
           <ion-icon name="md-create"></ion-icon>
         </ion-note>
