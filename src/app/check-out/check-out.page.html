@@ -260,9 +260,9 @@
         <!--<input placeholder="地址至門牌號，如：信義路五段7號" [(ngModel)]="road">號-->
         <ion-label id="inputLabel">
           <!-- addressList -->
-          <input style="width:20%" type="tel" placeholder="100" [(ngModel)]="Ln">巷
+          <input style="width:15%" type="tel" placeholder="100" [(ngModel)]="Ln">巷
           <input style="width:15%" type="tel" placeholder="2" [(ngModel)]="Aly">弄
-          <input style="width:20%" type="tel" placeholder="50" [(ngModel)]="No">號之
+          <input style="width:15%" type="tel" placeholder="50" [(ngModel)]="No">號之
           <input style="width:12%" type="tel" placeholder="1" [(ngModel)]="No2">
         </ion-label>
       </ion-item>
@@ -342,7 +342,7 @@
       </div>
     </div>
     <div class="equalParts">
-      <ng-container *ngIf="mealStyle=='內用'">
+      <ng-container *ngIf="mealStyle=='內用'&&serviceFee">
         <ion-item id="fee" [ngClass]="serviceFeeChecked ?'selectFee' :'cancelFee'">
           <div id="itemIndex">
             <ion-checkbox color="success" [(ngModel)]="serviceFeeChecked" disabled>
@@ -350,7 +350,7 @@
           </div>
           <div class="labelStart">服務費</div>
           <div class="labelMiddle"></div>
-          <div class="labelEnd">${{serviceFee}}</div>
+          <div class="labelEnd">{{serviceFee}}%</div>
         </ion-item>
       </ng-container>
       <ng-container *ngIf="mealStyle=='外送'">

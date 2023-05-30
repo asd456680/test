@@ -212,12 +212,17 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-         /* this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
-        this.userId = 'scvt3dtu';//'ff23ym0s';//'2vt1779l';
-        this.orderkey = 'nnijvziz';//'t84ggygj';//'qfl0nmoo';
-        this.identity = 'store';
+         /*  this.storeId = 'x01f5l4t';
+        this.orderkey = '93oc82xp';
+        this.userId = 'c6iytaug';
         this.initData();
         //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        /*   this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
+            this.userId = 'scvt3dtu';//'ff23ym0s';//'2vt1779l';
+            this.orderkey = 'nnijvziz';//'t84ggygj';//'qfl0nmoo';
+            this.identity = 'store';
+            this.initData();*/
+        //      */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -472,7 +477,10 @@ export class CheckOutPage implements OnInit {
   sumUpTotal() {
     var feeTotal = 0;
     if (this.serviceFeeChecked) {
-      feeTotal += parseInt(this.serviceFee);
+      // feeTotal += parseInt(this.serviceFee);
+      if (this.serviceFee) {
+        feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
+      }
     } else {
       //  feeTotal -= parseInt(this.serviceFee);    
     }

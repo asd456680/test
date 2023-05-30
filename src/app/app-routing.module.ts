@@ -47,7 +47,7 @@ const routes: Routes = [
   { path: 'deliverOrder', loadChildren: './deliver-order/deliver-order.module#DeliverOrderPageModule' },
   { path: 'deliReport', loadChildren: './deli-report/deli-report.module#DeliReportPageModule' },
   { path: 'identity', loadChildren: './identity/identity.module#IdentityPageModule' },
-  { path: 'testC', loadChildren: './test-c/test-c.module#TestCPageModule' },
+  { path: 'testC/:type', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'testA/:storeId', loadChildren: './test-a/test-a.module#TestAPageModule' },
   { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' }
 

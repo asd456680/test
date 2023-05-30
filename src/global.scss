@@ -36,6 +36,13 @@
     }
 }
 
+.changeViewSheet {
+}
+
+.changeViewSheet > .action-sheet-wrapper > .action-sheet-container {
+    justify-content:center;
+}
+
 ion-content {
     font-size: 1.6rem;
 }
@@ -48,6 +55,7 @@ ion-footer {
 #backBtn {
     --width: 6.0rem;
     padding-right: 10px;
+
     // --background:yellow;
 }
 

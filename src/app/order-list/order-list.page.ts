@@ -206,11 +206,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /*   this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
-          this.storeId = 'x01f5l4t';
+           /*   this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //                 */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //                */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -776,7 +776,7 @@ export class OrderListPage implements OnInit {
 
       if (this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['notification']) {
         for (const key in this.printArea) {
-          const print = this.printArea[key];console.log(print['isAuto'])
+          const print = this.printArea[key]; console.log(print['isAuto'])
           if (print['isAuto']) {
             this.printNewOrder(orderItem['date'], orderItem['orderKey']);
           }
@@ -1201,15 +1201,21 @@ export class OrderListPage implements OnInit {
       //this.pageType = 'kitchen';
       // } else if (this.pageType == 'kitchen') {
       this.pageType = 'groupBuying';
-      // this.order_group = {};
-      // this.groupBuying = [];
-      // for (const date in this.orderList[this.status]) {
-      //   for (const key in this.orderList[this.status][date]) {
-      //     const orderItem = this.orderList[this.status][date][key];
-      //     this.getItemList(this.status, orderItem);
-      //   }
-      // }
-      //console.log('order_group', this.order_group);
+      // console.log(this.status);
+      // console.log('orderList', JSON.stringify(this.orderList[this.status]));
+      // console.log('order_group', JSON.stringify(this.order_group));
+      // console.log('length', Object.values(this.order_group).length)
+      if (this.orderList[this.status]) {
+        if (Object.values(this.order_group).length) { } else {
+          for (const date in this.orderList[this.status]) {
+            for (const key in this.orderList[this.status][date]) {
+              const orderItem = this.orderList[this.status][date][key];
+              this.getItemList(this.status, orderItem);
+            }
+          }
+          console.log('order_group', JSON.stringify(this.order_group));
+        }
+      }
     } else if (this.pageType == 'groupBuying') {
       this.pageType = 'kitchen';
     } else if (this.pageType == 'kitchen') {

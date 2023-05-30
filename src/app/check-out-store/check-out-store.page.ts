@@ -191,17 +191,18 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* this.userId = 'faf3zmd8';//faf3zmd8';
+          /*  this.userId = 'faf3zmd8';//faf3zmd8';
         this.storeId = 'faf3zmd8';
         this.orderkey = 'xi8u4gwl';
-        this.initData();       */
+        this.initData();    */
 
-        /*  this.storeId = 'x01f5l4t';
-       this.orderkey = '1667611998929';
-       // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
-       // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-       // this.initData();          */
-        // alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+   /*  this.storeId = 'x01f5l4t';
+        this.orderkey = '1639922651301';//1eo5gec3';
+        this.userId = 'x01f5l4t';//myz055ur';
+        // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
+        // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
+        this.initData();           
+        //     */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
@@ -445,7 +446,7 @@ export class CheckOutStorePage implements OnInit {
           if (itemId['price'] > 0) {
             this.cartTotal += itemId['price'] * itemId['quan'];
             this.DB_cartTotal += itemId['price'] * itemId['quan'];
-          }else{
+          } else {
             this.cartTotal += itemId['price'] * itemId['quan'];
             this.DB_cartTotal += itemId['price'] * itemId['quan'];
           }
@@ -617,7 +618,11 @@ export class CheckOutStorePage implements OnInit {
   sumUpTotal() {
     var feeTotal = 0;
     if (this.serviceFeeChecked) {
-      feeTotal += parseInt(this.serviceFee);
+      // feeTotal += parseInt(this.serviceFee);
+      if (this.serviceFee) {
+        feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
+        // console.log(feeTotal, 'DB_cartTotal', this.DB_cartTotal,'serviceFee', parseInt(this.serviceFee))
+      }
     } else {
       //  feeTotal -= parseInt(this.serviceFee);    
     }
@@ -1567,7 +1572,7 @@ export class CheckOutStorePage implements OnInit {
           }
         }, {
           text: '確定', handler: data => {
-            if (typeof (parseInt(data.price)) == 'number' && parseInt(data.price) != NaN) {
+            if (typeof (parseInt(data.price)) == 'number' && !Number.isNaN(parseInt(data.price))) {
               // console.log(data.name, data.price);
               // this.fetchURL('patch', this.url + '/itemList/' + orderItem['storeId'] + '/' + item['itemKey'], { 'selling': 1 }).then(res => {
 

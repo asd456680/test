@@ -15,10 +15,15 @@
           </ion-item> -->
           <!-- <ion-button href="/cs/xinyitogo"></ion-button> -->
           <ion-button fill="outline" (click)="changeView()">
-            <div>模式</div>
+            <div style="display: flex;">
+              <ng-container *ngIf="menuType == 'list'">編輯模式</ng-container>
+              <ng-container *ngIf="menuType == 'grid'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
           </ion-button>
           <ion-button fill="outline" (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
-            <div>聯繫</div>
+            <div>公告聯繫</div>
           </ion-button>
           <!-- <ion-button fill="outline" (click)="clickrefresh()">
             <div>更新</div>
@@ -52,7 +57,9 @@
           <a href="http://line.me/ti/g/wGo-nd-ZUq">
             <!-- style="text-decoration: none;"> -->
             <div id="mealStyleBar_grid" (click)="goToLINE()">
-              <img id="titleIcon" src='assets/images/LINE_outline.jpg'>
+              <!-- <img id="titleIcon" src='assets/images/LINE_outline.jpg'> -->
+              <img id="titleIcon" src='assets/images/line.png'>
+              <!-- <ion-icon src="assets/icon/line.png"></ion-icon> -->
               <div>使用詢問</div>
             </div>
           </a>

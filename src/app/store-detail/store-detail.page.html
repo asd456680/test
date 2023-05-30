@@ -85,7 +85,7 @@
             <ion-item>
               <ion-label [ngClass]="!serviceFee ?'fieldUnfilled' :'fieldReady'">服務費</ion-label>
               <ion-label id="inputLabel">
-                <input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee">
+                <input id="field" type="tel" placeholder="100" [(ngModel)]="serviceFee" style="width:86%">％
               </ion-label>
             </ion-item>
 
@@ -939,10 +939,10 @@
             <ion-radio slot="start" value="manualPrint"></ion-radio>
           </ion-item>
         </ion-radio-group>
-        <ion-img src="assets/images/orderList.jpg"> </ion-img>
+        <ion-img src="assets/images/orderList.jpg" style="margin-left: 10%; margin-right: 10%;"> </ion-img>
       </ion-list>
-      <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
     </div>
+    <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
     <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
   </ion-card>
 </div>

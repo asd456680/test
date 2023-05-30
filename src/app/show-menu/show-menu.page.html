@@ -52,7 +52,7 @@
       <ion-item lines="none" style="--padding-start:0px;">
         <div id="mealStyleBar">
           <ion-button fill="outline" (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
-            <div>聯繫</div>
+            <div>公告聯繫</div>
           </ion-button>
           <!-- <ion-button fill="outline" (click)="presentDiscount()">
             <div>公告</div>
@@ -64,7 +64,12 @@
           <div>新品上市</div>
         </ion-button>-->
           <ion-button fill="outline" (click)="changeView()">
-            <div>模式</div>
+            <div style="display: flex;">
+              <!-- <ng-container *ngIf="menuType == 'list'">編輯模式</ng-container> -->
+              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
           </ion-button>
           <!-- <ion-button fill="outline" (click)="goToOrderList()">
             <div>訂單</div>

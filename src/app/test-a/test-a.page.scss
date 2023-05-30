@@ -167,7 +167,7 @@ ion-item-divider {
 	background: #accf0d;
 	color: white;
 	text-align: center;
-	font-size: 40px;
+	font-size: 40px;s
 }
 #ad>img{
 	height:100%;
@@ -176,10 +176,10 @@ ion-item-divider {
     overflow: scroll;
 }
 
-@media (min-width: 900px) { //寬度在900px以上，最小900
+@media (min-width: 1200px) { //寬度在900px以上，最小900
 
     ion-header, ion-content, ion-footer, #menu {
-        max-width: 900px;
+        max-width: 1200px;
     }
 
     ion-card {
@@ -292,7 +292,7 @@ ion-item-divider {
     }
 }
 
-@media (max-width: 900px) { //900以下，最大900
+@media (max-width: 1200px) { //900以下，最大900
     .type_grid_item {
         --min-height: 13vw;
     }

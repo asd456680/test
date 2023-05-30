@@ -238,33 +238,33 @@ export class ShowMenuPage implements OnInit {
     });
   }
 
-  changeView() {
-    // if (this.menuType == 'list') {
-    //   this.menuType = 'grid';
-    // } else if (this.menuType == 'grid') {
+  async changeView() {//type) {
+    // this.menuType = type;
+    // if (this.menuType == 'grid') {
+    //   this.menuType = 'list';
+    // } else if (this.menuType == 'list') {
     //   this.menuType = 'photoG';
     // } else {
-    //   this.menuType = 'list';
-    // }
-    // if (this.menuType == 'list') {
     //   this.menuType = 'grid';
-    // } else 
-
-    if (this.menuType == 'photoG') {
-      if (this.picture) {
-        this.menuType = 'list';
-      } else {
-        this.menuType = 'grid';
-      }
-    } else {
-      this.menuType = 'photoG';
-    }
-
-    // if (this.menuType == 'list') {
-    //   this.menuType = 'photoG';
-    // } else {
-    //   this.menuType = 'list';
     // }
+    const actionSheet = await this.actionSheetController.create({
+      header: '切換模式？',
+      cssClass: 'changeViewSheet',
+      buttons: [
+        {
+          text: '快速模式', handler: () => {
+            if (this.picture) {
+              this.menuType = 'list';
+            } else {
+              this.menuType = 'grid';
+            }
+          }
+        }, /*icon: prodStatusIcon*/
+        // { text: '編輯模式', handler: () => { this.menuType = 'list'; } },
+        { text: '圖片模式', handler: () => { this.menuType = 'photoG'; } }
+      ]
+    });
+    await actionSheet.present();
   }
   register() {//alert('register');
     var path = this.url + '/checkId';

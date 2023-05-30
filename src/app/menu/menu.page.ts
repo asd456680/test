@@ -163,16 +163,37 @@ export class MenuPage implements OnInit {
       }
     });
   }
-  changeView() {
-    if (this.menuType == 'grid') {
-      this.menuType = 'list';
-    } else if (this.menuType == 'list') {
-      this.menuType = 'photoG';
-    } else {
-      this.menuType = 'grid';
-    }
-  }
 
+  // changeViewCard = true;
+  // chooseView() {
+  //   if (this.changeViewCard) {
+  //     this.changeViewCard = false;
+  //     console.log('關掉card');
+  //   } else {
+  //     this.changeViewCard = true;
+  //     console.log('打開card');
+  //   }
+  // }
+  async changeView(){//type) {
+    // this.menuType = type;
+    // if (this.menuType == 'grid') {
+    //   this.menuType = 'list';
+    // } else if (this.menuType == 'list') {
+    //   this.menuType = 'photoG';
+    // } else {
+    //   this.menuType = 'grid';
+    // }
+    const actionSheet = await this.actionSheetController.create({
+      header: '切換模式？',
+      cssClass: 'changeViewSheet',
+      buttons: [
+        { text: '快速模式', handler: () => { this.menuType = 'grid'; } }, /*icon: prodStatusIcon*/
+        { text: '編輯模式', handler: () => { this.menuType = 'list'; } },
+        { text: '圖片模式', handler: () => { this.menuType = 'photoG'; } }
+      ]
+    });
+    await actionSheet.present();
+  }
 
   doRefresh(event) {
     this.getDB_menu();
@@ -234,14 +255,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-          /*     this.storeId = 'faf3zmd8'//'faf3zmd8';'store111';//'x01f5l4t';
+            /*   this.storeId = 'store111'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //          */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //           */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -675,7 +696,7 @@ export class MenuPage implements OnInit {
   getOrder() {
     this.fetchURL('get', this.url + '/orderList/menu/' + this.storeId, {})
       .then(orderList => {
-        // console.log(orderList);
+        console.log(orderList);
         for (const key in orderList) {
           const orderItem = orderList[key];
           let orderKey = orderItem['orderKey'];
@@ -691,26 +712,28 @@ export class MenuPage implements OnInit {
               }
             }
           }
+          console.log(orderItem);
 
-          // let date = orderItem['date_'];
-          // let time = orderItem['time'];
           let createOrderTime = orderItem['createOrderTime'];
           this.fetchURL('get', this.url + '/itemList/menuList/' + this.storeId + '/' + orderKey, {})
             .then(itemList => {
               // console.log(itemList);
               for (const key in itemList) {
                 const item = itemList[key];
-                if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = {}; }
-                // if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
+                if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = []; }
+                if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
                 // console.log(this.orderList);
 
-                this.orderList[item['prodName']].push({
+                this.orderList[item['prodName']][orderKey] = {
                   'name': name,
                   'createOrderTime': createOrderTime,
-                  // 'date': date,
-                  // 'time': time,
                   "quan": item['quan']
-                });
+                };
+                // this.orderList[item['prodName']].push({
+                //   'name': name,
+                //   'createOrderTime': createOrderTime,
+                //   "quan": item['quan']
+                // });
                 // console.log(this.orderList)
               }
             })

@@ -110,14 +110,15 @@
     <ion-label>{{shopName}} 登出</ion-label>
   </ion-item>
 
-  <ion-item (click)="checkPage('service')" button>
-    <a href="http://line.me/ti/g/wGo-nd-ZUq" style="text-decoration: none; color: black;">
+  <a href="http://line.me/ti/g/wGo-nd-ZUq" style="text-decoration: none; color: black;">
+    <ion-item button>
       <ion-label style="display: flex;">
         <img style="width: 25px; margin-right: 5px;" src='assets/images/LINE_outline.jpg'>
         詢問快速點餐
       </ion-label>
-    </a>
-  </ion-item>
+    </ion-item> 
+  </a>
+
 
   <ion-item lines="none">
 
@@ -128,6 +129,8 @@
   <ion-item (click)="changeStore()" button *ngIf="storeId=='faf3zmd8'||storeId=='x01f5l4t'">
     切換為 酪農初茶
   </ion-item>
+  <a href="/testC/printArea"> <ion-item> testC</ion-item></a>
+
   <!-- <ion-button href="/deliverOrder">外送測試</ion-button> -->
   <!--====================三均等====================-->
   <!-->

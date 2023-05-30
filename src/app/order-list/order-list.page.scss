@@ -1,17 +1,22 @@
-
 @media (max-width: 900px) { //900以下，最大900
-   
 }
+
 @media (min-width: 900px) { //900以下，最大900
-   
+    #statusList > div {
+        height: 8% !important;
+        padding-bottom: 8px !important;
+    }
 }
+
 //----------------分隔線--------------------
-.blackColor{
+.blackColor {
     color: black;
 }
-.greenColor{
+
+.greenColor {
     color: #32CD32;
 }
+
 .graybg {
     border-bottom: 3px solid #d7d8da;
 }
@@ -111,6 +116,7 @@ ion-content {
     //padding-right: 0px;
     //padding-top: 5px;
     padding-bottom: 8px;
+
     //text-align: center;
 }
 
@@ -182,7 +188,7 @@ ion-content {
 #statusList > div {
     display: inline-block;
     text-align: center;
-    width: 25vw;//33vw;
+    width: 25vw; //33vw;
     height: 8vw; //11vw;
     //padding-top: 2vw;
     padding-bottom: 2vw;
@@ -317,6 +323,7 @@ ion-content {
     margin: 1px;
     min-width: 4.5rem;
     height: 3rem;
+
     //background: #f5f5f5;
     color: gray;
     font-size: 1.2rem;
@@ -325,6 +332,7 @@ ion-content {
     align-items: center;
     justify-content: center;
 }
+
 #phone {
     display: flex;
     font-size: 1.8rem;
@@ -541,9 +549,9 @@ ion-content {
 }
 
 ion-checkbox {
-    text-align: center;
     margin: 3px;
-    display: inline-block;
+    display: flex;
+    align-items: center;
     height: 100%;
 }
 
@@ -597,6 +605,7 @@ ion-card > ion-toolbar {
     --padding-top: 0px;
     --min-height: 1px;
 }
+
 //====================UberCard======================
 .div_UberCard {
     position: absolute;
@@ -622,6 +631,7 @@ ion-card > ion-toolbar {
     height: 55vh;
     overflow: scroll;
 }
+
 //====================orderCard======================
 .div_orderCard {
     position: absolute;
