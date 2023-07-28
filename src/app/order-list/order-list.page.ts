@@ -189,6 +189,58 @@ export class OrderListPage implements OnInit {
       event.target.complete();
     }, 2000);
   }
+  close() {
+    console.log('close')
+    this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+  }
+  nowOrderList;
+  temp;
+  searchInput(e) {
+    const value = e.target.value;
+    // console.log(e);console.log(this.orderList);
+    if (this.nowOrderList) { 
+      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+    } else {
+      this.nowOrderList = JSON.parse(JSON.stringify(this.orderList));
+    }
+    // console.log(this.nowOrderList);
+    function searchByPhone(obj, phone) {
+      const foundRecords = [];
+      const popRecord = [];
+      for (const date in obj) {
+        const records = obj[date];
+        for (const key in records) {
+          const record = records[key];
+          if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
+            foundRecords.push(record);
+          } else {
+            popRecord.push(record);
+          }
+        }
+      }
+      return popRecord;
+    }
+    if (value && value.trim() != '') {
+      const phoneToSearch = e.target.value;
+      const foundRecords = searchByPhone(this.orderList['new'], phoneToSearch);
+      const popRecord = searchByPhone(this.orderList['new'], phoneToSearch);
+      // console.log(popRecord);
+      for (const key in popRecord) {
+        const aa = popRecord[key];
+        delete this.orderList['new'][aa['date']][aa['orderKey']];
+        if (Object.values(this.orderList['new'][aa['date']]).length) { } else { delete this.orderList['new'][aa['date']] }
+        if (Object.values(this.orderList['new']).length) { } else { delete this.orderList['new'] }
+      }
+      // console.log(this.orderList);
+      // console.log(this.nowOrderList);
+    } else {
+      console.log('cancel')
+      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+      this.nowOrderList = undefined;
+      // console.log(this.orderList);
+      // console.log(this.nowOrderList);
+    }
+  }
 
   async onEnter(): Promise<void> {
     console.log('onEnter');
@@ -206,11 +258,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /*   this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+           /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //                */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //             */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }

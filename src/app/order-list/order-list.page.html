@@ -140,6 +140,8 @@
     </ng-container>
   </div>
   <div *ngIf="pageType=='orderList'">
+    <ion-searchbar placeholder="搜尋電話" type="tel" (ionChange)="searchInput($event)"
+     [(ngModel)]="searchPhone"></ion-searchbar>
     <div *ngIf="identity=='store'">
       <!--============================cancel new deliver===========================-->
       <ng-template #otherStatus>

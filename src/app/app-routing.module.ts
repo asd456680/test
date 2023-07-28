@@ -16,6 +16,7 @@ const routes: Routes = [
   { path: 'login', loadChildren: './login/login.module#LoginPageModule' },
   { path: 'addressList', loadChildren: './address-list/address-list.module#AddressListPageModule' },
   { path: 'custAddress', loadChildren: './cust-address/cust-address.module#CustAddressPageModule' },
+  { path: 'custAddress/:phone', loadChildren: './cust-address/cust-address.module#CustAddressPageModule' },
   //{ path: 'addCustAddress/:key', loadChildren: './add-cust-address/add-cust-address.module#AddCustAddressPageModule' },
   { path: 'checkOut', loadChildren: './check-out/check-out.module#CheckOutPageModule' },
   { path: 'orderList', loadChildren: './order-list/order-list.module#OrderListPageModule' },
@@ -49,7 +50,8 @@ const routes: Routes = [
   { path: 'identity', loadChildren: './identity/identity.module#IdentityPageModule' },
   { path: 'testC/:type', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'testA/:storeId', loadChildren: './test-a/test-a.module#TestAPageModule' },
-  { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' }
+  { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' },
+  { path: 'printSetting', loadChildren: './print-setting/print-setting.module#PrintSettingPageModule' }
 
 ];
 @NgModule({

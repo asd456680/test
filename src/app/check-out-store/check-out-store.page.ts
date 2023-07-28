@@ -191,12 +191,12 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-          /*  this.userId = 'faf3zmd8';//faf3zmd8';
+        /*  this.userId = 'faf3zmd8';//faf3zmd8';
         this.storeId = 'faf3zmd8';
         this.orderkey = 'xi8u4gwl';
         this.initData();    */
 
-   /*  this.storeId = 'x01f5l4t';
+    /*  this.storeId = 'x01f5l4t';
         this.orderkey = '1639922651301';//1eo5gec3';
         this.userId = 'x01f5l4t';//myz055ur';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
@@ -697,6 +697,9 @@ export class CheckOutStorePage implements OnInit {
   }
   saveAddress() {
     if (this.mealStyle == '外送') {
+      if (this.Rd.includes('號')) {
+        this.road = this.Rd;
+      } else {
       if (this.Rd) {
         if (this.No2 && this.No2 != '0') {
           if (this.Aly && this.Aly != '0') {
@@ -723,7 +726,7 @@ export class CheckOutStorePage implements OnInit {
       } else {
         this.road = '';
         this.presentToast('輸入外送地址');
-      }
+      }}
     } else {
       this.road = '';
     }

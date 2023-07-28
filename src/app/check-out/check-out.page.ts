@@ -212,11 +212,11 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-         /*  this.storeId = 'x01f5l4t';
-        this.orderkey = '93oc82xp';
-        this.userId = 'c6iytaug';
+          /*   this.storeId = 'x01f5l4t';
+        this.orderkey = 'xzshshf9';
+        this.userId = 'vu98avc2';
         this.initData();
-        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //         */ alert('請關閉視窗，重新下單'); this.goToMenu();
         /*   this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
             this.userId = 'scvt3dtu';//'ff23ym0s';//'2vt1779l';
             this.orderkey = 'nnijvziz';//'t84ggygj';//'qfl0nmoo';
@@ -388,27 +388,40 @@ export class CheckOutPage implements OnInit {
         if (this.cart['custRemark']) { this.custRemark = this.cart['custRemark']; }
 
         if (this.mealStyle == '外送') {
-          if (this.No2 && parseInt(this.No2)) {//this.No2 != '0') {
-            if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-            } else {
-              if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
-                this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-              } else {
-                this.road = this.Rd + this.No + '號之' + this.No2;
-              }
-            }
-          } else {
-            if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-            } else {
-              if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
-                this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-              } else {
-                this.road = this.Rd + this.No + '號';
-              }
-            }
-          }
+
+
+          this.road = this.Rd;
+          if (this.Ln && parseInt(this.Ln)) { this.road += this.Ln + '巷'; }
+          if (this.Aly && parseInt(this.Aly)) { this.road += this.Aly + '弄'; }
+          if (this.No && parseInt(this.No)) { this.road += this.No + '號'; }
+          if (this.No2 && parseInt(this.No2)) { this.road += '之' + this.No2; }
+
+          console.log(this.road)
+
+          // if (this.No2 && parseInt(this.No2)) {//this.No2 != '0') {
+          //   if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
+          //     this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+          //   } else {
+          //     if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
+          //       this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+          //     } else {
+          //       this.road = this.Rd + this.No + '號之' + this.No2;
+          //     }
+          //   }
+          // } else {
+          //   if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
+          //     this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+          //   } else {
+          //     if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
+          //       this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+          //     } else {
+          //       this.road = this.Rd + this.No + '號';
+          //     }
+          //   }
+          // }
+
+
+
         } else {
           if (this.road == 'NaN號') { this.road = ''; }
         }
@@ -623,7 +636,17 @@ export class CheckOutPage implements OnInit {
   changeInvote(invote) {
     this.invote = invote;
   }
-  saveAddress() {
+
+
+  async processRoad() {
+    if (this.Ln && parseInt(this.Ln)) { this.road += this.Ln + '巷'; }else{this.Ln='';}
+    if (this.Aly && parseInt(this.Aly)) { this.road += this.Aly + '弄'; }else{this.Aly='';}
+    if (this.No && parseInt(this.No)) { this.road += this.No + '號'; }else{this.No='';}
+    if (this.No2 && parseInt(this.No2)) { this.road += '之' + this.No2; }else{this.No2='';}
+    console.log(this.road)
+  }
+
+  async saveAddress() {
     if (this.custKey) { } else { this.custKey = moment().unix().toString(); }
 
     if (this.mealStyle == '外送') {
@@ -631,37 +654,43 @@ export class CheckOutPage implements OnInit {
         if (this.Rd.includes('號')) {
           this.road = this.Rd;
         } else {
-          if (this.No2 && this.No2 != '0' && parseInt(this.No2)) {
-            if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
-              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
-                this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-              } else {
-                this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
-              }
-            } else {
-              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
-                this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-              } else {
-                this.road = this.Rd + this.No + '號之' + this.No2;
-              }
-            }
-          } else {
-            if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
-              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
-                this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-              } else {
-                this.road = this.Rd + this.Aly + '弄' + this.No + '號';
-              }
-            } else {
-              if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
-                this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-              } else {
-                this.road = this.Rd + this.No + '號';
-              }
-            }
-          }
+
+          this.road = this.Rd;
+          this.processRoad();
+          console.log(this.road)
+
+
+          //   if (this.No2 && this.No2 != '0' && parseInt(this.No2)) {
+          //     if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
+          //       if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
+          //         this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
+          //       } else {
+          //         this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
+          //       }
+          //     } else {
+          //       if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
+          //         this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+          //       } else {
+          //         this.road = this.Rd + this.No + '號之' + this.No2;
+          //       }
+          //     }
+          //   } else {
+          //     if (this.Aly && this.Aly != '0' && parseInt(this.Aly)) {
+          //       if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
+          //         this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+          //       } else {
+          //         this.road = this.Rd + this.Aly + '弄' + this.No + '號';
+          //       }
+          //     } else {
+          //       if (this.Ln && this.Ln != '0' && parseInt(this.Ln)) {
+          //         this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+          //       } else {
+          //         this.road = this.Rd + this.No + '號';
+          //       }
+          //     }
+          //   }
         }
-        //console.log(this.road);
+        console.log(this.road);
       } else {
         this.road = '';
         this.presentToast('輸入外送地址');
@@ -758,7 +787,7 @@ export class CheckOutPage implements OnInit {
     if (this.mealStyle) {
       // console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
-      this.checkPayment();
+      // this.checkPayment();
     } else {
       this.presentToast('選擇取餐');
     }
@@ -837,20 +866,51 @@ export class CheckOutPage implements OnInit {
       this.presentToast('網路不穩，請刷新後重新嘗試。');
     }
   }
+
+
   checkOrderkey() {
     return new Promise<string>((resolve, reject) => {
-      this.fetchURL('get', this.url + '/orderList/checkKey/' + this.storeId + '/' + this.orderkey, {})
-        .then(res => {
-          if (res[0]['count(*)'] == 0) {
-            resolve(this.orderkey);
-          } else {
-            resolve(moment().unix().toString());
-          }
-        }).catch(e => {
-          resolve(moment().unix().toString());
-        });
+      let path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
+      this.loading.create({ message: '送單中... 請勿關閉視窗' }).then((response) => {
+        response.present();
+        this.fetchURL('get', this.url + '/orderList/checkKey/' + this.storeId + '/' + this.orderkey, {})
+          .then(res => {
+            console.log(res);
+            if (res[0]['count(*)'] == 0) {
+              this.loading.dismiss().then(res => { });
+              resolve(this.orderkey);
+            } else {
+              this.patchItemListKey(path).then(neworderKey => {
+                this.loading.dismiss().then(res => { }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+                resolve(neworderKey);//console.log('1 resolve(neworderKey)')//
+              }).catch(e => { console.log(e) });
+            }
+          }).catch(e => {
+            this.patchItemListKey(path).then(neworderKey => {
+              this.loading.dismiss().then(res => { }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+              resolve(neworderKey);//console.log('1 resolve(neworderKey)')//
+            }).catch(e => { console.log(e) });
+          });
+      });
     });
   }
+
+  oldOrderKey
+  patchItemListKey(path) {
+    let neworderKey = moment().unix().toString();
+    return new Promise<string>((resolve, reject) => {
+      console.log('patchItemListKey')
+      this.fetchURL('patch', path, { 'orderKey': neworderKey })
+        .then(res => {
+          console.log(res);
+          this.oldOrderKey = this.orderkey;
+          resolve(neworderKey);
+          console.log('success_neworderKey', neworderKey);
+        }).catch(e => { console.log(e) })
+    });
+  }
+
+
 
   async sendOutAnOrder() {
     const alert = await this.alertController.create({
@@ -954,11 +1014,17 @@ export class CheckOutPage implements OnInit {
                       console.log(nowtime)
                     });
                   //======================================================
-                  var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+                  let path;
+                  if (this.oldOrderKey) {
+                    path = this.url + '/cart/' + this.userId + '/' + this.oldOrderKey;
+                  } else {
+                    path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+                  }
                   this.fetchURL('delete', path, {})
                     .then(data => {
                       //this.presentPayCard();
                       console.log('removeCart');
+                      this.oldOrderKey = false;
                       // if (this.payment == 'linePay'||this.payment == 'linepay') {
                       //   this.sendrequest().then(url => {
                       //     this.iab.create(url['web']);//app

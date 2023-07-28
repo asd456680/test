@@ -914,7 +914,8 @@
       <!-- <div id="QRBox"> -->
       <!--(click)="getImage()">-->
       <div id="QRBox" (click)="getImage()">
-        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"></ngx-qrcode>
+        <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"
+          class="qrsize"></ngx-qrcode> <!-- qrc-class="qrsize"></ngx-qrcode> -->
         <!-- <ion-button (click)="getImage()">保存</ion-button> -->
         <!-- <ion-button (click)="bigger()">放大</ion-button> -->
 

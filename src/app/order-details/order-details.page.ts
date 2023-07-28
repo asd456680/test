@@ -215,9 +215,9 @@ export class OrderDetailsPage implements OnInit {
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-       /*  this.storeId = 'xinyitogo';
-        this.userId = "aiu0ros3";
-        this.orderKey = '2t13u63a';//this.route.snapshot.paramMap.get('orderkey');
+      /*   this.storeId = 'store111';
+        this.userId = "vu98avc2";
+        this.orderKey = 'alw5g0w7';//this.route.snapshot.paramMap.get('orderkey');
         // this.storeId = 'xinyitogo';
         // this.userId = "aghyu6y6";
         // this.orderKey = '5b0dzjqj';//this.route.snapshot.paramMap.get('orderkey');

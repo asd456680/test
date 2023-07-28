@@ -128,7 +128,7 @@ export class ShareOrderPage implements OnInit {
     let fee = parseInt(str.substring(str.indexOf('_&$') + 3));
     return { 'feeName': feeName, 'fee': fee };
   }
-  indexOf(str: string,search) {
+  indexOf(str: string, search) {
     return str.indexOf(search);
   }
   minusDiscount(price: number) {
@@ -393,8 +393,17 @@ export class ShareOrderPage implements OnInit {
     this.router.navigateByUrl('/trade');// + this.storeId);
   }
   goBack() {
-    this.navCtrl.goBack();
-    this.payCard = false;
+    // this.navStorage.getItem('lastPage').then(lastPage => {
+    //   if (lastPage == 'report') {
+
+    //   } else {
+        this.navCtrl.goBack();
+        this.payCard = false;
+    //   }
+    // }).catch(e => {
+    //   this.navCtrl.goBack();
+    //   this.payCard = false;
+    // })
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   goToOrderList() {

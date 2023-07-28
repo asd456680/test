@@ -478,9 +478,8 @@
         </ng-container>
       </div>
     </div>
-    <div style="padding-left: 5vw;padding-right: 5vw;">
+    <div style="padding-left: 5vw;padding-right: 5vw;padding-bottom: 20px;">
       <ng-container *ngIf="paymenType!='現金'">
-
         <ng-container *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney';  else otherPay_footer;">
           <ng-container *ngIf="payment=='linePayMoney';">
             <ion-button expand='full' style="--height:50px;" (click)="goToURL()">

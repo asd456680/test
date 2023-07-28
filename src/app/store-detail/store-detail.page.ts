@@ -40,7 +40,6 @@ import { TextEncoder, TextDecoder } from 'text-encoding';
 import { BluetoothService } from '../bluetooth.service';
 
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
-import { E } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-store-detail',
@@ -215,11 +214,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-    /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+        /*  this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //               */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //             */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -1768,9 +1767,16 @@ export class StoreDetailPage implements OnInit {
     })
   }
 
-
+  // gotoPrintSetting() {
+  //   //this.navCtrl.goBack();
+  //   this.router.navigateByUrl('/printSetting');
+  // }
   presentPrintCard(print) {
     console.log(print);
+
+    // this.navStorage.setItem('print', print).then(() => {
+    //   this.gotoPrintSetting()
+    // })
     if (print['isAuto']) {
       this.isAuto = 'autoPrint';
     } else {

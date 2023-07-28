@@ -3,14 +3,15 @@
     <div class="equalParts">
       <ion-item id="title">
         <div class="labelStart">
-          <ion-button fill="clear" (click)="goBack()">
+          <ion-button fill="clear" (click)="goToAddress()">
             <ion-icon name="ios-arrow-back"></ion-icon>
           </ion-button>
         </div>
-        <div class="labelMiddle">
-          <ion-label>訂餐資訊</ion-label>
-        </div>
-        <div class="labelEnd">
+        <div class="labelMiddle" *ngIf="orderList_client">
+          <ion-label>{{orderList_client[orderList_client.length-1].phone}}｜{{orderList_client[orderList_client.length-1].name}}</ion-label>
+          <div>{{orderList_client[orderList_client.length-1].city}}{{orderList_client[orderList_client.length-1].dist}}
+            {{orderList_client[orderList_client.length-1].road}}</div>
+          <div>{{orderList_client[orderList_client.length-1].custRemark}}</div>
         </div>
       </ion-item>
     </div>
@@ -21,186 +22,42 @@
 
 <ion-content>
   <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <!--<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
     </ion-refresher-content>
-  </ion-refresher>-->
+  </ion-refresher>
 
-  <div id="addNewCust" *ngIf='!tableCard'>
-    <!-- <ng-container *ngIf="mealStyle!='內用'; else stayIn;">
-      <ion-item id="field" (click)="datetimePicker()" button detailIcon="ios-arrow-down">
-        <div id="fieldLabel">時間</div>
-        <ion-label>{{showDate}}</ion-label>
-      </ion-item> -->
-    <!-- </ng-container> -->
-    <!-- <ng-template #stayIn>
-      <ion-item id="field" (click)='presentTable()' button detailIcon="ios-arrow-down">
-        <div id="fieldLabel">桌號</div>
-        <ion-label [ngClass]="table=='選擇桌號 / 排位取號' ?'fieldGray' :''">{{table}}</ion-label>
-      </ion-item>
-    </ng-template> -->
-    <!--   <div class="divBlock"> </div>-->
-  
-    <ion-item id="field">
-      <div id="fieldLabel">電話</div>
-      <ion-label id="inputLabel">
-        <input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone">
+  <ng-container *ngIf="orderList_client; else noOrder;">
+    <ng-container *ngFor="let orderItem of orderByClientTime(orderList_client)">
+      <div class="blockCorner equalParts">
+        <ion-item id="logoBar" (click)="goToDetail(orderItem)">
+          <ion-icon name="ios-home"></ion-icon>
+          <ion-label>{{orderItem.shopName}} | {{orderItem.date.substring(5)}} {{(orderItem.time).substring(0,5)}}
+          </ion-label>
+          <ion-note slot="end" color="dark">{{statusCN[orderItem.status]}}</ion-note>
+        </ion-item>
+        <ion-item (click)="goToDetail(orderItem)">
+          <ion-label style="font-size: 30px; font-weight: bold;">
+            {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+            <ng-container *ngIf="orderItem.mealStyle=='內用'">
+              <ng-container *ngIf="orderItem.tableNo!='選擇桌號'">{{orderItem.tableNo}}</ng-container>
+            </ng-container>
+          </ion-label>
+          <ion-note slot="end" color="dark">
+            {{orderItem.payment}} | ${{orderItem.subtotal}}
+          </ion-note>
+        </ion-item>
+      </div>
+    </ng-container>
+  </ng-container>
+  <ng-template #noOrder>
+    <div id="remind">
+      <ion-label>
+        <ng-container>________ 無訂單 ________</ng-container>
       </ion-label>
-      <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)">-->
-    </ion-item>
-    <ion-item id="field">
-      <div id="fieldLabel">姓名</div>
-      <ion-label id="inputLabel">
-        <input placeholder="訂購人姓名 / line名稱" [(ngModel)]="name">
-      </ion-label>
-    </ion-item>
-
-
-    <ion-item id="field">
-      <div id="fieldLabel">地址</div>
-      <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
-        <div *ngIf="!city" style="color:gray;">縣/市</div>
-        <div>{{city}}</div>
-      </ion-item>
-      <ion-item lines="none" (click)="chooseDist()" button detailIcon="ios-arrow-down">
-        <div *ngIf="!dist" style="color:gray;">鄉/鎮/區</div>
-        <div>{{dist}}</div>
-      </ion-item>
-      <ion-label id="inputLabel">
-        <!-- addressList -->
-        <input placeholder="路 / 街 / 道 / 段" [(ngModel)]="Rd">
-      </ion-label>
-    </ion-item>
-    <ion-item id="field">
-      <div id="fieldLabel"></div>
-      <!--<input placeholder="地址至門牌號，如：信義路五段7號" [(ngModel)]="road">號-->
-      <ion-label id="inputLabel">
-        <!-- addressList -->
-        <input style="width:20%" placeholder="253" [(ngModel)]="Ln">巷
-        <input style="width:20%" placeholder="13" [(ngModel)]="Aly">弄
-        <input style="width:20%" placeholder="20" [(ngModel)]="No">號之
-        <input style="width:11%" placeholder="10" [(ngModel)]="No2">
-      </ion-label>
-    </ion-item>
-    <ion-item id="field" lines="none">
-      <div id="fieldLabel"></div>
-      <!-- <input placeholder="樓層或門牌號碼，如：7-1號5樓101室" [(ngModel)]="custRemark"> -->
-      <ion-label id="inputLabel">
-        <!-- addressList -->
-        <input style="width:12%" placeholder="5" [(ngModel)]="Floor">樓
-        <!--<input style="width:10%" placeholder="5" [(ngModel)]="Floor2"> -->
-        <input style="width:70%" placeholder="社區名稱 / 警衛室收" [(ngModel)]="custRemark">
-      </ion-label>
-    </ion-item>
-    <ion-item id="field" lines="none">
-    </ion-item>
-
-
-  </div>
-  <!-- <div>
-    <ion-item lines="none" *ngIf="dist=='文山區'"> </ion-item>
-    <ion-item lines="none" *ngIf="(dist&&city)&&(city!='台北市'||dist!='文山區')">
-      <ion-label style="text-align: center; color: gray;">
-        {{dist}}。外送費有變動，請與店家確認運費。 </ion-label>
-    </ion-item>
-  </div> -->
-  <div *ngIf="(!tableCard)" style="background:white; padding:2vw;">
-    <ion-button expand="full" (click)="saveAddress(false)">{{showButton}}</ion-button>
-  </div>
+    </div>
+  </ng-template>
 
 </ion-content>
 
-<!--======================================deliveryCard========================================-->
-<div *ngIf='deliveryCard' [ngClass]="deliveryCard ?'div_deliveryCard':''">
-  <ion-card id="deliveryCard">
-    <div class="equalParts">
-      <ion-item id="cardTitle" (click)="presentDeliveryCard()">
-        <div class="labelStart"></div>
-        <div class="labelMiddle">運費資訊</div>
-        <div class="labelEnd">
-          <!--<ion-button fill="clear">
-          <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
-          </ion-button>-->
-        </div>
-      </ion-item>
-    </div>
-    <div id="cardContent">
-      <ion-item *ngFor="let str of showDeli" lines="none">
-        <ion-label>{{str}}</ion-label>
-      </ion-item>
-    </div>
-    <ion-item id="cardFooter" lines="none" (click)="presentDeliveryCard()">
-      <ion-label>確定</ion-label>
-    </ion-item>
-  </ion-card>
-</div>
-<!--========================================================================================-->
-
-
-
-<!--======================================tableCard========================================-->
-<div *ngIf='tableCard' [ngClass]="tableCard ?'div_tableCard':''">
-  <ion-card id="tableCard">
-    <div class="equalParts">
-      <ion-item id="cardTitle">
-        <div class="labelStart"></div>
-        <div class="labelMiddle">排位取號 / 選擇桌號</div>
-        <div class="labelEnd" (click)="presentTable()">
-          <ion-button fill="clear">
-            <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
-          </ion-button>
-        </div>
-      </ion-item>
-    </div>
-    <div id="cardContent">
-      <ion-item-divider>
-        <ion-label>排位取號</ion-label>
-      </ion-item-divider>
-      <div class='classList' style="padding-top: 4vw;">
-        <div id="divSpeClass">
-          <ion-item id="members">
-            <div class="specButton" [ngClass]="chooseItem=='排位取號' ?'selectTable' :'cancelTable'"
-              (click)="chooseTable('排位取號')">排位取號</div>
-            <ion-item>
-              <ion-input [(ngModel)]="adults" placeholder="人數" type="tel"></ion-input>大
-            </ion-item>
-            <ion-item>
-              <ion-input [(ngModel)]="kids" placeholder="人數" type="tel"></ion-input>小
-            </ion-item>
-          </ion-item>
-        </div>
-      </div>
-
-      <ion-item-divider>
-        <ion-label>選擇桌號</ion-label>
-      </ion-item-divider>
-      <ng-container *ngIf="objectValues(tableClassList).length">
-        <div class='classList' *ngFor="let detail of orderByTime(tableClassList)">
-          <ion-label (click)="deleteTable(detail.tableClass)"> {{detail.tableClass}}
-            <ion-icon name="md-create"></ion-icon>
-          </ion-label>
-          <div id="divSpeClass" *ngIf="detail.tableList">
-            <div class="specButton" *ngFor="let item of orderByTime(detail.tableList)"
-              [ngClass]="chooseItem==item.tableNo ?'selectTable' :'cancelTable'" (click)="chooseTable(item.tableNo)">
-              <div>{{item.tableNo}}</div>
-            </div>
-          </div>
-        </div>
-      </ng-container>
-      <div id="addNewButton">
-        <ion-button fill="outline" (click)="addTable('group')">
-          <ion-icon name="ios-add"></ion-icon>
-          <ion-label>新增區域</ion-label>
-        </ion-button>
-      </div>
-    </div>
-    <div class="equalParts">
-      <ion-item id="cardFooter">
-        <ion-note slot="end">
-          <ion-button id="selectButton" (click)='selectTable()'>確認桌號</ion-button>
-        </ion-note>
-      </ion-item>
-    </div>
-  </ion-card>
-</div>
 <!--==============================================================================-->

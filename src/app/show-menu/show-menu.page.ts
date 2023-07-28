@@ -867,7 +867,7 @@ export class ShowMenuPage implements OnInit {
           this.presentClosed();
         } else {
           // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
-          //15:00 - 02:00
+          // 15:00 - 02:00
           // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
           if (now > this.shopInfo['openingHours']) {
           } else {

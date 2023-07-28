@@ -48,10 +48,10 @@
           <!--<input placeholder="地址至門牌號，如：信義路五段7號" [(ngModel)]="road">號-->
           <ion-label id="inputLabel">
             <!-- addressList -->
-            <input style="width:20%" type="tel" placeholder="253" [(ngModel)]="Ln">巷
-            <input style="width:20%" type="tel" placeholder="13" [(ngModel)]="Aly">弄
-            <input style="width:18%" type="tel" placeholder="20" [(ngModel)]="No">號之
-            <input style="width:11%" type="tel" placeholder="10" [(ngModel)]="No2">
+            <input style="width:15%" type="tel" placeholder="253" [(ngModel)]="Ln">巷
+            <input style="width:15%" type="tel" placeholder="13" [(ngModel)]="Aly">弄
+            <input style="width:15%" type="tel" placeholder="20" [(ngModel)]="No">號之
+            <input style="width:12%" type="tel" placeholder="10" [(ngModel)]="No2">
           </ion-label>
         </ion-item>
       <ion-item id="field" lines="none" >
@@ -100,7 +100,7 @@
   <ng-container *ngIf="identity=='store'">
     <div class="divBlock"> </div>
     <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone"
-      placeholder="搜尋電話" typse="tel"></ion-searchbar>
+      placeholder="搜尋電話、姓名、地址"></ion-searchbar>
     <!--<ion-item (click)="editCust('orderOnTheSpot')">
       <div>無資料 / 現場顧客</div>
     </ion-item>-->
@@ -114,7 +114,7 @@
     </ion-item>
     <div *ngIf="custDetail">
       <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
-        <div id='cust' (click)="saveAddress(itemDetail)">
+        <div id='cust' (click)="chooseCustAction(itemDetail)">
           <div> {{itemDetail.name}} {{itemDetail.phone}} <div id="address">{{itemDetail.custRemark}}</div>
           </div>
           <div id="address" *ngIf="itemDetail.city; else noAddress;">
