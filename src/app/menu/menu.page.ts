@@ -80,6 +80,17 @@ export class MenuPage implements OnInit {
     });
     return spec;
   }
+  formatBusinessDay(businessDay){
+    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+    let msg = '';
+    for (const day of businessDay) {
+      const dayIndex = parseInt(day);
+      if (dayIndex >= 1 && dayIndex <= 7) {
+        msg += daysOfWeek[dayIndex-1] + ' ';
+      }
+    }
+    return msg.trim();
+  }
   //==========================
   storeId: string;
 

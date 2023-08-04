@@ -80,6 +80,10 @@ export class StoreDetailPage implements OnInit {
     // }, 0);
   }
 
+  includesDay(day: string) {
+    return this.businessDay.includes(day);
+  }
+
   //==========================
   url = 'http://www.freeshops.co:3000';
 
@@ -104,6 +108,7 @@ export class StoreDetailPage implements OnInit {
   road: string;
   openingHours = '00:00';
   closingTime = '00:00';
+  businessDay = '';
 
   openStayIn = false;
   openTakeOut = false;
@@ -214,11 +219,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-        /*  this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+       /*   this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //             */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //            */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -349,6 +354,7 @@ export class StoreDetailPage implements OnInit {
             this.road = item['road'];
             if (item['openingHours']) { this.openingHours = item['openingHours']; }
             if (item['closingTime']) { this.closingTime = item['closingTime']; }
+            this.businessDay = item['businessDay']
             this.ownerID = item['ownerId'];
             this.ownerName = item['ownerName'];
             this.showImageSrc = item['shopLogo'];
@@ -611,6 +617,7 @@ export class StoreDetailPage implements OnInit {
         'road': this.road,
         'openingHours': this.openingHours,
         'closingTime': this.closingTime,
+        'businessDay': this.businessDay,
         online: this.online
       };
     } else if (pageType == 'QRcode') {
@@ -901,6 +908,16 @@ export class StoreDetailPage implements OnInit {
     await picker.present();
   }
 
+  chooseDay(day: string) {
+    let businessDay = this.businessDay;
+    if (businessDay.includes(day)) {
+      businessDay = businessDay.replace(new RegExp(day, 'g'), '');
+    } else {
+      businessDay += day;
+    }
+    businessDay = businessDay.split('').sort((a, b) => parseInt(a) - parseInt(b)).join('');
+    this.businessDay = businessDay;
+  }
   async chooseOpen() {
     var now = moment();//.add(9, 'months');
     var hour = [{ text: '時', value: (now.format('HH')) }];
@@ -913,6 +930,7 @@ export class StoreDetailPage implements OnInit {
     var min = [];
     min = [{ text: '分', value: '00' }, { text: '00', value: '00' }, { text: '15', value: '15' }, { text: '30', value: '30' }, { text: '45', value: '45' }];
     const picker = await this.picker.create({
+      cssClass: 'centerPicker',
       columns: [//name: 'year',prefix: 'Year',options: [  { text: '2020', value: 1 },{ text: '2019', value: 2 }]
         { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) + 1 },//6-4},//parseInt(now.format('HH')) - 4 },
         { name: 'mins', options: min, selectedIndex: 1 },

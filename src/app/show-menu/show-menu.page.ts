@@ -77,6 +77,17 @@ export class ShowMenuPage implements OnInit {
     });
     return spec;
   }
+  formatBusinessDay(businessDay){
+    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+    let msg = '';
+    for (const day of businessDay) {
+      const dayIndex = parseInt(day);
+      if (dayIndex >= 1 && dayIndex <= 7) {
+        msg += daysOfWeek[dayIndex-1] + ' ';
+      }
+    }
+    return msg.trim();
+  }
   url = 'http://www.freeshops.co:3000';
   //==========================
   storeId: string;
@@ -829,7 +840,21 @@ export class ShowMenuPage implements OnInit {
     function substring(prop, n) {
       return prop.substring(0, n);
     }
-    let msg = `${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}`
+    this.shopInfo['businessDay'].includes(moment().format('E'))
+    let msg = '';//console.log(Boolean(msg))
+    if (this.shopInfo['businessDay']) {//console.log(Boolean(this.shopInfo['businessDay']))
+      msg += `<div>`;
+      const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+      for (const day of this.shopInfo['businessDay']) {
+        const dayIndex = parseInt(day);
+        if (dayIndex >= 1 && dayIndex <= 7) {
+          msg += daysOfWeek[dayIndex-1] + ' ';
+        }
+      }
+      msg += `</div>`;
+    } else { }
+
+    msg += `<div>${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}</div>`
     const alert = await this.alertController.create({
       header: this.shopInfo['shopName'] + '目前沒有營業',
       message: msg,//message: msg, subHeader: msg,
@@ -853,29 +878,35 @@ export class ShowMenuPage implements OnInit {
         this.cardType = '';
         this.barBtn = '';
         let now = moment().format('HH:mm:ss');
-        // console.log('now', now);
-        // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
-        if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
-          // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
-          if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
-          } else {
-            this.presentClosed();
-          }
-        } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
-          this.presentClosed();
-        } else {
-          // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
-          // 15:00 - 02:00
-          // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
-          if (now > this.shopInfo['openingHours']) {
-          } else {
-            if (now > this.shopInfo['closingTime']) {
-              this.presentClosed();
+        // console.log(this.shopInfo['businessDay'].includes(moment().format('E')));
+        // console.log(this.shopInfo['businessDay'], moment().format('E'));
+        if (this.shopInfo['businessDay'].includes(moment().format('E'))) {
+          // console.log('now', now);
+          // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
+          // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
+          // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
+          if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
+            // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
+            if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
             } else {
+              this.presentClosed();
+            }
+          } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
+            this.presentClosed();
+          } else {
+            // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
+            // 15:00 - 02:00
+            // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
+            if (now > this.shopInfo['openingHours']) {
+            } else {
+              if (now > this.shopInfo['closingTime']) {
+                this.presentClosed();
+              } else {
+              }
             }
           }
+        } else {
+          this.presentClosed();
         }
         // if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
         // }else{

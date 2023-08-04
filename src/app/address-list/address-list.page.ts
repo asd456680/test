@@ -149,11 +149,21 @@ export class AddressListPage implements OnInit {
       this.navStorage.getItem('lastPage').then(lastPage => {
         this.lastPage = lastPage;
         if (lastPage == 'report') {
-          this.getCustList();
+          this.loading.create().then((response) => {
+            response.present();
+            this.getCustList().then(() => {
+              this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+            });
+          });
           this.updateDatetime();
         } else {
           this.getCart().then(data => {
-            this.getCustList();
+            this.loading.create().then((response) => {
+              response.present();
+              this.getCustList().then(() => {
+                this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+              });
+            }); 
             this.updateDatetime();
           }).catch(e => {
             alert('請關閉視窗重新再試3');
@@ -168,22 +178,28 @@ export class AddressListPage implements OnInit {
       //============================================
     }, error => {
 
-      this.lastPage = 'report';
+    /*   this.lastPage = 'report';
       console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
       this.userId = 'store111';
       this.storeId = 'store111';
       this.identity = 'store';
       this.getCart().then(data => {
-        this.getCustList().then(data => {
-          //  console.log(this.custDetail);
-          this.changeRef.detectChanges();
+        this.loading.create().then((response) => {
+          response.present();
+          this.getCustList().then(() => {
+            this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+          });
         });
+        // this.getCustList().then(data => {
+        //   //  console.log(this.custDetail);
+        //   this.changeRef.detectChanges();
+        // });
         console.log('then');
         // this.updateDatetime();
       }).catch(e => {
         console.log(e);
 
-      });      //   /*    */ alert('請關閉視窗重新再試4');  this.goBack();  
+      });      //        */ alert('請關閉視窗重新再試4'); this.goBack();
     });
   }
 
@@ -337,13 +353,13 @@ export class AddressListPage implements OnInit {
     });
   }
 
-  Rd;
-  Ln;
-  Aly;
-  No;
-  No2;
-  Floor;
-  Floor2;
+  Rd = '';
+  Ln = '';
+  Aly = '';
+  No = '';
+  No2 = '';
+  Floor = '';
+  Floor2 = '';
   saveAddress(cust) {
     console.log(cust);
     if (cust) {
@@ -362,138 +378,133 @@ export class AddressListPage implements OnInit {
       this.Floor = cust['Floor'];
       this.custRemark = cust['custRemark'];
     }
+
     if (this.Rd) {
       if (this.Rd.includes('號')) {
         this.road = this.Rd;
       } else {
-        if (this.No2 && this.No2 != '0') {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
-            }
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.No + '號之' + this.No2;
-            }
-          }
-        } else {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-            } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號';
-            }
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-            } else {
-              this.road = this.Rd + this.No + '號';
-            }
-          }
-        }
+        let addressParts = [];
+        if (this.Ln && this.Ln !== '0') { addressParts.push(this.Ln + '巷'); }
+        if (this.Aly && this.Aly !== '0') { addressParts.push(this.Aly + '弄'); }
+        addressParts.push(this.No + '號');
+        if (this.No2 && this.No2 !== '0') { addressParts.push('之' + this.No2); }
+        this.road = this.Rd + addressParts.join('');
       }
       this.updateAddress();
       console.log(this.road);
     } else {
       this.road = '';
-      this.presentToast('輸入地址');
+      // this.presentToast('輸入地址');
+      this.updateAddress();
     }
   }
+
   //================================================================
   updateAddress() {// alert('custKey_' + this.custKey);
-    this.loading.create({ message: '保存中...' }).then((response) => { response.present(); });
+    this.loading.create({ message: '保存中...' }).then((response) => {
+      response.present();
 
-    if (!this.custRemark) { this.custRemark = ''; }
-    if (this.phone || this.name) {
-      if (!this.name) { this.name = ''; }
-      console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
-      if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
+      if (!this.custRemark) { this.custRemark = ''; }
+      if (this.phone || this.name) {
+        if (!this.name) { this.name = ''; }
+        if (!this.city) { this.city = ''; }
+        if (!this.dist) { this.dist = ''; }
+        if (!this.road) { this.road = ''; }
 
-        this.navStorage.getItem('cart').then(cart => {
-          return new Promise<Object>((resolve, reject) => {
-            cart['custKey'] = this.custKey;
-            cart['phone'] = this.phone;
-            cart['name'] = this.name;
-            cart['city'] = this.city;
-            cart['dist'] = this.dist;
-            cart['road'] = this.road;
-            cart['custRemark'] = this.custRemark;
-            cart['Rd'] = this.Rd;
-            cart['Ln'] = this.Ln;
-            cart['Aly'] = this.Aly;
-            cart['No'] = this.No;
-            cart['No2'] = this.No2;
-            cart['Floor'] = this.Floor;
-            resolve(cart);
+        console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
+        if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
+          this.showButton = '完成編輯';
+          this.navStorage.getItem('cart').then(cart => {
+            return new Promise<Object>((resolve, reject) => {
+              cart['custKey'] = this.custKey;
+              cart['phone'] = this.phone;
+              cart['name'] = this.name;
+              cart['city'] = this.city;
+              cart['dist'] = this.dist;
+              cart['road'] = this.road;
+              cart['custRemark'] = this.custRemark;
+              cart['Rd'] = this.Rd;
+              cart['Ln'] = this.Ln;
+              cart['Aly'] = this.Aly;
+              cart['No'] = this.No;
+              cart['No2'] = this.No2;
+              cart['Floor'] = this.Floor;
+              resolve(cart);
+            });
+          }).then(cart => {
+            console.log('then=>then', cart);
+            this.navStorage.setItem('cart', cart);
           });
-        }).then(cart => {
-          console.log('then=>then', cart);
-          this.navStorage.setItem('cart', cart);
-        });
 
-        var body: Object = {
-          'storeId': this.userId,
-          'custKey': this.custKey,
-          'phone': this.phone,
-          'name': this.name,
-          'city': this.city,
-          'dist': this.dist,
-          'road': this.road,
-          'custRemark': this.custRemark,
-          'Rd': this.Rd,
-          'Ln': this.Ln,
-          'Aly': this.Aly,
-          'No': this.No,
-          'No2': this.No2,
-          'Floor': this.Floor
-        };
-        this.fetchURL('patch', this.url + '/custDetail/' + this.storeId + '/' + this.custKey, body)
-          .then(res => {//alert('custKey_patch' + JSON.stringify(body));
-            this.fetchURL('patch', this.url + '/cart/' + this.userId + '/' + this.orderkey, body)
-              .then(res => {
-                this.loading.dismiss().then((response) => { }).catch((err) => { });
-                this.goBack();
-                //  this.checkLogin2();
-              }).catch(e => { });
-          }).catch(e => { });
-      } else {// add & select//alert('"add & select");
-        var custKey = IDRandom();
-        var body: Object = {
-          'storeId': this.userId,
-          'custKey': custKey,
-          'phone': this.phone,
-          'name': this.name,
-          'city': this.city,
-          'dist': this.dist,
-          'road': this.road,
-          'custRemark': this.custRemark,
-          'Rd': this.Rd,
-          'Ln': this.Ln,
-          'Aly': this.Aly,
-          'No': this.No,
-          'No2': this.No2,
-          'Floor': this.Floor
-        };
-        //alert('add & select' + JSON.stringify(body));
-        this.fetchURL('post', this.url + '/custDetail', body)
-          .then(res => {
-            var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-            this.fetchURL('patch', path, body)
-              .then(res => {
-                this.loading.dismiss().then((response) => { }).catch((err) => { });
-                this.goBack();
-                //  this.checkLogin2();
-              }).catch(e => { console.log('httpClient_error', e); });
-          }).catch(e => { console.log('httpClient_error', e); });
+          var body: Object = {
+            'storeId': this.userId,
+            'custKey': this.custKey,
+            'phone': this.phone,
+            'name': this.name,
+            'city': this.city,
+            'dist': this.dist,
+            'road': this.road,
+            'custRemark': this.custRemark,
+            'Rd': this.Rd,
+            'Ln': this.Ln,
+            'Aly': this.Aly,
+            'No': this.No,
+            'No2': this.No2,
+            'Floor': this.Floor
+          };
+          this.fetchURL('patch', this.url + '/custDetail/' + this.storeId + '/' + this.custKey, body)
+            .then(res => {//alert('custKey_patch' + JSON.stringify(body));
+              if (this.lastPage == 'report') {
+                this.loading.dismiss().then((response) => { this.presentCustcard(); }).catch((err) => { console.log(err) });
+                // this.goBack();
+              } else {
+                this.fetchURL('patch', this.url + '/cart/' + this.userId + '/' + this.orderkey, body)
+                  .then(res => {
+                    this.loading.dismiss().then((response) => { }).catch((err) => { });
+                    if (this.custCard) { this.presentCustcard(); } else { this.goBack(); }                // this.goBack();
+                    //  this.checkLogin2();
+                  }).catch(e => { });
+              }
+            }).catch(e => { console.log(e) });
+        } else {// add & select//alert('"add & select");
+          this.showButton = '新增收件資料';
+          var custKey = IDRandom();
+          var body: Object = {
+            'storeId': this.userId,
+            'custKey': custKey,
+            'phone': this.phone,
+            'name': this.name,
+            'city': this.city,
+            'dist': this.dist,
+            'road': this.road,
+            'custRemark': this.custRemark,
+            'Rd': this.Rd,
+            'Ln': this.Ln,
+            'Aly': this.Aly,
+            'No': this.No,
+            'No2': this.No2,
+            'Floor': this.Floor
+          };
+          //alert('add & select' + JSON.stringify(body));
+          this.fetchURL('post', this.url + '/custDetail', body)
+            .then(res => {
+              if (this.lastPage == 'report') {
+                this.loading.dismiss().then((response) => { this.presentCustcard(); }).catch((err) => { });
+              } else {
+                var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+                this.fetchURL('patch', path, body)
+                  .then(res => {
+                    this.loading.dismiss().then((response) => { }).catch((err) => { });
+                    if (this.custCard) { this.presentCustcard(); } else { this.goBack(); }                // this.goBack();
+                    //  this.checkLogin2();
+                  }).catch(e => { console.log('httpClient_error', e); });
+              }
+            }).catch(e => { console.log(e); this.loading.dismiss().then((response) => { /*this.updateAddress();*/ }).catch((err) => { }); });
+        }
+      } else {
+        this.presentToast('電話或姓名至少擇一填入');
       }
-
-    } else {
-      this.presentToast('電話或姓名至少擇一填入');
-    }
+    });
     function IDRandom() {
       var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
       var passwordlength = 8
@@ -507,6 +518,14 @@ export class AddressListPage implements OnInit {
       }//alert(password);
       return password;
     }
+  }
+
+  showKeyboard = false;
+  focuskeyboard() {
+    this.showKeyboard = true;
+  }
+  blurkeyboard() {
+    this.showKeyboard = false;
   }
 
   checkLogin2() {
@@ -585,8 +604,8 @@ export class AddressListPage implements OnInit {
         },
         {
           text: '編輯', icon: 'md-create', handler: () => {
-            this.editCust(cust);
-            this.showButton = '編輯用戶';
+            this.editCust(cust).then(() => { this.presentCustcard(); });
+            this.showButton = '完成編輯';
           }
         }, {
           text: '刪除', icon: 'ios-trash', handler: () => {
@@ -605,15 +624,14 @@ export class AddressListPage implements OnInit {
       header: '確定刪除？',
       buttons: [
         {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log('Confirm Cancel'); }
+          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => { console.log(this.custDetail); }//'Confirm Cancel'); }
         }, {
           text: '確定', handler: data => {
 
             var path = this.url + '/custDetail/' + this.userId + '/' + key;
-
             this.fetchURL('delete', path, {})
               .then(res => {
-                // delete 
+                delete this.custDetail[key];
                 // this.getCustList().then(() => {
                 this.changeRef.detectChanges();
                 // });
@@ -737,6 +755,18 @@ export class AddressListPage implements OnInit {
     this.city = '';
     this.dist = '';
     this.road = '';
+    this.phone = '';
+    this.name = '';
+    this.city = '';
+    this.dist = '';
+    this.road = '';
+    this.Rd = '';
+    this.Ln = '';
+    this.Aly = '';
+    this.No = '';
+    this.No2 = '';
+    this.Floor = '';
+    this.Floor2 = '';
     this.table = "選擇桌號 / 排位取號";
     this.tableCard = false;
   }
@@ -752,8 +782,25 @@ export class AddressListPage implements OnInit {
     var custDetail = this.custDetail;
 
     if (value && value.trim() != '') {
+      // this.custDetail = Object.values(custDetail).filter((item) => {
+      //   if (item['name']) { } else { item['name'] = '現場顧客' }
+      //   return (item['name'].indexOf(value) > -1);
+      // });
+
       this.custDetail = Object.values(custDetail).filter((item) => {
-        return (item['phone'].indexOf(value) > -1);
+        let nameLowerCase, cityMatch, distMatch, roadMatch;
+        if (item['name']) { nameLowerCase = item['name'].toLowerCase(); } else { nameLowerCase = '現場顧客'; }
+        const phoneMatch = item['phone'].indexOf(value) > -1;
+        const nameMatch = nameLowerCase.indexOf(value.toLowerCase()) > -1;
+        console.log(item['city'], item['dist'], item['road'])
+        if (item['city'] && item['dist'] && item['road']) {
+          cityMatch = item['city'].indexOf(value) > -1;
+          distMatch = item['dist'].indexOf(value) > -1;
+          roadMatch = item['road'].indexOf(value) > -1;
+        } else { }
+
+
+        return phoneMatch || nameMatch || cityMatch || distMatch || roadMatch;
       });
     } else {
       this.custDetail = JSON.parse(JSON.stringify(this.nowCustDetail));
@@ -766,7 +813,29 @@ export class AddressListPage implements OnInit {
     this.searchPhone = '';
     // this.getCustList();
   }
-
+  custCard = false;
+  presentCustcard() {
+    if (this.custCard) {
+      this.custCard = false;
+      console.log('關掉cart');
+      this.getCustList();
+      this.phone = '';
+      this.name = '';
+      this.city = '';
+      this.dist = '';
+      this.road = '';
+      this.Rd = '';
+      this.Ln = '';
+      this.Aly = '';
+      this.No = '';
+      this.No2 = '';
+      this.Floor = '';
+      this.Floor2 = '';
+    } else {
+      this.custCard = true;
+      console.log('打開cart');
+    }
+  }
   goBack() {
     // if (this.pageName == 'menuPage') {
     //   this.router.navigateByUrl('/tabs/(menu:menu)');
@@ -774,7 +843,11 @@ export class AddressListPage implements OnInit {
     //   this.router.navigateByUrl('/tabs/(store:store)');
     // } else {
     //   //this.router.navigateByUrl('/tabs/(menu:menu)');
-    this.navCtrl.goBack();
+    if (this.lastPage == 'custAddress') {
+      this.router.navigateByUrl('/tabs/(report:report)');
+    } else {
+      this.navCtrl.goBack();
+    }
     // }
     this.navStorage.setItem('lastPage', 'addressList');
 

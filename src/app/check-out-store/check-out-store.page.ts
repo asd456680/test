@@ -461,59 +461,27 @@ export class CheckOutStorePage implements OnInit {
   }
 
   getCustAddress(custKey) {
-    if (this.cart['phone']) { this.phone = this.cart['phone']; }
-    if (this.cart['name']) { this.name = this.cart['name']; }
-    if (this.cart['city']) { this.city = this.cart['city']; }
-    if (this.cart['dist']) { this.dist = this.cart['dist']; }
-    if (this.cart['road']) {
-      if (this.cart['road'] == 'NaN號') {
-        this.road = '';
-      } else {
-        this.road = this.cart['road'];
-      }
-      console.log(this.cart['road'], Boolean(this.cart['road'] == 'NaN號'));
-      console.log('road', this.road, Boolean(this.road));
-    }
-    if (this.cart['Rd']) { this.Rd = this.cart['Rd']; }
-    if (this.cart['Ln']) { this.Ln = this.cart['Ln']; }
-    if (this.cart['Aly']) { this.Aly = this.cart['Aly']; }
-    if (this.cart['No']) { this.No = this.cart['No']; }
-    if (this.cart['No2']) { this.No2 = this.cart['No2']; }
-    if (this.cart['Floor']) { this.Floor = this.cart['Floor']; }
-    if (this.cart['custRemark']) { this.custRemark = this.cart['custRemark']; }
+    this.phone = this.cart['phone'] || '';
+    this.name = this.cart['name'] || '';
+    this.city = this.cart['city'] || '';
+    this.dist = this.cart['dist'] || '';
+    this.Rd = this.cart['Rd'] || '';
+    this.Ln = this.cart['Ln'] || '';
+    this.Aly = this.cart['Aly'] || '';
+    this.No = this.cart['No'] || '';
+    this.No2 = this.cart['No2'] || '';
+    this.Floor = this.cart['Floor'] || '';
+    this.custRemark = this.cart['custRemark'] || '';
 
-    if (this.mealStyle == '外送') {
+    if (this.mealStyle === '外送') {
       if (this.Rd) {
-        if (this.No2 && this.No2 != '0') {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號之' + this.No2;
-            }
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-            } else {
-              this.road = this.Rd + this.No + '號之' + this.No2;
-            }
-          }
-        } else {
-          if (this.Aly && this.Aly != '0') {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-            } else {
-              this.road = this.Rd + this.Aly + '弄' + this.No + '號';
-            }
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-            } else {
-              this.road = this.Rd + this.No + '號';
-            }
-          }
-        }
-        console.log(this.road);
+        let addressParts = [];
+        if (this.Ln && this.Ln !== '0') { addressParts.push(this.Ln + '巷'); }
+        if (this.Aly && this.Aly !== '0') { addressParts.push(this.Aly + '弄'); }
+        addressParts.push(this.No + '號');
+        if (this.No2 && this.No2 !== '0') { addressParts.push('之' + this.No2); }
+
+        this.road = this.Rd + addressParts.join('');
       } else {
         this.road = '';
         this.presentToast('輸入外送地址');
@@ -521,8 +489,9 @@ export class CheckOutStorePage implements OnInit {
     } else {
       this.road = '';
     }
-    if (this.road) {
-      if (this.road == 'NaN號') { this.road = ''; }
+
+    if (this.road && this.road === 'NaN號') {
+      this.road = '';
     }
     console.log('road', this.road, Boolean(this.road));
   }
@@ -700,33 +669,34 @@ export class CheckOutStorePage implements OnInit {
       if (this.Rd.includes('號')) {
         this.road = this.Rd;
       } else {
-      if (this.Rd) {
-        if (this.No2 && this.No2 != '0') {
-          if (this.Aly && this.Aly != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+        if (this.Rd) {
+          if (this.No2 && this.No2 != '0') {
+            if (this.Aly && this.Aly != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
             } else {
-              this.road = this.Rd + this.No + '號之' + this.No2;
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
+              } else {
+                this.road = this.Rd + this.No + '號之' + this.No2;
+              }
+            }
+          } else {
+            if (this.Aly && this.Aly != '0') {
+              this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
+            } else {
+              if (this.Ln && this.Ln != '0') {
+                this.road = this.Rd + this.Ln + '巷' + this.No + '號';
+              } else {
+                this.road = this.Rd + this.No + '號';
+              }
             }
           }
+          console.log(this.road);
         } else {
-          if (this.Aly && this.Aly != '0') {
-            this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-          } else {
-            if (this.Ln && this.Ln != '0') {
-              this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-            } else {
-              this.road = this.Rd + this.No + '號';
-            }
-          }
+          this.road = '';
+          this.presentToast('輸入外送地址');
         }
-        console.log(this.road);
-      } else {
-        this.road = '';
-        this.presentToast('輸入外送地址');
-      }}
+      }
     } else {
       this.road = '';
     }
@@ -1687,9 +1657,8 @@ export class CheckOutStorePage implements OnInit {
         'dist': this.dist,
         'road': this.road,
         'custRemark': this.custRemark
-      })
-        .then(data => {
-        }).catch(e => { });
+      }).then(data => { }).catch(e => { });
+      this.navStorage.setItem('lastPage', 'checkOutStore');
       this.router.navigateByUrl('/addressList');
     } else {
       this.presentToast('選擇取餐方式');

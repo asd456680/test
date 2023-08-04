@@ -190,6 +190,7 @@ export class CustAddressPage implements OnInit {
 
   }
   goToAddress(){
+    this.navStorage.setItem('lastPage', 'custAddress');
     this.router.navigateByUrl('/addressList'); //+ orderItem['identity']);
   }
 

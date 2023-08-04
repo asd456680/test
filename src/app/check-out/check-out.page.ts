@@ -348,89 +348,56 @@ export class CheckOutPage implements OnInit {
     this.No = NoTemp[0] + '號';
     this.No2 = '之' + NoTemp[1];
   }
-  getCustAddress(custKey) {
-    this.navStorage.getItem('custAddress')
-      .then(data => { //alert(JSON.stringify(data));
-        this.name = data['name'];
-        this.phone = data['phone'];
-        this.city = data['city'];
-        this.dist = data['dist'];
-        this.road = data['road'];
-        this.Rd = data['Rd'];
-        this.Ln = data['Ln'];
-        this.Aly = data['Aly'];
-        this.No = data['No'];
-        this.No2 = data['No2'];
-        this.Floor = data['Floor'];
-        this.custRemark = data['custRemark'];
-        if (data['custKey']) { this.custKey = data['custKey']; }
-      }, error => {
-        // this.presentToast('請輸入取餐資料');
-        if (this.cart['phone']) { this.phone = this.cart['phone']; }
-        if (this.cart['name']) { this.name = this.cart['name']; }
-        if (this.cart['city']) { this.city = this.cart['city']; }
-        if (this.cart['dist']) { this.dist = this.cart['dist']; }
-        if (this.cart['road']) {
-          if (this.cart['road'] == 'NaN號') {
-            this.road = '';
-          } else {
-            this.road = this.cart['road'];
-          }
-          // console.log(this.cart['road'], Boolean(this.cart['road'] == 'NaN號'));
-          // console.log('road', this.road, Boolean(this.road));
-        }
-        if (this.cart['Rd']) { this.Rd = this.cart['Rd']; }
-        if (this.cart['Ln']) { this.Ln = this.cart['Ln']; }
-        if (this.cart['Aly']) { this.Aly = this.cart['Aly']; }
-        if (this.cart['No']) { this.No = this.cart['No']; }
-        if (this.cart['No2']) { this.No2 = this.cart['No2']; }
-        if (this.cart['Floor']) { this.Floor = this.cart['Floor']; }
-        if (this.cart['custRemark']) { this.custRemark = this.cart['custRemark']; }
-
-        if (this.mealStyle == '外送') {
-
-
-          this.road = this.Rd;
-          if (this.Ln && parseInt(this.Ln)) { this.road += this.Ln + '巷'; }
-          if (this.Aly && parseInt(this.Aly)) { this.road += this.Aly + '弄'; }
-          if (this.No && parseInt(this.No)) { this.road += this.No + '號'; }
-          if (this.No2 && parseInt(this.No2)) { this.road += '之' + this.No2; }
-
-          console.log(this.road)
-
-          // if (this.No2 && parseInt(this.No2)) {//this.No2 != '0') {
-          //   if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
-          //     this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號之' + this.No2;
-          //   } else {
-          //     if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
-          //       this.road = this.Rd + this.Ln + '巷' + this.No + '號之' + this.No2;
-          //     } else {
-          //       this.road = this.Rd + this.No + '號之' + this.No2;
-          //     }
-          //   }
-          // } else {
-          //   if (this.Aly && parseInt(this.Aly)) {//this.Aly != '0') {
-          //     this.road = this.Rd + this.Ln + '巷' + this.Aly + '弄' + this.No + '號';
-          //   } else {
-          //     if (this.Ln && parseInt(this.Ln)) {//this.Ln != '0') {
-          //       this.road = this.Rd + this.Ln + '巷' + this.No + '號';
-          //     } else {
-          //       this.road = this.Rd + this.No + '號';
-          //     }
-          //   }
-          // }
-
-
-
+  async getCustAddress(custKey) {
+    try {
+      const data = await this.navStorage.getItem('custAddress');
+      if (data) {
+        this.name = data['name'] || '';
+        this.phone = data['phone'] || '';
+        this.city = data['city'] || '';
+        this.dist = data['dist'] || '';
+        this.road = data['road'] || '';
+        this.Rd = data['Rd'] || '';
+        this.Ln = data['Ln'] || '';
+        this.Aly = data['Aly'] || '';
+        this.No = data['No'] || '';
+        this.No2 = data['No2'] || '';
+        this.Floor = data['Floor'] || '';
+        this.custRemark = data['custRemark'] || '';
+        this.custKey = data['custKey'] || '';
+      } else {
+        this.phone = this.cart['phone'] || '';
+        this.name = this.cart['name'] || '';
+        this.city = this.cart['city'] || '';
+        this.dist = this.cart['dist'] || '';
+        this.road = this.cart['road'] || '';
+        this.Rd = this.cart['Rd'] || '';
+        this.Ln = this.cart['Ln'] || '';
+        this.Aly = this.cart['Aly'] || '';
+        this.No = this.cart['No'] || '';
+        this.No2 = this.cart['No2'] || '';
+        this.Floor = this.cart['Floor'] || '';
+        this.custRemark = this.cart['custRemark'] || '';
+  
+        if (this.mealStyle === '外送') {
+          let addressParts = [];
+          if (this.Ln && parseInt(this.Ln)) { addressParts.push(this.Ln + '巷'); }
+          if (this.Aly && parseInt(this.Aly)) { addressParts.push(this.Aly + '弄'); }
+          if (this.No && parseInt(this.No)) { addressParts.push(this.No + '號'); }
+          if (this.No2 && parseInt(this.No2)) { addressParts.push('之' + this.No2); }
+  
+          this.road = this.Rd + addressParts.join('');
         } else {
-          if (this.road == 'NaN號') { this.road = ''; }
+          if (this.road === 'NaN號') { this.road = ''; }
         }
-        if (this.road) {
-          if (this.road == 'NaN號') { this.road = ''; }
-        }
-        // console.log('road', this.road, Boolean(this.road));
-      });
+      }
+  
+      console.log('road', this.road, Boolean(this.road));
+    } catch (error) {
+      console.error(error);
+    }
   }
+  
 
   writeCustRemark(newRemark) {
     this.custRemark = newRemark;

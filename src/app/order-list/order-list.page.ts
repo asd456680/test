@@ -211,7 +211,17 @@ export class OrderListPage implements OnInit {
         const records = obj[date];
         for (const key in records) {
           const record = records[key];
-          if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
+          // console.log(record);
+          let nameLowerCase;
+          if (record.name) { nameLowerCase = record.name.toLowerCase(); } else { nameLowerCase = '現場顧客'; }
+
+          if (
+            (record.phone && record.phone.indexOf(phone) > -1) ||
+            (record.name && nameLowerCase.includes(phone.toLowerCase())) ||
+            (record.city && record.city.includes(phone))||
+            (record.dist && record.dist.includes(phone))||
+            (record.road && record.road.includes(phone))
+          ){ // if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
             foundRecords.push(record);
           } else {
             popRecord.push(record);
@@ -222,7 +232,7 @@ export class OrderListPage implements OnInit {
     }
     if (value && value.trim() != '') {
       const phoneToSearch = e.target.value;
-      const foundRecords = searchByPhone(this.orderList['new'], phoneToSearch);
+      // const foundRecords = searchByPhone(this.orderList['new'], phoneToSearch);
       const popRecord = searchByPhone(this.orderList['new'], phoneToSearch);
       // console.log(popRecord);
       for (const key in popRecord) {
@@ -258,11 +268,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+            /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //             */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //            */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }

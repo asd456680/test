@@ -256,6 +256,23 @@
           </ion-label>
         </ion-item>
 
+        <ion-item>
+          <div>營業日</div>
+          <div style="display: flex;flex-direction: column;align-items: flex-end;    width: 85%;">
+            <ion-label>
+              <ion-button (click)="chooseDay(1)" [ngClass]="includesDay(1) ?'selectSpec' :'cancelSpec'">週一</ion-button>
+              <ion-button (click)="chooseDay(2)" [ngClass]="includesDay(2) ?'selectSpec' :'cancelSpec'">週二</ion-button>
+              <ion-button (click)="chooseDay(3)" [ngClass]="includesDay(3) ?'selectSpec' :'cancelSpec'">週三</ion-button>
+              <ion-button (click)="chooseDay(4)" [ngClass]="includesDay(4) ?'selectSpec' :'cancelSpec'">週四</ion-button>
+            </ion-label>
+            <ion-label>
+              <ion-button (click)="chooseDay(5)" [ngClass]="includesDay(5) ?'selectSpec' :'cancelSpec'">週五</ion-button>
+              <ion-button (click)="chooseDay(6)" [ngClass]="includesDay(6) ?'selectSpec' :'cancelSpec'">週六</ion-button>
+              <ion-button (click)="chooseDay(7)" [ngClass]="includesDay(7) ?'selectSpec' :'cancelSpec'">週日</ion-button>
+            </ion-label>
+          </div>
+          <!-- <div>{{businessDay}}</div> -->
+        </ion-item>
         <ion-item (click)="chooseOpen()" detail detailIcon="ios-arrow-down">
           <div style="display: flex;justify-content: space-between; width:100%;">
             <div>開店時間</div>

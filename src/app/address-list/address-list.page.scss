@@ -215,3 +215,41 @@ ion-card > ion-toolbar {
 	--background-activated: #32cd32;
 	color: black;
 }
+
+//====================custCard======================
+.div_custCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: #f5f5f58f;
+	z-index: 15;
+}
+
+#custCard {
+    margin: 0px;
+    height:78%;//78%; //72vh
+    margin-left: 3vw;
+    margin-right: 3vw;
+
+    //height: 36vh;
+    background: white;
+}
+.cardC91{
+	height: 91%;//81%; //57vh;
+}
+.cardC85{
+	height: 85%;//81%; //57vh;
+}
+#custCard > #cardContent {
+    // height: 91%;//81%; //57vh;
+    overflow: scroll;
+}
+
+
+#cardTitleIcon {
+    font-size: 3.0rem;
+    color: white;
+}
