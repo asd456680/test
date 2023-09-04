@@ -147,8 +147,29 @@ export class OrderListPage implements OnInit {
     } else {
       this.presentToast('請先選擇後送出');
     }
+  }
 
+  filterClass(iClass) {
+    const filteredItems = Object.keys(iClass).filter(item => item === '價格調整');
+    // console.log(filteredItems);
+    // console.log(Boolean(filteredItems.length))
+    return Boolean(filteredItems.length);
+  }
 
+  showSubtotal(orderItem) {
+    let iClass = this.itemClass[orderItem['orderKey']];
+    let subtotal = 0;
+    for (const className in iClass) {
+      if (className !== '價格調整') {
+        const items = iClass[className];
+        for (const itemKey in items) {
+          if (items[itemKey]['selling']) {
+            subtotal += items[itemKey].price * items[itemKey].quan;
+          }
+        }
+      }
+    }
+    return subtotal;
   }
   //==========================
   async ngOnInit() {
@@ -198,7 +219,7 @@ export class OrderListPage implements OnInit {
   searchInput(e) {
     const value = e.target.value;
     // console.log(e);console.log(this.orderList);
-    if (this.nowOrderList) { 
+    if (this.nowOrderList) {
       this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
     } else {
       this.nowOrderList = JSON.parse(JSON.stringify(this.orderList));
@@ -218,10 +239,10 @@ export class OrderListPage implements OnInit {
           if (
             (record.phone && record.phone.indexOf(phone) > -1) ||
             (record.name && nameLowerCase.includes(phone.toLowerCase())) ||
-            (record.city && record.city.includes(phone))||
-            (record.dist && record.dist.includes(phone))||
+            (record.city && record.city.includes(phone)) ||
+            (record.dist && record.dist.includes(phone)) ||
             (record.road && record.road.includes(phone))
-          ){ // if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
+          ) { // if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
             foundRecords.push(record);
           } else {
             popRecord.push(record);
@@ -268,11 +289,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+           /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
-          //            */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //           */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -531,6 +552,7 @@ export class OrderListPage implements OnInit {
             // console.log('autoConnTHEN', JSON.stringify(printer))
             this.printArea[printer['deviceId']] = printer;
             this.printArea[printer['deviceId']]['isconn'] = true;
+            this.printIcon = true;
             this.changeRef.detectChanges();
             //console.log('autoConn_then_printArea', JSON.stringify(this.printArea));
           }).catch(e => {
@@ -540,97 +562,99 @@ export class OrderListPage implements OnInit {
       }
     });
   }
-
+  printIcon = false;
   printArea = {};
   printNewOrder(date, orderKey) {
-    // return new Promise<any[]>((resolve, reject) => {
-    //   this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
-    //     if (item) {
-    //       console.log(item);
-    //       let printList = Object.values(item).filter(print => {
-    //         return print['token'] == this.token;
-    //       });
-    //       // console.log(printList)
-    //       resolve(printList);
-    //     }
-    //   })
-    // }).then(printList => {
-    //   this.printArea[print['deviceId']]['isconn'] = true;
-    console.log('printNewOrder_printArea', JSON.stringify(this.printArea));
-    let order = this.orderList[this.status][date][orderKey];
-    for (const key in this.printArea) {
-      const print = this.printArea[key];
-      // console.log(JSON.stringify(print));
-      //      this.autoConn(printer).then(print => {
-      // let deviceId = print['deviceId'];
-      let type = print['type'];
-      // printNewOrder(type, date, orderKey) {
-      //console.log(this.printArea);
-      // console.log('printType', type);
-      // console.log('printNewOrder', date, orderKey)
-      let deviceId = print['deviceId'];
-      let serviceId = print['serviceId'];
-      let charaId = print['charaId'];
-      console.log(this.itemClass[order['orderKey']]);
-      // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
-      if (type == 'sticker') {
-        let ESC = "\u001B";
-        let BoldOn = ESC + "E" + "\u0001";
-        let BoldOff = ESC + "E" + "\0";
-        let content = '';
-        let count = 0;
-        for (const key in this.itemClass[order['orderKey']]) {
-          const iClass = this.itemClass[order['orderKey']][key];
-          for (let index = 0; index < Object.values(iClass).length; index++) {
-            const item = Object.values(iClass)[index];
-            for (let i = 1; i <= item['quan']; i++) {
-              count++;
-              content += `\t${order['numberPlate']} ${order['mealStyle']}\t${count}/${this.countDrink(this.itemList[order['orderKey']])}\n`
-              content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
-              if (item['specName'].length <= 12) {
-                content += `\t(${item['specName']})\n`
-              } else {
-                content += `\t(${item['specName'].substring(0, 12)}`
-                content += `\t${item['specName'].substring(12)})\n`
+    if (this.printIcon) {
+      // return new Promise<any[]>((resolve, reject) => {
+      //   this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
+      //     if (item) {
+      //       console.log(item);
+      //       let printList = Object.values(item).filter(print => {
+      //         return print['token'] == this.token;
+      //       });
+      //       // console.log(printList)
+      //       resolve(printList);
+      //     }
+      //   })
+      // }).then(printList => {
+      //   this.printArea[print['deviceId']]['isconn'] = true;
+      console.log('printNewOrder_printArea', JSON.stringify(this.printArea));
+      let order = this.orderList[this.status][date][orderKey];
+      for (const key in this.printArea) {
+        const print = this.printArea[key];
+        // console.log(JSON.stringify(print));
+        //      this.autoConn(printer).then(print => {
+        // let deviceId = print['deviceId'];
+        let type = print['type'];
+        // printNewOrder(type, date, orderKey) {
+        //console.log(this.printArea);
+        // console.log('printType', type);
+        // console.log('printNewOrder', date, orderKey)
+        let deviceId = print['deviceId'];
+        let serviceId = print['serviceId'];
+        let charaId = print['charaId'];
+        console.log(this.itemClass[order['orderKey']]);
+        // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+        if (type == 'sticker') {
+          let ESC = "\u001B";
+          let BoldOn = ESC + "E" + "\u0001";
+          let BoldOff = ESC + "E" + "\0";
+          let content = '';
+          let count = 0;
+          for (const key in this.itemClass[order['orderKey']]) {
+            const iClass = this.itemClass[order['orderKey']][key];
+            for (let index = 0; index < Object.values(iClass).length; index++) {
+              const item = Object.values(iClass)[index];
+              for (let i = 1; i <= item['quan']; i++) {
+                count++;
+                content += `\t${order['numberPlate']} ${order['mealStyle']}\t${count}/${this.countDrink(this.itemList[order['orderKey']])}\n`
+                content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
+                if (item['specName'].length <= 12) {
+                  content += `\t(${item['specName']})\n`
+                } else {
+                  content += `\t(${item['specName'].substring(0, 12)}`
+                  content += `\t${item['specName'].substring(12)})\n`
+                }
+                if (item['itemRemark']) {
+                  content += `\t(${item['itemRemark']})\n`
+                  content += `\t$${item['price']}\n`
+                  content += `\n\n\n\n`
+                } else {
+                  content += `\t$${item['price']}\n`
+                  content += `\n\n\n\n\n`
+                }
+                // console.log('foreach', content)
               }
-              if (item['itemRemark']) {
-                content += `\t(${item['itemRemark']})\n`
-                content += `\t$${item['price']}\n`
-                content += `\n\n\n\n`
-              } else {
-                content += `\t$${item['price']}\n`
-                content += `\n\n\n\n\n`
-              }
-              // console.log('foreach', content)
             }
           }
-        }
-        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-          .then(() => {
-            console.log('success', content);
-            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-          })
-        console.log('forend', content)
-      } else if (type == 'receipt') {
-        let content = this.formatContent(type, order);//('receipt', order);
-        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-          .then(() => {
-            console.log('success', content);
-            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-          }).catch(e => { console.log(JSON.stringify(e)) })
-      } else if (type == 'kitchen') {
-        let content = this.formatContent(type, order); console.log(content);//('receipt', order);
-        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-          .then(() => {
-            console.log('success', content);
-            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-          }).catch(e => { console.log(JSON.stringify(e)) })
-      } else {
-
+          this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+            .then(() => {
+              console.log('success', content);
+              // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+            })
+          console.log('forend', content)
+        } else if (type == 'receipt') {
+          let content = this.formatContent(type, order);//('receipt', order);
+          this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+            .then(() => {
+              console.log('success', content);
+              // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+            }).catch(e => { console.log(JSON.stringify(e)) })
+        } else if (type == 'kitchen') {
+          let content = this.formatContent(type, order); console.log(content);//('receipt', order);
+          this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+            .then(() => {
+              console.log('success', content);
+              // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+            }).catch(e => { console.log(JSON.stringify(e)) })
+        } else { }
+        console.log(print['isAuto']);
       }
-      console.log(print['isAuto']);
+      // }
+    } else {
+      this.presentToast('未連線，請至 「帳戶」>「列印設定」中確認');
     }
-    // }
     //==============================================
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
@@ -997,15 +1021,13 @@ export class OrderListPage implements OnInit {
           }
           //console.log(this.order_group);
           //console.log('itemList', this.itemList)
-          //console.log(this.itemClass);
+          // console.log('itemClass',this.itemClass);
           this.changeRef.detectChanges();
           // }).then(()=>{
           //   this.printNewOrder(orderItem['date'], orderItem['orderKey'])
         }).catch(e => { console.log('httpClient_error', e); });
     }
-
   }
-
   patchOrder(orderItem) {
     var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
     var body: Object = {
@@ -1127,11 +1149,88 @@ export class OrderListPage implements OnInit {
   minusDiscount(price: number) {
     return `-$${price - price * 2}`;
   }
+  returnDeliveryFee(orderItem) {
+    let deliveryFee = 0;
+    if (orderItem.deliveryFee && (orderItem.deliveryFee != 'false')) {
+      if (orderItem.deliveryFee == 'deliveryFee' || orderItem.deliveryFee == 1 || orderItem.deliveryFee == 0) {
+        deliveryFee = this.fee['deliveryFee'];
+      } else {
+        if (orderItem.deliveryFee.indexOf('_&$')) {
+          deliveryFee = this.substrFee(orderItem.deliveryFee)['fee']
+        } else {
+          deliveryFee = this.ship[orderItem.deliveryFee]['fee'];
+        }
+      }
+    }
+    return deliveryFee;
+  }
+  async chooseDiscount(orderItem) {
+    let btn1 = '';
+    if (orderItem['freeShipping']) { btn1 = '取消免運'; } else { btn1 = '新增免運'; }
+    const actionSheet = await this.actionSheetController.create({
+      // header: '編輯  ' + item['prodName'],
+      buttons: [
+        {
+          text: btn1,/* icon: prodStatusIcon,*/ handler: () => {
+            let deliveryFee = this.returnDeliveryFee(orderItem).toString();
+            if (orderItem['freeShipping']) {
+              let newtotal = parseInt(orderItem['subtotal']) + parseInt(deliveryFee);
+              let body = {
+                'subtotal': newtotal,
+                'freeShipping': 0
+              }
+              this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
+                .then(() => {
+                  // let orderItem = this.orderItem;
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['subtotal'] = newtotal;
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['freeShipping'] = 0;
+                  this.updateOrder();
+                  this.changeRef.detectChanges();
+                });
+            } else { this.openFreeShip(orderItem); }
+          }
+        },
+        { text: '新增價格調整', handler: () => { this.discountItem(orderItem); } },
+        // { text: '新增費用', handler: () => { this.discountItem(orderItem); console.log('新增費用'); } },
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
+      ]
+    });
+    await actionSheet.present();
+  }
+
+
+  async deleteDiscount(orderItem, item) {
+    const alert = await this.alertController.create({
+      header: '確定刪除「 價格調整 ' + item['prodName'] + ' 」？',
+      buttons: [
+        {
+          text: '取消',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => { console.log('取消刪除', item['prodName']); }
+        }, {
+          text: '確定',
+          handler: data => {
+            // console.log(this.orderList[this.status][orderItem['date']])
+            this.fetchURL('delete', this.url + '/itemList/' + this.storeId + '/' + item['itemKey'], {})
+              .then(() => { // console.log(this.itemClass, item, item['orderKey'])
+                delete this.itemClass[item['orderKey']]['價格調整'][item['itemKey']];
+                if (Object.values(this.itemClass[item['orderKey']]['價格調整']).length) { } else { delete this.itemClass[item['orderKey']]['價格調整']; }
+                this.orderList[this.status][orderItem['date']][item['orderKey']]['subtotal'] = parseInt(this.orderList[this.status][orderItem['date']][item['orderKey']]['subtotal']) - parseInt(item['price'])
+                this.changeRef.detectChanges();
+                console.log('done');
+              }).catch(e => { console.log('error', e); })
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
   async discountItem(orderItem) {
     const alert = await this.alertController.create({
       header: `新增價格調整`,
       inputs: [
-        { name: 'name', type: 'text', placeholder: '自訂價格調整名稱' },
+        { name: 'name', type: 'text', placeholder: '九折/第二件半價/滿額免運' },
         { name: 'price', type: 'number', placeholder: '折扣:「-40」或 費用:「50」' }],
       buttons: [
         {
@@ -1531,20 +1630,21 @@ export class OrderListPage implements OnInit {
   async openFreeShip(orderItem) {
     console.log(orderItem);
     // console.log(this.ship[orderItem.deliveryFee]['fee'], this.fee['deliveryFee']);
-    let deliveryFee = 0;
-    if (orderItem.deliveryFee && (orderItem.deliveryFee != 'false')) {
-      if (orderItem.deliveryFee == 'deliveryFee' || orderItem.deliveryFee == 1 || orderItem.deliveryFee == 0) {
-        deliveryFee = this.fee['deliveryFee'];
-      } else {
-        if (orderItem.deliveryFee.indexOf('_&$')) {
-          deliveryFee = this.substrFee(orderItem.deliveryFee)['fee']
-        } else {
-          deliveryFee = this.ship[orderItem.deliveryFee]['fee'];
-        }
-      }
-    }
-    console.log('deliveryFee', deliveryFee);
-
+    /* let deliveryFee = 0;
+     if (orderItem.deliveryFee && (orderItem.deliveryFee != 'false')) {
+       if (orderItem.deliveryFee == 'deliveryFee' || orderItem.deliveryFee == 1 || orderItem.deliveryFee == 0) {
+         deliveryFee = this.fee['deliveryFee'];
+       } else {
+         if (orderItem.deliveryFee.indexOf('_&$')) {
+           deliveryFee = this.substrFee(orderItem.deliveryFee)['fee']
+         } else {
+           deliveryFee = this.ship[orderItem.deliveryFee]['fee'];
+         }
+       }
+     }
+     console.log('deliveryFee', deliveryFee);
+ */
+    let deliveryFee = this.returnDeliveryFee(orderItem);
     const alert = await this.alertController.create({
       header: '請確定將' + orderItem['numberPlate'] + '免運',
       subHeader: orderItem['subtotal'] + "-" + deliveryFee + " = " + (orderItem['subtotal'] - deliveryFee).toString(),
@@ -2392,6 +2492,7 @@ export class OrderListPage implements OnInit {
     } else {
       var itemList = orderItem;
       return Object.values(itemList)
+        .filter(item => item['className'] != '價格調整')
         .filter(item => item['selling'] == 1)
         .reduce((pre, item, i, array) => {
           return pre + item['quan'];

@@ -196,13 +196,13 @@ export class CheckOutStorePage implements OnInit {
         this.orderkey = 'xi8u4gwl';
         this.initData();    */
 
-    /*  this.storeId = 'x01f5l4t';
-        this.orderkey = '1639922651301';//1eo5gec3';
+        this.storeId = 'x01f5l4t';
+        this.orderkey = '1693819971379';//1eo5gec3';
         this.userId = 'x01f5l4t';//myz055ur';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
         // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-        this.initData();           
-        //     */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        this.initData();
+        //    */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
@@ -698,7 +698,7 @@ export class CheckOutStorePage implements OnInit {
         }
       }
     } else {
-      this.road = '';
+      if (this.road) { } else { this.road = ''; }
     }
 
     this.navStorage.setItem('custAddress', {

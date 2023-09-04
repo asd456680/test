@@ -57,7 +57,7 @@
       <span style="color: #32cd32; font-weight: bold;">＋新增收件地址</span></ion-item>
     <div *ngIf="custDetail">
       <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
-        <div id='cust' (click)="chooseCustAction(itemDetail)">
+        <div id='cust' (click)="chooseORcheck(itemDetail)">
           <div> {{itemDetail.name}} {{itemDetail.phone}} <div id="address">{{itemDetail.custRemark}}</div>
           </div>
           <div id="address" *ngIf="itemDetail.city; else noAddress;">

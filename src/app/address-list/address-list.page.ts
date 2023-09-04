@@ -138,9 +138,9 @@ export class AddressListPage implements OnInit {
   }
 
   ionViewWillEnter() {
-    console.log('ionViewWillEnter');
+    // console.log('ionViewWillEnter');
     this.checkLogin().then(data => {//identity=store
-      console.log(data);
+      // console.log(data);
       this.userId = data['nowUser'];
       this.storeId = data['storeId'];
       this.status = data['status'];
@@ -208,12 +208,12 @@ export class AddressListPage implements OnInit {
     return new Promise<void>((resolve, reject) => {
       var path = this.url + '/cart/count/' + this.userId;
       this.fetchURL('get', path, {}).then(res => {
-        console.log('cart/count/' + this.userId, res);
-        var data = res[0]; console.log(data)
+        // console.log('cart/count/' + this.userId, res);
+        var data = res[0]; //console.log(data)
         if (this.lastPage == 'report') {
           var path = this.url + '/cart/' + this.userId;
           this.fetchURL('get', path, {}).then(res => {
-            console.log(res[0]);
+            // console.log(res[0]);
             var data = res[0];
             this.cart = data;
             this.custKey = data['custKey'];
@@ -241,7 +241,7 @@ export class AddressListPage implements OnInit {
           } else {
             var path = this.url + '/cart/' + this.userId;
             this.fetchURL('get', path, {}).then(res => {
-              console.log(res[0]);
+              // console.log(res[0]);
               var data = res[0];
               this.cart = data;
               this.custKey = data['custKey'];
@@ -297,7 +297,7 @@ export class AddressListPage implements OnInit {
 
   editCust(cust) {
     return new Promise<void>((resolve, reject) => {
-      console.log(cust);
+      // console.log(cust);
       if (cust) {
         if (cust == 'orderOnTheSpot') {
           this.cust = 'orderOnTheSpot';
@@ -361,7 +361,7 @@ export class AddressListPage implements OnInit {
   Floor = '';
   Floor2 = '';
   saveAddress(cust) {
-    console.log(cust);
+    // console.log(cust);
     if (cust) {
       this.cust = cust;
       this.custKey = cust['custKey'];
@@ -391,7 +391,7 @@ export class AddressListPage implements OnInit {
         this.road = this.Rd + addressParts.join('');
       }
       this.updateAddress();
-      console.log(this.road);
+      // console.log(this.road);
     } else {
       this.road = '';
       // this.presentToast('輸入地址');
@@ -411,7 +411,7 @@ export class AddressListPage implements OnInit {
         if (!this.dist) { this.dist = ''; }
         if (!this.road) { this.road = ''; }
 
-        console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
+        // console.log(this.custKey, this.DB_custDetail, this.custDetail.hasOwnProperty(this.custKey), Boolean(this.custDetail[this.custKey]));
         if (this.DB_custDetail.hasOwnProperty(this.custKey)) {
           this.showButton = '完成編輯';
           this.navStorage.getItem('cart').then(cart => {
@@ -432,7 +432,7 @@ export class AddressListPage implements OnInit {
               resolve(cart);
             });
           }).then(cart => {
-            console.log('then=>then', cart);
+            // console.log('then=>then', cart);
             this.navStorage.setItem('cart', cart);
           });
 
@@ -533,7 +533,7 @@ export class AddressListPage implements OnInit {
 
     this.fetchURL('get', path, {})
       .then(res => {
-        console.log(res);
+        // console.log(res);
         if (res[0]['count(*)'] == 1) {
           this.goBack();
         } else {
@@ -575,13 +575,21 @@ export class AddressListPage implements OnInit {
     });
     await alert.present();
   }
-
+  chooseORcheck(cust){
+    if (this.lastPage == 'report'||this.lastPage == 'custAddress') {
+      this.router.navigateByUrl('/custAddress/' + cust['phone']); //+ orderItem['identity']);
+      this.showButton = '查看歷史訂單';
+    } else {
+      this.saveAddress(cust);
+      this.showButton = '選擇用戶';
+    }
+  }
   showButton = '新增收件地址';
 
   async chooseCustAction(cust) {
     let chooseORcheck = '';
-    console.log(cust)
-    if (this.lastPage == 'report') {
+    // console.log(cust)
+    if (this.lastPage == 'report'||this.lastPage == 'custAddress') {
       chooseORcheck = '查看歷史訂單';
       this.showButton = '查看歷史訂單';
     } else {
@@ -593,13 +601,7 @@ export class AddressListPage implements OnInit {
       buttons: [
         {
           text: chooseORcheck, icon: 'ios-checkmark-circle-outline', handler: () => {
-            if (this.lastPage == 'report') {
-              this.router.navigateByUrl('/custAddress/' + cust['phone']); //+ orderItem['identity']);
-              this.showButton = '查看歷史訂單';
-            } else {
-              this.saveAddress(cust);
-              this.showButton = '選擇用戶';
-            }
+            this.chooseORcheck(cust);
           }
         },
         {
@@ -792,7 +794,7 @@ export class AddressListPage implements OnInit {
         if (item['name']) { nameLowerCase = item['name'].toLowerCase(); } else { nameLowerCase = '現場顧客'; }
         const phoneMatch = item['phone'].indexOf(value) > -1;
         const nameMatch = nameLowerCase.indexOf(value.toLowerCase()) > -1;
-        console.log(item['city'], item['dist'], item['road'])
+        // console.log(item['city'], item['dist'], item['road'])
         if (item['city'] && item['dist'] && item['road']) {
           cityMatch = item['city'].indexOf(value) > -1;
           distMatch = item['dist'].indexOf(value) > -1;
@@ -809,7 +811,7 @@ export class AddressListPage implements OnInit {
     }
   }
   searchBlur(e) {
-    console.log('searchBlur');
+    // console.log('searchBlur');
     this.searchPhone = '';
     // this.getCustList();
   }
@@ -817,7 +819,7 @@ export class AddressListPage implements OnInit {
   presentCustcard() {
     if (this.custCard) {
       this.custCard = false;
-      console.log('關掉cart');
+      // console.log('關掉cart');
       this.getCustList();
       this.phone = '';
       this.name = '';
@@ -833,7 +835,7 @@ export class AddressListPage implements OnInit {
       this.Floor2 = '';
     } else {
       this.custCard = true;
-      console.log('打開cart');
+      // console.log('打開cart');
     }
   }
   goBack() {

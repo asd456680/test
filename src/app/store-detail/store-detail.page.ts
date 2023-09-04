@@ -219,11 +219,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /*   this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
-        this.userId = 'x01f5l4t';
+        /*    this.storeId = '7bymj2i3';//'store111';//'x01f5l4t';//'xinyitogo';
+        this.userId = '7bymj2i3';
         this.identity = 'store';
         this.initData();
-        //            */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //           */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -289,6 +289,8 @@ export class StoreDetailPage implements OnInit {
             this.ship[item['feeKey']] = item;
           } else {
             this.fee[item['feeKey']] = item;
+            // console.log(item['fee'],Boolean(item['fee']))
+            if (item['fee']) { } else { item['fee'] = 0; }
             if (item['feeKey'] == 'deliveryArea') { this.deliveryArea = item['fee']; }
             if (item['feeKey'] == 'serviceFee') { this.serviceFee = item['fee']; }
             if (item['feeKey'] == 'deliveryFee') { this.deliveryFee = item['fee']; }
@@ -530,43 +532,7 @@ export class StoreDetailPage implements OnInit {
             } else if (pageType == 'QRcode') {
               this.save('QRcode');
               this.save('deliver');
-              //  var feeList = ['serviceFee', 'deliveryFee', 'freeShipping', 'deliveryArea'];
-              if (this.freeShipping == 0) {
-                var feeName = '滿額免運';
-              } else {
-                var feeName = '滿' + this.freeShipping + '免運';
-              }
-              var feeList = {
-                'freeShipping': {
-                  'storeId': this.storeId,
-                  'fee': this.freeShipping,
-                  'feeName': feeName,
-                  'feeKey': 'freeShipping'
-                },
-                'serviceFee': {
-                  'storeId': this.storeId,
-                  'fee': this.serviceFee,
-                  'feeKey': 'serviceFee'
-                },
-                'deliveryFee': {
-                  'storeId': this.storeId,
-                  'fee': this.deliveryFee,
-                  'feeKey': 'deliveryFee'
-                },
-                'deliveryArea': {
-                  'storeId': this.storeId,
-                  'fee': this.deliveryArea,
-                  'feeKey': 'deliveryArea'
-                }
-              };
-              for (let i = 0; i < Object.values(feeList).length; i++) {
-                const feeKey = Object.values(feeList)[i];
-                var path = this.url + '/fee/' + this.storeId + '/' + feeKey['feeKey'];
-                var body: Object = feeKey;
-                this.setDB_fee(path, body).then(() => {
-                  i++;
-                });
-              }
+              
             } else if (pageType == 'encrypt') {
               this.save(pageType);
             } else if (pageType == 'invoicePayflow') {
@@ -987,6 +953,44 @@ export class StoreDetailPage implements OnInit {
       if (this.shipCard) {
         this.shipCard = false;
         console.log('關掉card');
+        //  var feeList = ['serviceFee', 'deliveryFee', 'freeShipping', 'deliveryArea'];
+        if (this.freeShipping == 0) {
+          var feeName = '滿額免運';
+        } else {
+          var feeName = '滿' + this.freeShipping + '免運';
+        }
+        var feeList = {
+          'freeShipping': {
+            'storeId': this.storeId,
+            'fee': this.freeShipping,
+            'feeName': feeName,
+            'feeKey': 'freeShipping'
+          },
+          'serviceFee': {
+            'storeId': this.storeId,
+            'fee': this.serviceFee,
+            'feeKey': 'serviceFee'
+          },
+          'deliveryFee': {
+            'storeId': this.storeId,
+            'fee': this.deliveryFee,
+            'feeKey': 'deliveryFee'
+          },
+          'deliveryArea': {
+            'storeId': this.storeId,
+            'fee': this.deliveryArea,
+            'feeKey': 'deliveryArea'
+          }
+        };
+        console.log(feeList);
+        for (let i = 0; i < Object.values(feeList).length; i++) {
+          const feeKey = Object.values(feeList)[i];
+          var path = this.url + '/fee/' + this.storeId + '/' + feeKey['feeKey'];
+          var body: Object = feeKey;
+          this.setDB_fee(path, body).then(() => {
+            i++;
+          });
+        }
       } else {
         this.shipCard = true;
         this.getTable();

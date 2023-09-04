@@ -212,17 +212,17 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-          /*   this.storeId = 'x01f5l4t';
-        this.orderkey = 'xzshshf9';
-        this.userId = 'vu98avc2';
+        /*      this.storeId = 'store111';
+        this.orderkey = '69np5r7k';
+        this.userId = 'uugy3svs';
         this.initData();
         //         */ alert('請關閉視窗，重新下單'); this.goToMenu();
         /*   this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
-            this.userId = 'scvt3dtu';//'ff23ym0s';//'2vt1779l';
-            this.orderkey = 'nnijvziz';//'t84ggygj';//'qfl0nmoo';
+            this.userId = '806qwiw0';//'ff23ym0s';//'2vt1779l';
+            this.orderkey = 'mlxs1kda';//'t84ggygj';//'qfl0nmoo';
             this.identity = 'store';
             this.initData();*/
-        //      */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -378,26 +378,26 @@ export class CheckOutPage implements OnInit {
         this.No2 = this.cart['No2'] || '';
         this.Floor = this.cart['Floor'] || '';
         this.custRemark = this.cart['custRemark'] || '';
-  
+
         if (this.mealStyle === '外送') {
           let addressParts = [];
           if (this.Ln && parseInt(this.Ln)) { addressParts.push(this.Ln + '巷'); }
           if (this.Aly && parseInt(this.Aly)) { addressParts.push(this.Aly + '弄'); }
           if (this.No && parseInt(this.No)) { addressParts.push(this.No + '號'); }
           if (this.No2 && parseInt(this.No2)) { addressParts.push('之' + this.No2); }
-  
+
           this.road = this.Rd + addressParts.join('');
         } else {
           if (this.road === 'NaN號') { this.road = ''; }
         }
       }
-  
+
       console.log('road', this.road, Boolean(this.road));
     } catch (error) {
       console.error(error);
     }
   }
-  
+
 
   writeCustRemark(newRemark) {
     this.custRemark = newRemark;
@@ -465,11 +465,13 @@ export class CheckOutPage implements OnInit {
       //  feeTotal -= parseInt(this.serviceFee);    
     }
     // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+    // console.log(Object.values(this.feeBag).length);
     if (Object.values(this.feeBag).length) {
       feeTotal += parseInt(this.deliveryFee);
       this.freeShippingChecked = false;
-      console.log(feeTotal, parseInt(this.deliveryFee))
+      // console.log(feeTotal, parseInt(this.deliveryFee))
     } else {
+      // console.log(this.deliveryFeeChecked)
       if (this.deliveryFeeChecked) {
         feeTotal += parseInt(this.deliveryFee);
         if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
@@ -606,10 +608,10 @@ export class CheckOutPage implements OnInit {
 
 
   async processRoad() {
-    if (this.Ln && parseInt(this.Ln)) { this.road += this.Ln + '巷'; }else{this.Ln='';}
-    if (this.Aly && parseInt(this.Aly)) { this.road += this.Aly + '弄'; }else{this.Aly='';}
-    if (this.No && parseInt(this.No)) { this.road += this.No + '號'; }else{this.No='';}
-    if (this.No2 && parseInt(this.No2)) { this.road += '之' + this.No2; }else{this.No2='';}
+    if (this.Ln && parseInt(this.Ln)) { this.road += this.Ln + '巷'; } else { this.Ln = ''; }
+    if (this.Aly && parseInt(this.Aly)) { this.road += this.Aly + '弄'; } else { this.Aly = ''; }
+    if (this.No && parseInt(this.No)) { this.road += this.No + '號'; } else { this.No = ''; }
+    if (this.No2 && parseInt(this.No2)) { this.road += '之' + this.No2; } else { this.No2 = ''; }
     console.log(this.road)
   }
 
@@ -621,7 +623,6 @@ export class CheckOutPage implements OnInit {
         if (this.Rd.includes('號')) {
           this.road = this.Rd;
         } else {
-
           this.road = this.Rd;
           this.processRoad();
           console.log(this.road)
@@ -663,7 +664,7 @@ export class CheckOutPage implements OnInit {
         this.presentToast('輸入外送地址');
       }
     } else {
-      this.road = '';
+      if(this.road){}else{this.road = '';}
     }
     this.navStorage.setItem('custAddress', {
       'custKey': this.custKey,
@@ -754,7 +755,7 @@ export class CheckOutPage implements OnInit {
     if (this.mealStyle) {
       // console.log(this.cart['date'], Boolean(this.cart['date']));
       this.saveAddress();
-      // this.checkPayment();
+      this.checkPayment();
     } else {
       this.presentToast('選擇取餐');
     }

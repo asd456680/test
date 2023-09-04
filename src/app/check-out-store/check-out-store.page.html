@@ -173,8 +173,8 @@
             <div class="labelMiddle" style="width: 88%; display: flex;flex-wrap: wrap;">
               <ng-container *ngIf="accountList">
                 <ng-container *ngFor="let acc of orderByTime(accountList)">
-                  <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
-                    [ngClass]="payment==acc.account ?'select' :'cancel'">{{acc.account}}</ion-button>
+                  <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)" id="timeButton"
+                    [ngClass]="payment==acc.account ?'selectTime' :'cancelTime'">{{acc.account}}</ion-button>
                 </ng-container>
               </ng-container>
             </div>
@@ -456,7 +456,20 @@
         <ion-label>
           <!-- <span class="redColor"></span> -->
         </ion-label>
-        <div id="divSpeClass" *ngIf="ship&&deliCustSetting">
+        <div *ngIf="ship&&deliCustSetting">
+          <ng-container *ngFor="let feeItem of orderByTime(ship);">
+            <ng-container *ngIf="feeItem">
+              <ion-item (click)="selectFee(feeItem)" lines="none"
+                [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'selectDeli' :'cancelDeli'" class="deliItem">
+                <ion-note style="font-size:1.8rem;"
+                  [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'selectDeli' :'cancelDeli'">{{feeItem.feeName}}</ion-note>
+                <ion-note slot="end" [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'selectDeli' :'cancelDeli'">
+                  ${{feeItem.fee}}</ion-note>
+              </ion-item>
+            </ng-container>
+          </ng-container>
+        </div>
+        <!-- <div id="divSpeClass" *ngIf="ship&&deliCustSetting">
           <ng-container *ngFor="let feeItem of orderByTime(ship);">
             <ng-container *ngIf="feeItem">
               <div class="specButton" [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'selectTable' :'cancelTable'"
@@ -466,7 +479,7 @@
               </div>
             </ng-container>
           </ng-container>
-        </div>
+        </div> -->
       </div>
     </div>
     <ion-item id="cardTitle" lines="none" (click)="presentShip()">

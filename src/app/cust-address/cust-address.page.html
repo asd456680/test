@@ -21,12 +21,6 @@
 
 
 <ion-content>
-  <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
-    </ion-refresher-content>
-  </ion-refresher>
-
   <ng-container *ngIf="orderList_client; else noOrder;">
     <ng-container *ngFor="let orderItem of orderByClientTime(orderList_client)">
       <div class="blockCorner equalParts">

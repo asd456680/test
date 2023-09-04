@@ -51,9 +51,31 @@
         </ion-button>-->
       <ion-item lines="none" style="--padding-start:0px;">
         <div id="mealStyleBar">
-          <ion-button fill="outline" (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
+          <div (click)="changeView()" id="mealStyleBarBT">
+            <div style="display: flex;">
+              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </div>
+          <div (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''" id="mealStyleBarBT">
+            <div style="display: flex;    margin-left: 5px;">
+              公告聯繫
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </div>
+         
+          <!-- <ion-button fill="outline" (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
             <div>公告聯繫</div>
           </ion-button>
+          <ion-button fill="outline" (click)="changeView()">
+            <div style="display: flex;">
+              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </ion-button> -->
+          
           <!-- <ion-button fill="outline" (click)="presentDiscount()">
             <div>公告</div>
           </ion-button>
@@ -63,15 +85,7 @@
           <!--<ion-button fill="outline" (click)="presentNewProd()">
           <div>新品上市</div>
         </ion-button>-->
-          <ion-button fill="outline" (click)="changeView()">
-            <div style="display: flex;">
-              <!-- <ng-container *ngIf="menuType == 'list'">編輯模式</ng-container> -->
-              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
-              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
-              <ion-icon name="ios-arrow-down"></ion-icon>
-            </div>
-          </ion-button>
-          <!-- <ion-button fill="outline" (click)="goToOrderList()">
+        <!-- <ion-button fill="outline" (click)="goToOrderList()">
             <div>訂單</div>
           </ion-button> -->
         </div>
@@ -99,7 +113,7 @@
             <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181">
               <!-- style="text-decoration: none;" -->
               <div id="mealStyleBar_grid">
-                <img id="titleIcon" src="assets/images/logo.png">
+                <img  src="assets/images/logo.png">
                 <div>線上開店</div>
               </div>
             </a>
@@ -427,39 +441,33 @@
         </ion-fab-button>
       </ion-fab>
       <div id="cardContent">
-        <ion-item lines="none" class="shopInfoLabel">
-          <div style="width: 100%; text-align: center;">店舖公告</div>
-          <!-- <ion-note slot="end" (click)="presentShopInfo()">
+        <ng-container *ngIf="showDisc">
+          <ion-item lines="none" class="shopInfoLabel">
+            <div style="width: 100%; text-align: center;">店舖公告</div>
+            <!-- <ion-note slot="end" (click)="presentShopInfo()">
           <ion-button fill="clear">
             <ion-icon name="ios-close" style="font-size: 3.5rem; color: white;"></ion-icon>
           </ion-button>
         </ion-note> -->
-        </ion-item>
-        <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
-        <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
-          <ng-container *ngIf="showDisc">
+          </ion-item>
+          <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
+          <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
             <div *ngFor="let str of showDisc">
               {{str}}
             </div>
-          </ng-container>
-          <ng-container *ngIf="!showDisc">
-            > 無公告
-          </ng-container>
-        </div>
-        <ion-item lines="none" class="shopInfoLabel">
-          <div style="width: 100%; text-align: center;">運費公告</div>
-        </ion-item>
-        <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
-          <ng-container *ngIf="showDeli">
+          </div>
+        </ng-container>
+        <ng-container *ngIf="showDeli">
+          <ion-item lines="none" class="shopInfoLabel">
+            <div style="width: 100%; text-align: center;">運費公告</div>
+          </ion-item>
+          <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
             <!-- 滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}} -->
             <div *ngFor="let str of showDeli">
               {{str}}
             </div>
-          </ng-container>
-          <ng-container *ngIf="!showDeli">
-            > 無公告
-          </ng-container>
-        </div>
+          </div>
+        </ng-container>
         <!-- <ion-item id="shopInfoLabel">
         <div>店鋪名稱</div>
         <ion-label>{{shopInfo.shopName}}</ion-label>
@@ -467,12 +475,14 @@
         <ion-item lines="none" class="shopInfoLabel">
           <div style="width: 100%; text-align: center;">店舖資訊</div>
         </ion-item>
-        <ion-item id="shopInfoLabel" lines="none">        
+        <ion-item id="shopInfoLabel" lines="none">
           <div>營業時間</div>
-          <ion-label>{{formatBusinessDay(shopInfo.businessDay)}}</ion-label>
+          <ion-label>{{(shopInfo.openingHours).substring(0,5)}} -
+            {{(shopInfo.closingTime).substring(0,5)}}</ion-label>
         </ion-item>
         <ion-item id="shopInfoLabel" style="--min-height:1px;">
-          <ion-label style="margin: 0px; margin-right: 8px;">{{(shopInfo.openingHours).substring(0,5)}} - {{(shopInfo.closingTime).substring(0,5)}}</ion-label>
+          <ion-label
+            style="font-size: 1.6rem; font-weight: bold; margin-top: 0px;">{{formatBusinessDay(shopInfo.businessDay)}}</ion-label>
         </ion-item>
         <ion-item id="shopInfoLabel">
           <div>店鋪LINE</div>

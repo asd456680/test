@@ -57,7 +57,12 @@ ion-content {
     padding-top: 10px;
     text-align: center;
 }
-
+#title > div > ion-button {
+	font-size: 16px;
+	color: black;
+	--color-activated: black;
+	//width: 20vw;
+}
 #title > ion-note > ion-label {
     margin: 0px;
     margin-top: -5px;

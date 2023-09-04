@@ -875,6 +875,25 @@ ion-card > ion-toolbar {
     --background-activated: #32cd32;
     color: black;
 }
+.selectDeli {
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+    font-size: 1.6rem;
+}
+
+.cancelDeli {
+    background: white;
+    --background-activated: #32cd32;
+    color: black;
+}
+.deliItem {
+    border-radius: 10px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    border: 1px solid gray;
+    padding: 3px;
+}
 
 // #addNewCust {
 //     margin-top: 10px;

@@ -517,6 +517,7 @@ ion-card > ion-toolbar {
     align-items: center;
     justify-content: center;
 }
+
 #deliveryCard {
     //margin: 0px;
     width: 90vw;
@@ -528,6 +529,7 @@ ion-card > ion-toolbar {
     //margin-right: 3vw;
     // display: flex; align-items: center; justify-content: center;
 }
+
 #deliveryCard > #cardContent {
     height: 50vh;
     overflow: scroll;
@@ -563,6 +565,7 @@ ion-card > ion-toolbar {
     height: 79%; //57vh;
     overflow: scroll;
 }
+
 #tableCard > div > ion-item {
     --border-style: none;
 }
@@ -616,6 +619,14 @@ ion-card > ion-toolbar {
     background: #f4f5f8;
     --background-activated: #32cd32;
     color: black;
+}
+
+.deliItem {
+    border-radius: 10px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    border: 1px solid gray;
+    padding: 3px;
 }
 
 //====================payCard======================
@@ -691,7 +702,7 @@ ion-card > ion-toolbar {
 
 #cardTitleIcon {
     font-size: 3.5rem;
-    color:black;// white;
+    color: black; // white;
 }
 
 #cardContent {
@@ -700,8 +711,9 @@ ion-card > ion-toolbar {
 }
 
 #cardFooter {
-    background: #32CD32;//#f4f5f8; //#32CD32;//#F5F5F5;
-    color:white;
+    background: #32CD32; //#f4f5f8; //#32CD32;//#F5F5F5;
+    color: white;
+
     // border-top: 1px solid #f4f5f8;
     --min-height: 7vh;
     text-align: center;
@@ -781,6 +793,18 @@ ion-card > ion-toolbar {
     color: black;
 }
 
+.selectDeli {
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+    font-size: 1.6rem;
+}
+
+.cancelDeli {
+    background: white;
+    --background-activated: #32cd32;
+    color: black;
+}
 // #addNewCust {
 //     margin-top: 10px;
 //     margin-bottom: 10px;

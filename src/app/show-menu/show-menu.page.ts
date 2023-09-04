@@ -77,13 +77,13 @@ export class ShowMenuPage implements OnInit {
     });
     return spec;
   }
-  formatBusinessDay(businessDay){
-    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+  formatBusinessDay(businessDay) {
+    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
     let msg = '';
     for (const day of businessDay) {
       const dayIndex = parseInt(day);
       if (dayIndex >= 1 && dayIndex <= 7) {
-        msg += daysOfWeek[dayIndex-1] + ' ';
+        msg += daysOfWeek[dayIndex - 1] + ' ';
       }
     }
     return msg.trim();
@@ -844,11 +844,11 @@ export class ShowMenuPage implements OnInit {
     let msg = '';//console.log(Boolean(msg))
     if (this.shopInfo['businessDay']) {//console.log(Boolean(this.shopInfo['businessDay']))
       msg += `<div>`;
-      const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+      const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
       for (const day of this.shopInfo['businessDay']) {
         const dayIndex = parseInt(day);
         if (dayIndex >= 1 && dayIndex <= 7) {
-          msg += daysOfWeek[dayIndex-1] + ' ';
+          msg += daysOfWeek[dayIndex - 1] + ' ';
         }
       }
       msg += `</div>`;
@@ -1313,7 +1313,7 @@ export class ShowMenuPage implements OnInit {
                     //愛文芒果乾（1包）
                     if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
                       await this.checkSpecSelling_specifyList(newTotal, item, key)
-                        .then(newTotals => {
+                        .then(newTotals => {console.log(item,newTotals);
                           if (this.cart_itemId[key]['price'] == newTotals) {
                             resolve();
                           } else {
@@ -1442,10 +1442,12 @@ export class ShowMenuPage implements OnInit {
           {
             specName: specItem
           }).then(stopProd => {
-            if (stopProd[0]['count(*)']) {//console.log(key);
+            console.log(stopProd); console.log(stopProd[0]['count(*)']);
+            if (stopProd[0]['count(*)']) {
+              console.log(key);
               this.cart_itemId[i]['stopSelling'] = 1;
               this.specifyList[specItem]['stopSelling'] = 1;
-            } else {//console.log(stopProd[0]['count(*)']);
+            } else {
             }
           }).then(async () => {//console.log(specItem);
             await this.fetchURL('post', this.url + '/specifyList/prodPrice/' + this.storeId,

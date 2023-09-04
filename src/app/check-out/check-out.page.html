@@ -368,7 +368,7 @@
           <div class="labelMiddle"></div>
           <div class="labelEnd">${{deliveryFee}}</div>
         </ion-item>
-        <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'">
+        <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'" *ngIf="!deliCustSetting">
           <div id="itemIndex">
             <ion-checkbox color="success" [(ngModel)]="freeShippingChecked" disabled>
             </ion-checkbox>
@@ -421,7 +421,20 @@
         <ion-label>
           <!-- <span class="redColor"></span> -->
         </ion-label>
-        <div id="divSpeClass" *ngIf="ship&&deliCustSetting">
+        <div *ngIf="ship&&deliCustSetting">
+          <ng-container *ngFor="let feeItem of orderByTime(ship);">
+            <ng-container *ngIf="feeItem">
+              <ion-item (click)="selectFee(feeItem)" lines="none"
+                [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'select' :'cancel'" class="deliItem">
+                <ion-note style="font-size:1.8rem;"
+                  [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'select' :'cancel'">{{feeItem.feeName}}</ion-note>
+                <ion-note slot="end" [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'select' :'cancel'">
+                  ${{feeItem.fee}}</ion-note>
+              </ion-item>
+            </ng-container>
+          </ng-container>
+        </div>
+        <!-- <div id="divSpeClass" *ngIf="ship&&deliCustSetting">
           <ng-container *ngFor="let feeItem of orderByTime(ship);">
             <ng-container *ngIf="feeItem">
               <div class="specButton" [ngClass]="feeBag['feeKey']==feeItem.feeKey ?'select' :'cancel'"
@@ -431,7 +444,7 @@
               </div>
             </ng-container>
           </ng-container>
-        </div>
+        </div> -->
       </div>
     </div>
     <ion-item id="cardFooter" lines="none" (click)="presentShip()">
@@ -636,7 +649,7 @@
           </ion-label>
           <div id="divSpeClass" *ngIf="detail.tableList">
             <div class="specButton" *ngFor="let item of orderByTime(detail.tableList)"
-              [ngClass]="chooseItem==item.tableNo ?'selectTable' :'cancelTable'" (click)="chooseTable(item.tableNo)">
+              [ngClass]="chooseItem==item.tableNo ?'selectDeli' :'cancelDeli'" (click)="chooseTable(item.tableNo)">
               <div>{{item.tableNo}}</div>
             </div>
           </div>
