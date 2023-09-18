@@ -80,13 +80,13 @@ export class MenuPage implements OnInit {
     });
     return spec;
   }
-  formatBusinessDay(businessDay){
-    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六','週日'];
+  formatBusinessDay(businessDay) {
+    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
     let msg = '';
     for (const day of businessDay) {
       const dayIndex = parseInt(day);
       if (dayIndex >= 1 && dayIndex <= 7) {
-        msg += daysOfWeek[dayIndex-1] + ' ';
+        msg += daysOfWeek[dayIndex - 1] + ' ';
       }
     }
     return msg.trim();
@@ -185,7 +185,7 @@ export class MenuPage implements OnInit {
   //     console.log('打開card');
   //   }
   // }
-  async changeView(){//type) {
+  async changeView() {//type) {
     // this.menuType = type;
     // if (this.menuType == 'grid') {
     //   this.menuType = 'list';
@@ -266,17 +266,19 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-           /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'x01f5l4t';
+         /*  this.storeId = 'store111'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //             */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          this.presentPrintNoti();
+          //                */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
+ 
   getDB_menu() {
     // this.navStorage.getItem('menu').then(
     //   data => {

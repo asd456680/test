@@ -323,10 +323,6 @@
           <div class="labelStart">訂單明細</div>
           <div class="labelMiddle">數量</div>
           <div class="labelEnd">單價</div>
-          <ion-note slot="end" style="margin: 0px;">
-            調整
-            <!-- <ion-icon name="md-create" style="color: white;"></ion-icon> -->
-          </ion-note>
         </ion-item>
       </div>
       <!-- <ion-item lines="none" id="subtitle">訂單明細：</ion-item> -->
@@ -342,9 +338,7 @@
             </div>
             <div class="labelMiddle">x {{item.quan}}</div>
             <div class="labelEnd"> ${{item.price}} </div>
-            <ion-note slot="end" (click)="patchItem(item,i)">
-              <ion-icon name="md-create"></ion-icon>
-            </ion-note>
+           
           </ion-item>
           <!-- <ion-item-options>
                 <ion-item-option (click)="deleteCartItem(slidingItem,item,i)">刪除</ion-item-option>
@@ -352,6 +346,11 @@
             </ion-item-sliding> -->
         </ng-container>
       </div>
+      <ion-item id="subTotal">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">小計</div>
+        <div class="labelEnd">${{DB_cartTotal}}</div>
+      </ion-item>
       <div class="equalParts">
         <ng-container *ngIf="mealStyle=='內用'&&serviceFee">
           <ion-item id="fee" [ngClass]="serviceFeeChecked ?'selectFee' :'cancelFee'">
@@ -362,9 +361,6 @@
             <div class="labelStart">服務費</div>
             <div class="labelMiddle"></div>
             <div class="labelEnd">{{serviceFee}}%</div>
-            <ion-note slot="end" style="opacity: 0;">
-              <ion-icon name="md-create"></ion-icon>
-            </ion-note>
           </ion-item>
         </ng-container>
         <ng-container *ngIf="mealStyle=='外送'">
@@ -381,9 +377,7 @@
             </div>
             <div class="labelMiddle"></div>
             <div class="labelEnd">${{deliveryFee}}</div>
-            <ion-note slot="end" style="opacity: 0;">
-              <ion-icon name="md-create"></ion-icon>
-            </ion-note>
+   
           </ion-item>
           <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'">
             <div id="itemIndex">
@@ -398,20 +392,20 @@
             </div>
             <div class="labelMiddle"></div>
             <div class="labelEnd">-${{deliveryFee}}</div>
-            <ion-note slot="end" style="opacity: 0;">
-              <ion-icon name="md-create"></ion-icon>
-            </ion-note>
+   
           </ion-item>
         </ng-container>
 
+      
+        <ion-item id="subTotal">
+          <ion-button fill="outline" (click)="discountItem()">
+            ＋價格調整 (新增折扣、新增費用)
+          </ion-button>
+        </ion-item>
         <ion-item id="subTotal">
           <div class="labelStart"></div>
-          <div class="labelMiddle">小計</div>
+          <div class="labelMiddle">總額</div>
           <div class="labelEnd">${{cartTotal}}</div>
-          <ion-note slot="end" (click)="discountItem()">
-            <!-- (click)="patchOrder()"> -->
-            <ion-icon name="md-create"></ion-icon>
-          </ion-note>
         </ion-item>
         <ion-item lines="none" id="remarks">
           <ion-label id="inputLabel">

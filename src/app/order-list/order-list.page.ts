@@ -128,6 +128,7 @@ export class OrderListPage implements OnInit {
   UberCard = false;
   isUber = '';
   isPanda = '';
+  isPrint: boolean;
   selectU(type) {
     this.isUber = type;
     console.log(this.isUber);
@@ -289,7 +290,7 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-           /*  this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'
+            /* this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
           this.storeId = 'store111';
           this.identity = 'store';
           this.initData();
@@ -597,7 +598,70 @@ export class OrderListPage implements OnInit {
         console.log(this.itemClass[order['orderKey']]);
         // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
         if (type == 'sticker') {
-          let ESC = "\u001B";
+          let count = 0;
+          for (const key in this.itemClass[order['orderKey']]) {
+            const iClass = this.itemClass[order['orderKey']][key]; console.log(JSON.stringify(iClass));
+            for (let index = 0; index < Object.values(iClass).length; index++) {
+              const item = Object.values(iClass)[index];
+              for (let i = 1; i <= item['quan']; i++) {
+                count++; console.log(`${count}`);
+                console.log('607', JSON.stringify(order)); console.log(JSON.stringify(item));
+                let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+                text1 = `${order['numberPlate']} ${order['mealStyle']}  ${count}/${this.countDrink(this.itemList[order['orderKey']])}`/*\n*/;
+                console.log(text1);
+                text2 = `${item['prodName'].substring(0, 12)}`;
+                if (item['specName'].length <= 12) {
+                  text3 = `(${item['specName']})`/*\n*/
+                } else {
+                  console.log(item['specName'], item['specName'].length);
+                  text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
+                  text4 = `${item['specName'].substring(11, 23)})`/*\n*/
+                }
+                if (item['itemRemark']) {
+                  console.log(item['itemRemark'], item['itemRemark'].length);
+                  if (item['itemRemark'].length <= 12) {
+                    text5 = `(${item['itemRemark']})`/*\n*/
+                    text7 = `$${item['price']}`/*\n*/
+                  } else {
+                    let maxIRlen = 0;
+                    if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+                    text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
+                    text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
+                    text7 = `$${item['price']}`/*\n*/
+                  }
+                } else {
+                  text7 = `$${item['price']}`/*\n*/
+                }
+                console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+                const tsplCommands = `
+              SIZE 40 mm,30 mm
+              GAP 2 mm
+              CLS
+              TEXT 20, 20,"TSS24.BF2",0,1,1,"${text1}"
+              TEXT 20, 45,"TSS24.BF2",0,1,1,"${text2}"
+              TEXT 20, 70,"TSS24.BF2",0,1,1,"${text3}"
+              TEXT 20, 95,"TSS24.BF2",0,1,1,"${text4}"
+              TEXT 20, 130,"TSS24.BF2",0,1,1,"${text5}"
+              TEXT 20, 155,"TSS24.BF2",0,1,1,"${text6}"
+              TEXT 20, 180,"TSS24.BF2",0,1,1,"${text7}"
+              TEXT 20, 205,"TSS24.BF2",0,1,1,"${text8}"
+             PRINT 1
+            `;
+                console.log(tsplCommands);
+                var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+                // const encoder = new TextEncoder();
+                // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+                this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+                  console.log('打印指令发送成功');
+                }).catch(error => {
+                  console.error('发送打印指令时出错', error);
+                });                  // }
+              }
+            }
+          }
+
+
+          /*let ESC = "\u001B";
           let BoldOn = ESC + "E" + "\u0001";
           let BoldOff = ESC + "E" + "\0";
           let content = '';
@@ -631,14 +695,16 @@ export class OrderListPage implements OnInit {
           this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
             .then(() => {
               console.log('success', content);
+              this.testcut(print);
               // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
             })
-          console.log('forend', content)
+          console.log('forend', content)*/
         } else if (type == 'receipt') {
           let content = this.formatContent(type, order);//('receipt', order);
           this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
             .then(() => {
               console.log('success', content);
+              this.ESCcut(print);
               // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
             }).catch(e => { console.log(JSON.stringify(e)) })
         } else if (type == 'kitchen') {
@@ -646,6 +712,7 @@ export class OrderListPage implements OnInit {
           this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
             .then(() => {
               console.log('success', content);
+              this.ESCcut(print);
               // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
             }).catch(e => { console.log(JSON.stringify(e)) })
         } else { }
@@ -653,13 +720,117 @@ export class OrderListPage implements OnInit {
       }
       // }
     } else {
-      this.presentToast('未連線，請至 「帳戶」>「列印設定」中確認');
+      this.errorPrint()
+      // this.presentToast('未連線，請至 「帳戶」>「列印設定」中確認');
     }
     //==============================================
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
       return array.buffer as ArrayBuffer;
     }
+  }
+  async errorPrint() {
+    console.log('errorPrint')
+    // if (orderItem['payment'] == 'linepay' || orderItem['payment'] == 'linePay') {
+    //   msg += `<div style="font-size:14px; color:#32cd32;">
+    //   <div>linepay無法重新請款</div>
+    //   <div>或利用「退單退款」發起linepay退款</div>
+    //   </div>`;
+    // }
+    // <div style="font-size:16px;font-weight:bold;">將無法復原！</div>`;
+    let msg = ``;
+    msg = ` 
+    <div style="font-size:16px;font-weight:bold; ">未連線</div>
+    <div style="font-size:16px;font-weight:bold; "> 
+    請至 「帳戶」>「列印設定」中確認
+    </div>
+    <div style="font-size:16px;font-weight:bold; "> 
+    <a href="http://www.freeshops.co/cs/freeshops">查看機型</a> </div>
+    `;
+
+    const alert = await this.alertController.create({
+      // header: headers,
+      message: msg,
+      buttons: [
+        // {
+        //   text: '我知道了', role: 'cancel', handler: () => {
+        //     // this.iab.create('http://www.freeshops.co/cs/freeshops')
+        //   }
+        // },
+        {
+          text: '立即詢問', handler: () => {
+            // this.router.navigateByUrl('/storeDetail/printArea');
+            this.iab.create('http://line.me/ti/g/wGo-nd-ZUq')
+          }
+        }, {
+          text: '列印設定', cssClass: 'secondary', handler: () => {
+            this.router.navigateByUrl('/storeDetail/printArea');
+            // this.iab.create('http://www.freeshops.co/cs/freeshops')
+          }
+        }]
+      // ,backdropDismiss: false
+    });
+    await alert.present();
+  }
+  async presentPrintNoti() {
+    console.log('presentPrintNoti')
+    // if (orderItem['payment'] == 'linepay' || orderItem['payment'] == 'linePay') {
+    //   msg += `<div style="font-size:14px; ">
+    //   <div>linepay無法重新請款</div>
+    //   <div>或利用「退單退款」發起linepay退款</div>
+    //   </div>`;
+    // }
+    // <a href="http://www.freeshops.co/cs/freeshops">查看機型</a>
+    // <div style="font-size:16px;font-weight:bold;">將無法復原！</div>`;
+    let msg = ``;
+    msg = `
+    <div style="font-size:16px;font-weight:bold; color:#32cd32;"> 
+      請至「帳戶」>「列印設定」>「前往訂購>」設定
+    </div>
+    `;
+    this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, {
+      'isPrint': 1
+    }).then(v => { }).catch(e => { console.log(e); })
+    const alert = await this.alertController.create({
+      header: '標籤貼紙機上線',
+      message: msg,
+      buttons: [
+        // {
+        //   text: '我知道了', handler: () => {
+
+        //   }
+        // },
+        {
+          text: '立即詢問', handler: () => {
+            this.iab.create('http://line.me/ti/g/wGo-nd-ZUq');
+
+          }
+        },
+        {
+          text: '查看機型', cssClass: 'secondary', handler: () => {
+            this.iab.create('http://www.freeshops.co/cs/freeshops')
+          }
+        }]
+      , backdropDismiss: false
+    });
+    await alert.present();
+  }
+  ESCcut(print) {
+    let deviceId = print['deviceId'];
+    let serviceId = print['serviceId'];
+    let charaId = print['charaId'];
+    // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+    // \x1D\x56\x42\x00  // ESC V 66 0，自动切纸
+    // \x1D\x56\x01  // ESC V 1，半切纸
+
+    const cutPaperCommand = [0x1D, 0x56, 0x01];  // ESC V 0，全切纸
+    const uint8Array = new Uint8Array(cutPaperCommand);
+    let cut = uint8Array.buffer as ArrayBuffer;
+    this.ble.write(deviceId, serviceId, charaId, cut).then(() => {
+      console.log('切纸指令发送成功');
+    }).catch(error => {
+      console.error('发送切纸指令时出错', error);
+    });
   }
   notiTo0(order, date, orderKey) {
     if (order['notification']) {
@@ -1190,8 +1361,8 @@ export class OrderListPage implements OnInit {
             } else { this.openFreeShip(orderItem); }
           }
         },
-        { text: '新增價格調整', handler: () => { this.discountItem(orderItem); } },
-        // { text: '新增費用', handler: () => { this.discountItem(orderItem); console.log('新增費用'); } },
+        { text: '新增折扣(如:九折、第二件半價)', handler: () => { this.discountItem(orderItem); } },
+        { text: '新增費用(如:運費、價格調整)', handler: () => { this.discountItem(orderItem); console.log('新增費用'); } },
         { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
       ]
     });
@@ -1314,8 +1485,14 @@ export class OrderListPage implements OnInit {
     this.fetchURL('get', path, {})
       .then(res => {
         this.shopInfo = res[0];
-        this.isUber = res[0]['uber']; console.log('this.isUber', this.isUber)
-        if (this.isUber) { this.UberCard = false; } else { this.UberCard = true; }
+        // this.isUber = res[0]['uber']; console.log('this.isUber', this.isUber)
+        this.isPrint = res[0]['isPrint']; console.log('this.isPrint', this.isPrint)
+        console.log(this.isPrint)
+        if (this.isPrint) { } else { this.presentPrintNoti(); }
+
+        // if (this.isUber) {
+        //   this.UberCard = false;
+        // } else { this.UberCard = true; }
         //console.log('shopInfo', this.shopInfo);
       }).catch(e => { console.log('httpClient_error', e); });
 

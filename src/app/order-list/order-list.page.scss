@@ -343,7 +343,8 @@ ion-content {
     display: flex;
     font-size: 1.8rem;
     font-weight: bold;
-
+    flex-direction: row;
+    flex-wrap: wrap;
     // align-items: center;
 }
 

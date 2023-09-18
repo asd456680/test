@@ -195,7 +195,7 @@ export class CheckOutStorePage implements OnInit {
         this.storeId = 'faf3zmd8';
         this.orderkey = 'xi8u4gwl';
         this.initData();    */
-
+/*
         this.storeId = 'x01f5l4t';
         this.orderkey = '1693819971379';//1eo5gec3';
         this.userId = 'x01f5l4t';//myz055ur';

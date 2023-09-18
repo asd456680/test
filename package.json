@@ -13,6 +13,7 @@
     },
     "private": true,
     "dependencies": {
+        "PrinterSDK": "/src/PrinterSDK.xcframework",
         "@angular/common": "~6.1.1",
         "@angular/core": "~6.1.1",
         "@angular/forms": "~6.1.1",

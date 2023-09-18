@@ -70,14 +70,14 @@ export class StoreDetailPage implements OnInit {
     return str.substring(0, 12);
   }
   countDrink(orderItem) {
-    return Object.values(orderItem)
+    // console.log(orderItem);
+    var itemList = orderItem;
+    return Object.values(itemList)
+      // .filter(item => item['className'] != '價格調整')
       // .filter(item => item['selling'] == 1)
       .reduce((pre, item, i, array) => {
         return pre + item['quan'];
       }, 0);
-    // return Object.values(orderItem).reduce((count, item) => {
-    //   return count + item['quan'];
-    // }, 0);
   }
 
   includesDay(day: string) {
@@ -219,11 +219,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-        /*    this.storeId = '7bymj2i3';//'store111';//'x01f5l4t';//'xinyitogo';
-        this.userId = '7bymj2i3';
+       /*   this.storeId = '98cgiccu';//'store111';//'x01f5l4t';//'xinyitogo';
+        this.userId = '98cgiccu';
         this.identity = 'store';
         this.initData();
-        //           */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //             */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -532,7 +532,7 @@ export class StoreDetailPage implements OnInit {
             } else if (pageType == 'QRcode') {
               this.save('QRcode');
               this.save('deliver');
-              
+
             } else if (pageType == 'encrypt') {
               this.save(pageType);
             } else if (pageType == 'invoicePayflow') {
@@ -1476,8 +1476,12 @@ export class StoreDetailPage implements OnInit {
                   console.log('Disconnected');
                   this.loading.dismiss();
                   this.presentPrintCard(false);
-                }, (error) => { console.log('error Disconnected'); });
-
+                }, (error) => {
+                  delete this.printArea[deviceId];
+                  this.changeRef.detectChanges();
+                  this.loading.dismiss();
+                  console.log('error Disconnected');
+                });
               });
             });
           }
@@ -1533,70 +1537,170 @@ export class StoreDetailPage implements OnInit {
     });
     await alert.present();
   }
-  order
-  itemList
-  printNewOrder(print) {
-    console.log('printNewOrder', JSON.stringify(print));//, JSON.stringify(this.print));
-    //console.log('printNewOrder', date, orderkey)
 
+  ESCcut(print) {
     let deviceId = print['deviceId'];
     let serviceId = print['serviceId'];
     let charaId = print['charaId'];
-    console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+    // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
+    // \x1D\x56\x42\x00  // ESC V 66 0，自动切纸
+    // \x1D\x56\x01  // ESC V 1，半切纸
+
+    const cutPaperCommand = [0x1D, 0x56, 0x01];  // ESC V 0，全切纸
+    const uint8Array = new Uint8Array(cutPaperCommand);
+    let cut = uint8Array.buffer as ArrayBuffer;
+    this.ble.write(deviceId, serviceId, charaId, cut).then(() => {
+      console.log('切纸指令发送成功');
+    }).catch(error => {
+      console.error('发送切纸指令时出错', error);
+    });
+  }
+
+
+  order
+  itemList
+  printNewOrder(print) {
+    // console.log('printNewOrder', JSON.stringify(print));//, JSON.stringify(this.print));
+    //console.log('printNewOrder', date, orderkey)
+    let deviceId = print['deviceId'];
+    let serviceId = print['serviceId'];
+    let charaId = print['charaId'];
+    // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
     //let type = 'sticker';
     if (this.printType == 'sticker') {
-      let ESC = "\u001B";
-      let BoldOn = ESC + "E" + "\u0001";
-      let BoldOff = ESC + "E" + "\0";
       let content = '';
       let count = 0;
-      for (const key in this.itemList) {
-        const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
-        if (this.order.hasOwnProperty(key)) {
-          for (const keys in iClass) {
-            const item = iClass[keys];//console.log(item)
-            // for (let i = 0; i < item['quan']; i++) { //console.log(i)
-            // content += `\t${order[key]['shopName']}\t${i + 1}/${item['quan']}\n`
-            count++;
-            content += `\t${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}\t${count}/${this.countDrink(Object.values(key).length)}\n`
-            content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
-            if (item['specName'].length <= 12) {
-              content += `\t(${item['specName']})\n`
-            } else {
-              content += `\t(${item['specName'].substring(0, 12)}`
-              content += `\t${item['specName'].substring(12)})\n`
-            }
-            if (item['itemRemark']) {
-              content += `\t(${item['itemRemark']})\n`
-              content += `\t$${item['price']}\n`
-              if (item['specName'].length <= 12) {
-                content += `\n\n\n\n`
-              } else {
-                content += `\n\n\n`
+      this.fetchURL('get', this.url + '/orderList/98cgiccu/1694487893626', {})
+        .then(data => {
+          for (const key in this.itemList) {
+            const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
+            if (this.order.hasOwnProperty(key)) {
+              for (let index = 0; index < Object.values(iClass).length; index++) {
+                const item = Object.values(iClass)[index];
+                for (let i = 1; i <= item['quan']; i++) {
+                  count++; //console.log(`${count}`);
+                  const order = data[0];
+                  // console.log(order); console.log(parseInt(order['adults']) + 20);
+                  let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+                  text1 = `${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}  ${count}/${this.countDrink(this.itemList['testtest'])}`/*\n*/;
+                  text2 = `${item['prodName'].substring(0, 12)}`;
+                  if (item['specName'].length <= 12) {
+                    text3 = `(${item['specName']})`/*\n*/
+                  } else {
+                    console.log(item['specName'], item['specName'].length);
+                    text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
+                    text4 = `${item['specName'].substring(11, 23)})`/*\n*/
+                  }
+                  if (item['itemRemark']) {
+                    console.log(item['itemRemark'], item['itemRemark'].length);
+                    if (item['itemRemark'].length <= 12) {
+                      text5 = `(${item['itemRemark']})`/*\n*/
+                      text7 = `$${item['price']}`/*\n*/
+                    } else {
+                      let maxIRlen = 0;
+                      if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+                      text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
+                      text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
+                      text7 = `$${item['price']}`/*\n*/
+                    }
+                  } else {
+                    text7 = `$${item['price']}`/*\n*/
+                  }
+                  console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+                  const tsplCommands = `
+              SIZE 40 mm,30 mm
+              GAP 2 mm
+              CLS
+              TEXT 20, 20,"TSS24.BF2",0,1,1,"${text1}"
+              TEXT 20, 45,"TSS24.BF2",0,1,1,"${text2}"
+              TEXT 20, 70,"TSS24.BF2",0,1,1,"${text3}"
+              TEXT 20, 95,"TSS24.BF2",0,1,1,"${text4}"
+              TEXT 20, 130,"TSS24.BF2",0,1,1,"${text5}"
+              TEXT 20, 155,"TSS24.BF2",0,1,1,"${text6}"
+              TEXT 20, 180,"TSS24.BF2",0,1,1,"${text7}"
+              TEXT 20, 205,"TSS24.BF2",0,1,1,"${text8}"
+             PRINT 1
+            `;
+                  var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+                  // const encoder = new TextEncoder();
+                  // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+                  this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+                    console.log('打印指令发送成功');
+                  }).catch(error => {
+                    console.error('发送打印指令时出错', error);
+                  });                  // }
+                }
               }
-            } else {
-              content += `\t$${item['price']}\n`
-              if (item['specName'].length <= 12) {
-                content += `\n\n\n\n\n`
-              } else {
-                content += `\n\n\n\n`
-              }
             }
-            // }
           }
-        }
-      }
-      this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-        .then(() => { console.log('success') });
-      console.log(content)
+        });
+
+      //================================================================
+      // let ESC = "\u001B";
+      // let BoldOn = ESC + "E" + "\u0001";
+      // let BoldOff = ESC + "E" + "\0";
+      // let content = '';
+      // let count = 0;
+      // for (const key in this.itemList) {
+      //   const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
+      //   if (this.order.hasOwnProperty(key)) {
+      //     for (const keys in iClass) {
+      //       const item = iClass[keys];//console.log(item)
+      //       // for (let i = 0; i < item['quan']; i++) { //console.log(i)
+      //       // content += `\t${order[key]['shopName']}\t${i + 1}/${item['quan']}\n`
+      //       count++;
+      //       content += `\t${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}\t${count}/${this.countDrink(Object.values(key).length)}\n`
+      //       content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
+      //       if (item['specName'].length <= 12) {
+      //         content += `\t(${item['specName']})\n\n`
+      //       } else {
+      //         content += `\t(${item['specName'].substring(0, 11)}`
+      //         content += `\t${item['specName'].substring(11, 24)})\n`
+      //       }
+      //       if (item['itemRemark']) {
+      //         if (item['specName'].length <= 12) {
+      //           content += `\t(${item['itemRemark']})\n`
+      //           content += `\t$${item['price']}\n`
+      //           content += `\n\n`
+      //         } else {
+      //           let maxIRlen = 0;
+      //           if (item['itemRemark'].length > 25) { maxIRlen = 25; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+      //           content += `\t(${item['itemRemark'].substring(0, 11)}`
+      //           content += `\t${item['itemRemark'].substring(11, maxIRlen)})\n`
+      //           content += `\t$${item['price']}\n`
+      //           content += `\n`
+      //         }
+      //       } else {
+      //         content += `\t$${item['price']}\n`
+      //         if (item['specName'].length <= 12) {
+      //           content += `\n\n\n\n`
+      //         } else {
+      //           content += `\n\n\n`
+      //         }
+      //       }
+      //       // }
+      //     }
+      //   }
+      // }
+      // content += `\n\n`
+      // this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+      //   .then(() => { console.log('success'); this.testcut(print); }).catch(error => {
+      //     console.error('发送打印指令时出错', error);
+      //   });
+      // console.log(content)
+      //================================================================
     } else if (this.printType == 'receipt') {
       let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
       this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-        .then(() => { console.log('success') })
+        .then(() => { console.log('success'); this.ESCcut(print); }).catch(error => {
+          console.error('发送打印指令时出错', error);
+        });
     } else if (this.printType == 'kitchen') {
       let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
       this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-        .then(() => { console.log('success') })
+        .then(() => { console.log('success'); this.ESCcut(print); }).catch(error => {
+          console.error('发送打印指令时出错', error);
+        });
     } else {
 
     }
@@ -1738,7 +1842,7 @@ export class StoreDetailPage implements OnInit {
       // content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
     } else {
     }
-    content += `\n\n\n\n\n`
+    content += `\n\n\n\n\n\n\n`
     console.log('content:', content);
     return content;
   }
@@ -1769,7 +1873,10 @@ export class StoreDetailPage implements OnInit {
     this.fetchURL('post', this.url + '/printArea/patch/' + this.storeId, {
       'deviceId': this.print['deviceId'],
       'type': this.printType
-    }).then(() => { this.changeRef.detectChanges(); this.presentToast('修改成功'); console.log('success') })
+    }).then(() => {
+      this.printArea[this.print['deviceId']]['type'] = this.printType;
+      this.changeRef.detectChanges(); this.presentToast('修改成功'); console.log('success');
+    })
   }
   isAuto = '';
   selectIsAuto() {
@@ -1811,7 +1918,11 @@ export class StoreDetailPage implements OnInit {
       } else {
         this.printCard = true;
         this.print = print;
-        this.printType = print['type'];
+        if (print['type']) {
+          this.printType = print['type'];
+        } else {
+          this.printType = print['type'];
+        }
         console.log('打開printCard');
       }
     } else {
@@ -1842,7 +1953,8 @@ export class StoreDetailPage implements OnInit {
     this.itemList = {
       testtest: {//orderKey
         test1: {
-          itemKey: 'testtest',
+          orderKey: 'testtest',
+          itemKey: 'test1',
           className: '特調飲品',
           prodName: '一二三四五六七八九十一二',
           specName: '半糖_微冰_加波霸',
@@ -1850,15 +1962,17 @@ export class StoreDetailPage implements OnInit {
           quan: 2
         },
         test11: {
-          itemKey: 'testtest',
+          orderKey: 'testtest',
+          itemKey: 'test11',
           className: '特調飲品',
-          prodName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九',
+          prodName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九一二三四五六七八九',
           specName: '半糖_微冰_加波霸',
           price: 60,
           quan: 1
         },
         test2: {
-          itemKey: 'testtest',
+          orderKey: 'testtest',
+          itemKey: 'test2',
           className: '熱燙燙',
           prodName: '黃金魚丸湯',
           specName: '加胡椒',
@@ -1867,10 +1981,11 @@ export class StoreDetailPage implements OnInit {
           itemRemark: '不要香菜'
         },
         test3: {
-          itemKey: 'testtest',
+          orderKey: 'testtest',
+          itemKey: 'test3',
           className: '熱燙燙',
           prodName: '一二三四五六七八九十一二三四五六七八九',
-          specName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九',
+          specName: '一二三四五六七八九十一二三四五六七八九一二三四五六七八九十一二三四五六七八九一二三四五六七八九',
           price: 50,
           quan: 1,
           itemRemark: '不要油蔥'
@@ -1878,7 +1993,8 @@ export class StoreDetailPage implements OnInit {
       },
       testtest2: {
         test22: {
-          itemKey: 'testtest2',
+          orderKey: 'testtest2',
+          itemKey: 'test22',
           className: '特調飲品',
           prodName: '鮮奶茶',
           specName: '半糖_微冰',
