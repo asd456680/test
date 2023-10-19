@@ -51,13 +51,13 @@
         </ion-button>-->
       <ion-item lines="none" style="--padding-start:0px;">
         <div id="mealStyleBar">
-          <div (click)="changeView()" id="mealStyleBarBT">
+          <!-- <div (click)="changeView()" id="mealStyleBarBT">
             <div style="display: flex;">
               <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
               <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
               <ion-icon name="ios-arrow-down"></ion-icon>
             </div>
-          </div>
+          </div> -->
           <div (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''" id="mealStyleBarBT">
             <div style="display: flex;    margin-left: 5px;">
               公告聯繫
@@ -100,7 +100,17 @@
               <ion-icon name="ios-chatbubbles"></ion-icon>
               <div>聯繫店家</div>
             </div> -->
-
+            <div id="mealStyleBar_grid" (click)="changeView()">
+              <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
+              <div>
+                <span *ngIf="menuType == 'list'">編輯模式</span>
+                <span *ngIf="menuType == 'photoG'">圖片模式</span>
+                <span *ngIf="menuType == 'grid'">快速模式</span>
+                <!-- <span [ngClass]="menuType == 'list' ?'blackColor' :'greenIcon'">編輯模式</span>
+                /<span [ngClass]="menuType == 'photoG' ?'blackColor' :'greenIcon'">圖片模式</span>
+                /<span [ngClass]="menuType == 'grid' ?'blackColor' :'greenIcon'">快速模式</span> -->
+              </div>
+            </div>
 
             <div id="mealStyleBar_grid" (click)="goToOrderList()">
               <ion-icon name="ios-paper"></ion-icon>
@@ -146,6 +156,9 @@
             </div>
           </ion-item>
         </ng-container>
+        <ion-item class="listItem"> </ion-item>
+        <ion-item class="listItem"> </ion-item>
+
       </ion-list>
       <ion-list id='listProd' style="background: #f5f5f5;">
         <div id="photoG_class" *ngFor="let classItem of orderByTime(menuClass)">
@@ -203,9 +216,9 @@
         </div>
       </ion-list>
 
-      <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
+      <!-- <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
 
-      </ion-item>
+      </ion-item> -->
     </ng-container>
     <ng-container *ngIf="menuType=='grid'">
       <ion-list id='listClass'>
@@ -213,6 +226,7 @@
           [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
           <div>{{classItem.className}}</div>
         </ion-item>
+        <ion-item class="listItem"> </ion-item>
         <ion-item class="listItem"> </ion-item>
       </ion-list>
       <ion-list id='listProd'>
@@ -317,6 +331,8 @@
           <div>{{classItem.className}}</div>
         </ion-item>
         <ion-item class="listItem"> </ion-item>
+        <ion-item class="listItem"> </ion-item>
+
       </ion-list>
       <ion-list id='listProd'>
         <ng-container *ngIf="grid_menu&&className">
@@ -960,6 +976,31 @@
   </ion-item>
 </ion-card> -->
 <!--=======================================================================-->
+<ng-container *ngIf="isClosed; else isOpen;">
+  <ion-footer (click)="presentToast('目前暫停接單')" *ngIf="(!cartCard)"
+  [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
+
+  <div id="fabIcon">
+    <ng-container *ngIf="cart_itemId; else cart_0;">{{objectValues(cart_itemId).length}}</ng-container>
+    <ng-template #cart_0>0</ng-template>
+  </div>
+  <ion-item id="footer" lines="none">
+    <!--*ngIf="cartTotal != 0; else cartNoData;">-->
+    <div class="labelStart">
+      <ion-label>
+        <span id="money">合計 $</span><span id="total">{{cartTotal}}</span>
+      </ion-label>
+    </div>
+    <div class="labelEnd cancelFooter">
+      <ion-label>明細</ion-label>
+    </div>
+    <div class="labelEnd selectFooter">
+      <ion-label>去結算</ion-label>
+    </div>
+  </ion-item>
+</ion-footer>
+</ng-container>
+<ng-template #isOpen>
 <ion-footer *ngIf="(!cartCard)"
   [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
 
@@ -1019,7 +1060,7 @@
       </ion-item>
     </div>
   </ng-template>-->
-</ion-footer>
+</ion-footer></ng-template>
 <!--
 <ion-footer *ngIf="(!addToCart)&& (!multipleCard)">
   <ion-fab id="cartIcon" vertical="bottom" horizontal="start" slot="fixed" (click)="presentMultipleCard()">

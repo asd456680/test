@@ -150,10 +150,10 @@ export class AnalysisPage implements OnInit {
 
           //============================================
         }, error => {
-          /*this.storeId = 'faf3zmd8';//faf3zmd8';//x01f5l4t
+          /* this.storeId = 'x01f5l4t';//faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //              */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //             */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -310,7 +310,7 @@ export class AnalysisPage implements OnInit {
           this.accountExpense['員工代付'] = {};
           this.accountExpense['員工代付']['account'] = '員工代付';
           this.accountExpense['員工代付']['total'] = 0;
-          for (const key in res) {
+          for (const key in res) {//console.log(res);
             var account = res[key];
             this.accounType[account['accounType']] = account;
             if (this.accountExpense[account['accounType']]) { } else {
@@ -733,10 +733,10 @@ export class AnalysisPage implements OnInit {
       // if(this.updateTime&&this.updateTime>)
       this.fetchURL('get', path, {})
         .then(async res => {
-          this.updateTime = moment().format('YYYY-MM-DDTHH:mm');
-          console.log(this.updateTime)
+          console.log(res);
+          this.updateTime = moment().format('YYYY-MM-DDTHH:mm');//console.log(this.updateTime)
           for (const key in res) {
-            var orderItem = res[key]; //console.log(orderItem);
+            var orderItem = res[key]; //console.log(orderItem, key);
             this.orderQuan++;
             // if (orderItem['status'] == 'success') { this.calcOrderTotal(orderItem); }
             if (orderItem['status'] == 'cancel') { } else { await this.calcOrderTotal(orderItem); }
@@ -773,12 +773,18 @@ export class AnalysisPage implements OnInit {
   }
 
   calcOrderTotal(keyList) {
-    //console.log('calcOrderTotal', keyList); console.log(this.accountIncome, this.report[keyList['payment']], keyList['payment']);
+    // console.log('calcOrderTotal', keyList);
+    // console.log('accountIncome', this.accountIncome, 'this.report', this.report, this.report[keyList['payment']], 'keyList', keyList['payment']);
     if (this.analysisType == 'sale') {//console.log('report', this.report);
       this.income += keyList['subtotal']; //console.log(this.income);
-      this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
-      if (this.report[keyList['payment']] == '現金') { this.cash_surplus += keyList['subtotal']; }// console.log('cash_surplus', this.cash_surplus); 
-      this.setPayDetail('order', 'income', this.report[keyList['payment']], keyList);
+      if (this.report[keyList['payment']]) {
+        if (this.report[keyList['payment']] == '現金') { this.cash_surplus += keyList['subtotal']; }
+        this.accountIncome[this.report[keyList['payment']]]['total'] += keyList['subtotal'];
+        this.setPayDetail('order', 'income', this.report[keyList['payment']], keyList);
+      } else {
+        this.accountIncome['轉帳']['total'] += keyList['subtotal'];
+        this.setPayDetail('order', 'income', '轉帳', keyList);
+      }// console.log('cash_surplus', this.cash_surplus); 
       this.changeRef.detectChanges();
     } else if (this.analysisType == 'income') {//console.log('report', this.report);//console.log('status_已完成', other);
       if (keyList['mealStyle'] == '外送') {
@@ -1022,14 +1028,16 @@ export class AnalysisPage implements OnInit {
           this.calcDay(startDay, endDay, startYear, startMon);
         }
       } else {
+        //console.log('endMon',parseInt(endMon), 'startMon',parseInt(startMon), (parseInt(endMon) - parseInt(startMon)))
         if ((parseInt(endMon) - parseInt(startMon)) > 1) {
           //2020/03/20-2020/05/28
           this.calcMonth(parseInt(startMon) + 1, endMon, startYear);
+        } else {
+          //2020/03/29-2020/04/04
+          this.calcDay(1, endDay, startYear, endMon); console.log(1, endDay, startYear, endMon)
         } //console.log(startMon, endMon);
-        //2020/03/29-2020/04/04
         var daysInMonth = moment(startYear + '-' + startMon).daysInMonth();
-        this.calcDay(startDay, daysInMonth, startYear, startMon);
-        this.calcDay(1, endDay, startYear, endMon);
+        this.calcDay(startDay, daysInMonth, startYear, startMon); console.log(startDay, daysInMonth, startYear, startMon)
       }
     } else {
       if ((parseInt(endMon) + 12 - parseInt(startMon)) > 1) {

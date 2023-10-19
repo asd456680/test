@@ -118,7 +118,7 @@ export class StoreDetailPage implements OnInit {
   timeReserve = false;
   shopStatus = false;
   deliCustSetting: boolean;
-
+  isClosed = false;
   //===========QRCode==============
   online;
   shopUrl = '請完成驗證，獲得客戶端網址';
@@ -218,12 +218,12 @@ export class StoreDetailPage implements OnInit {
         this.initData();
         //============================================
       }, error => {
-        console.log(error);
-       /*   this.storeId = '98cgiccu';//'store111';//'x01f5l4t';//'xinyitogo';
-        this.userId = '98cgiccu';
+      /*   console.log(error);
+        this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+        this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //             */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //              */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -438,6 +438,7 @@ export class StoreDetailPage implements OnInit {
           this.timeSetting = item['timeSetting'];
           this.timeReserve = item['timeReserve'];
           this.shopStatus = item['shopStatus'];
+          this.isClosed = item['isClosed'];
           this.deliCustSetting = item['deliCustSetting'];
           if (this.deliCustSetting) { this.shipping = 'custom'; } else { this.shipping = 'fixed'; }
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
@@ -601,7 +602,8 @@ export class StoreDetailPage implements OnInit {
         , 'timeSetting': this.timeSetting
         , 'timeReserve': this.timeReserve
         , 'shopStatus': this.shopStatus
-        , 'deliCustSetting': deliCustSetting
+        , 'deliCustSetting': deliCustSetting,
+        'isClosed':this.isClosed
       };
     } else if (pageType == 'deliver') {
       var path = this.url + '/fee/' + this.storeId + '/freeShipping';
@@ -1555,7 +1557,108 @@ export class StoreDetailPage implements OnInit {
       console.error('发送切纸指令时出错', error);
     });
   }
+  testTSPL(print) {
+    let deviceId = print['deviceId'];
+    let serviceId = print['serviceId'];
+    let charaId = print['charaId'];
+    let order = this.order['testtest'];
+    let text1 = "", text2 = "", text3 = "3", text4 = "4", text5 = "5", text6 = "6", text7 = "7", text8 = "8", text9 = "", text10 = "", text11 = "";
 
+
+
+    const itemList = this.itemList[order['orderKey']];
+    const contentArray = [];
+
+    // 遍历订单列表并生成文本内容
+    for (const key in itemList) {
+      let content = "";
+      const item = itemList[key];
+      content += `    TEXT 10, 0,"TSS24.BF2",0,1,1,"x${item['quan']}  ${item['prodName']}"\n`;
+      content += `    TEXT 10, 25,"TSS24.BF2",0,1,1,"(${item['specName']})"\n`;
+      if (item['itemRemark']) {
+        content += `    TEXT 10, 50,"TSS24.BF2",0,1,1,"(${item['itemRemark']})"\n`;
+      } else {
+        content += `    TEXT 10, 50,"TSS24.BF2",0,1,1,""\n`;
+      }
+      content += `    TEXT 10, 75,"TSS24.BF2",0,1,1,"------------------------------"\n`;
+
+      contentArray.push(content);
+    }
+
+    // 每3组文本行发送一次 ble.write
+    const batchSize = 3;
+    for (let i = 0; i < contentArray.length; i += batchSize) {
+      const batch = contentArray.slice(i, i + batchSize);
+      const tsplCommands2 = `
+        SIZE 50 mm,30 mm
+        CLS
+        GAP 1 mm
+        ${batch.join('\n')}
+        PRINT 1
+      `;
+
+      const dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands2).buffer;
+      // 使用 ble.write 发送 dataArray 到蓝牙打印机
+      this.ble.write(deviceId, serviceId, charaId, dataArray)
+        .then(() => {
+          console.log('testTSPL打印指令发送成功');
+        })
+        .catch(error => {
+          console.error('发送打印指令时出错', error);
+        });
+    }
+
+    //   for (const key in this.itemList[order['orderKey']]) {
+    //     let content = "";
+    //     const item = this.itemList[order['orderKey']][key];
+    //     content += `    TEXT 10, 0,"TSS24.BF2",0,1,1,"x${item['quan']}  ${item['prodName']}"\n`//$${item['price']}\n
+    //     content += `    TEXT 10, 25,"TSS24.BF2",0,1,1,"(${item['specName']})"\n`
+    //     if (item['itemRemark']) { content += `    TEXT 10, 50,"TSS24.BF2",0,1,1,"(${item['itemRemark']})"\n` } else { { content += `    TEXT 10, 50,"TSS24.BF2",0,1,1,""\n` } }
+    //     content += `    TEXT 10, 75,"TSS24.BF2",0,1,1,"------------------------------"\n`//connect += `${TextAlignRight}金額\n`
+    //     const tsplCommands2 = `
+    //   SIZE 50 mm,30 mm
+    //   CLS
+    //   GAP 1 mm
+    //   ${content}
+    //  PRINT 1
+    // `;
+    //     var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands2).buffer;
+    //     this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => { console.log('testTSPL打印指令发送成功'); }).catch(error => { console.error('发送打印指令时出错', error); });
+    //   }
+    text1 = `${order['numberPlate']} ${order['mealStyle']}`
+    text2 = `------------------------------`
+    text3 = `出餐時間：${order['date']} ${(order['time']).toString().substring(0, 5)}`
+    text4 = `客戶資料：${order['name']} ${order['phone']}`
+    if (order['mealStyle'] == '外送') {
+      if (order['custRemark']) {
+        text5 = `外送地址：${order['city']}${order['dist']} ${order['road']}(${order['custRemark']})`
+      } else {
+        text5 = `外送地址：${order['city']}${order['dist']} ${order['road']}`
+      }
+    }
+    text6 = `共 ${this.countDrink(this.itemList['testtest'])} 件`
+    text7 += `    TEXT 10, 0,"TSS24.BF2",0,1,1,"訂單備註：${order['orderRemarks']}"\n`//$${item['price']}\n
+    text8 += `    TEXT 10, 25,"TSS24.BF2",0,1,1,"${order['pament']}總計 $${order['subtotal']}"\n`//$${item['price']}\n
+    const tsplCommands = `
+    SIZE 50 mm,30 mm
+    CLS
+    GAP 1 mm
+    TEXT 10, 0,"TSS24.BF2",0,1,1,"${text1}"
+    TEXT 10, 25,"TSS24.BF2",0,1,1,"${text2}"
+    TEXT 10, 50,"TSS24.BF2",0,1,1,"${text3}"
+    TEXT 10, 75,"TSS24.BF2",0,1,1,"${text4}"
+    TEXT 10, 100,"TSS24.BF2",0,1,1,"${text5}"
+    TEXT 10, 125,"TSS24.BF2",0,1,1,"${text6}"
+    TEXT 10, 150,"TSS24.BF2",0,1,1,"${text7}"
+    TEXT 10, 175,"TSS24.BF2",0,1,1,"${text8}"
+   PRINT 1
+  `;
+    var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+    this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => { console.log('testTSPL打印指令发送成功'); }).catch(error => { console.error('发送打印指令时出错', error); });
+
+  }
+  //================================================================
+  //================================================================
 
   order
   itemList
@@ -1570,44 +1673,44 @@ export class StoreDetailPage implements OnInit {
     if (this.printType == 'sticker') {
       let content = '';
       let count = 0;
-      this.fetchURL('get', this.url + '/orderList/98cgiccu/1694487893626', {})
-        .then(data => {
-          for (const key in this.itemList) {
-            const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
-            if (this.order.hasOwnProperty(key)) {
-              for (let index = 0; index < Object.values(iClass).length; index++) {
-                const item = Object.values(iClass)[index];
-                for (let i = 1; i <= item['quan']; i++) {
-                  count++; //console.log(`${count}`);
-                  const order = data[0];
-                  // console.log(order); console.log(parseInt(order['adults']) + 20);
-                  let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
-                  text1 = `${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}  ${count}/${this.countDrink(this.itemList['testtest'])}`/*\n*/;
-                  text2 = `${item['prodName'].substring(0, 12)}`;
-                  if (item['specName'].length <= 12) {
-                    text3 = `(${item['specName']})`/*\n*/
-                  } else {
-                    console.log(item['specName'], item['specName'].length);
-                    text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
-                    text4 = `${item['specName'].substring(11, 23)})`/*\n*/
-                  }
-                  if (item['itemRemark']) {
-                    console.log(item['itemRemark'], item['itemRemark'].length);
-                    if (item['itemRemark'].length <= 12) {
-                      text5 = `(${item['itemRemark']})`/*\n*/
-                      text7 = `$${item['price']}`/*\n*/
-                    } else {
-                      let maxIRlen = 0;
-                      if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
-                      text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
-                      text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
-                      text7 = `$${item['price']}`/*\n*/
-                    }
-                  } else {
-                    text7 = `$${item['price']}`/*\n*/
-                  }
-                  console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
-                  const tsplCommands = `
+      // this.fetchURL('get', this.url + '/orderList/98cgiccu/1694487893626', {})
+      //   .then(data => {
+      for (const key in this.itemList) {
+        const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
+        if (this.order.hasOwnProperty(key)) {
+          for (let index = 0; index < Object.values(iClass).length; index++) {
+            const item = Object.values(iClass)[index];
+            for (let i = 1; i <= item['quan']; i++) {
+              count++; //console.log(`${count}`);
+              // const order = data[0];
+              // console.log(order); console.log(parseInt(order['adults']) + 20);
+              let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+              text1 = `${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}  ${count}/${this.countDrink(this.itemList['testtest'])}`/*\n*/;
+              text2 = `${item['prodName'].substring(0, 12)}`;
+              if (item['specName'].length <= 12) {
+                text3 = `(${item['specName']})`/*\n*/
+              } else {
+                console.log(item['specName'], item['specName'].length);
+                text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
+                text4 = `${item['specName'].substring(11, 23)})`/*\n*/
+              }
+              if (item['itemRemark']) {
+                console.log(item['itemRemark'], item['itemRemark'].length);
+                if (item['itemRemark'].length <= 12) {
+                  text5 = `(${item['itemRemark']})`/*\n*/
+                  text7 = `$${item['price']}`/*\n*/
+                } else {
+                  let maxIRlen = 0;
+                  if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+                  text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
+                  text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
+                  text7 = `$${item['price']}`/*\n*/
+                }
+              } else {
+                text7 = `$${item['price']}`/*\n*/
+              }
+              console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+              const tsplCommands = `
               SIZE 40 mm,30 mm
               GAP 2 mm
               CLS
@@ -1621,80 +1724,26 @@ export class StoreDetailPage implements OnInit {
               TEXT 20, 205,"TSS24.BF2",0,1,1,"${text8}"
              PRINT 1
             `;
-                  var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
-                  // const encoder = new TextEncoder();
-                  // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
-                  this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
-                    console.log('打印指令发送成功');
-                  }).catch(error => {
-                    console.error('发送打印指令时出错', error);
-                  });                  // }
-                }
-              }
+              var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+              // const encoder = new TextEncoder();
+              // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+              this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+                console.log('打印指令发送成功');
+              }).catch(error => {
+                console.error('发送打印指令时出错', error);
+              });                  // }
             }
           }
-        });
-
-      //================================================================
-      // let ESC = "\u001B";
-      // let BoldOn = ESC + "E" + "\u0001";
-      // let BoldOff = ESC + "E" + "\0";
-      // let content = '';
-      // let count = 0;
-      // for (const key in this.itemList) {
-      //   const iClass = this.itemList[key];//console.log(order['orderKey']);// console.log(itemList);// console.log(key);// console.log(iClass);
-      //   if (this.order.hasOwnProperty(key)) {
-      //     for (const keys in iClass) {
-      //       const item = iClass[keys];//console.log(item)
-      //       // for (let i = 0; i < item['quan']; i++) { //console.log(i)
-      //       // content += `\t${order[key]['shopName']}\t${i + 1}/${item['quan']}\n`
-      //       count++;
-      //       content += `\t${this.order[key]['numberPlate']} ${this.order[key]['mealStyle']}\t${count}/${this.countDrink(Object.values(key).length)}\n`
-      //       content += `\t${BoldOn}${item['prodName'].substring(0, 12)}${BoldOff}\n`//$${item['price']}\n
-      //       if (item['specName'].length <= 12) {
-      //         content += `\t(${item['specName']})\n\n`
-      //       } else {
-      //         content += `\t(${item['specName'].substring(0, 11)}`
-      //         content += `\t${item['specName'].substring(11, 24)})\n`
-      //       }
-      //       if (item['itemRemark']) {
-      //         if (item['specName'].length <= 12) {
-      //           content += `\t(${item['itemRemark']})\n`
-      //           content += `\t$${item['price']}\n`
-      //           content += `\n\n`
-      //         } else {
-      //           let maxIRlen = 0;
-      //           if (item['itemRemark'].length > 25) { maxIRlen = 25; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
-      //           content += `\t(${item['itemRemark'].substring(0, 11)}`
-      //           content += `\t${item['itemRemark'].substring(11, maxIRlen)})\n`
-      //           content += `\t$${item['price']}\n`
-      //           content += `\n`
-      //         }
-      //       } else {
-      //         content += `\t$${item['price']}\n`
-      //         if (item['specName'].length <= 12) {
-      //           content += `\n\n\n\n`
-      //         } else {
-      //           content += `\n\n\n`
-      //         }
-      //       }
-      //       // }
-      //     }
-      //   }
-      // }
-      // content += `\n\n`
-      // this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-      //   .then(() => { console.log('success'); this.testcut(print); }).catch(error => {
-      //     console.error('发送打印指令时出错', error);
-      //   });
-      // console.log(content)
-      //================================================================
+        }
+      }
+      // });
     } else if (this.printType == 'receipt') {
       let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
       this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
         .then(() => { console.log('success'); this.ESCcut(print); }).catch(error => {
           console.error('发送打印指令时出错', error);
         });
+
     } else if (this.printType == 'kitchen') {
       let content = this.formatContent(this.printType, this.order['testtest']); console.log(content);//('receipt', order);
       this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))

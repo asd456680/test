@@ -14,14 +14,14 @@
             <ion-note slot="end"> </ion-note>
           </ion-item> -->
           <!-- <ion-button href="/cs/xinyitogo"></ion-button> -->
-          <div (click)="changeView()" id="mealStyleBarBT">
+          <!-- <div (click)="changeView()" id="mealStyleBarBT">
             <div style="display: flex;">
               <ng-container *ngIf="menuType == 'list'">編輯模式</ng-container>
               <ng-container *ngIf="menuType == 'grid'">快速模式</ng-container>
               <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
               <ion-icon name="ios-arrow-down"></ion-icon>
             </div>
-          </div>
+          </div> -->
           <div (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''" id="mealStyleBarBT">
             <div style="display: flex;    margin-left: 5px;">
               公告聯繫
@@ -50,6 +50,7 @@
         </div>
 
         <ion-note slot="end">
+
           <ng-container *ngIf="menuType=='list'">
             <div id="mealStyleBar_grid" (click)="presentSlot()">
               <ng-container *ngIf="slot">
@@ -62,6 +63,17 @@
               </ng-container>
             </div>
           </ng-container>
+          <div id="mealStyleBar_grid" (click)="changeView()">
+            <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
+            <div>
+              <span *ngIf="menuType == 'list'">編輯模式</span>
+              <span *ngIf="menuType == 'photoG'">圖片模式</span>
+              <span *ngIf="menuType == 'grid'">快速模式</span>
+              <!-- <span [ngClass]="menuType == 'list' ?'blackColor' :'greenIcon'">編輯模式</span>
+              /<span [ngClass]="menuType == 'photoG' ?'blackColor' :'greenIcon'">圖片模式</span>
+              /<span [ngClass]="menuType == 'grid' ?'blackColor' :'greenIcon'">快速模式</span> -->
+            </div>
+          </div>
           <div id="mealStyleBar_grid" (click)="presentShareCard()">
             <ion-icon src="assets/icon/qr-code-outline.svg"></ion-icon>
             <div>分享店鋪</div>
@@ -517,6 +529,23 @@
       </ion-item>
     </div>
     <div id="cardContent">
+      <!-- <ng-container *ngIf="picture[menuList[prodName]['prodId']]">
+        <ion-slides pager="true">
+          <ion-slide>
+            <img *ngIf="picture[menuList[prodName]['prodId']]; else showDefaultPhoto"
+              [src]="'data:image/jpeg;base64,'+picture[menuList[prodName]['prodId']]">
+          </ion-slide>
+          <ion-slide>
+            <img *ngIf="picture[menuList['酪農家鮮奶酪']['prodId']]; else showDefaultPhoto"
+              [src]="'data:image/jpeg;base64,'+picture[menuList['酪農家鮮奶酪']['prodId']]">
+          </ion-slide>
+          <ion-slide>
+            <h1>Slide 3</h1>
+          </ion-slide>
+        </ion-slides>
+      </ng-container> -->
+
+      <!-- <div *ngIf="menuList[prodName]['']"></div> -->
       <div class='classList'>
         <ng-container *ngIf="menuType=='list'; else otherDescript;">
           <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center; font-size: 1.6rem;">

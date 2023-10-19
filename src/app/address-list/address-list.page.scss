@@ -1,219 +1,264 @@
 .divBlock {
-	background: #f5f5f5;
-	height: 10px;
+    background: #f5f5f5;
+    height: 10px;
 }
 
 //====================三均等====================
 .equalParts > ion-item {
-	//--border-style: none;
-	//--min-height: 1px;
+    //--border-style: none;
+    //--min-height: 1px;
 }
+
 .equalParts > ion-item > div {
-	display: inline-block;
+    display: inline-block;
 }
+
 .labelStart {
-	width: 25vw;
-	//background:yellow;
+    width: 25vw;
+
+    //background:yellow;
 }
+
 .labelMiddle {
-	width: 50vw;
-	text-align: center;
-	//background:skyblue;
+    width: 50vw;
+    text-align: center;
+
+    //background:skyblue;
 }
+
 .labelEnd {
-	width: 25vw;
-	text-align: right;
-	//background:salmon;
+    width: 25vw;
+    text-align: right;
+
+    //background:salmon;
 }
 
 //----------------header-------------------
 #title {
-	//--border-style: none;
-	--padding-start: 0px;
-	padding-left: 0px;
-	padding-right: 0px;
-	//padding-top: 10px;
+    //--border-style: none;
+    --padding-start: 0px;
+    padding-left: 0px;
+    padding-right: 0px;
+
+    //padding-top: 10px;
 }
+
 #title > .labelStart {
-	width: 20vw;
-	//background:yellow;
+    width: 20vw;
+
+    //background:yellow;
 }
+
 #title > .labelMiddle {
-	width: 60vw;
-	font-weight: bold;
-	text-align: center;
-	//background:skyblue;
+    width: 60vw;
+    font-weight: bold;
+    text-align: center;
+
+    //background:skyblue;
 }
+
 #title > .labelMiddle > ion-label {
-	margin-right: 0px;
+    margin-right: 0px;
 }
+
 #title > .labelEnd {
-	width: 20vw;
-	//background:salmon;
+    width: 20vw;
+
+    //background:salmon;
 }
+
 #title > div > ion-button {
-	font-size: 16px;
-	color: black;
-	--color-activated: black;
-	//width: 20vw;
+    font-size: 16px;
+    color: black;
+    --color-activated: black;
+
+    //width: 20vw;
 }
+
 #title > .labelEnd > ion-button {
-	color: white;
-	--color-activated: white;
-	--background-activated: #32cd32;
-	--background: #32cd32;
+    color: white;
+    --color-activated: white;
+    --background-activated: #32cd32;
+    --background: #32cd32;
 }
+
 #header {
-	background: white;
-	border-bottom: 1px solid #d7d8da;
+    background: white;
+    border-bottom: 1px solid #d7d8da;
 }
 
 #addNewCust {
-	//margin-top: 10px;
+    //margin-top: 10px;
 }
+
 #fieldLabel {
-	width: 10vw;
+    width: 10vw;
 }
 
 #field {
-	--min-height: 1px;
+    --min-height: 1px;
 }
+
 #field > ion-label {
-	margin-bottom: 8px;
-	margin-top: 8px;
+    margin-bottom: 8px;
+    margin-top: 8px;
 }
+
 #field > div {
-	margin-right: 8px;
+    margin-right: 8px;
 }
+
 #field > ion-item {
-	--padding-start: 0px;
+    --padding-start: 0px;
 }
+
 .fieldGray {
-	color: gray;
+    color: gray;
 }
+
 //================================================
 
 #cust {
-	width: 100%;
+    width: 100%;
 }
+
+// #cust:hover {
+//     background: gray;
+// }
+
 #address {
-	color: #444444;
-	font-size: 10px;
+    color: #444444;
+    font-size: 10px;
 }
 
 ion-footer {
-	text-align: center;
-	background: #32cd32;
-	color: white;
-	font-weight: bold;
-	padding: 1px;
+    text-align: center;
+    background: #32cd32;
+    color: white;
+    font-weight: bold;
+    padding: 1px;
 }
 
 //====================card======================
 ion-card > ion-toolbar {
-	--padding-bottom: 0px;
-	--padding-end: 0px;
-	--padding-start: 0px;
-	--padding-top: 0px;
-	--min-height: 1px;
+    --padding-bottom: 0px;
+    --padding-end: 0px;
+    --padding-start: 0px;
+    --padding-top: 0px;
+    --min-height: 1px;
 }
 
 //====================tableCard======================
 .div_tableCard {
-	position: absolute;
-	margin-top:10%;
-	height: 90%;
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+    position: absolute;
+    margin-top: 10%;
+    height: 90%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
+
 #tableCard {
-	margin: 0px;
-	height: 76vh;
-	margin-left: 3vw;
-	margin-right: 3vw;
-	background: white;
+    margin: 0px;
+    height: 76vh;
+    margin-left: 3vw;
+    margin-right: 3vw;
+    background: white;
 }
+
 #tableCard > div > ion-item {
-	--border-style: none;
+    --border-style: none;
 }
+
 #members {
-	--padding-start: 0px;
-	--border-style: none;
+    --padding-start: 0px;
+    --border-style: none;
 }
+
 #members > ion-item {
-	width: 25vw;
-	margin-bottom: 4vw;
+    width: 25vw;
+    margin-bottom: 4vw;
 }
+
 //===================================================
 
 #cardTitle {
-	--min-height: 7vh;
-	background: #32cd32; //F5F5F5; //DCDCDC;
-	color: white;
-	//font-size: 20px;
-	font-weight: bold;
-	text-align: center;
+    --min-height: 7vh;
+    background: #32cd32; //F5F5F5; //DCDCDC;
+    color: white;
+
+    //font-size: 20px;
+    font-weight: bold;
+    text-align: center;
 }
+
 #cardTitleIcon {
-	font-size: 35px;
-	color: white;
+    font-size: 35px;
+    color: white;
 }
+
 #cardContent {
-	height: 63vh;
-	overflow: scroll;
+    height: 63vh;
+    overflow: scroll;
 }
+
 #cardFooter {
-	background: #f4f5f8; //#32CD32;//#F5F5F5;
-	border-top: 1px solid #f4f5f8;
-	--min-height: 6vh;
+    background: #f4f5f8; //#32CD32;//#F5F5F5;
+    border-top: 1px solid #f4f5f8;
+    --min-height: 6vh;
 }
+
 //==============================================
 
 #selectButton {
-	font-size: 16px;
-	--background: #32cd32;
-	--background-activated: #32cd32;
-	--color: white;
+    font-size: 16px;
+    --background: #32cd32;
+    --background-activated: #32cd32;
+    --color: white;
 }
 
 #addNewButton {
-	text-align: center;
+    text-align: center;
 }
+
 //====================spec======================
 .classList {
-	border-bottom: 1px solid #f4f5f8;
-	padding: 4vw;
-	padding-top: 0px;
+    border-bottom: 1px solid #f4f5f8;
+    padding: 4vw;
+    padding-top: 0px;
 }
+
 #divSpeClass {
-	padding-left: 5vw;
-	width: 86vw;
+    padding-left: 5vw;
+    width: 86vw;
 }
+
 .specButton {
-	border: 1px solid #f4f5f8;
-	border-radius: 10px;
-	margin-right: 2vw;
-	margin-bottom: 2vw;
-	padding: 2vw;
-	width: 24vw;
-	min-height: 10vw;
-	text-align: center;
-	vertical-align: top;
-	display: inline-block;
-	font-size: 16px;
+    border: 1px solid #f4f5f8;
+    border-radius: 10px;
+    margin-right: 2vw;
+    margin-bottom: 2vw;
+    padding: 2vw;
+    width: 24vw;
+    min-height: 10vw;
+    text-align: center;
+    vertical-align: top;
+    display: inline-block;
+    font-size: 16px;
 }
+
 .selectTable {
-	background: #32cd32;
-	--background-activated: #32cd32;
-	color: white;
-	font-size: 16px;
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+    font-size: 16px;
 }
+
 .cancelTable {
-	background: #f4f5f8;
-	--background-activated: #32cd32;
-	color: black;
+    background: #f4f5f8;
+    --background-activated: #32cd32;
+    color: black;
 }
 
 //====================custCard======================
@@ -225,29 +270,31 @@ ion-card > ion-toolbar {
     align-items: flex-end;
     justify-content: center;
     background: #f5f5f58f;
-	z-index: 15;
+    z-index: 15;
 }
 
 #custCard {
     margin: 0px;
-    height:78%;//78%; //72vh
+    height: 78%; //78%; //72vh
     margin-left: 3vw;
     margin-right: 3vw;
 
     //height: 36vh;
     background: white;
 }
-.cardC91{
-	height: 91%;//81%; //57vh;
+
+.cardC91 {
+    height: 91%; //81%; //57vh;
 }
-.cardC85{
-	height: 85%;//81%; //57vh;
+
+.cardC85 {
+    height: 85%; //81%; //57vh;
 }
+
 #custCard > #cardContent {
     // height: 91%;//81%; //57vh;
     overflow: scroll;
 }
-
 
 #cardTitleIcon {
     font-size: 3.0rem;

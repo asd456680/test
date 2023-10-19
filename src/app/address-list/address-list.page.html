@@ -56,7 +56,7 @@
     <ion-item (click)="presentCustcard()" *ngIf="lastPage=='report'">
       <span style="color: #32cd32; font-weight: bold;">＋新增收件地址</span></ion-item>
     <div *ngIf="custDetail">
-      <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)">
+      <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)" button detailIcon="false">
         <div id='cust' (click)="chooseORcheck(itemDetail)">
           <div> {{itemDetail.name}} {{itemDetail.phone}} <div id="address">{{itemDetail.custRemark}}</div>
           </div>

@@ -290,11 +290,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /* this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
-          this.storeId = 'store111';
+            /* this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
+          this.storeId = 'x01f5l4t';
           this.identity = 'store';
           this.initData();
-          //           */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //         */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -567,6 +567,7 @@ export class OrderListPage implements OnInit {
   printArea = {};
   printNewOrder(date, orderKey) {
     if (this.printIcon) {
+      this.presentToast('列印處理中...');
       // return new Promise<any[]>((resolve, reject) => {
       //   this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
       //     if (item) {
@@ -652,9 +653,9 @@ export class OrderListPage implements OnInit {
                 // const encoder = new TextEncoder();
                 // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
                 this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
-                  console.log('打印指令发送成功');
+                  // this.presentToast('列印成功');
                 }).catch(error => {
-                  console.error('发送打印指令时出错', error);
+                  console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
                 });                  // }
               }
             }
@@ -2089,19 +2090,27 @@ export class OrderListPage implements OnInit {
         message: message,
         buttons: [
           {
+            text: '修改資料', handler: data => {
+              // this.presentToast('修改出貨時間');
+              this.orderItem = orderItem;
+              this.patchData(orderItem);
+            }
+          },
+          {
             text: '修改時間', handler: data => {
               this.presentToast('修改出貨時間');
               this.orderItem = orderItem;
               this.datetimePicker();
             }
           },
+          // {
+          //   text: '修改訂單備註', handler: data => {
+          //     // this.presentToast('修改訂單備註');
+          //     // this.orderItem = orderItem;
+          //     this.patchOrderData(orderItem, 'orderRemarks');
+          //   }
+          // }, 
           {
-            text: '修改訂單備註', handler: data => {
-              // this.presentToast('修改訂單備註');
-              // this.orderItem = orderItem;
-              this.patchRemark(orderItem);
-            }
-          }, {
             text: '退單退款', cssClass: 'secondary', handler: async () => {
               // if (orderItem['payment'] == 'linepay' || orderItem['payment'] == 'linePay') {
               //   this.linepayRefund(orderItem);
@@ -2148,6 +2157,38 @@ export class OrderListPage implements OnInit {
       await alert.present();
     }
     this.updateOrder();
+  }
+  async patchData(orderItem) {
+    const alert = await this.alertController.create({
+      header: '選擇要修改的欄位',
+      buttons: [
+        {
+          text: '修改姓名', handler: data => {
+            this.orderItem = orderItem;
+            this.patchOrderData(orderItem, 'name');
+          }
+        },
+        {
+          text: '修改電話', handler: data => {
+            this.orderItem = orderItem;
+            this.patchOrderData(orderItem, 'phone');
+          }
+        },
+        {
+          text: '修改地址', handler: data => {
+            this.orderItem = orderItem;
+            this.patchOrderData(orderItem, 'address');
+          }
+        }
+        // ,{
+        //   text: '修改付款方式', handler: data => {
+        //     this.orderItem = orderItem;
+        //     this.patchOrderData(orderItem, 'payments');
+        //   }
+        // }
+      ]
+    });
+    await alert.present();
   }
   async linepayRefund(orderItem) {
     // <div>如要部分退款請<span style="font-weight:bold;">「重新下單」</span>使用linePay付款</div>
@@ -2226,22 +2267,60 @@ export class OrderListPage implements OnInit {
     await alert.present();
   }
 
-  async patchRemark(orderItem) {
+  async patchOrderData(orderItem, type) {
+    let headmsg, placeholdermsg, inputObject;
+    if (type == 'address') {
+      headmsg = '修改地址';
+      placeholdermsg = '修改地址';
+      inputObject = [
+        { name: 'city', type: 'text', placeholder: '縣/市', value: orderItem['city'] },
+        { name: 'dist', type: 'text', placeholder: '鄉/鎮/區', value: orderItem['dist'] },
+        { name: 'road', type: 'text', placeholder: '完整地址', value: orderItem['road'] },
+      ]
+    } else {
+      if (type == 'orderRemarks') {
+        headmsg = '新增/修改訂單備註';
+        placeholdermsg = '訂單備註';
+      } else if (type == 'phone') {
+        headmsg = '修改電話';
+        placeholdermsg = '填寫新電話';
+      } else if (type == 'name') {
+        headmsg = '新增/修改姓名';
+        placeholdermsg = '姓名 ';
+      }
+      inputObject = [{ name: 'orderNewItem', type: 'text', placeholder: placeholdermsg, value: orderItem[type] }]
+    }
+
     const alert = await this.alertController.create({
-      header: '新增/修改訂單備註',
-      inputs: [{ name: 'orderRemarks', type: 'text', placeholder: '訂單備註', value: orderItem['orderRemarks'] }],
+      header: headmsg,
+      inputs: inputObject,
       buttons: [
         { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
         {
           text: '確定修改', cssClass: 'secondary', handler: data => {
-            let body = {
-              'orderRemarks': data.orderRemarks,
-              'arrivalNotice': 1
-            }
+            let body;
+            if (type == 'orderRemarks') {
+              let bodytype = type;
+              body = {
+                'orderRemarks': data.orderNewItem,
+                'arrivalNotice': 1
+              }
+            } else if (type == 'phone') {
+              body = { 'phone': data.orderNewItem }
+            } else if (type == 'name') {
+              body = { 'name': data.orderNewItem }
+            } else if (type == 'address') {
+              body = { 'city': data.city, 'dist': data.dist, 'road': data.road }
+            } else { body = { type: data.orderNewItem } }
             this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
               .then(() => {
-                // let orderItem = this.orderItem;
-                this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['orderRemarks'] = data.orderRemarks;
+                if(type=='address'){
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['city'] = data.city;
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['dist'] = data.dist;
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']]['road'] = data.road;
+                }else{
+                  this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']][type] = data.orderNewItem;
+                }
                 this.updateOrder();
                 this.changeRef.detectChanges();
               });

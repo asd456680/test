@@ -195,10 +195,10 @@ export class CheckOutStorePage implements OnInit {
         this.storeId = 'faf3zmd8';
         this.orderkey = 'xi8u4gwl';
         this.initData();    */
-/*
-        this.storeId = 'x01f5l4t';
-        this.orderkey = '1693819971379';//1eo5gec3';
-        this.userId = 'x01f5l4t';//myz055ur';
+/* 
+        this.storeId = 'store111';//x01f5l4t
+        this.orderkey = '1695878590832';//1693819971379';//1eo5gec3';
+        this.userId = 'store111';//myz055ur';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
         // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
         this.initData();

@@ -31,44 +31,80 @@
       <ion-list>
         <!--=========線上接單=========-->
         <ion-list>
+          <!-- <ion-item lines="none" class="itemTitle">
+            <ion-toggle [(ngModel)]="isClosed" color="success"></ion-toggle>
+            <div>暫停營業</div>
+          </ion-item> -->
+
           <ion-item lines="none" class="itemTitle">
             <div>取餐方式</div>
+            <ion-note slot="end" style="font-size: 1.6rem; display: flex; align-items: center;">
+              <ion-toggle [(ngModel)]="isClosed" color="success"></ion-toggle>
+              <div>暫停接單</div>
+            </ion-note>
           </ion-item>
-
           <!-- <ion-item lines="none">設定取餐方式</ion-item> -->
-          <ng-container *ngIf="objectValues(tableClassList).length; else complateTable;">
-            <ion-item>
-              <ion-toggle [(ngModel)]="openStayIn" color="success"></ion-toggle>
-              <ion-label>內用</ion-label>
-              <ion-note slot="end">
-                <ion-button (click)="presentTable()" fill="outline">設定桌號</ion-button>
-              </ion-note>
-            </ion-item>
+          <ng-container *ngIf="isClosed; else isopen;">
+            <div style="opacity: 0.7;" (click)="presentToast('先關閉暫停接單')">
+              <ion-item disabled>
+                <ion-toggle [(ngModel)]="openStayIn" color="success"></ion-toggle>
+                <ion-label>內用</ion-label>
+                <ion-note slot="end">
+                  <ion-button fill="outline">設定桌號</ion-button>
+                </ion-note>
+              </ion-item>
+              <ion-item disabled>
+                <ion-toggle [(ngModel)]="openTakeOut" color="success"> </ion-toggle>
+                <ion-label>自取</ion-label>
+              </ion-item>
+              <ion-item disabled>
+                <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
+                <ion-label>外送<span style="margin-left:10px; color:gray;">店家自行配送</span></ion-label>
+              </ion-item>
+              <ion-item lines="none" class="itemTitle">
+                <div>取餐時間</div>
+                <!-- <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label> -->
+              </ion-item>
+              <ion-item disabled>
+                <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
+                <ion-label>儘快</ion-label>
+              </ion-item>
+              <ion-item disabled>
+                <ion-toggle [(ngModel)]="timeReserve"> </ion-toggle>
+                <ion-label>預訂</ion-label>
+              </ion-item>
+            </div>
           </ng-container>
-
-
-          <ng-template #complateTable>
-            <ion-item (click)="presentToast('請先設定桌號')">
-              <ion-toggle disabled [(ngModel)]="openStayIn" color="success"></ion-toggle>
-              <ion-label>內用</ion-label>
-              <ion-note slot="end">
-                <ion-button (click)="presentTable()" fill="outline">設定桌號</ion-button>
-              </ion-note>
+          <ng-template #isopen>
+            <ng-container *ngIf="objectValues(tableClassList).length; else complateTable;">
+              <ion-item>
+                <ion-toggle [(ngModel)]="openStayIn" color="success"></ion-toggle>
+                <ion-label>內用</ion-label>
+                <ion-note slot="end">
+                  <ion-button (click)="presentTable()" fill="outline">設定桌號</ion-button>
+                </ion-note>
+              </ion-item>
+            </ng-container>
+            <ng-template #complateTable>
+              <ion-item (click)="presentToast('請先設定桌號')">
+                <ion-toggle disabled [(ngModel)]="openStayIn" color="success"></ion-toggle>
+                <ion-label>內用</ion-label>
+                <ion-note slot="end">
+                  <ion-button (click)="presentTable()" fill="outline">設定桌號</ion-button>
+                </ion-note>
+              </ion-item>
+            </ng-template>
+            <ion-item>
+              <ion-toggle [(ngModel)]="openTakeOut" color="success"> </ion-toggle>
+              <ion-label>自取</ion-label>
             </ion-item>
-          </ng-template>
-          <ion-item>
-            <ion-toggle [(ngModel)]="openTakeOut" color="success"> </ion-toggle>
-            <ion-label>自取</ion-label>
-          </ion-item>
-          <ion-item>
-            <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
-            <ion-label>外送<span style="margin-left:10px; color:gray;">店家自行配送</span></ion-label>
-          </ion-item>
-
-          <ion-list>
+            <ion-item>
+              <ion-toggle [(ngModel)]="openDelivery" color="success"> </ion-toggle>
+              <ion-label>外送<span style="margin-left:10px; color:gray;">店家自行配送</span></ion-label>
+            </ion-item>
             <ion-item lines="none" class="itemTitle">
               <div>取餐時間</div>
-              <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label>
+              <!-- <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label> -->
             </ion-item>
             <ion-item>
               <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
@@ -78,6 +114,9 @@
               <ion-toggle [(ngModel)]="timeReserve"> </ion-toggle>
               <ion-label>預訂</ion-label>
             </ion-item>
+
+          </ng-template>
+          <ion-list>
 
             <ion-item lines="none" class="itemTitle">
               <div>內用服務費</div>
@@ -144,6 +183,7 @@
                 <ion-button (click)="previewDeli()">預覽</ion-button>
               </div>-->
           </ion-list>
+
         </ion-list>
         <textarea id="target" class="target" readonly="true" value="{{inputShopUrl}}"></textarea>
         <textarea id="target1" class="target" readonly="true" value="{{storeUrl}}"></textarea>
@@ -228,7 +268,7 @@
         <ion-item>
           <div>店舖LINE</div>
           <ion-label id="inputLabel">
-            <input id="field" placeholder="貼上 個人好友/店鋪line 連結" [(ngModel)]="lineURL" enterkeyhint="done">
+            <input id="field" placeholder="個人好友/店鋪line網址(https://lin...)" [(ngModel)]="lineURL" enterkeyhint="done">
           </ion-label>
 
         </ion-item>
@@ -464,7 +504,7 @@
           <ion-button class="yellowButton" href="http://www.freeshops.co/cs/freeshops"> <!-- style="--height:80px;"> -->
             <!-- <div id="goPrintBtn"> -->
             <div style="display: flex;
-              justify-content: flex-end;">前往訂購<ion-icon name="ios-arrow-forward"></ion-icon>
+              justify-content: flex-end;">前往訂購票據收據機、貼紙標籤機<ion-icon name="ios-arrow-forward"></ion-icon>
               <!-- </div> -->
             </div>
           </ion-button>
@@ -516,7 +556,7 @@
         <div>更改密碼</div>
       </ion-item>
       <!-- <div style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))"> -->
-      <div style="background: white;">
+      <div style="background: white; margin-bottom: 30px;" >
         <ion-item>
           <ion-label>請輸入新密碼</ion-label>
           <ion-label id="inputLabel">
@@ -961,7 +1001,7 @@
         <ion-img src="assets/images/orderList.jpg" style="margin-left: 10%; margin-right: 10%;"> </ion-img>
       </ion-list>
     </div>
-    <!-- <ion-button expand="full" (click)="testcut(print)">藍芽連線成功</ion-button> -->
+    <!-- <ion-button expand="full" (click)="testTSPL(print)">tspl收據測試</ion-button> -->
     <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
     <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
   </ion-card>

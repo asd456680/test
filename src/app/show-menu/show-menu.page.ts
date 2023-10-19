@@ -97,7 +97,7 @@ export class ShowMenuPage implements OnInit {
   shopName;
   showDate = '立即出餐';
   mealStyle = '外送';
-
+  isClosed = false;
   nowUser;
   //==========================
   menuType = 'photoG';//'list';//'grid';//photoG
@@ -242,6 +242,7 @@ export class ShowMenuPage implements OnInit {
         this.checkShopInfo().then(data => { console.log(this.showBrand) });
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          if (this.isClosed) { this.presentClosed(); }
           this.presentShopInfo();
           console.log(this.shopInfo);
         });
@@ -841,7 +842,7 @@ export class ShowMenuPage implements OnInit {
       return prop.substring(0, n);
     }
     this.shopInfo['businessDay'].includes(moment().format('E'))
-    let msg = '';//console.log(Boolean(msg))
+    let msg = '', headermsg = '';//console.log(Boolean(msg))
     if (this.shopInfo['businessDay']) {//console.log(Boolean(this.shopInfo['businessDay']))
       msg += `<div>`;
       const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
@@ -853,10 +854,11 @@ export class ShowMenuPage implements OnInit {
       }
       msg += `</div>`;
     } else { }
-
     msg += `<div>${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}</div>`
+
+    if (this.isClosed) { headermsg = this.shopInfo['shopName'] + '目前暫停接單' } else { headermsg = this.shopInfo['shopName'] + '目前沒有營業' }
     const alert = await this.alertController.create({
-      header: this.shopInfo['shopName'] + '目前沒有營業',
+      header: headermsg,
       message: msg,//message: msg, subHeader: msg,
       buttons: [
         {
@@ -916,7 +918,6 @@ export class ShowMenuPage implements OnInit {
         // console.log(this.shopInfo['openingHours'] < '21:00:00' && '21:00:00' < this.shopInfo['closingTime'])
         // if()
         // this.presentClosed();
-
       } else {
         if (this.shopInfo) { } else {
           this.getShopInfo().then(shopInfo => {
@@ -983,6 +984,7 @@ export class ShowMenuPage implements OnInit {
         .then(res => {
           //console.log(res);
           this.shopName = res[0]['shopName'];
+          this.isClosed = res[0]['isClosed'];
           // this.shopInfo=res[0];
           // if (res[0]['shopType'] == 'fresh') { this.menuType = 'list' }
           resolve(res);
@@ -1062,6 +1064,11 @@ export class ShowMenuPage implements OnInit {
       if (this.bag[itemSpec.speClass]) { } else { this.bag[itemSpec.speClass] = {}; }
       if (this.bag[itemSpec.speClass][itemSpec.specName]) {
         delete this.bag[itemSpec.speClass][itemSpec.specName];
+        var requClass = this.bagClass.some(classItem => {
+          //console.log(itemSpec.speClass, classItem);
+          return itemSpec.speClass == classItem;
+        });//console.log('requClass', requClass);
+        if (requClass) { } else { delete this.bag[itemSpec.speClass]; }
       } else {
         if (Object.values(this.bag[itemSpec.speClass]).length == this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan']) {
           this.presentToast('「' + itemSpec.speClass + '」最多可選擇' + this.speClassList[itemSpec.prodName][itemSpec.speClass]['specQuan'])
@@ -1313,7 +1320,8 @@ export class ShowMenuPage implements OnInit {
                     //愛文芒果乾（1包）
                     if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
                       await this.checkSpecSelling_specifyList(newTotal, item, key)
-                        .then(newTotals => {console.log(item,newTotals);
+                        .then(newTotals => {
+                          console.log(item, newTotals);
                           if (this.cart_itemId[key]['price'] == newTotals) {
                             resolve();
                           } else {

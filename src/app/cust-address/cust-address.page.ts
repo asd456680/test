@@ -78,25 +78,26 @@ export class CustAddressPage implements OnInit {
   ionViewDidEnter() { console.log('ionViewDidEnter'); }
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
-      this.navStorage.getItem('nowUser')
+      this.navStorage.getItem('shopInfo')
         .then(nowUser => {
           this.nowUser = nowUser;
+          this.storeId = nowUser['storeId'];
           if (nowUser['nowUser']) {//alert(JSON.stringify(nowUser));
             this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
               //alert('已註冊' + nowUser['nowUser'] + data[0]['count(*)']);
               if (owerId[0]['identity'] == 'store') {
-                reject();
+                reject(nowUser['nowUser']);
               } else {
                 this.status = 'logout';
                 resolve(nowUser);
               }
             }).catch(e => {//alert('http checkId/logins _false');
               this.status = 'logout';
-              alert('請關閉視窗重新再試');
+              alert('請關閉視窗重新再試1');
             });
           } else {//alert('未註冊' + data[0]['count(*)']);
             this.status = 'logout';//alert('false data[count0]');
-            alert('請關閉視窗重新再試');
+            alert('請關閉視窗重新再試2');
           }
         }, error => { //無商家資料 改確認客戶//alert('checkLogin > nowUser> error無資料');
           reject();
@@ -113,33 +114,34 @@ export class CustAddressPage implements OnInit {
         this.storeId = data['storeId'];
         this.status = data['status'];
         this.identity = data['identity'];
+        this.phone = this.route.snapshot.paramMap.get('phone');
         this.loading.create({ message: '正在取得歷史訂單...' })
           .then((response) => {
             response.present();
             this.getOrder().then(() => {//console.log('getOrder().then')
               this.getcustDetail(); this.changeRef.detectChanges();
             }).catch(e => {// console.log('getOrder().catch')
-              this.presentToast('請關閉視窗重新再試');
+              this.presentToast('查無歷史訂單，正在回到客戶資料2');
+              setTimeout(() => { this.goToAddress(); }, 3000)
             })
           });
         //============================================
-      }).catch(() => {//report
-        // this.userId = 'aqt1o2xu';
-        // this.storeId = 'store111';
-        // this.identity = 'store';
-        // this.orderkey = 'v7yjkqzj';
-       this.phone = this.route.snapshot.paramMap.get('phone');
-       console.log(' this.phone', this.phone)
+      }).catch(storeId => {//report
+        // alert(this.nowUser + ' | ' + storeId);
+        this.storeId = storeId;
+        this.phone = this.route.snapshot.paramMap.get('phone');
+        // console.log(' this.phone', this.phone)
         this.loading.create({ message: '正在取得歷史訂單...' })
           .then((response) => {
             response.present();
             this.getOrder().then(() => {//console.log('getOrder().then')
               this.getcustDetail(); this.changeRef.detectChanges();
             }).catch(e => {// console.log('getOrder().catch')
-              this.presentToast('請關閉視窗重新再試');
+              this.presentToast('查無歷史訂單，正在回到客戶資料1');
+              setTimeout(() => { this.goToAddress(); }, 3000)
             })
           });
-        //       */ alert('請關閉視窗重新再試');
+        //      /*     */  this.presentToast('查無歷史訂單，正在回到客戶資料');this.goToAddress();
       });
     });
   }
@@ -172,11 +174,11 @@ export class CustAddressPage implements OnInit {
   getOrder() {
     return new Promise<void>((resovle, reject) => {
       // let path = this.url + '/orderList/trade/client/' + this.userId;
-      let path = this.url + '/orderList/getPhone/' +this.phone;//this.cust['phone'];
+      let path = this.url + '/orderList/getStorePhone/' + this.storeId + '/' + this.phone;//this.cust['phone'];
       this.fetchURL('get', path, {})
         .then(data => {
           this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
-          //console.log(data);
+          console.log(data);
           this.orderList_client = data;
           resovle();
           //console.log(this.orderByClientTime(data));
@@ -189,7 +191,7 @@ export class CustAddressPage implements OnInit {
     });
 
   }
-  goToAddress(){
+  goToAddress() {
     this.navStorage.setItem('lastPage', 'custAddress');
     this.router.navigateByUrl('/addressList'); //+ orderItem['identity']);
   }

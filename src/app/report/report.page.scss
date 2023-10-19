@@ -1,3 +1,31 @@
+@media (min-width: 900px) { //寬度在900px以上，最小900
+    #content {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+    }
+
+    #calDiv {
+        width: 50vw;
+    }
+
+    #week {
+        width: 7vw !important;
+    }
+
+    .days {
+        padding: 1vw !important;
+        width: 5vw !important;
+        height: 5vw !important;
+        margin-top: 1vw !important;
+        margin-bottom: 1vw !important;
+    }
+
+    #listDiv {
+        width: 50vw;
+    }
+}
+
 //====================單獨=====================
 .graybg {
     border: 2px solid #d7d8da;
@@ -166,7 +194,7 @@ ion-content {
 
 #calendar {
     //overflow: hidden;
-    height: 72vw;
+    //height: 72vw;
     background: white;
     font-size: 1.6rem;
 
@@ -197,11 +225,19 @@ ion-content {
 
 .thisDayNoData {
     color: gray;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .thisDayHasData {
     color: black;
     font-weight: bold;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 //-------------------detail---------------------

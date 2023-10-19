@@ -147,26 +147,29 @@ export class AddressListPage implements OnInit {
       this.identity = data['identity'];
       //============================================
       this.navStorage.getItem('lastPage').then(lastPage => {
+        console.log('lastPage', lastPage);
         this.lastPage = lastPage;
-        if (lastPage == 'report') {
+        if (lastPage == 'report' || lastPage == 'custAddress') {
           this.loading.create().then((response) => {
             response.present();
             this.getCustList().then(() => {
               this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+              this.changeRef.detectChanges();
             });
           });
-          this.updateDatetime();
+          // this.updateDatetime();
         } else {
           this.getCart().then(data => {
             this.loading.create().then((response) => {
               response.present();
               this.getCustList().then(() => {
                 this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+                this.changeRef.detectChanges();
               });
-            }); 
+            });
             this.updateDatetime();
           }).catch(e => {
-            alert('請關閉視窗重新再試3');
+            // alert('請關閉視窗重新再試3');
             this.goBack();
           })
         }
@@ -177,29 +180,33 @@ export class AddressListPage implements OnInit {
       });
       //============================================
     }, error => {
-
-    /*   this.lastPage = 'report';
+ /* 
+      this.lastPage = 'report';
       console.log('checkLogin_error');//alert(JSON.stringify(data) + '__identity=client');
       this.userId = 'store111';
       this.storeId = 'store111';
       this.identity = 'store';
-      this.getCart().then(data => {
+      if (this.lastPage == 'report'||this.lastPage == 'custAddress') {
         this.loading.create().then((response) => {
           response.present();
           this.getCustList().then(() => {
             this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
           });
         });
-        // this.getCustList().then(data => {
-        //   //  console.log(this.custDetail);
-        //   this.changeRef.detectChanges();
-        // });
-        console.log('then');
-        // this.updateDatetime();
-      }).catch(e => {
-        console.log(e);
-
-      });      //        */ alert('請關閉視窗重新再試4'); this.goBack();
+      } else {
+        this.getCart().then(data => {
+          this.loading.create().then((response) => {
+            response.present();
+            this.getCustList().then(() => {
+              this.loading.dismiss().then(() => { }).catch((err) => { console.log(err) });
+            });
+          }); 
+          this.updateDatetime();
+        }).catch(e => {
+          // alert('請關閉視窗重新再試3');
+          this.goBack();
+        })
+      }     //       */ alert('請關閉視窗重新再試4'); this.goBack();
     });
   }
 
@@ -274,6 +281,9 @@ export class AddressListPage implements OnInit {
 
   getCustList() {
     return new Promise<void>((resolve, reject) => {
+
+
+
       var path = this.url + '/custDetail/' + this.userId;
       this.fetchURL('get', path, {})
         .then(data => {
@@ -575,9 +585,19 @@ export class AddressListPage implements OnInit {
     });
     await alert.present();
   }
-  chooseORcheck(cust){
-    if (this.lastPage == 'report'||this.lastPage == 'custAddress') {
-      this.router.navigateByUrl('/custAddress/' + cust['phone']); //+ orderItem['identity']);
+  chooseORcheck(cust) {
+    // console.log('chooseORcheck')
+    this.navStorage.setItem('shopInfo', {
+      nowUser: this.userId,
+      storeId: this.storeId,
+      lastPage: 'addressList',
+      orderkey: this.orderkey,
+      status: 'logout',
+      identity: 'store'
+    });
+    if (this.lastPage == 'report' || this.lastPage == 'custAddress') {
+      this.router.navigateByUrl('/custAddress/' + cust['phone']).then(() => {
+      }).catch(e => { this.presentToast('出現錯誤') }); //+ orderItem['identity']);
       this.showButton = '查看歷史訂單';
     } else {
       this.saveAddress(cust);
@@ -589,7 +609,7 @@ export class AddressListPage implements OnInit {
   async chooseCustAction(cust) {
     let chooseORcheck = '';
     // console.log(cust)
-    if (this.lastPage == 'report'||this.lastPage == 'custAddress') {
+    if (this.lastPage == 'report' || this.lastPage == 'custAddress') {
       chooseORcheck = '查看歷史訂單';
       this.showButton = '查看歷史訂單';
     } else {
@@ -839,20 +859,25 @@ export class AddressListPage implements OnInit {
     }
   }
   goBack() {
-    // if (this.pageName == 'menuPage') {
-    //   this.router.navigateByUrl('/tabs/(menu:menu)');
-    // } else if (this.pageName == 'storePage') {
-    //   this.router.navigateByUrl('/tabs/(store:store)');
-    // } else {
-    //   //this.router.navigateByUrl('/tabs/(menu:menu)');
-    if (this.lastPage == 'custAddress') {
-      this.router.navigateByUrl('/tabs/(report:report)');
-    } else {
-      this.navCtrl.goBack();
-    }
-    // }
-    this.navStorage.setItem('lastPage', 'addressList');
-
+    this.loading.create({ message: '保存中...' }).then((response) => {
+      response.present();
+      // if (this.pageName == 'menuPage') {
+      //   this.router.navigateByUrl('/tabs/(menu:menu)');
+      // } else if (this.pageName == 'storePage') {
+      //   this.router.navigateByUrl('/tabs/(store:store)');
+      // } else {
+      //   //this.router.navigateByUrl('/tabs/(menu:menu)');
+      if (this.lastPage == 'custAddress') {
+        this.router.navigateByUrl('/tabs/(report:report)').then(() => {
+          this.loading.dismiss().then((response) => { }).catch((err) => { });
+        });
+      } else {
+        this.navCtrl.goBack();
+        this.loading.dismiss().then((response) => { }).catch((err) => { });
+      }
+      // }
+      this.navStorage.setItem('lastPage', 'addressList');
+    });
   }
 
   doRefresh(event) {

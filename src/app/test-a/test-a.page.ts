@@ -22,6 +22,7 @@ import { CheckService } from '../check.service'
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { E } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-test-a',
@@ -65,7 +66,26 @@ export class TestAPage implements OnInit {
   stringSplit(str: string) {
     return str.split('\n');
   }
-
+  substr(prop, start, end) {
+    return prop.substring(start, end);
+  }
+  orderByCreatTime(prop) {
+    var spec: any[] = Object.values(prop).sort(function (one, two) {
+      return one['createOrderTime'] > two['createOrderTime'] ? 1 : -1;
+    });
+    return spec;
+  }
+  formatBusinessDay(businessDay) {
+    const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+    let msg = '';
+    for (const day of businessDay) {
+      const dayIndex = parseInt(day);
+      if (dayIndex >= 1 && dayIndex <= 7) {
+        msg += daysOfWeek[dayIndex - 1] + ' ';
+      }
+    }
+    return msg.trim();
+  }
   url = 'http://www.freeshops.co:3000';
   //==========================
   storeId: string;
@@ -227,33 +247,33 @@ export class TestAPage implements OnInit {
     });
   }
 
-  changeView() {
-    // if (this.menuType == 'list') {
-    //   this.menuType = 'grid';
-    // } else if (this.menuType == 'grid') {
+  async changeView() {//type) {
+    // this.menuType = type;
+    // if (this.menuType == 'grid') {
+    //   this.menuType = 'list';
+    // } else if (this.menuType == 'list') {
     //   this.menuType = 'photoG';
     // } else {
-    //   this.menuType = 'list';
-    // }
-    // if (this.menuType == 'list') {
     //   this.menuType = 'grid';
-    // } else 
-
-    if (this.menuType == 'photoG') {
-      if (this.picture) {
-        this.menuType = 'list';
-      } else {
-        this.menuType = 'grid';
-      }
-    } else {
-      this.menuType = 'photoG';
-    }
-
-    // if (this.menuType == 'list') {
-    //   this.menuType = 'photoG';
-    // } else {
-    //   this.menuType = 'list';
     // }
+    const actionSheet = await this.actionSheetController.create({
+      header: '切換模式？',
+      cssClass: 'changeViewSheet',
+      buttons: [
+        {
+          text: '快速模式', handler: () => {
+            if (this.picture) {
+              this.menuType = 'list';
+            } else {
+              this.menuType = 'grid';
+            }
+          }
+        }, /*icon: prodStatusIcon*/
+        // { text: '編輯模式', handler: () => { this.menuType = 'list'; } },
+        { text: '圖片模式', handler: () => { this.menuType = 'photoG'; } }
+      ]
+    });
+    await actionSheet.present();
   }
   register() {//alert('register');
     var path = this.url + '/checkId';
@@ -484,6 +504,11 @@ export class TestAPage implements OnInit {
           // }
           // }
         }
+        if (this.orderList[this.prodName]) {
+          console.log(this.orderList)
+        } else {
+          this.getOrder();
+        }
       } else {
         this.bag = [];
         this.addToCart = false;
@@ -491,6 +516,55 @@ export class TestAPage implements OnInit {
       }
     }
   }
+  orderList = {};
+  getOrder() {
+    this.fetchURL('get', this.url + '/orderList/menu/' + this.storeId, {})
+      .then(orderList => {
+        console.log(orderList);
+        for (const key in orderList) {
+          const orderItem = orderList[key];
+          let orderKey = orderItem['orderKey'];
+          let name = '';
+          if (orderItem['name'] == '現場顧客') {
+            name = '現ＯＯＯ';
+          } else {
+            for (let i = 0; i < orderItem['name'].length; i++) {
+              if (i == 0) {
+                name += (orderItem['name']).substring(0, 1);
+              } else {
+                name += 'Ｏ';
+              }
+            }
+          }
+          console.log(orderItem);
+
+          let createOrderTime = orderItem['createOrderTime'];
+          this.fetchURL('get', this.url + '/itemList/menuList/' + this.storeId + '/' + orderKey, {})
+            .then(itemList => {
+              // console.log(itemList);
+              for (const key in itemList) {
+                const item = itemList[key];
+                if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = []; }
+                if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
+                // console.log(this.orderList);
+
+                this.orderList[item['prodName']][orderKey] = {
+                  'name': name,
+                  'createOrderTime': createOrderTime,
+                  "quan": item['quan']
+                };
+                // this.orderList[item['prodName']].push({
+                //   'name': name,
+                //   'createOrderTime': createOrderTime,
+                //   "quan": item['quan']
+                // });
+                // console.log(this.orderList)
+              }
+            })
+        }
+      })
+  }
+  //========================================================================================
 
   presentCart() {
     if (this.addToCart || this.cardType || this.shareCard) {//這個開著就先關掉
@@ -764,7 +838,21 @@ export class TestAPage implements OnInit {
     function substring(prop, n) {
       return prop.substring(0, n);
     }
-    let msg = `${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}`
+    this.shopInfo['businessDay'].includes(moment().format('E'))
+    let msg = '';//console.log(Boolean(msg))
+    if (this.shopInfo['businessDay']) {//console.log(Boolean(this.shopInfo['businessDay']))
+      msg += `<div>`;
+      const daysOfWeek = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+      for (const day of this.shopInfo['businessDay']) {
+        const dayIndex = parseInt(day);
+        if (dayIndex >= 1 && dayIndex <= 7) {
+          msg += daysOfWeek[dayIndex - 1] + ' ';
+        }
+      }
+      msg += `</div>`;
+    } else { }
+
+    msg += `<div>${substring(this.shopInfo['openingHours'], 5)} ~ ${substring(this.shopInfo['closingTime'], 5)}</div>`
     const alert = await this.alertController.create({
       header: this.shopInfo['shopName'] + '目前沒有營業',
       message: msg,//message: msg, subHeader: msg,
@@ -788,29 +876,35 @@ export class TestAPage implements OnInit {
         this.cardType = '';
         this.barBtn = '';
         let now = moment().format('HH:mm:ss');
-        // console.log('now', now);
-        // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
-        // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
-        if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
-          // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
-          if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
-          } else {
-            this.presentClosed();
-          }
-        } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
-          this.presentClosed();
-        } else {
-          // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
-          //15:00 - 02:00
-          // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
-          if (now > this.shopInfo['openingHours']) {
-          } else {
-            if (now > this.shopInfo['closingTime']) {
-              this.presentClosed();
+        // console.log(this.shopInfo['businessDay'].includes(moment().format('E')));
+        // console.log(this.shopInfo['businessDay'], moment().format('E'));
+        if (this.shopInfo['businessDay'].includes(moment().format('E'))) {
+          // console.log('now', now);
+          // console.log(this.shopInfo['openingHours'], now, this.shopInfo['closingTime'])
+          // console.log(this.shopInfo['openingHours'] < now, now < this.shopInfo['closingTime'])
+          // console.log(this.shopInfo['openingHours'], this.shopInfo['closingTime']);
+          if (this.shopInfo['openingHours'] < this.shopInfo['closingTime']) {
+            // console.log(this.shopInfo['openingHours'], this.shopInfo['openingHours'] < now, now)
+            if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
             } else {
+              this.presentClosed();
+            }
+          } else if (this.shopInfo['openingHours'] == this.shopInfo['closingTime']) {
+            this.presentClosed();
+          } else {
+            // console.log("now < this.shopInfo['closingTime']",now < this.shopInfo['closingTime'])
+            // 15:00 - 02:00
+            // console.log(now, now > this.shopInfo['closingTime'], this.shopInfo['closingTime'])
+            if (now > this.shopInfo['openingHours']) {
+            } else {
+              if (now > this.shopInfo['closingTime']) {
+                this.presentClosed();
+              } else {
+              }
             }
           }
+        } else {
+          this.presentClosed();
         }
         // if (this.shopInfo['openingHours'] < now && now < this.shopInfo['closingTime']) {
         // }else{
@@ -1218,6 +1312,7 @@ export class TestAPage implements OnInit {
                     if (item['specName'].indexOf('_') >= 0) {//(item['specName'].split('_')).length > 1) {
                       await this.checkSpecSelling_specifyList(newTotal, item, key)
                         .then(newTotals => {
+                          console.log(item, newTotals);
                           if (this.cart_itemId[key]['price'] == newTotals) {
                             resolve();
                           } else {
@@ -1346,10 +1441,12 @@ export class TestAPage implements OnInit {
           {
             specName: specItem
           }).then(stopProd => {
-            if (stopProd[0]['count(*)']) {//console.log(key);
+            console.log(stopProd); console.log(stopProd[0]['count(*)']);
+            if (stopProd[0]['count(*)']) {
+              console.log(key);
               this.cart_itemId[i]['stopSelling'] = 1;
               this.specifyList[specItem]['stopSelling'] = 1;
-            } else {//console.log(stopProd[0]['count(*)']);
+            } else {
             }
           }).then(async () => {//console.log(specItem);
             await this.fetchURL('post', this.url + '/specifyList/prodPrice/' + this.storeId,

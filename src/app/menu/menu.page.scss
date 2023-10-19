@@ -11,8 +11,11 @@
     color: #f04141;
 }
 
-.greenIcon {
+.greenIcon{
     color: #32cd32;
+}
+.blackColor {
+    color: black;
 }
 
 .target {
@@ -703,9 +706,10 @@ ion-card > ion-toolbar {
 
 #addToCart {
     margin: 0px;
-    height: 78%; //72vh
-    margin-left: 3vw;
-    margin-right: 3vw;
+    height: 89%; //72vh
+    width: 100%;
+    // margin-left: 3vw;
+    // margin-right: 3vw;
 
     //height: 36vh;
     background: white;

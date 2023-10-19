@@ -68,7 +68,7 @@
 
     <ion-item (click)="checkPage('printArea')" button>
       <!-- <ion-label><span style="color: #f04141; font-weight:bold">NEW! </span> 列印設定</ion-label> -->
-      <ion-label>列印設定</ion-label>
+      <ion-label>印表機<span style="color:gray; font-size: 12px;">連線 設定 購買</span></ion-label>
     </ion-item>
 
     <!--
@@ -121,18 +121,21 @@
   </a>
 
 
-  <ion-item lines="none">
+  <ion-item lines="none">  </ion-item>
 
-  </ion-item>
   <ion-item (click)="changeStore()" button *ngIf="storeId=='store111'">
     切換為 建國晨光
   </ion-item>
-  <ion-item (click)="changeStore()" button *ngIf="storeId=='faf3zmd8'||storeId=='x01f5l4t'">
+  <ion-item (click)="changeStore()" button *ngIf="storeId=='faf3zmd8'">
+    切換為 快速點餐設備
+  </ion-item>
+  <ion-item (click)="changeStore()" button *ngIf="storeId=='freeshops'">
     切換為 酪農初茶
-  </ion-item>
-  <ion-item *ngIf="storeId=='x01f5l4t'">
+  </ion-item>  
+
+  <!-- <ion-item *ngIf="storeId=='x01f5l4t'">
     <a href="/testC/printArea"> testC</a>
-  </ion-item>
+  </ion-item> -->
 
   <!-- <ion-button href="/deliverOrder">外送測試</ion-button> -->
   <!--====================三均等====================-->

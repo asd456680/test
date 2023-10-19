@@ -89,7 +89,7 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-         /*this.storeId = 'store111';
+     /*  this.storeId = 'store111';
           this.userId = 'store111';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
@@ -98,7 +98,7 @@ export class StorePage implements OnInit {
               this.shopName = data[0]['shopName'];
             });
           // this.getDeviceToken();
-          //     */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //       */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -151,6 +151,19 @@ export class StorePage implements OnInit {
         this.onEnter();
         this.changeRef.detectChanges();
       });
+     }else if (this.storeId == 'faf3zmd8') {
+        this.storeId = 'freeshops';
+        this.navStorage.setItem('shopInfo', {
+          lastPage: 'login',
+          status: 'logged_in',
+          nowUser: this.storeId,
+          shopPhone: '0919272931',
+          identity: 'store',
+          storeId: this.storeId
+        }).then(()=>{
+          this.onEnter();
+          this.changeRef.detectChanges();
+        });
     } else {
       this.storeId = 'store111';
       this.navStorage.setItem('shopInfo', {

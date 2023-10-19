@@ -13,7 +13,6 @@
     },
     "private": true,
     "dependencies": {
-        "PrinterSDK": "/src/PrinterSDK.xcframework",
         "@angular/common": "~6.1.1",
         "@angular/core": "~6.1.1",
         "@angular/forms": "~6.1.1",
@@ -77,6 +76,7 @@
         "ionic-long-press": "^1.5.0",
         "moment": "^2.24.0",
         "ngx-qrcode2": "0.0.9",
+        "PrinterSDK": "/src/PrinterSDK.xcframework",
         "rxjs": "^6.3.0",
         "rxjs-compat": "^6.3.3",
         "storage": "0.2.0",
@@ -97,6 +97,7 @@
         "@types/jasminewd2": "~2.0.3",
         "@types/node": "~10.12.0",
         "codelyzer": "~4.5.0",
+        "cordova-android": "^9.1.0",
         "cordova-browser": "^6.0.0",
         "cordova-ios": "^6.2.0",
         "cordova-plugin-add-swift-support": "^2.0.2",
