@@ -181,7 +181,7 @@
                     <div class="labelMiddle">
                       <div>
                         <span
-                          style="color: white; font-size: 2.5rem; font-weight: bold;">{{(orderItem.time).substring(0,5)}}</span>
+                          style="color: white; font-size: 2.5rem; font-weight: bold;">{{(orderItem.time).substring(0,5)}}</span>取餐
                       </div>
                     </div>
                   </ion-item>
@@ -213,7 +213,7 @@
                       {{orderItem.numberPlate}}{{orderItem.mealStyle}}
                       <div>
                         <span
-                          [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>
+                          [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>取餐
                         <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
                       <ng-container *ngIf="orderItem.identity!=storeId">客戶訂單</ng-container>-->
                       </div>
@@ -726,7 +726,7 @@
                     <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
                       {{orderItem.numberPlate}}{{orderItem.mealStyle}}
                       <div>
-                        <span>{{(orderItem.time).substring(0,5)}}</span>
+                        <span>{{(orderItem.time).substring(0,5)}}</span>取餐
                       </div>
                       <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
                         <span>
@@ -2225,7 +2225,7 @@
             {{orderItem.numberPlate}}{{orderItem.mealStyle}}
             <div>
               <!-- <span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span>  *ngIf="!orderItem.arrivalNotice"-->
-              <span [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>
+              <span [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>取餐
             </div>
             <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
               <span>

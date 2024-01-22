@@ -43,7 +43,8 @@
           <ng-container *ngFor="let account of orderByTime(accountList)">
             <ion-button [ngClass]="account.showInCheckOut ?'cancel' :'cancel hide'"
               *ngIf="account.accounType=='linePay'" (click)="editAccount(account)" (press)="editAccount(account)">
-              {{account.account}}
+              <ng-container *ngIf="account.account=='linePayMoney'">iPassMoney</ng-container>
+              <ng-container *ngIf="account.account!='linePayMoney'">{{account.account}}</ng-container>
             </ion-button>
           </ng-container>
         </div>
@@ -167,9 +168,15 @@
             <ion-input placeholder="linePay收款網址" [(ngModel)]="bankURL" (ionFocus)="focusAccount()"
               (ionBlur)="blurAccount()"></ion-input>
           </ion-item>
+          <div style="display: flex;flex-direction: column; align-items: center;">
+            <div>請將收款QRcode轉為網址 才可正常導向結帳</div>
+            <a target="_blank"
+              href="https://www.google.com/search?q=qrcode+%E8%BD%89%E7%B6%B2%E5%9D%80&rlz=1C5CHFA_enTW968TW970&oq=qr&gs_lcrp=EgZjaHJvbWUqBggBECMYJzIJCAAQRRg5GIAEMgYIARAjGCcyBggCECMYJzINCAMQABiDARixAxiABDINCAQQABiDARixAxiABDIHCAUQABiABDIGCAYQRRg8MgYIBxBFGDzSAQgzMzM3ajBqN6gCALACAA&sourceid=chrome&ie=UTF-8">
+              Google: QRcode轉網址</a>
+          </div>
           <!--<ion-item><ion-label>上傳QRCode</ion-label><ion-input [(ngModel)]="bankQR"></ion-input></ion-item>-->
         </ng-container>
-        <ng-container *ngIf="oldAccount['account']=='linePayMoney';">
+        <ng-container *ngIf="oldAccount['account']=='linePayMoney'">
           <!-- ============================ -->
           <div id="photo" class="imgIcon" *ngIf="oldAccount['bankQR']; else addNewImages;">
             <div>
@@ -190,7 +197,7 @@
           <!-- ============================ -->
           <ion-item>
             <ion-label>帳戶名稱</ion-label>
-            <ion-input placeholder="linePayMoney" [(ngModel)]="account" value="'linePayMoney'" readonly="ture">
+            <ion-input placeholder="iPassMoney" value="iPassMoney" readonly="ture">
             </ion-input>
           </ion-item>
           <ion-item>

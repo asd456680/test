@@ -37,7 +37,7 @@ import { ChangeDetectorRef } from '@angular/core';
   styleUrls: ['./store.page.scss'],
 })
 export class StorePage implements OnInit {
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
 
   userId;

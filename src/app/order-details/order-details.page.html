@@ -293,7 +293,9 @@
               </ng-container>
             </ng-container>
             <ng-container *ngIf="report[orderItem.payment]!='現金'">
-              {{orderItem.payment}}
+              <!-- {{orderItem.payment}} -->
+              <ng-container *ngIf="orderItem.payment!='linePayMoney'; else showiPass;">{{orderItem.payment}}</ng-container> 
+              <ng-template #showiPass>iPassMoney</ng-template>
             </ng-container>
             <ng-container *ngIf="orderItem.payStatus">
               (已付款)
@@ -383,7 +385,11 @@
           <!--========================================================================================-->
           <ng-container *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney'; else otherPay;">
             <ion-item id="payStyle">
-              <ion-label>{{payment}}</ion-label>
+              <!-- <ion-label>{{payment}}</ion-label> -->
+              <ion-label>
+                <ng-container *ngIf="payment=='linePayMoney'">iPassMoney</ng-container>
+                <ng-container *ngIf="payment!='linePayMoney'">{{payment}}</ng-container>
+              </ion-label>
             </ion-item>
             <!-- <ion-item lines="none" id="payDetail_label">收款網址</ion-item> -->
             <ion-item id="payDetail" lines="none" *ngIf="remark">

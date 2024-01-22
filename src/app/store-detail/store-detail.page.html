@@ -556,7 +556,7 @@
         <div>更改密碼</div>
       </ion-item>
       <!-- <div style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))"> -->
-      <div style="background: white; margin-bottom: 30px;" >
+      <div style="background: white; padding-bottom: 70px;" >
         <ion-item>
           <ion-label>請輸入新密碼</ion-label>
           <ion-label id="inputLabel">
@@ -816,7 +816,7 @@
         </div>
       </ng-container>
     </div>
-    <ion-item id="cardTitle" lines="none" (click)="presentShip()" *ngIf="!showKeyboard; else hidekeyboard;">
+    <ion-item id="cardTitle" lines="none" (click)="presentShip(shipping)" *ngIf="!showKeyboard; else hidekeyboard;">
       <ion-label>保存</ion-label>
     </ion-item>
 

@@ -59,7 +59,11 @@
                   <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
                   <div *ngIf="categoryType=='expense'">- {{key.amount}}</div>
                   </!-->
-                <div id="account">{{key.account}}</div>
+                <div id="account">
+                  <ng-container *ngIf="key.account!='linePayMoney'; else showiPass;">{{key.account}}</ng-container>
+                  <ng-template #showiPass>iPassMoney</ng-template>
+                  <!-- {{key.account}} -->
+                </div>
               </ion-note>
             </ion-item>
           </ng-container>
@@ -374,7 +378,11 @@
       <ion-item>
         <ion-label>
           <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
-          <ng-template #showAccountName>{{account.account}}</ng-template>
+          <ng-template #showAccountName>
+            <!-- {{account.account}} -->
+            <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+            <ng-template #showiPass>iPassMoney</ng-template>
+          </ng-template>
         </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
@@ -394,8 +402,11 @@
       <ion-item>
         <ion-label>
           <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
-          <ng-template #showAccountName>{{account.account}}</ng-template>
-        </ion-label>
+          <ng-template #showAccountName>
+            <!-- {{account.account}} -->
+            <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+            <ng-template #showiPass>iPassMoney</ng-template>
+          </ng-template> </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
           <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,takeOut)}}%</ng-container>
@@ -413,8 +424,11 @@
       <ion-item>
         <ion-label>
           <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
-          <ng-template #showAccountName>{{account.account}}</ng-template>
-        </ion-label>
+          <ng-template #showAccountName>
+            <!-- {{account.account}} -->
+            <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+            <ng-template #showiPass>iPassMoney</ng-template>
+          </ng-template> </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>
           <ng-container *ngIf="account.total!=0; else accountTotal0;">{{percent(account.total,stayIn)}}%</ng-container>
@@ -437,8 +451,11 @@
       <ion-item *ngIf="account.total!=0; else accountTotal0;" detail (click)="goToPayDetail(account.account,'income')">
         <ion-label>
           <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
-          <ng-template #showAccountName>{{account.account}}</ng-template>
-        </ion-label>
+          <ng-template #showAccountName>
+            <!-- {{account.account}} -->
+            <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+            <ng-template #showiPass>iPassMoney</ng-template>
+          </ng-template> </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>{{percent(account.total,income)}}%</ion-label>
       </ion-item>
@@ -465,8 +482,11 @@
       <ion-item *ngIf="account.total!=0; else accountTotal0;" detail (click)="goToPayDetail(account.account,'expense')">
         <ion-label>
           <ng-container *ngIf="account.showName; else showAccountName;">{{account.showName}}</ng-container>
-          <ng-template #showAccountName>{{account.account}}</ng-template>
-        </ion-label>
+          <ng-template #showAccountName>
+            <!-- {{account.account}} -->
+            <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+            <ng-template #showiPass>iPassMoney</ng-template>
+          </ng-template> </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label>{{percent(account.total,expense)}}%</ion-label>
       </ion-item>
@@ -491,7 +511,11 @@
     <div *ngFor="let account of objectValues(accountTransfer)">
       <ion-item *ngIf="account.total!=0; else accountTotal0;" detail
         (click)="goToPayDetail(account.account,'transfer')">
-        <ion-label>{{account.account}}</ion-label>
+        <ion-label>
+          <!-- {{account.account}} -->
+          <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
+          <ng-template #showiPass>iPassMoney</ng-template>
+        </ion-label>
         <ion-label>{{account.total}}</ion-label>
         <ion-label></ion-label>
         <!-->

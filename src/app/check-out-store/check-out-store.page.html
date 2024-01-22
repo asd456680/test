@@ -174,7 +174,11 @@
               <ng-container *ngIf="accountList">
                 <ng-container *ngFor="let acc of orderByTime(accountList)">
                   <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)" id="timeButton"
-                    [ngClass]="payment==acc.account ?'selectTime' :'cancelTime'">{{acc.account}}</ion-button>
+                    [ngClass]="payment==acc.account ?'selectTime' :'cancelTime'">
+                    <!-- {{acc.account}} -->
+                    <ng-container *ngIf="acc.account!='linePayMoney'; else showiPass;">{{acc.account}}</ng-container> 
+                    <ng-template #showiPass>iPassMoney</ng-template>
+                  </ion-button>
                 </ng-container>
               </ng-container>
             </div>

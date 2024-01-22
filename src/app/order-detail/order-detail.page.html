@@ -248,7 +248,11 @@
       <div class="equalParts">
         <ion-item id="custData">
           <div class="labelStart">付款方式:</div>
-          <div class="labelMiddle">{{orderItem.payment}} <ng-container *ngIf="orderItem.payStatus">
+          <div class="labelMiddle">
+            <!-- {{orderItem.payment}}  -->
+            <ng-container *ngIf="orderItem.payment!='linePayMoney'; else showiPass;">{{orderItem.payment}}</ng-container> 
+            <ng-template #showiPass>iPassMoney</ng-template>
+            <ng-container *ngIf="orderItem.payStatus">
               (已付款)
             </ng-container>
           </div>
@@ -294,7 +298,10 @@
           <ng-container *ngIf="accountList">
             <ng-container *ngFor="let acc of orderByTime(accountList)">
               <ion-button size="small" *ngIf="acc.showInCheckOut" (click)="changePay(acc)"
-                [ngClass]="payment==acc.account ?'select' :'cancel'">{{acc.account}}
+                [ngClass]="payment==acc.account ?'select' :'cancel'">
+                <ng-container *ngIf="acc.account!='linePayMoney'; else showiPass;">{{acc.account}}</ng-container> 
+                <ng-template #showiPass>iPassMoney</ng-template>
+                <!-- {{acc.account}} -->
               </ion-button>
             </ng-container>
           </ng-container>
@@ -430,26 +437,26 @@
       <ng-container *ngIf="orderItem.date==today;  else noToday;">
         <ion-item lines="none" id="footer">
           <div class="labelStart">
-            <ion-label>退單</ion-label>
+            <ion-label></ion-label>
           </div>
           <div class="labelMiddle">
             <ion-label> </ion-label>
           </div>
           <div class="labelEnd">
-            <div></div>
+            <div>退單</div>
           </div>
         </ion-item>
       </ng-container>
       <ng-template #noToday>
         <ion-item lines="none" id="footer">
           <div class="labelStart">
-            <ion-label>退單</ion-label>
+            <ion-label></ion-label>
           </div>
           <div class="labelMiddle">
             <ion-label> </ion-label>
           </div>
           <div class="labelEnd">
-            <div>預約</div>
+            <div>退單</div>
           </div>
         </ion-item>
       </ng-template>

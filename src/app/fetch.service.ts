@@ -15,7 +15,7 @@ export class FetchService {
 
   constructor(private http: HTTP, private httpClient: HttpClient, public toastController: ToastController, private push: Push) { }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   async presentToast(message) {
     const toast = await this.toastController.create({
@@ -28,7 +28,7 @@ export class FetchService {
   }
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
-    let device = 'ios';
+    let device = 'browser';
     var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
     var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     var proxy = '';//'https://cors-anywhere.herokuapp.com/';

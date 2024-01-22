@@ -64,7 +64,7 @@ export class AddNewSpecPage implements OnInit {
     });
     return spec;
   }
-    // orderByTime(prop: string) {
+  // orderByTime(prop: string) {
   //   var spec = Object.values(prop).sort(function (one, two) {
   //     return one['createTime'] > two['createTime'] ? 1 : -1;
   //   });
@@ -77,7 +77,7 @@ export class AddNewSpecPage implements OnInit {
     return spec;
   }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
 
   page = '';
@@ -133,13 +133,13 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-   /* 
-          this.identity = 'store';
-          this.storeId = 'xinyitogo';//'edu4tlbv';//faf3zmd8';//x01f5l4t
-          this.className = '大湖草莓';
-          this.prodId = '37326';//38726';
+
+           /*  this.identity = 'store';
+          this.storeId = 'l0xug7f0';//xinyitogo';//'edu4tlbv';//faf3zmd8';//x01f5l4t
+          this.className = '食材';
+          this.prodId = '59992';//38726';
           this.initData();
-          //                */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //                 */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -1119,7 +1119,9 @@ export class AddNewSpecPage implements OnInit {
                       this.prodId = data.toString();
                       this.page = 'edit';
                       this.checkMinPrice();
-                    }).catch(e => { });
+                    }).catch(e => {
+                      this.presentToast(JSON.stringify(e));
+                    });
                 }).catch(e => {
                   console.log(e);
                 });

@@ -85,7 +85,7 @@ export class StoreDetailPage implements OnInit {
   }
 
   //==========================
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   storeId;
   status;
@@ -218,12 +218,12 @@ export class StoreDetailPage implements OnInit {
         this.initData();
         //============================================
       }, error => {
-      /*   console.log(error);
+    /*   console.log(error);
         this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //              */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //                */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -555,7 +555,7 @@ export class StoreDetailPage implements OnInit {
 
 
   setDB_fee(path, body) {
-    return new Promise<void>((resolve, rejects) => {//alert(path + '_body_' + JSON.stringify(body));
+    return new Promise<void>((resolve, rejects) => {// console.log(path + '_body_' + JSON.stringify(body));
       this.fetchURL('patch', path, body)
         .then(data => {
           resolve();
@@ -603,7 +603,7 @@ export class StoreDetailPage implements OnInit {
         , 'timeReserve': this.timeReserve
         , 'shopStatus': this.shopStatus
         , 'deliCustSetting': deliCustSetting,
-        'isClosed':this.isClosed
+        'isClosed': this.isClosed
       };
     } else if (pageType == 'deliver') {
       var path = this.url + '/fee/' + this.storeId + '/freeShipping';
@@ -950,11 +950,12 @@ export class StoreDetailPage implements OnInit {
   ship = {};
 
   presentShip(shipping) {
+    console.log(shipping)
     if (shipping) {
       this.shipping = shipping;
       if (this.shipCard) {
         this.shipCard = false;
-        console.log('關掉card');
+        console.log('關掉card1');
         //  var feeList = ['serviceFee', 'deliveryFee', 'freeShipping', 'deliveryArea'];
         if (this.freeShipping == 0) {
           var feeName = '滿額免運';
@@ -1119,7 +1120,7 @@ export class StoreDetailPage implements OnInit {
             // console.log(this.specifyList);
             // this.ship[feeItem['specName']] = this.specifyList[this.oldSpecName];
             // delete this.specifyList[this.oldSpecName];
-            //console.log(path, res);
+            console.log(path, res);
 
           }).catch(e => {
             this.presentToast('相同規格已存在');
@@ -1751,7 +1752,7 @@ export class StoreDetailPage implements OnInit {
           console.error('发送打印指令时出错', error);
         });
     } else {
-
+      
     }
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
@@ -2051,7 +2052,8 @@ export class StoreDetailPage implements OnInit {
           quan: 1
         },
       }
-    }
+    }/**/
+
   }
 
   async addPrintArea() {

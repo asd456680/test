@@ -47,7 +47,7 @@ export class LoginPage implements OnInit {
   respond_http = '';
   respond_http_error = '';
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   pageType = 'showAccount';
 

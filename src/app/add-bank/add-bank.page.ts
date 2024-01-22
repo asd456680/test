@@ -49,7 +49,7 @@ export class AddBankPage implements OnInit {
     });
     return spec;
   }
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   storeId;
   userId;
@@ -85,13 +85,14 @@ export class AddBankPage implements OnInit {
           //============================================
         }, error => {
           // console.log(error);
-          /*  this.storeId = 'x01f5l4t';//x01f5l4t';
+        /*  this.storeId = 'x01f5l4t';//x01f5l4t';
           this.userId = 'x01f5l4t';
           this.identity = 'store';
           this.getAccount();
+          this.pageName = this.route.snapshot.paramMap.get('pageName');
           this.categoryType = this.route.snapshot.paramMap.get('categoryType');
 
-          //        */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //           */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
 
@@ -130,6 +131,7 @@ export class AddBankPage implements OnInit {
             account['bankQR'] = null;
           }
           // console.log(account['bankQR'], Boolean(account['bankQR']));
+          // if(account['account']=='linePayMoney'){account['account']='iPassMoney';}
           this.accountList[account['account']] = account;
         }
         // console.log('accountList', this.accountList);

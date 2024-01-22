@@ -62,7 +62,7 @@ export class DeliverOrderPage implements OnInit {
 
   deliverId;
   order_sub: Observable<any[]>;
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   pageType = "orderList";//orderList//groupBuying//kitchen
   storeId;
   identity;

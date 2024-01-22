@@ -92,7 +92,9 @@
                   <ion-button [ngClass]="showAccount==account.account ?'selectYellow' :'cancel'"
                     *ngIf="account.accounType==type.accounType" (click)="selectAccount(account.account)"
                     (press)="editAccount(account)">
-                    {{account.account}}
+                    <!-- {{account.account}} -->
+                    <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container> 
+                    <ng-template #showiPass>iPassMoney</ng-template>
                   </ion-button>
                 </ng-container>
                 <ion-button class="cancel" (click)="addAccount(type.accounType)">

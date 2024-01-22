@@ -88,7 +88,7 @@ export class ShowMenuPage implements OnInit {
     }
     return msg.trim();
   }
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   //==========================
   storeId: string;
   userId: string;
@@ -99,6 +99,7 @@ export class ShowMenuPage implements OnInit {
   mealStyle = '外送';
   isClosed = false;
   nowUser;
+  onlineStore
   //==========================
   menuType = 'photoG';//'list';//'grid';//photoG
   menuClass = {};
@@ -149,6 +150,8 @@ export class ShowMenuPage implements OnInit {
   version = '002';
   Boolean = Boolean;
   barBtn = '';
+
+
   ngOnInit() {
   }
 
@@ -193,7 +196,10 @@ export class ShowMenuPage implements OnInit {
     //console.log('storeRandom', this.storeRandom, Boolean(this.storeRandom));
     //console.log('storeId', this.storeId, Boolean(this.storeId));
     //console.log('userId', this.userId);
-    if (!this.storeId) {
+  //  if(this.storeId=='x01f5l4t'){ }else{ }
+      if(window.location.protocol=='http:'){window.location.protocol="https:";}else{}
+   
+   if (!this.storeId) {
       this.storeRandom = this.storeId;
     }
     this.platform.ready().then(() => {
@@ -224,6 +230,12 @@ export class ShowMenuPage implements OnInit {
         this.checkShopInfo().then(data => { console.log(this.showBrand) });
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
+          var path = this.url + '/shopInfo/onlineStore';
+          this.fetchURL('get', path, {})
+            .then(res => {console.log(res);
+             this.onlineStore=res[0]['count(*)'];
+            }).catch(e => {console.log(e); });
+          
           this.presentShopInfo();
           console.log(this.shopInfo);
         });
@@ -242,7 +254,12 @@ export class ShowMenuPage implements OnInit {
         this.checkShopInfo().then(data => { console.log(this.showBrand) });
         this.getShopInfo().then(shopInfo => {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
-          if (this.isClosed) { this.presentClosed(); }
+          var path = this.url + '/shopInfo/onlineStore';
+          this.fetchURL('get', path, {})
+            .then(res => {console.log(res);
+             this.onlineStore=res[0]['count(*)'];
+            }).catch(e => {console.log(e); });
+           if (this.isClosed) { this.presentClosed(); }
           this.presentShopInfo();
           console.log(this.shopInfo);
         });

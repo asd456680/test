@@ -43,7 +43,7 @@ export class WorkShiftPage implements OnInit {
     private changeRef: ChangeDetectorRef
   ) { }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   orderByTime(prop: string) {
     var spec = Object.values(prop).sort(function (one, two) {

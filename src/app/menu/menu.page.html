@@ -937,43 +937,32 @@
       </ion-item>
     </div>
 
-    <div class="equalParts">
+    <div class="equalParts" style="overflow: scroll;height: 80%;">
       <div>
-        <!--height: 8vh;font-weight: bold; display: flex;padding-left: 16px; align-items: center;-->
-        <!-- <ion-item lines="none" style="--min-height: 1px; margin-top: 15px;">
-          <div style="width:100%; text-align: center; font-size: 3.0rem;">專屬QRCode</div>
-        </ion-item> -->
         <ion-item lines="none"
           style="--min-height: 1px; margin-top: 15px; --padding-start: 0px; --inner-padding-end: 0px;">
-          <div style="width:100%; text-align: center; font-size: 3.0rem;">{{shopName}}</div>
+          <div style="width:100%; text-align: center; font-size: 3.0rem; color:#f04141;">系統安全性升級</div>
         </ion-item>
         <ion-item lines="none" style="--min-height: 1px; --padding-start: 0px; --inner-padding-end: 0px;">
-          <div style="width:100%; text-align: center; font-size: 3.0rem;">掃描下單</div>
+          <div style="width:100%; text-align: center; font-size: 3.0rem;">將於11/15升級為https</div>
         </ion-item>
-
+        <ion-item lines="none" style="--min-height: 1px; --padding-start: 0px; --inner-padding-end: 0px;">
+          <div style="width:100%; text-align: center; font-size: 3.0rem;">請更新</div>
+        </ion-item>
+        <ion-item lines="none" style="--min-height: 1px; --padding-start: 0px; --inner-padding-end: 0px;">
+          <div style="width:100%; text-align: center; font-size: 3.0rem;">店舖條碼與專屬網站</div>
+        </ion-item>
       </div>
-      <!--<ion-item lines="none">
-        <ion-label>分享店舖</ion-label>
-      </ion-item>-->
-
-
-      <!-- <div id="QRBox"> -->
-      <!--(click)="getImage()">-->
+      
       <div id="QRBox" (click)="getImage()">
         <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"
           class="qrsize"></ngx-qrcode> <!-- qrc-class="qrsize"></ngx-qrcode> -->
-        <!-- <ion-button (click)="getImage()">保存</ion-button> -->
-        <!-- <ion-button (click)="bigger()">放大</ion-button> -->
-
-        <!-- <a href="{{imgURL}}}" download> </a> -->
-        <!-- http://www.freeshops.co/cs/{{storeId}} -->
       </div>
       <div id="shopUrl">
         <ion-item lines="none" style="--min-height: 1px; margin-top: 30px;">
           <div style="width:100%; text-align: center;">專屬點餐網址：</div>
         </ion-item>
         <ion-item lines="none">
-
           <a href="http://www.freeshops.co/cs/{{storeId}}">http://www.freeshops.co/cs/{{storeId}}</a>
           <textarea id="targetUrl" class="target" readonly="true" value="{{shopUrl}}"></textarea>
           <ion-note slot="end">
@@ -981,19 +970,26 @@
             </ion-button>
           </ion-note>
         </ion-item>
-        <!-- <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
-          <div>{{shopName}}商家端</div>
+      </div>
+
+      <div id="QRBox" (click)="getImage()">
+        <ngx-qrcode [qrc-value]="shopUrlhttps" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"
+          class="qrsize"></ngx-qrcode> <!-- qrc-class="qrsize"></ngx-qrcode> -->
+      </div>
+      <div id="shopUrl">
+        <ion-item lines="none" style="--min-height: 1px; margin-top: 30px;">
+          <div style="width:100%; text-align: center;">專屬點餐網址：</div>
         </ion-item>
-        <ion-item>
-          <a href="http://www.freeshops.co">http://www.freeshops.co</a>
-          <textarea id="target1" class="target" readonly="true" value="{{storeUrl}}"></textarea>
+        <ion-item lines="none">
+          <a href="https://www.freeshops.co/cs/{{storeId}}">https://www.freeshops.co/cs/{{storeId}}</a>
+          <textarea id="targetUrl" class="target" readonly="true" value="{{shopUrlhttps}}"></textarea>
           <ion-note slot="end">
-            <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1" (click)="copy1()">
-              複製
+            <ion-button class="btn" data-clipboard-action="copy1" data-clipboard-target="#targetUrl" (click)="copy1()">複製
             </ion-button>
           </ion-note>
-        </ion-item> -->
+        </ion-item>
       </div>
+
     </div>
     <ion-item lines="none"></ion-item>
   </ion-card>

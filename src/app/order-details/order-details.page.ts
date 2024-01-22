@@ -81,7 +81,7 @@ export class OrderDetailsPage implements OnInit {
   }
 
   nowUser = {};
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   orderKey;
   days;
   userId;

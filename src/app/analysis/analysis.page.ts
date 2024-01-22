@@ -77,7 +77,7 @@ export class AnalysisPage implements OnInit {
     return item;
   }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   storeId;
   status;
   identity;

@@ -59,7 +59,7 @@ export class PrintSettingPage implements OnInit {
     , private iab: InAppBrowser, private ble: BLE, private BTService: BluetoothService
   ) { }
   //==========================
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   userId;
   storeId;
   status;

@@ -28,7 +28,7 @@ export class IdentityPage implements OnInit {
     private navStorage: NativeStorage, private iab: InAppBrowser,
     private platform: Platform, private changeRef: ChangeDetectorRef) { }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   userId;
   name;
   code;

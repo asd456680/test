@@ -287,7 +287,11 @@
               <ng-container *ngIf="orderItem.mealStyle=='外送'">貨到付款</ng-container>
               <ng-container *ngIf="orderItem.mealStyle!='外送'">現金</ng-container>
             </ng-container>
-            <ng-container *ngIf="report[orderItem.payment]!='現金'">{{orderItem.payment}}</ng-container>
+            <ng-container *ngIf="report[orderItem.payment]!='現金'">
+              <!-- {{orderItem.payment}} -->
+              <ng-container *ngIf="orderItem.payment!='linePayMoney'; else showiPass;">{{orderItem.payment}}</ng-container> 
+              <ng-template #showiPass>iPassMoney</ng-template>
+            </ng-container>
             <ng-container *ngIf="orderItem.payStatus">
               (已付款)
             </ng-container>

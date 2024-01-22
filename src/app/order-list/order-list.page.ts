@@ -60,7 +60,7 @@ export class OrderListPage implements OnInit {
     //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder,
   ) { }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   pageType = "orderList";//orderList//groupBuying//kitchen
   storeId;
   identity;
@@ -290,11 +290,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-            /* this.userId = 'x01f5l4t';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
-          this.storeId = 'x01f5l4t';
-          this.identity = 'store';
+          /* this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
+          this.storeId = 'store111';//z337d0my';
+          this.identity = 'store';console.log(this.storeId);
           this.initData();
-          //         */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //           */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }

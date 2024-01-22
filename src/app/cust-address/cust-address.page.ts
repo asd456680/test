@@ -64,7 +64,7 @@ export class CustAddressPage implements OnInit {
     success: '已完成',
     cancel: '已取消'
   };
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   storeId;
   userId;

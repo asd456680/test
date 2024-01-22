@@ -173,7 +173,10 @@
                 [ngClass]="payment==acc.account ?'selectBtm' :'cancelBtm'" id="timeButton">
                 <ng-container *ngIf="report[acc.account]!='現金'">
                   <ng-container *ngIf="report[acc.account]=='轉帳'">店家{{acc.account}}</ng-container>
-                  <ng-container *ngIf="report[acc.account]!='轉帳'">{{acc.account}}</ng-container>
+                  <ng-container *ngIf="report[acc.account]!='轉帳'">
+                    <ng-container *ngIf="acc.account!='linePayMoney'; else showiPass;">{{acc.account}}</ng-container> 
+                    <ng-template #showiPass>iPassMoney</ng-template>
+                  </ng-container>
                 </ng-container>
                 <ng-container *ngIf="report[acc.account]=='現金'">
                   <ng-container *ngIf="mealStyle=='外送'">貨到付款</ng-container>
@@ -481,7 +484,10 @@
         <!--========================================================================================-->
         <ng-container *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney'; else otherPay;">
           <ion-item id="payStyle">
-            <ion-label>{{payment}}</ion-label>
+            <ion-label>
+              <ng-container *ngIf="payment=='linePayMoney'">iPassMoney</ng-container>
+              <ng-container *ngIf="payment!='linePayMoney'">{{payment}}</ng-container>
+            </ion-label>
           </ion-item>
           <!-- <ion-item lines="none" id="payDetail_label">收款網址</ion-item> -->
           <ion-item id="payDetail" lines="none">
@@ -575,7 +581,7 @@
       <!-- margin-top:5vh; margin-bottom:5vh;  -->
       <ng-container *ngIf="paymenType!='現金'">
         <ng-container *ngIf="payment=='linepay'||payment=='linePay'||payment=='linePayMoney';  else otherPay_footer;">
-          <ng-container *ngIf="payment=='linePayMoney';">
+          <ng-container *ngIf="payment=='linePayMoney'">
             <ion-button expand='full' style="--height:50px;" (click)="goToURL()">
               加LINE好友，完成手機轉帳</ion-button>
           </ng-container>

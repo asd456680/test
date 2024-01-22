@@ -151,10 +151,12 @@ export class MenuPage implements OnInit {
   //===========shareCard===========
   shareCard = false;
   shopUrl = '';
+  shopUrlhttps = '';
+
   storeUrl = '';
   //==========================
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   status = '';
   version = '';
@@ -267,14 +269,14 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-        /*   this.storeId = 'store111'//'faf3zmd8';'store111';//'x01f5l4t';
+       /*   this.storeId = 'store111'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //                  */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //                   */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -1022,6 +1024,9 @@ export class MenuPage implements OnInit {
       this.shopName = shopInfo[0]['shopName'];
       this.storeUrl = "http://www.freeshops.co/";
       this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
+      this.shopUrlhttps = "https://www.freeshops.co/cs/" + this.storeId;
+
+      
       if (this.shareCard) {
         this.shareCard = false;
         console.log('關掉cart');
@@ -2227,7 +2232,7 @@ export class MenuPage implements OnInit {
     if (this.QRCard) {
       this.QRCard = false;
     } else {
-      this.shopUrl = 'http://www.freeshops.co/menu/' + this.storeId;
+      this.shopurl = 'https://www.freeshops.co/menu/' + this.storeId;
       this.inputShopUrl = this.shopUrl;
       this.QRCard = true;
     }

@@ -69,7 +69,7 @@ export class EditSpecPage implements OnInit {
   specifyList = {};
   bag = {};
   DB_bag = {};
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   specType: any;
   required: any;
@@ -87,11 +87,12 @@ export class EditSpecPage implements OnInit {
           // console.log(' this.speClass', this.speClass);
         }, error => {
           console.log(error);
-          /*   this.storeId = 'xinyitogo';//x01f5l4t
-          this.prodName = '紐澳高品質Lapin空運櫻桃';
-          this.speClass = '取貨方式';
+          /*  this.storeId = 'l0xug7f0';//x01f5l4t
+          this.prodName = '白米';
+          this.speClass = '加購單麻袋';
+          this.prodId = '59992';
           this.initData();
-          //         */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //       */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });

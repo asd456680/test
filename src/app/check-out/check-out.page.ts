@@ -58,7 +58,7 @@ export class CheckOutPage implements OnInit {
   showDate = '選擇出餐時間';
 
   nowUser = {};
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
   userId;
   storeId;
   status;
@@ -212,17 +212,11 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /*      this.storeId = 'store111';
-        this.orderkey = '69np5r7k';
-        this.userId = 'uugy3svs';
+       /*   this.userId = 'jfmdeiu7';
+        this.storeId = 'x01f5l4t';
+        this.orderkey = 'htjgwjfo';
         this.initData();
-        //         */ alert('請關閉視窗，重新下單'); this.goToMenu();
-        /*   this.storeId = 'store111';//'faf3zmd8';//'xinyitogo';
-            this.userId = '806qwiw0';//'ff23ym0s';//'2vt1779l';
-            this.orderkey = 'mlxs1kda';//'t84ggygj';//'qfl0nmoo';
-            this.identity = 'store';
-            this.initData();*/
-        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //     */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -499,7 +493,7 @@ export class CheckOutPage implements OnInit {
           var account = data[key];
           if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
           this.report[account['account']] = account['accounType'];
-        } //console.log('report', this.report);
+        } console.log('report', this.report);
       }).catch(e => { alert('get' + path); });
   }
 
@@ -664,7 +658,7 @@ export class CheckOutPage implements OnInit {
         this.presentToast('輸入外送地址');
       }
     } else {
-      if(this.road){}else{this.road = '';}
+      if (this.road) { } else { this.road = ''; }
     }
     this.navStorage.setItem('custAddress', {
       'custKey': this.custKey,

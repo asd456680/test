@@ -59,7 +59,7 @@ export class ShopListPage implements OnInit {
     return prop.substring(5);
   }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   today_ = moment().format("YYYY-MM-DD");
 

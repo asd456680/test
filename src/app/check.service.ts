@@ -11,7 +11,7 @@ export class CheckService {
 
   constructor(private http: HTTP, private httpClient: HttpClient, private navStorage: NativeStorage) { }
 
-  url = 'http://www.freeshops.co:3000';
+  url = 'https://www.freeshops.co:3001';
 
   checkLogin() {
     console.log('checkLogin');
