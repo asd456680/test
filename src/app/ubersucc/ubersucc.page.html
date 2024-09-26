@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-label style="font-size: 16px;">{{item}}</ion-label>
+
+</ion-header>
+
+<ion-content padding>
+  <a
+    href="https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc">
+    <ion-button *ngIf="store">
+      goToUber
+    </ion-button>
+  </a>
+  <!-- <div>storeId: {{storeId}}</div>
+
+
+  <div>code1: {{code1}}</div>
+  <div>code: {{code}}</div>
+  <div>response: {{response}}</div>
+  <div>error: {{error}}</div>
+  <div>error1: {{error1}}</div>
+
+  <div>uber: {{uber}}</div>
+  <div>store: {{store}}</div> -->
+  <ng-container *ngIf="code1; else unAuth;">
+    <ng-container *ngIf="storeId">
+      <div style="margin-top:50px; font-size: 50px;">已成功申請</div>
+      <div style="margin-top:50px; font-size: 50px; display: flex;">
+        點擊回報
+        <a target="_blank" href="https://lin.ee/8nUxGc2" style="display: flex;align-items: center;">
+          <ion-button> Line </ion-button>
+          <ion-button fill="outline">
+            <ion-icon name="ios-redo"></ion-icon>
+          </ion-button>
+        </a>
+      </div>
+      <div style="font-size: 50px;">「商家電話」及「店名」</div>
+
+    </ng-container>
+    <ng-container *ngIf="!storeId">
+      <div style="margin-top:50px; font-size: 50px;">只差最後一步</div>
+      <div style="margin-top:50px; margin-left: 10px;">
+
+
+        <ion-label>在下方貼上客戶端網址</ion-label>
+        <ion-label><span style="font-size: 12px;">請確認網址正確，否則可能導致未知錯誤</span></ion-label>
+        <ion-item style="--padding-start: 0px;"><input placeholder="https://www.freeshops.co/cs/"
+            [(ngModel)]="clientURL"></ion-item>
+        <ion-button (click)="checkURL()">送出申請</ion-button>
+      </div>
+
+    </ng-container>
+  </ng-container>
+  <ng-template #unAuth>
+    <div style="font-size: 50px;">
+      Hello World!
+    </div>
+  </ng-template>
+
+  <!-- <div style="display: flex;margin-top: 50px;justify-content: center;">
+    <a target="_blank" href="/tabs/(orderList:orderList)">
+      <ion-button fill="outline"> 回訂單列表 </ion-button>
+    </a>
+  </div> -->
+</ion-content>

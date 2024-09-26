@@ -63,7 +63,7 @@
               </ion-item>
               <ion-item lines="none" class="itemTitle">
                 <div>取餐時間</div>
-                <!-- <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label> -->
+                <ion-label><span style="font-size: 1.4rem; color:gray;">至少開啟一項，內用預設盡快選項</span></ion-label>
               </ion-item>
               <ion-item disabled>
                 <ion-toggle [(ngModel)]="timeSetting"> </ion-toggle>
@@ -104,6 +104,7 @@
             </ion-item>
             <ion-item lines="none" class="itemTitle">
               <div>取餐時間</div>
+              <ion-label><span style="font-size: 1.4rem; color:gray;">至少開啟一項，內用預設盡快選項</span></ion-label>
               <!-- <ion-label><span style="font-size: 1.4rem; color:gray;">關閉所有時間即可「暫停接單」</span></ion-label> -->
             </ion-item>
             <ion-item>
@@ -382,6 +383,67 @@
 
       </ion-list>
     </ng-container>
+    <!--=============================外掛模組申請================================-->
+    <ng-container *ngIf="pageType == 'plugIn'">
+      <ion-item lines="none" class="itemTitle">
+        <div>UberEats串接</div>
+      </ion-item>
+      <ng-container
+        *ngIf="uberStoreId&&uberStoreId!='work'&&uberStoreId!='no'&&uberStoreId!='want'&&uberStoreId!='stop'; else notRequUB;">
+        <ion-item button (click)="removeIntege()">
+          <div>取消與UberEats連動</div>
+        </ion-item>
+
+        <ion-item></ion-item>
+        <!-- <ion-item>uberStoreId__{{uberStoreId}}</ion-item> -->
+
+        <ion-item button (click)="getStoreStatus()">
+          <div>檢查uber營業狀態:{{UBstatus}}</div>
+        </ion-item>
+        <ion-item button (click)="setStoreStatus()">
+          <div *ngIf="UBstatus=='ONLINE'">uber改為OFFLINE</div>
+          <div *ngIf="UBstatus=='OFFLINE'">uber改為ONLINE</div>
+        </ion-item>
+
+        <!-- <ion-item button (click)="hour()">
+          <ion-label>假日時間</ion-label>
+        </ion-item>
+        <ion-item button (click)="menu()">
+          <ion-label>菜單</ion-label>
+        </ion-item>
+        <ion-item button (click)="patchMenu()">
+          <ion-label>改價格</ion-label>
+        </ion-item> -->
+      </ng-container>
+      <ng-template #notRequUB>
+        <!-- <a
+      href="https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc">{{storeId}}"> -->
+        <!-- <a
+        href="https://login.uber.com/oauth/v2/authorize?client_id=nHWmd5Pw5eaTdf3QFCd4-DcM_vaDwz_l&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc"> -->
+        <!-- <a href="https://www.freeshops.co/ubersucc/{{storeId}}"> -->
+        <a
+          href="https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc">{{storeId}}
+          <ion-item button>
+            <ion-label>申請UberEats訂單功能</ion-label>
+          </ion-item>
+          <!-- <ion-item button (click)="removeUB()">
+            <ion-label>removeUB</ion-label>
+          </ion-item> -->
+        </a>
+      </ng-template>
+
+
+
+      <div style="opacity: 0.5; margin-top: 50px;">
+        <ion-item lines="none" class="itemTitle">
+          <div>Lalamove串接</div>
+        </ion-item>
+        <ion-item button (click)="presentToast('未開放')">
+          <ion-label>申請Lalamove</ion-label>
+        </ion-item>
+      </div>
+    </ng-container>
+
 
     <!--=============================立即聯繫================================-->
     <ng-container *ngIf="pageType == 'service'">
@@ -504,7 +566,7 @@
           <ion-button class="yellowButton" href="http://www.freeshops.co/cs/freeshops"> <!-- style="--height:80px;"> -->
             <!-- <div id="goPrintBtn"> -->
             <div style="display: flex;
-              justify-content: flex-end;">前往訂購票據收據機、貼紙標籤機<ion-icon name="ios-arrow-forward"></ion-icon>
+              justify-content: flex-end;">印表機購買<ion-icon name="ios-arrow-forward"></ion-icon>
               <!-- </div> -->
             </div>
           </ion-button>
@@ -556,7 +618,7 @@
         <div>更改密碼</div>
       </ion-item>
       <!-- <div style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))"> -->
-      <div style="background: white; padding-bottom: 70px;" >
+      <div style="background: white; padding-bottom: 90px;">
         <ion-item>
           <ion-label>請輸入新密碼</ion-label>
           <ion-label id="inputLabel">
@@ -928,6 +990,7 @@
           </div>
         </div> -->
       </ng-container>
+      <ion-label>請勿輸入表情符號</ion-label>
     </div>
     <!-- <div id="addNewButton">
       <ion-button fill="outline" (click)="addTable('group')">

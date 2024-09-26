@@ -163,7 +163,9 @@ export class CheckOutPage implements OnInit {
   }
   ionViewDidLeave() { console.log('ionViewDidLeave'); }
   ngOnDestroy() { console.log('ngOnDestroy'); }
-
+  writeName(name) {
+    if (this.name) { this.name += name; } else { this.presentToast('請先輸入姓氏'); }
+  }
   checkLogin() {
     return new Promise<string>((resolve, reject) => {
       this.platform.ready().then(() => {
@@ -212,11 +214,16 @@ export class CheckOutPage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-       /*   this.userId = 'jfmdeiu7';
-        this.storeId = 'x01f5l4t';
-        this.orderkey = 'htjgwjfo';
+
+      /*     this.userId = '2a4ej00702sd';
+        this.storeId = 'store111';
+        this.orderkey = '9nxwafjeqvrf+4nz';
+
+        //  this.userId = 'x01f5l4t';
+        // this.storeId = 'x01f5l4t';
+        // this.orderkey = '7kt8kioz';
         this.initData();
-        //     */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -437,35 +444,84 @@ export class CheckOutPage implements OnInit {
     } else if (this.mealStyle == '外送') {
       this.deliveryFeeChecked = true;
       this.serviceFeeChecked = false;
-      if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
-        this.freeShippingChecked = true;
-      }
+      // console.log(Boolean(Object.values(this.feeBag).length),this.DB_cartTotal >= parseInt(this.freeShipping))
+      // if (Object.values(this.feeBag).length) {
+      // } else { 
+         if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+          this.freeShippingChecked = true;
+        }
+      // }
       this.presentShip();
     } else {
       this.deliveryFeeChecked = false;
       this.serviceFeeChecked = false;
+      this.feeBag={};
     }
     this.sumUpTotal();
   }
 
+    sumUpTotal() {
+      var feeTotal = 0;
+      if (this.serviceFeeChecked) {
+        // feeTotal += parseInt(this.serviceFee);
+        if (this.serviceFee) {
+          feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
+        }
+      } else {
+        //  feeTotal -= parseInt(this.serviceFee);    
+      }
+      // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+      // console.log(this.feeBag,Object.values(this.feeBag).length);
+      if (Object.values(this.feeBag).length) {
+        feeTotal += parseInt(this.deliveryFee);
+        this.freeShippingChecked = false;
+        // console.log(feeTotal, parseInt(this.deliveryFee))
+      } else {
+        // console.log(this.deliveryFeeChecked)
+        if (this.deliveryFeeChecked) {
+          feeTotal += parseInt(this.deliveryFee);
+          if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+            this.freeShippingChecked = true;
+            feeTotal -= parseInt(this.deliveryFee);
+          }
+        } else {
+          this.freeShippingChecked = false;
+          //feeTotal -= parseInt(this.deliveryFee);
+        }
+      }
+  
+      this.cartTotal = this.DB_cartTotal + feeTotal;
+      this.income = this.cartTotal;
+      // console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
+    }
+ 
+  /*
   sumUpTotal() {
     var feeTotal = 0;
     if (this.serviceFeeChecked) {
       // feeTotal += parseInt(this.serviceFee);
       if (this.serviceFee) {
         feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
+        // console.log(feeTotal, 'DB_cartTotal', this.DB_cartTotal,'serviceFee', parseInt(this.serviceFee))
       }
     } else {
       //  feeTotal -= parseInt(this.serviceFee);    
     }
-    // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
-    // console.log(Object.values(this.feeBag).length);
+    console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+    console.log(Object.values(this.feeBag).length);
     if (Object.values(this.feeBag).length) {
-      feeTotal += parseInt(this.deliveryFee);
-      this.freeShippingChecked = false;
-      // console.log(feeTotal, parseInt(this.deliveryFee))
+      console.log(this.deliveryFeeChecked, this.freeShippingChecked);
+      if (this.deliveryFeeChecked) {
+        if (this.freeShippingChecked) {
+
+        } else {
+          feeTotal += parseInt(this.deliveryFee);
+        }
+        // console.log(feeTotal, parseInt(this.deliveryFee))
+      } else {
+        this.freeShippingChecked = false;
+      }
     } else {
-      // console.log(this.deliveryFeeChecked)
       if (this.deliveryFeeChecked) {
         feeTotal += parseInt(this.deliveryFee);
         if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
@@ -480,8 +536,8 @@ export class CheckOutPage implements OnInit {
 
     this.cartTotal = this.DB_cartTotal + feeTotal;
     this.income = this.cartTotal;
-    // console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
   }
+   */
 
   report = {};
   getAccount() {
@@ -557,18 +613,47 @@ export class CheckOutPage implements OnInit {
   remark
   accNum5: number;
   changePay(acc) {
-    this.payment = acc['account'];
-    this.paymenType = acc['accounType']; //console.log(this.paymenType)
-    if (this.paymenType == '現金') { this.change = 0; }
-    this.accountNo = this.accountList[acc['account']]['accountNo'];
-    this.bankURL = this.accountList[acc['account']]['bankURL'];
-    this.bankQR = this.accountList[acc['account']]['bankQR'];
-    this.bankCode = this.accountList[acc['account']]['bankCode'];
-    if (this.paymenType == '轉帳') {
-
-      this.presentPayCard();
-    } else { this.accNum5 = null; }
-    // this.showAccNum=true;
+    if (acc == 'xinyi812' || acc == 'xinyiline') {
+      this.fetchURL('get', this.url + '/accountList/x01f5l4t', {})
+        .then(xinyi => {// console.log(xinyi);
+          if (acc == 'xinyi812') {
+            const get812 = Object.values(xinyi).find(account => account.account === "台新");
+            this.payment = get812['account'];
+            this.paymenType = get812['accounType'];
+            if (this.paymenType == '現金') { this.change = 0; }
+            this.accountNo = get812['accountNo'];
+            this.bankURL = get812['bankURL'];
+            this.bankQR = get812['bankQR'];
+            this.bankCode = get812['bankCode'];
+            if (this.paymenType == '轉帳') {
+              this.presentPayCard();
+            } else { this.accNum5 = null; }
+          } else if (acc == 'xinyiline') {
+            const getline = Object.values(xinyi).find(account => account.account === "linePayMoney");
+            this.payment = getline['account'];
+            this.paymenType = getline['accounType']; //console.log(this.paymenType)
+            if (this.paymenType == '現金') { this.change = 0; }
+            this.accountNo = getline['accountNo'];
+            this.bankURL = getline['bankURL'];
+            this.bankQR = getline['bankQR'];
+            this.bankCode = getline['bankCode'];
+            if (this.paymenType == '轉帳') {
+              this.presentPayCard();
+            } else { this.accNum5 = null; }
+          } else { }
+        }).catch(e => { });
+    } else {
+      this.payment = acc['account'];
+      this.paymenType = acc['accounType']; console.log(this.paymenType)
+      if (this.paymenType == '現金') { this.change = 0; }
+      this.accountNo = this.accountList[acc['account']]['accountNo'];
+      this.bankURL = this.accountList[acc['account']]['bankURL'];
+      this.bankQR = this.accountList[acc['account']]['bankQR'];
+      this.bankCode = this.accountList[acc['account']]['bankCode'];
+      if (this.paymenType == '轉帳') {
+        this.presentPayCard();
+      } else { this.accNum5 = null; }
+    }  // this.showAccNum=true;
   }
 
   presentPayCard() {
@@ -775,20 +860,16 @@ export class CheckOutPage implements OnInit {
   checkmealStyle() {//console.log(this.timeButton,Boolean(this.timeButton))
     if (this.mealStyle == '內用') {
       this.updateDatetime();
-      if (this.phone) {
-        if (this.table && this.table != '選擇桌號') {// / 排位取號') {
-          this.checktotal();
-        } else {
-          this.presentToast('選擇桌號');// / 排位取號');
-        }
+      if (this.table && this.table != '選擇桌號') {// / 排位取號') {
+        this.checktotal();
       } else {
-        this.presentToast('電話必填');
+        this.presentToast('選擇桌號');// / 排位取號');
       }
     } else {//console.log(this.showDate);console.log(this.timeButton);
       if (this.timeButton) { this.updateDatetime(); } else { }
       if (this.showDate != '選擇出餐時間') {
-        if (this.phone) {
-          if (this.mealStyle == '外送') {
+        if (this.mealStyle == '外送') {
+          if (this.phone) {
             if (this.dist) {
               if (this.road && this.road != 'NaN號' && this.road != '') {
                 this.checktotal();
@@ -799,13 +880,19 @@ export class CheckOutPage implements OnInit {
               this.presentToast('選擇縣市');
             }
           } else {
-            if (this.table && this.table != '選擇桌號 ') { // / 排位取號') {
-              //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
-            }
+            this.presentToast('電話必填');
+          }
+        } else if (this.mealStyle == '自取') {
+          if (this.phone) {
             this.checktotal();
+          } else {
+            this.presentToast('電話必填');
           }
         } else {
-          this.presentToast('電話必填');
+          if (this.table && this.table != '選擇桌號 ') { // / 排位取號') {
+            //this.afDB.list(this.storeId + '/cart/' + this.storeId + '/other/table').remove();
+          }
+          this.checktotal();
         }
       } else {
         this.presentToast('選擇時間');
@@ -813,6 +900,7 @@ export class CheckOutPage implements OnInit {
     }
   }
   checktotal() {
+    this.sumUpTotal();
     if (this.cartTotal) {
       this.checkOrderkey().then(orderkey => {
         this.orderkey = orderkey;
@@ -825,14 +913,13 @@ export class CheckOutPage implements OnInit {
         });//console.log('sendOutAnOrder');// 
       })
     } else {
-      this.presentToast('網路不穩，請刷新後重新嘗試。');
+      this.presentToast('總金額不能為0，請回上頁重新嘗試或聯繫商家。');
     }
   }
 
 
   checkOrderkey() {
     return new Promise<string>((resolve, reject) => {
-      let path = this.url + '/itemList/order/' + this.storeId + '/' + this.orderkey;
       this.loading.create({ message: '送單中... 請勿關閉視窗' }).then((response) => {
         response.present();
         this.fetchURL('get', this.url + '/orderList/checkKey/' + this.storeId + '/' + this.orderkey, {})
@@ -842,13 +929,13 @@ export class CheckOutPage implements OnInit {
               this.loading.dismiss().then(res => { });
               resolve(this.orderkey);
             } else {
-              this.patchItemListKey(path).then(neworderKey => {
+              this.patchItemListKey().then(neworderKey => {
                 this.loading.dismiss().then(res => { }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
                 resolve(neworderKey);//console.log('1 resolve(neworderKey)')//
               }).catch(e => { console.log(e) });
             }
           }).catch(e => {
-            this.patchItemListKey(path).then(neworderKey => {
+            this.patchItemListKey().then(neworderKey => {
               this.loading.dismiss().then(res => { }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
               resolve(neworderKey);//console.log('1 resolve(neworderKey)')//
             }).catch(e => { console.log(e) });
@@ -858,17 +945,25 @@ export class CheckOutPage implements OnInit {
   }
 
   oldOrderKey
-  patchItemListKey(path) {
+  patchItemListKey() {
     let neworderKey = moment().unix().toString();
     return new Promise<string>((resolve, reject) => {
-      console.log('patchItemListKey')
-      this.fetchURL('patch', path, { 'orderKey': neworderKey })
+      // let newOrderKey = moment().unix().toString();
+      this.fetchURL('patch', this.url + '/cart/' + this.storeId + '/' + this.orderkey, { 'orderKey': neworderKey })
         .then(res => {
-          console.log(res);
+          // this.cart_itemId.map(item => { return { ...item, orderKey: newOrderKey }; });
+          // for (let i = 0; i < this.cart_itemId.length; i++) {
+          //   // 构建请求的 URL
+          //   const path = this.url + '/itemList/' + this.storeId + '/' + this.cart_itemId[i]['itemKey'];
+          //   this.fetchURL('patch', path, { 'orderKey': neworderKey })
+          //     .then(res => {
+          //       console.log(res);
           this.oldOrderKey = this.orderkey;
           resolve(neworderKey);
           console.log('success_neworderKey', neworderKey);
-        }).catch(e => { console.log(e) })
+          // }).catch(e => { console.log(e) })
+          // }
+        });
     });
   }
 
@@ -1171,15 +1266,19 @@ export class CheckOutPage implements OnInit {
     //console.log(item);
   }
   selectTable() {
-    this.table = this.chooseItem;
-    this.cart['tableNo'] = this.table;
-    var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-    var body: Object = {
-      'tableNo': this.table
-    };
-    this.fetchURL('patch', path, body)
-      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-    this.presentTable();
+    if (this.chooseItem) {
+      this.table = this.chooseItem;
+      this.cart['tableNo'] = this.table;
+      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+      var body: Object = {
+        'tableNo': this.table
+      };
+      this.fetchURL('patch', path, body)
+        .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+      this.presentTable();
+    } else {
+      this.presentToast('選擇桌號')
+    }
   }
 
   //================================================================
@@ -1241,7 +1340,7 @@ export class CheckOutPage implements OnInit {
         // { name: 'space', options: [{ text: ' ', value: '' }] },
         { name: 'mons', options: mon_day },
         // { name: 'days', options: day, selectedIndex: parseInt(now.format('DD')) - 1 },
-        { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 4 },//6-4},//parseInt(now.format('HH')) - 4 },
+        { name: 'hours', options: hour, selectedIndex: parseInt(now.format('HH')) - 3 },//6-4},//parseInt(now.format('HH')) - 4 },
         // { name: 'space', options: [{ text: ':', value: '' }] },
         { name: 'mins', options: min, selectedIndex: 1 },
         // { name: 'space', options: [{ text: ' ', value: '' }] }

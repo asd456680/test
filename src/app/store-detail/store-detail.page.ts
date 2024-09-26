@@ -218,12 +218,12 @@ export class StoreDetailPage implements OnInit {
         this.initData();
         //============================================
       }, error => {
-    /*   console.log(error);
-        this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
+        console.log(error);
+           /*    this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
         this.userId = 'x01f5l4t';
         this.identity = 'store';
         this.initData();
-        //                */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //        */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -231,8 +231,17 @@ export class StoreDetailPage implements OnInit {
     console.log(input);
   }
   @ViewChild('shopNameInput') shopNameInput;
-
+  uber
+  uber1
   initData() {
+    this.navStorage.getItem('uber').then(
+      data => {
+        this.uber = data['storeId'];
+      });
+    this.navStorage.getItem('nowUser').then(
+      data => {
+        this.uber1 = data['storeId'];
+      });
     var pageType = this.route.snapshot.paramMap.get('type');
     this.pageType = pageType;
     console.log(this.pageType);
@@ -252,7 +261,8 @@ export class StoreDetailPage implements OnInit {
       this.pageName = '申請商家曝光';
     } else if (pageType == 'cancelAccount') {
       this.pageName = '註銷帳號';
-
+    } else if (pageType == 'plugIn') {
+      this.pageName = '外掛模組申請';
     } else if (pageType == 'invoicePayflow') {
       this.pageName = '發票與金流作業';
     } else if (pageType == 'bonus') {
@@ -337,6 +347,8 @@ export class StoreDetailPage implements OnInit {
         var path = this.url + '/clientInfo/' + this.userId;
       } else if (pageType == 'freeshop') {
       } else if (pageType == 'service') {
+      } else if (pageType == 'plugIn') {
+        var path = this.url + '/shopInfo/2/' + this.storeId; //資訊
       } else if (pageType == 'cancelAccount') {
         // this.pageName = '註銷帳號';
       } else {
@@ -367,6 +379,8 @@ export class StoreDetailPage implements OnInit {
             this.storePage = item['storePage'];
           } else if (pageType == 'invoicePayflow') {
           } else if (pageType == 'showInBrand') {
+          } else if (pageType == 'plugIn') {
+            this.uberStoreId = item['uber'];
           } else if (pageType == 'cancelAccount') {
             // this.pageName = '註銷帳號';
           } else if (pageType == 'bonus') {
@@ -533,7 +547,7 @@ export class StoreDetailPage implements OnInit {
             } else if (pageType == 'QRcode') {
               this.save('QRcode');
               this.save('deliver');
-
+              this.save('serviceFee');
             } else if (pageType == 'encrypt') {
               this.save(pageType);
             } else if (pageType == 'invoicePayflow') {
@@ -553,6 +567,41 @@ export class StoreDetailPage implements OnInit {
     await alert.present();
   }
 
+
+  patchMenu(){
+    this.fetchURL('post', this.url + '/getwebhook/updateMenu/213b02fe-0d7a-4677-855f-844c68d9dd69/cola', {})
+          .then(res => { this.presentToast(res); })
+          .catch(e => { this.presentToast(e); });
+  }
+  menu(){
+    this.fetchURL('get', this.url + '/getwebhook/getMenu/213b02fe-0d7a-4677-855f-844c68d9dd69', {})
+          .then(res => { this.presentToast(res); })
+          .catch(e => { this.presentToast(e); });
+  }
+  hour() {
+    // this.fetchURL('get', this.url + '/getwebhook/holidayHours/213b02fe-0d7a-4677-855f-844c68d9dd69', {})
+    //       .then(res => { this.presentToast(res); })
+    //       .catch(e => { this.presentToast(e); });
+
+    const holidayHoursData = {
+      holiday_hours: {
+        '2024-12-24': {
+          open_time_periods: [
+            { start_time: '09:00', end_time: '18:00' }
+          ]
+        },
+        '2024-12-25': {
+          open_time_periods: [
+            { start_time: '00:00', end_time: '00:00' } // 餐厅在这一天关闭
+          ]
+        }
+      }
+    };
+    this.fetchURL('post', this.url + '/getwebhook/holidayHours/213b02fe-0d7a-4677-855f-844c68d9dd69', holidayHoursData
+    )
+      .then(res => { this.presentToast(res); })
+      .catch(e => { this.presentToast(e); });
+  }
 
   setDB_fee(path, body) {
     return new Promise<void>((resolve, rejects) => {// console.log(path + '_body_' + JSON.stringify(body));
@@ -605,11 +654,17 @@ export class StoreDetailPage implements OnInit {
         , 'deliCustSetting': deliCustSetting,
         'isClosed': this.isClosed
       };
+
+    } else if (pageType == 'serviceFee') {
+      var path = this.url + '/fee/' + this.storeId + '/serviceFee';
+      var body: Object = {
+        'fee': this.serviceFee
+      };
     } else if (pageType == 'deliver') {
       var path = this.url + '/fee/' + this.storeId + '/freeShipping';
       var body: Object = {
         'freeShippingConditions': this.setDeli,
-        'feeKey': 'freeShipping'
+        'feeKey': 'freeShipping',
       };
     } else if (pageType == 'discount') {
       var path = this.url + '/fee/' + this.storeId + '/discount';
@@ -1220,9 +1275,7 @@ export class StoreDetailPage implements OnInit {
               .then(res => { }).catch(e => { console.log('httpClient_error', e); });
             this.fetchURL('delete', this.url + '/tableList/' + this.storeId + '/' + oldTableClass, {})
               .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-
-            // this.afDB.list(this.userId + '/setting/table/tableClass/' + oldTableClass).remove();
-            // this.afDB.list(this.userId + '/setting/table/tableItem/' + oldTableClass).remove();
+            delete this.tableClassList[oldTableClass];
             this.changeRef.detectChanges();
           }
         }
@@ -1234,7 +1287,7 @@ export class StoreDetailPage implements OnInit {
     const alert = await this.alertController.create({
       header: '桌號名稱',
       subHeader: '輸入起始編號 及 結束編號',
-      message: '(請勿使用「/ . % #」，可能造成未知的錯誤)',
+      message: '(請勿使用「/ . % # []」，可能造成未知的錯誤)',
       inputs: [{ name: 'tableClass', type: 'text', placeholder: '座位區命名, 例：A' }, { name: 'startNumber', type: 'tel', placeholder: '起始編號, 例：1' }, { name: 'endNumber', type: 'tel', placeholder: '結束編號, 例：5' }],
       buttons: [
         {
@@ -1295,8 +1348,63 @@ export class StoreDetailPage implements OnInit {
     });
     await alert.present();
   }
-  //================================================================
-
+  //==============================PluginIn=============================
+  uberStoreId
+  removeUB(){
+    this.navStorage.remove('uber');
+  }
+  removeIntege() {
+    console.log(this.uberStoreId);
+    this.fetchURL('delete', this.url + '/getwebhook/integerStore/' + this.storeId + '/' + this.uberStoreId, {})
+      .then(then => {
+        console.log('getwebhook/integerStore/delete', JSON.stringify(then));
+        this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { 'uber': 'stop' })
+          .then(then => {
+            this.navStorage.remove('uber');
+            this.presentToast('成功取消');
+            console.log('patch success');
+            this.uberStoreId = 'stop';
+            this.changeRef.detectChanges();
+          }).catch(e => {
+            this.presentToast('出現一些問題，請稍後再試或聯繫line');
+            this.changeRef.detectChanges();
+            console.log(e);
+          })
+      }).catch(e => {
+        console.log('getwebhook/integerStore/error', JSON.stringify(e));
+      })
+  }
+  UBstatus
+  getStoreStatus() {
+    this.fetchURL('get', this.url + '/getwebhook/getStoreStatus/' + this.uberStoreId, {})
+      .then(status => {
+        console.log(status['status']);
+        this.UBstatus = status['status'];
+        this.changeRef.detectChanges();
+      }).catch(e => {
+        console.log('getwebhook/getStoreStatus/error', JSON.stringify(e));
+      })
+  }
+  setStoreStatus() {
+    let status = 'OFFLINE';
+    if (this.UBstatus == 'ONLINE') {
+      status = 'OFFLINE';
+    } else if (this.UBstatus == 'OFFLINE') {
+      status = 'ONLINE';
+    } else {
+      status = 'OFFLINE';
+    }
+    this.fetchURL('post', this.url + '/getwebhook/getStoreStatus/' + this.uberStoreId, {
+      'status': status
+    }).then(v => {
+      this.UBstatus = status;
+      this.changeRef.detectChanges();
+      this.presentToast('then' + this.UBstatus);
+    }).catch(e => {
+      this.presentToast('error' + this.UBstatus);
+      console.log('getwebhook/setStoreStatus/error', JSON.stringify(e));
+    })
+  }
   //=============================列印設定================================
 
   deleteBLE() {
@@ -1752,7 +1860,7 @@ export class StoreDetailPage implements OnInit {
           console.error('发送打印指令时出错', error);
         });
     } else {
-      
+
     }
     function stringToArrayBuffer(string) {
       var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);

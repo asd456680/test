@@ -616,6 +616,32 @@ ion-card > ion-toolbar {
     --min-height: 1px;
 }
 
+//====================shoptypeCard======================
+.div_shoptypeCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+
+    /* justify-content: center; */
+    background: #f5f5f58f;
+}
+
+#shoptypeCard {
+    margin: 0px;
+    height: 77vh;
+    margin-left: 5px;
+    margin-right: 5px;
+    background: white;
+    width: 100%;
+}
+
+#shoptypeCard > #cardContent {
+    height: 51vh;
+    overflow: scroll;
+}
+
 //====================UberCard======================
 .div_UberCard {
     position: absolute;

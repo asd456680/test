@@ -7,6 +7,7 @@
             <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
           </ion-button>
         </ion-note>
+        <ion-label>請勿輸入表情符號</ion-label>
         <!--<ion-label *ngIf="page=='addProd'">新增{{className}}商品</ion-label>
         <ion-label *ngIf="page=='edit'">編輯商品</ion-label>-->
         <ion-note slot="end" id="saveButton" (click)="saveProd()">
@@ -21,10 +22,10 @@
 </ion-header>
 
 <ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+  <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
     </ion-refresher-content>
-  </ion-refresher>
+  </ion-refresher> -->
   <div style="margin-right: 16px;">
     <ion-item class="fieldLabel">
       <div>商品名稱</div>
@@ -236,7 +237,7 @@
           <!-- <ion-icon name="ios-trash" (click)="deleteSpec(itemSpec)" ></ion-icon> -->
         </ion-label>
       </div>
-
+      <ion-label>請勿輸入表情符號</ion-label>
 
     </div>
     <!-- <div style="color:#f04141;font-size: 20px; font-weight: bold;display: flex;width: 90%;margin-left: 12px;">

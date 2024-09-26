@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="freeshop333" ios-CFBundleVersion="2" version="2.9.17" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="freeshop333" ios-CFBundleVersion="35" version="2.10.4" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>快速點單</name>
     <description>快速點單</description>
     <author email="asd456680@gmail.com" href="http://www.freeshops.co/" />
@@ -44,6 +44,7 @@
         <splash density="port-xxxhdpi" src="resources/android/splash/drawable-port-xxxhdpi-screen.png" />
     </platform>
     <platform name="ios">
+        <resource-file src="bubble.caf" />
         <edit-config file="*-Info.plist" mode="merge" target="NSPhotoLibraryUsageDescription">
             <string>開啟相簿權限，來上傳菜單圖片及店鋪Logo</string>
         </edit-config>
@@ -123,7 +124,6 @@
     <plugin name="cordova-plugin-telerik-imagepicker" spec="~2.3.3" />
     <plugin name="cordova-plugin-crop" spec="~0.3.1" />
     <plugin name="cordova-plugin-file" spec="~6.0.2" />
-    <plugin name="cordova-plugin-local-notification" spec="^0.9.0-beta.2" />
     <plugin name="cordova-plugin-advanced-http" spec="^3.1.0" />
     <plugin name="cordova-clipboard" spec="^1.3.0" />
     <plugin name="cordova-plugin-inappbrowser" spec="^5.0.0" />

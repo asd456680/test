@@ -81,6 +81,7 @@ export class StorePage implements OnInit {
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               this.shopName = data[0]['shopName'];
+
             });
           this.appVersion.getVersionNumber().then(value => {//比對version
             this.version = value;
@@ -89,20 +90,35 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-     /*  this.storeId = 'store111';
-          this.userId = 'store111';
+        /*  this.storeId = 'x01f5l4t';
+          this.userId = 'x01f5l4t';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               console.log(data);
               this.shopName = data[0]['shopName'];
+              // this.shopInfo = data[0];
+              // console.log(this.shopInfo);
+
             });
           // this.getDeviceToken();
-          //       */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //             */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
-
+  // shopInfo
+  changeOrderVolume() {
+    // this.presentToast(this.shopInfo['volume']+Boolean(this.shopInfo['volume'])+typeof(this.shopInfo['volume']))
+    // if (this.shopInfo['volume']) {
+    //   this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { 'volume': 0 }).then(() => {
+    //     this.presentToast('已關閉系統內訂單鈴聲');
+    //   });
+    // } else {
+    //   this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { 'volume': 1 }).then(() => {
+    //     this.presentToast('已開啟系統內訂單鈴聲');
+    //   });
+    // }
+  }
   async deleteStore() {
     const alert = await this.alertController.create({
       header: '此功能未開放',//請確認將「永久刪除」此帳號及所有資料',
@@ -147,23 +163,23 @@ export class StorePage implements OnInit {
         shopPhone: '0919102886',
         identity: 'store',
         storeId: this.storeId
-      }).then(()=>{
+      }).then(() => {
         this.onEnter();
         this.changeRef.detectChanges();
       });
-     }else if (this.storeId == 'faf3zmd8') {
-        this.storeId = 'freeshops';
-        this.navStorage.setItem('shopInfo', {
-          lastPage: 'login',
-          status: 'logged_in',
-          nowUser: this.storeId,
-          shopPhone: '0919272931',
-          identity: 'store',
-          storeId: this.storeId
-        }).then(()=>{
-          this.onEnter();
-          this.changeRef.detectChanges();
-        });
+    } else if (this.storeId == 'faf3zmd8') {
+      this.storeId = 'freeshops';
+      this.navStorage.setItem('shopInfo', {
+        lastPage: 'login',
+        status: 'logged_in',
+        nowUser: this.storeId,
+        shopPhone: '0919272931',
+        identity: 'store',
+        storeId: this.storeId
+      }).then(() => {
+        this.onEnter();
+        this.changeRef.detectChanges();
+      });
     } else {
       this.storeId = 'store111';
       this.navStorage.setItem('shopInfo', {
@@ -173,7 +189,7 @@ export class StorePage implements OnInit {
         shopPhone: '0919272932',
         identity: 'store',
         storeId: this.storeId
-      }).then(()=>{
+      }).then(() => {
         this.onEnter();
         this.changeRef.detectChanges();
       });
@@ -211,6 +227,7 @@ export class StorePage implements OnInit {
       this.router.navigateByUrl('/clientLogin');
     }
   }
+
   goToMenu() {
     this.router.navigateByUrl('/tabs/(menu:menu)');
   }
@@ -246,6 +263,7 @@ export class StorePage implements OnInit {
     });
     toast.present();
   }
+
   //====================================fetchURL====================================================
   fetchURL(method: string, path: string, body: Object) {
     return new Promise<Object>((resolve, reject) => {

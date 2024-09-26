@@ -191,22 +191,25 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-        /* 
-        this.storeId = 'store111';//x01f5l4t
-        this.orderkey = '1695878590832';//1693819971379';//1eo5gec3';
-        this.userId = 'store111';//myz055ur';
+   /*  
+      this.storeId = 'x01f5l4t';//'gua1jccp';//x01f5l4t
+        this.orderkey = 'kx+p44ss';//1693819971379';//1eo5gec3';
+        this.userId = 'x01f5l4t';//myz055ur';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
         // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
-        this.initData();*/
-      
-        /*   this.userId = 'jfmdeiu7';
-        this.storeId = 'x01f5l4t';
-        this.orderkey = 'htjgwjfo';
         this.initData();
-        //   */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+
+        // this.userId = 'x01f5l4t';
+        // this.storeId = 'x01f5l4t';
+        // this.orderkey = 'v0xocimc';
+        // this.initData();
+        //     */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
+  }
+  writeName(name) {
+    if (this.name) { this.name += name; } else { this.presentToast('請先輸入姓氏'); }
   }
   uuid() {
     // function _uuid() {
@@ -600,7 +603,6 @@ export class CheckOutStorePage implements OnInit {
     if (Object.values(this.feeBag).length) {
       if (this.deliveryFeeChecked) {
         if (this.freeShippingChecked) {
-
         } else {
           feeTotal += parseInt(this.deliveryFee);
         }
@@ -613,6 +615,9 @@ export class CheckOutStorePage implements OnInit {
         feeTotal += parseInt(this.deliveryFee);
         if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
           this.freeShippingChecked = true;
+          feeTotal -= parseInt(this.deliveryFee);
+        }
+        if (this.freeShippingChecked) {
           feeTotal -= parseInt(this.deliveryFee);
         }
       } else {
@@ -788,6 +793,7 @@ export class CheckOutStorePage implements OnInit {
   }
 
   changeMeal(mealStyle) {
+    this.sumUpTotal();
     this.mealStyle = mealStyle; console.log(this.cart)
     this.cart['mealStyle'] = mealStyle;
     var feeTotal = 0;
@@ -805,6 +811,7 @@ export class CheckOutStorePage implements OnInit {
     } else {
       this.deliveryFeeChecked = false;
       this.serviceFeeChecked = false;
+      this.feeBag = {};
     }
     this.sumUpTotal();
   }
@@ -856,6 +863,7 @@ export class CheckOutStorePage implements OnInit {
     }
   }
   checktotal() {
+    this.sumUpTotal();
     if (this.cartTotal) {
       this.checkOrderkey().then(orderkey => {
         this.orderkey = orderkey;
@@ -865,8 +873,8 @@ export class CheckOutStorePage implements OnInit {
         this.sendOutAnOrder();
       })
     } else {
-      this.sumUpTotal();
-      this.presentToast('網路不穩，請刷新後重新嘗試。');
+      this.presentToast('總金額不能為0，請回上頁重新送單。');
+      // setTimeout(()=>this.goBack(),5000)
     }
   }
   checkOrderkey() {
@@ -878,144 +886,189 @@ export class CheckOutStorePage implements OnInit {
           if (data[0]['count(*)'] == 0) {
             resolve(this.orderkey);
           } else {
-            var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-            this.fetchURL('delete', path, {})
-              .then(data => { console.log('removeCart'); }).catch(e => { });
-            reject(moment().unix().toString());
+            this.patchItemListKey().then(neworderKey => {
+              reject(neworderKey);//console.log('1 resolve(neworderKey)')//
+            }).catch(e => { console.log(e) });
+
+            // let newOrderKey = moment().unix().toString();
+            // this.cart_itemId.map(item => { return { ...item, orderKey: newOrderKey }; });
+            // var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+            // let body = { 'orderkey': moment().unix().toString() }
+            // this.fetchURL('patch', path, body)
+            //   .then(data => { console.log('patchCart'); }).catch(e => { });
+            // reject(moment().unix().toString());
           }
         }).catch(e => {
-          var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-          this.fetchURL('delete', path, {})
-            .then(data => { console.log('removeCart'); }).catch(e => { });
-          reject(moment().unix().toString());
+          this.patchItemListKey().then(neworderKey => {
+            reject(neworderKey);//console.log('1 resolve(neworderKey)')//
+          }).catch(e => { console.log(e) });
+
+          // let newOrderKey = moment().unix().toString();
+          // this.cart_itemId.map(item => { return { ...item, orderKey: newOrderKey }; });
+
+          // var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+          // let body = { 'orderkey': newOrderKey }
+          // this.fetchURL('patch', path, body)
+          //   .then(data => { console.log('patchCart'); }).catch(e => { });
+          // reject(newOrderKey);
         });
     });
   }
-
+  oldOrderKey
+  patchItemListKey() {
+    let neworderKey = this.storeId + '-_-' + moment().unix().toString();
+    return new Promise<string>((resolve, reject) => {
+      this.fetchURL('patch', this.url + '/cart/' + this.storeId + '/' + this.orderkey, { 'orderkey': neworderKey })
+        .then(res => {
+          // this.cart_itemId.map(item => { return { ...item, orderKey: newOrderKey }; });
+          // for (let i = 0; i < this.cart_itemId.length; i++) {
+          //   const path = this.url + '/itemList/' + this.storeId + '/' + this.cart_itemId[i]['itemKey'];
+          //   this.fetchURL('patch', path, { 'orderKey': neworderKey })
+          //     .then(res => {
+          //       console.log(res);
+          this.oldOrderKey = this.orderkey;
+          resolve(neworderKey);
+          //         console.log('success_neworderKey', neworderKey);
+          //       }).catch(e => { console.log(e) })
+          //   }
+        });
+    });
+  }
   async sendOutAnOrder() {
+    let payStatus = 0;
     const alert = await this.alertController.create({
       header: this.sentHeader,
       buttons: [
         {
-          text: '取消', role: 'cancel', cssClass: 'secondary', handler: () => {
+          text: '取消送出', role: 'cancel', cssClass: 'secondary', handler: () => {
             this.setNumberPlate().then(numberPlate => { });
             console.log('Confirm Cancel');
           }
         }, {
-          text: '確定', handler: data => {
-            this.presentLoading(1500);
-            var year = this.cart['date'].substring(0, 4);
-            var mon = this.cart['date'].substring(5, 7);
-            var day = this.cart['date'].substring(8, 10);
-            var delivery = 'false';
-            var freeShipping = 0;
-            var serviceFee = 0;
-            this.formatDate(this.cart['date']);
-            if (this.mealStyle == '內用' && this.table == '選擇桌號') {
-              this.table = '未入座';
-            }
-            if (Object.values(this.feeBag).length) {
-              delivery = `${this.feeBag['feeName']}_&$${this.feeBag['fee']}`;//feeKey'];
-            } else {
-              if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
-                delivery = 'deliveryFee';
-                if (this.freeShippingChecked) { freeShipping = 1; }
-              } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
-                serviceFee = 1;
-              } else { console.log(delivery, freeShipping, serviceFee); }
-            }
-            if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
-            this.setNumberPlate().then(numberPlate => {
-              var body: Object = {
-                'storeId': this.storeId,
-                'orderkey': this.orderkey,
-                'year': year,
-                'mon': year + '-' + mon,
-                'day': this.cart['date'],
-                'date': this.cart['date'],
-                'date_': moment(this.cart['date_']).format('YYYY-MM-DD'),
-                'time': this.cart['time'],
-                'arrivalNotice': this.arrivalNotice,
-                'mealStyle': this.mealStyle,
-                'numberPlate': numberPlate,
-                'status': 'new',
-                'payment': this.payment,
-                'identity': this.storeId,
-                'invote': this.invote,
-                'electronicNumber': this.electronicNumber,
-                'orderRemarks': this.orderRemarks,
-                'tableNo': this.table,
-                'adults': this.adults,
-                'kids': this.kids,
-                'deliveryFee': delivery,
-                'freeShipping': freeShipping,
-                'serviceFee': serviceFee,
-                'subtotal': this.cartTotal,
-                'shopName': this.cart['shopName'],
-                'custKey': this.custKey,
-                'name': this.name,
-                'phone': this.phone,
-                'city': this.city,
-                'dist': this.dist,
-                'road': this.road,
-                'Rd': this.Rd,
-                'Ln': this.Ln,
-                'Aly': this.Aly,
-                'No': this.No,
-                'No2': this.No2,
-                'Floor': this.Floor,
-                'custRemark': this.custRemark
-              };
-              console.log(body);
-              var path = this.url + '/orderList';
-              this.fetchURL('post', path, body)
-                .then(data => {
-                  this.presentToast('成功送出訂單');
-                  //======================================================
-                  let nowtime = moment().format('YYYY-MM-DD HH:mm:ss')
-                  this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { updateOrder: nowtime })
-                    .then(data => {
-                      console.log(nowtime)
-                    });
-                  //======================================================
-                  var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-                  this.fetchURL('delete', path, {})
-                    .then(data => {
-                      //this.presentPayCard();
-                      console.log('removeCart');
-                      // this.router.navigateByUrl('/tabs/(menu:menu)');
-                      // if (this.payment == 'linePay' || this.payment == 'linepay') {
-                      //   this.sendrequest().then(url => {
-                      //     this.iab.create(url['web']);//app
-                      //   })
-                      // } else {
-                      this.router.navigateByUrl('/tabs/(menu:menu)');
-                      // }
-                    }).catch(e => {
-                      this.router.navigateByUrl('/tabs/(menu:menu)');
-                      // this.presentToast('deleteError' + JSON.stringify(e));
-                    });
-                }).catch(async e => {
-                  console.log(e);
-                  var sMsg = '1. 請勿使用表情符號 \n';
-                  sMsg += '2. 請確認地址可能有誤\n';
+          text: '未付款', cssClass: 'secondary', handler: () => {
+            payStatus = 0;
+            this.sentOrder(payStatus);
 
-                  const toast = await this.toastController.create({
-                    position: 'middle',  //default:"bottom" | "middle" | "top"
-                    message: sMsg,
-                    duration: 5000,
-                    cssClass: 'toastBlack_i'
-                  });
-                  toast.present();
-                });
-            });
+          }
+        }, {
+          text: '已付款', handler: data => {
+            payStatus = 1;
+            this.sentOrder(payStatus);
           }
         }
       ]
     });
     await alert.present();
   }
+  sentOrder(payStatus) {
+    this.presentLoading(1500);
+    var year = this.cart['date'].substring(0, 4);
+    var mon = this.cart['date'].substring(5, 7);
+    var day = this.cart['date'].substring(8, 10);
+    var delivery = 'false';
+    var freeShipping = 0;
+    var serviceFee = 0;
+    this.formatDate(this.cart['date']);
+    if (this.mealStyle == '內用' && this.table == '選擇桌號') {
+      this.table = '未入座';
+    }
+    if (Object.values(this.feeBag).length) {
+      delivery = `${this.feeBag['feeName']}_&$${this.feeBag['fee']}`;//feeKey'];
+    } else {
+      if (this.mealStyle == '外送' && this.deliveryFeeChecked) {
+        delivery = 'deliveryFee';
+        if (this.freeShippingChecked) { freeShipping = 1; }
+      } else if (this.mealStyle == '內用' && this.serviceFeeChecked) {
+        serviceFee = 1;
+      } else { console.log(delivery, freeShipping, serviceFee); }
+    }
+    if (this.invote == 'electronic') { this.cart['other']['electronicNumber'] = this.electronicNumber; }
+    this.setNumberPlate().then(numberPlate => {
+      var body: Object = {
+        'payStatus': payStatus,
+        'storeId': this.storeId,
+        'orderkey': this.orderkey,
+        'year': year,
+        'mon': year + '-' + mon,
+        'day': this.cart['date'],
+        'date': this.cart['date'],
+        'date_': moment(this.cart['date_']).format('YYYY-MM-DD'),
+        'time': this.cart['time'],
+        'arrivalNotice': this.arrivalNotice,
+        'mealStyle': this.mealStyle,
+        'numberPlate': numberPlate,
+        'status': 'new',
+        'payment': this.payment,
+        'identity': this.storeId,
+        'invote': this.invote,
+        'electronicNumber': this.electronicNumber,
+        'orderRemarks': this.orderRemarks,
+        'tableNo': this.table,
+        'adults': this.adults,
+        'kids': this.kids,
+        'deliveryFee': delivery,
+        'freeShipping': freeShipping,
+        'serviceFee': serviceFee,
+        'subtotal': this.cartTotal,
+        'shopName': this.cart['shopName'],
+        'custKey': this.custKey,
+        'name': this.name,
+        'phone': this.phone,
+        'city': this.city,
+        'dist': this.dist,
+        'road': this.road,
+        'Rd': this.Rd,
+        'Ln': this.Ln,
+        'Aly': this.Aly,
+        'No': this.No,
+        'No2': this.No2,
+        'Floor': this.Floor,
+        'custRemark': this.custRemark
+      };
+      console.log(body);
+      var path = this.url + '/orderList';
+      this.fetchURL('post', path, body)
+        .then(data => {
+          this.presentToast('成功送出訂單');
+          //======================================================
+          let nowtime = moment().format('YYYY-MM-DD HH:mm:ss')
+          this.fetchURL('patch', this.url + '/shopInfo/' + this.storeId, { updateOrder: nowtime })
+            .then(data => {
+              console.log(nowtime)
+            });
+          //======================================================
+          var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+          this.fetchURL('delete', path, {})
+            .then(data => {
+              //this.presentPayCard();
+              console.log('removeCart');
+              // this.router.navigateByUrl('/tabs/(menu:menu)');
+              // if (this.payment == 'linePay' || this.payment == 'linepay') {
+              //   this.sendrequest().then(url => {
+              //     this.iab.create(url['web']);//app
+              //   })
+              // } else {
+              this.router.navigateByUrl('/tabs/(menu:menu)');
+              // }
+            }).catch(e => {
+              this.router.navigateByUrl('/tabs/(menu:menu)');
+              // this.presentToast('deleteError' + JSON.stringify(e));
+            });
+        }).catch(async e => {
+          console.log(e);
+          var sMsg = '1. 請勿使用表情符號 \n';
+          sMsg += '2. 請確認地址可能有誤\n';
 
+          const toast = await this.toastController.create({
+            position: 'middle',  //default:"bottom" | "middle" | "top"
+            message: sMsg,
+            duration: 5000,
+            cssClass: 'toastBlack_i'
+          });
+          toast.present();
+        });
+    });
+  }
   sendrequest() {
     return new Promise<string>((resolve, reject) => {
       console.log(this.cartTotal);
@@ -1177,15 +1230,19 @@ export class CheckOutStorePage implements OnInit {
   }
 
   selectTable() {
-    this.table = this.chooseItem;
-    this.cart['tableNo'] = this.table;
-    var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
-    var body: Object = {
-      'tableNo': this.table
-    };
-    this.fetchURL('patch', path, body)
-      .then(res => { }).catch(e => { console.log('httpClient_error', e); });
-    this.presentTable();
+    if (this.chooseItem) {
+      this.table = this.chooseItem;
+      this.cart['tableNo'] = this.table;
+      var path = this.url + '/cart/' + this.userId + '/' + this.orderkey;
+      var body: Object = {
+        'tableNo': this.table
+      };
+      this.fetchURL('patch', path, body)
+        .then(res => { }).catch(e => { console.log('httpClient_error', e); });
+      this.presentTable();
+    } else {
+      this.presentToast('選擇桌號')
+    }
   }
 
   async deleteTable(oldTableClass) {
@@ -1577,6 +1634,7 @@ export class CheckOutStorePage implements OnInit {
                   }).then(res => {
                     this.cartTotal = newPrice;
                     this.income = this.cartTotal;
+                    this.DB_cartTotal = this.cartTotal;
                     this.changeRef.detectChanges();
                   });
                   console.log(this.cart_itemId);
@@ -1681,7 +1739,7 @@ export class CheckOutStorePage implements OnInit {
     const toast = await this.toastController.create({
       position: 'middle',  //default:"bottom" | "middle" | "top"
       message: message,
-      duration: 2000,
+      duration: 3000,
       cssClass: 'toastBlack'
     });
     toast.present();

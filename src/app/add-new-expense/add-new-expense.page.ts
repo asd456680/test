@@ -99,7 +99,7 @@ export class AddNewExpensePage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /* this.storeId = 'x01f5l4t';//store111';
+       /* this.storeId = 'kmfyofbh';//store111';
         this.initData();
         //    */  this.router.navigateByUrl('/login'); console.log('goToLogin');
 

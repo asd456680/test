@@ -417,12 +417,13 @@
                     <!-- <div id="imgIcon"> -->
                     <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                       [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
-                    <ng-template #showDefaultPhoto>
-                      <div id="photoG_img"></div>
-                    </ng-template>
                     <!-- </div> -->
-                  </ion-thumbnail>
+                  </ion-thumbnail> <ng-template #showDefaultPhoto>
+                    <div id="photoG_img"></div>
+                  </ng-template>
+                  <ng-container *ngIf="item; then itemDetail_div_presentAddToCart"></ng-container>
                 </ng-container>
+
                 <ng-template #slot_class>
                   <ion-note slot="start" (click)="slotProd(item,i)" style="margin: 0px; padding-right: 10px;">
                     <ion-icon name="md-arrow-round-down"></ion-icon>
@@ -431,12 +432,16 @@
                     <!-- <div id="imgIcon"> -->
                     <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                       [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
-                    <ng-template #showDefaultPhoto>
+                    <!-- <ng-template #showDefaultPhoto>
                       <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
-                    </ng-template>
+                    </ng-template> -->
                     <!-- </div> -->
                   </ion-thumbnail>
+                  <ng-container *ngIf="item; then itemDetail_div_presentAddToCart"></ng-container>
                 </ng-template>
+              </ion-item>
+
+              <ng-template #itemDetail_div_presentAddToCart>
                 <div id="itemDetail" (click)="presentAddToCart(item)">
                   <div id="prodName">{{item.prodName}}</div>
                   <div id="itemList">
@@ -452,34 +457,45 @@
                     </div>
                   </div>
                 </div>
-              </ion-item>
+              </ng-template>
+
+              <ng-template #showDefaultPhoto>
+                <div id="photoG_img"></div>
+              </ng-template>
               <ng-template #stopSelling>
-                <ion-item class="item_disabled listItem" button detail="false" (click)="chooseProductAction(item)">
-                  <ng-container *ngIf="!slot; else slot_class;">
+                <ng-container *ngIf="!slot; else slot_class;">
+                  <ion-item class="item_disabled listItem" button detail="false" (click)="chooseProductAction(item)">
                     <ion-note slot="start" style="margin: 0px; padding-right: 10px;">
                       <ion-icon name="md-create"></ion-icon>
                     </ion-note>
                     <ion-thumbnail id="prodImg" class="type_list">
                       <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                         [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
-                      <ng-template #showDefaultPhoto>
+                      <!-- <ng-template #showDefaultPhoto>
                         <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
-                      </ng-template>
+                      </ng-template> -->
                     </ion-thumbnail>
-                  </ng-container>
-                  <ng-template #slot_class>
-                    <ion-note slot="start" (click)="slotProd(item,i)" style="margin: 0px; padding-right: 10px;">
+                    <ng-container *ngIf="item; then itemDetail_div"></ng-container>
+                  </ion-item>
+                </ng-container>
+
+
+                <ng-template #slot_class>
+                  <ion-item class="item_disabled listItem" button detail="false" (click)="slotProd(item,i)">
+                    <ion-note slot="start" style="margin: 0px; padding-right: 10px;">
                       <ion-icon name="md-arrow-round-down"></ion-icon>
                     </ion-note>
-                    <ion-thumbnail id="prodImg" class="type_list" (click)="slotProd(item,i)">
+                    <ion-thumbnail id="prodImg" class="type_list">
                       <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
                         [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
-                      <ng-template #showDefaultPhoto>
+                      <!-- <ng-template #showDefaultPhoto>
                         <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
-                      </ng-template>
+                      </ng-template> -->
                     </ion-thumbnail>
-                  </ng-template>
-
+                    <ng-container *ngIf="item; then itemDetail_div"></ng-container>
+                  </ion-item>
+                </ng-template>
+                <ng-template #itemDetail_div>
                   <div id="itemDetail">
                     <div id="prodName">{{item.prodName}}</div>
                     <div id="itemList">
@@ -495,7 +511,7 @@
                       </div>
                     </div>
                   </div>
-                </ion-item>
+                </ng-template>
               </ng-template>
             </ng-container>
           </ng-container>
@@ -938,7 +954,7 @@
     </div>
 
     <div class="equalParts" style="overflow: scroll;height: 80%;">
-      <div>
+      <!--<div>
         <ion-item lines="none"
           style="--min-height: 1px; margin-top: 15px; --padding-start: 0px; --inner-padding-end: 0px;">
           <div style="width:100%; text-align: center; font-size: 3.0rem; color:#f04141;">系統安全性升級</div>
@@ -956,7 +972,7 @@
       
       <div id="QRBox" (click)="getImage()">
         <ngx-qrcode [qrc-value]="shopUrl" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"
-          class="qrsize"></ngx-qrcode> <!-- qrc-class="qrsize"></ngx-qrcode> -->
+          class="qrsize"></ngx-qrcode> 
       </div>
       <div id="shopUrl">
         <ion-item lines="none" style="--min-height: 1px; margin-top: 30px;">
@@ -971,7 +987,7 @@
           </ion-note>
         </ion-item>
       </div>
-
+    -->
       <div id="QRBox" (click)="getImage()">
         <ngx-qrcode [qrc-value]="shopUrlhttps" qrc-errorCorrectionLevel="L" qrc-element-type="canvas"
           class="qrsize"></ngx-qrcode> <!-- qrc-class="qrsize"></ngx-qrcode> -->
@@ -982,9 +998,10 @@
         </ion-item>
         <ion-item lines="none">
           <a href="https://www.freeshops.co/cs/{{storeId}}">https://www.freeshops.co/cs/{{storeId}}</a>
-          <textarea id="targetUrl" class="target" readonly="true" value="{{shopUrlhttps}}"></textarea>
+          <textarea id="targetUrl" class="target" readonly="true"
+            value="https://www.freeshops.co/cs/{{storeId}}"></textarea>
           <ion-note slot="end">
-            <ion-button class="btn" data-clipboard-action="copy1" data-clipboard-target="#targetUrl" (click)="copy1()">複製
+            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#targetUrl" (click)="copy1()">複製
             </ion-button>
           </ion-note>
         </ion-item>

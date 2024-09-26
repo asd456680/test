@@ -47,8 +47,8 @@ export class CheckService {
         });
     });
     function userIDRandom() {
-      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
-      var passwordlength = 8
+      var characters = "0123456789abcdefghijklmnopqrstuvwxyz-_+"
+      var passwordlength = 12
       var password = ""
       var n = 0
       var randomnumber = 0

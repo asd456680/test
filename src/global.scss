@@ -130,6 +130,16 @@ input {
     font-weight: bold;
 }
 
+.toastNewOrder {
+    --background: #222422;
+    --color:white;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+}
 .toastBlack {
     --background: #222422;
     --color:white;

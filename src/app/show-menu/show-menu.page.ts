@@ -341,8 +341,8 @@ export class ShowMenuPage implements OnInit {
       }
     });
     function userIDRandom() {
-      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
-      var passwordlength = 8
+      var characters = "0123456789abcdefghijklmnopqrstuvwxyz+-_"
+      var passwordlength = 16
       var password = ""
       var n = 0
       var randomnumber = 0
@@ -360,14 +360,14 @@ export class ShowMenuPage implements OnInit {
       var path = this.url + '/cart/count/' + this.userId;
       //console.log('getCart_' + '/cart/count/' + this.userId);
       this.fetchURL('get', path, {})
-        .then(data => {
+        .then(count => {
           //console.log('getCart/cart/count/' + this.userId + '__' + JSON.stringify(data));
           //console.log(data[0]['count(*)'], Boolean(data[0]['count(*)']));
-          if (data[0]['count(*)']) {
+          if (count[0]['count(*)']) {
             var path = this.url + '/cart/' + this.userId;
             this.fetchURL('get', path, {})
               .then(data => {
-                //console.log(data);//console.log(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
+                console.log(data);//console.log(Object.values(data)[0]['storeId'], Object.values(data)[0]['orderkey'])
                 if (Object.values(data)[0]['storeId'] == this.storeId) {
                   for (let i = 0; i < Object.values(data).length; i++) {
                     const DBcart_shopItem = data[i];
@@ -540,24 +540,25 @@ export class ShowMenuPage implements OnInit {
   getOrder() {
     this.fetchURL('get', this.url + '/orderList/menu/' + this.storeId, {})
       .then(orderList => {
-        console.log(orderList);
+        // console.log(orderList);
         for (const key in orderList) {
           const orderItem = orderList[key];
           let orderKey = orderItem['orderKey'];
           let name = '';
-          if (orderItem['name'] == '現場顧客') {
-            name = '現ＯＯＯ';
-          } else {
-            for (let i = 0; i < orderItem['name'].length; i++) {
-              if (i == 0) {
-                name += (orderItem['name']).substring(0, 1);
-              } else {
-                name += 'Ｏ';
+          if (orderItem['name']){
+            if (orderItem['name'] == '現場顧客') {
+              name = '現ＯＯＯ';
+            } else {
+              for (let i = 0; i < orderItem['name'].length; i++) {
+                if (i == 0) {
+                  name += (orderItem['name']).substring(0, 1);
+                } else {
+                  name += 'Ｏ';
+                }
               }
             }
           }
-          console.log(orderItem);
-
+          // console.log(orderItem);
           let createOrderTime = orderItem['createOrderTime'];
           this.fetchURL('get', this.url + '/itemList/menuList/' + this.storeId + '/' + orderKey, {})
             .then(itemList => {
@@ -567,7 +568,6 @@ export class ShowMenuPage implements OnInit {
                 if (this.orderList[item['prodName']]) { } else { this.orderList[item['prodName']] = []; }
                 if (this.orderList[item['prodName']][orderKey]) { } else { this.orderList[item['prodName']][orderKey] = {}; }
                 // console.log(this.orderList);
-
                 this.orderList[item['prodName']][orderKey] = {
                   'name': name,
                   'createOrderTime': createOrderTime,
@@ -951,7 +951,7 @@ export class ShowMenuPage implements OnInit {
 
   presentShareCard() {
     if (this.shopName) {
-      this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
+      this.shopUrl = "https://www.freeshops.co/cs/" + this.storeId;
       if (this.shareCard) {
         this.shareCard = false;
         console.log('關掉cart');
@@ -963,7 +963,7 @@ export class ShowMenuPage implements OnInit {
       this.getShopInfo().then(shopInfo => {
         this.shopName = shopInfo[0]['shopName'];
         //this.storeUrl = "http://www.freeshops.co/";
-        this.shopUrl = "http://www.freeshops.co/cs/" + this.storeId;
+        this.shopUrl = "https://www.freeshops.co/cs/" + this.storeId;
         if (this.shareCard) {
           this.shareCard = false;
           console.log('關掉cart');

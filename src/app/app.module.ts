@@ -36,6 +36,9 @@ import { AppVersion } from '@ionic-native/app-version/ngx';
 import { BluetoothSerial } from '@ionic-native/bluetooth-serial/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
 
+import { NativeAudio } from '@ionic-native/native-audio/ngx';
+
+
 // const firebaseConfig = {
 //   apiKey: "AIzaSyAXOeJ6BmrhGINXNOLK4E5YkJ1lG-Bgr0k",
 //   authDomain: "easypos-app.firebaseapp.com",
@@ -79,6 +82,7 @@ import { BLE } from '@ionic-native/ble/ngx';
     InAppBrowser,
     AppVersion,//AdMobFree,
     BluetoothSerial,
+    NativeAudio,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

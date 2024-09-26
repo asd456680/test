@@ -150,10 +150,10 @@ export class AnalysisPage implements OnInit {
 
           //============================================
         }, error => {
-          /* this.storeId = 'x01f5l4t';//faf3zmd8';//x01f5l4t
+           /* this.storeId = 'kmfyofbh';//faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //             */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //  */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -215,10 +215,12 @@ export class AnalysisPage implements OnInit {
       this.fetchURL('get', path, {})
         .then(res => {
           for (let i = 0; i < Object.values(res).length; i++) {
-            var cate = res[i]; //console.log(cate);
-            this.categoryList[cate['category']] = {};
-            this.categoryList[cate['category']]['name'] = cate['category'];
-            this.categoryList[cate['category']]['total'] = 0;
+            var cate = res[i]; console.log(cate);
+            if (cate['categoryType'] == 'expense') {
+              this.categoryList[cate['category']] = {};
+              this.categoryList[cate['category']]['name'] = cate['category'];
+              this.categoryList[cate['category']]['total'] = 0;
+            }
           }
           resolve(this.categoryList);
         }).catch(e => { });//console.log('httpClient_error', e); });
@@ -733,7 +735,7 @@ export class AnalysisPage implements OnInit {
       // if(this.updateTime&&this.updateTime>)
       this.fetchURL('get', path, {})
         .then(async res => {
-          console.log(res);
+          //console.log(res);
           this.updateTime = moment().format('YYYY-MM-DDTHH:mm');//console.log(this.updateTime)
           for (const key in res) {
             var orderItem = res[key]; //console.log(orderItem, key);
@@ -760,10 +762,19 @@ export class AnalysisPage implements OnInit {
       }
 
       this.fetchURL('get', path, {})
-        .then(res => {
-          for (const key in res) {
-            var reportItem = res[key];//console.log(reportItem);
-            this.calcReportTotal(reportItem);
+        .then(async res => {
+          // console.log(res);
+          // console.log( Object.values(res).length);
+          for (let index = 0; index < Object.values(res).length; index++) {
+            var reportItem = res[index]; //console.log(index,reportItem);
+            // for (const key in res) {
+            // var reportItem = res[key];//console.log(reportItem);
+            //  await this.calcReportTotal(reportItem);
+            try {
+              await this.calcReportTotal(reportItem); // 确保异步任务完成
+            } catch (error) {
+              console.error(`Error processing index ${index}:`, error);
+            }
           }
           //   this.loading.dismiss();//.then(() => { this.presentToast('請重新整理') });//.then(res => { console.log(res); })
           // }).catch(e => { this.loading.dismiss(); });//console.log('httpClient_error', e); });
@@ -909,13 +920,13 @@ export class AnalysisPage implements OnInit {
       var account = keyList['payment'];
       if (keyList['categoryType'] == 'expense') {
         if (this.accountExpense[this.report[account]]) {
-          this.expense += amount; //console.log('expense', this.report[account], account, this.accountExpense);
+          this.expense += amount; //console.log('expense', this.report[account], account, amount, this.accountExpense);
           this.accountExpense[this.report[account]]['total'] += amount;
           if (this.report[account] == '現金') { this.cash_surplus -= amount; }// console.log('report_expense', this.cash_surplus);
           this.setPayDetail('report', 'expense', this.report[account], keyList);
           //console.log('expense', this.accountExpense);
         } else {
-          this.expense += amount; //console.log('expense', '員工代付', account, this.accountExpense);
+          this.expense += amount; //console.log('expense', '員工代付', account, amount, this.accountExpense);
           this.accountExpense['員工代付']['total'] += amount;
           this.setPayDetail('report', 'expense', '員工代付', keyList);
           //console.log('expense', this.accountExpense);

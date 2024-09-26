@@ -51,7 +51,9 @@ const routes: Routes = [
   { path: 'testC/:type', loadChildren: './test-c/test-c.module#TestCPageModule' },
   { path: 'testA/:storeId', loadChildren: './test-a/test-a.module#TestAPageModule' },
   { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' },
-  { path: 'printSetting', loadChildren: './print-setting/print-setting.module#PrintSettingPageModule' }
+  { path: 'printSetting', loadChildren: './print-setting/print-setting.module#PrintSettingPageModule' },
+  { path: 'ubersucc/:store', loadChildren: './ubersucc/ubersucc.module#UbersuccPageModule' },
+  { path: 'ubersucc', loadChildren: './ubersucc/ubersucc.module#UbersuccPageModule' }
 
 ];
 @NgModule({

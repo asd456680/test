@@ -93,13 +93,14 @@
                     *ngIf="account.accounType==type.accounType" (click)="selectAccount(account.account)"
                     (press)="editAccount(account)">
                     <!-- {{account.account}} -->
-                    <ng-container *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container> 
+                    <ng-container
+                      *ngIf="account.account!='linePayMoney'; else showiPass;">{{account.account}}</ng-container>
                     <ng-template #showiPass>iPassMoney</ng-template>
                   </ion-button>
                 </ng-container>
-                <ion-button class="cancel" (click)="addAccount(type.accounType)">
-                  <ion-icon name="ios-add"></ion-icon>
-                </ion-button>
+                  <ion-button class="cancel" *ngIf="(type.accounType!='linePay')" (click)="addAccount(type.accounType)">
+                    <ion-icon name="ios-add"></ion-icon>
+                  </ion-button>
               </div>
             </div>
           </ng-template>
@@ -220,7 +221,7 @@
     <div id="cardButton">
       <ion-button (click)="addTransfer()">{{cardButtonName}}</ion-button>
     </div>
-    <ng-container *ngIf="account">
+    <ng-container *ngIf="account&&(account!='linepayMoney')">
       <div id="cardButton">
         <ion-button (click)="deleteAccount(false)">刪除帳戶</ion-button>
       </div>

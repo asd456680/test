@@ -99,6 +99,9 @@
           <ion-label id="inputLabel">
             <input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone">
           </ion-label>
+          <ion-note slot="end" (click)="goToAddressList()">
+            <ion-button fill="outline">+常用 / 編輯</ion-button>
+          </ion-note>
           <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)"></ion-input>-->
         </ion-item>
         <ion-item id="field">
@@ -106,9 +109,13 @@
           <ion-label id="inputLabel">
             <input placeholder="訂購人｜LINE名稱(請勿輸入表情)" [(ngModel)]="name">
           </ion-label>
-          <ion-note slot="end" (click)="goToAddressList()">
-            <ion-button fill="outline">+常用 / 編輯</ion-button>
+          <ion-note slot="end">
+            <ion-button fill="outline" size="small" (click)="writeName('小姐')">小姐</ion-button>
+            <ion-button fill="outline" size="small" (click)="writeName('先生')">先生</ion-button>
           </ion-note>
+          <!-- <ion-note slot="end" (click)="goToAddressList()">
+            <ion-button fill="outline">+常用 / 編輯</ion-button>
+          </ion-note> -->
         </ion-item>
         <ion-item id="field" *ngIf="mealStyle=='外送'">
           <div id="fieldLabel">地址</div>
@@ -176,7 +183,7 @@
                   <ion-button *ngIf="acc.showInCheckOut" (click)="changePay(acc)" id="timeButton"
                     [ngClass]="payment==acc.account ?'selectTime' :'cancelTime'">
                     <!-- {{acc.account}} -->
-                    <ng-container *ngIf="acc.account!='linePayMoney'; else showiPass;">{{acc.account}}</ng-container> 
+                    <ng-container *ngIf="acc.account!='linePayMoney'; else showiPass;">{{acc.account}}</ng-container>
                     <ng-template #showiPass>iPassMoney</ng-template>
                   </ion-button>
                 </ng-container>
@@ -342,7 +349,7 @@
             </div>
             <div class="labelMiddle">x {{item.quan}}</div>
             <div class="labelEnd"> ${{item.price}} </div>
-           
+
           </ion-item>
           <!-- <ion-item-options>
                 <ion-item-option (click)="deleteCartItem(slidingItem,item,i)">刪除</ion-item-option>
@@ -381,7 +388,7 @@
             </div>
             <div class="labelMiddle"></div>
             <div class="labelEnd">${{deliveryFee}}</div>
-   
+
           </ion-item>
           <ion-item id="fee" [ngClass]="freeShippingChecked ?'selectFee' :'cancelFee'">
             <div id="itemIndex">
@@ -396,11 +403,11 @@
             </div>
             <div class="labelMiddle"></div>
             <div class="labelEnd">-${{deliveryFee}}</div>
-   
+
           </ion-item>
         </ng-container>
 
-      
+
         <ion-item id="subTotal">
           <ion-button fill="outline" (click)="discountItem()">
             ＋價格調整 (新增折扣、新增費用)
