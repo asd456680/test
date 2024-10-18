@@ -63,7 +63,7 @@ export class OrderListPage implements OnInit {
     //, private sdkClient: ClientModule, private lalaQuotationPayload: QuotationPayloadBuilder,
   ) { }
 
-  url = 'https://www.freeshops.co:3001';
+
   pageType = "orderList";//orderList//groupBuying//kitchen
   storeId;
   identity;
@@ -229,7 +229,127 @@ export class OrderListPage implements OnInit {
     this.keyList = {};
     this.navStorage.setItem(this.storeId, this.orderList);
   }
+
+  //============================================
+
+
+  isOnline;
+  ubstatus = false;
+  getStoreStatus() {
+    // console.log('getStoreStatus');
+    if (this.shopInfo) {
+      if (this.shopInfo['uber'] && this.shopInfo['uber'] != 'want' && this.shopInfo['uber'] != 'no' && this.shopInfo['uber'] != 'stop' && this.shopInfo['uber'] != 'work') {
+        this.getUBstatus();
+      }
+    } else {
+      this.getShopInfo().then(() => {
+        if (this.shopInfo && this.shopInfo['uber']) {
+          this.getUBstatus();
+        }
+      });
+    }
+  }
+  getUBstatus() {
+    if (this.shopInfo['uber']) {
+      this.ubStatuswebhook();
+      this.fetchURL('get', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {})
+        .then(status => {
+          // console.log(status['status']);
+          if (this.isOnline && this.isOnline == status['status']) {
+          } else {
+            if (status['status'] == 'ONLINE') {
+              this.presentToast('UberEats_ ' + status['status']);
+            } else {
+              this.presentToast('UberEats_ ' + status['status'] + '\n' + status['offline_reason']);
+            }
+          }
+          this.isOnline = status['status'];
+          if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
+          this.changeRef.detectChanges();
+        }).catch(e => {
+          console.log('getwebhook/getStoreStatus/error', JSON.stringify(e));
+        });
+    } else {
+    }
+  }
+  ubStatuswebhook() {
+    console.log('ubStatuswebhook', this.shopInfo['uber']);
+    try {
+      this.fetchURL('post', this.url + '/getwebhook/openStatuswebhook/' + this.shopInfo['uber'], {})
+        .then(status => {
+          console.log(status);
+        });
+
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  patchinteg() {
+    console.log('patchinteg', this.shopInfo['uber']);
+    try {
+      this.fetchURL('patch', this.url + '/getwebhook/updateInteger/' + this.storeId + '/' + '8517a829-eafe-49a6-9e9d-5f5144bf6ce5',// this.shopInfo['uber'],
+        { 'integration_enabled': false })
+        .then(status => {
+          console.log(status);
+        });
+
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async setStoreStatus() {
+    this.getStoreStatus();
+    let status = 'OFFLINE';
+    const actionSheet = await this.actionSheetController.create({
+      header: 'UberEats營業狀態：' + this.isOnline,
+      buttons: [
+        {
+          text: '改為上線',/* icon: prodStatusIcon,*/ handler: () => {
+            if (this.isOnline == 'ONLINE') {
+            } else {
+              status = 'ONLINE';
+              this.fetchURL('post', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {
+                'status': status
+              }).then(v => {
+                this.isOnline = status;
+                if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
+                this.changeRef.detectChanges();
+                this.presentToast('修改成功');
+              }).catch(e => {
+                this.presentToast('出現錯誤，請重新嘗試後截圖通知我們' + this.isOnline);
+                console.log('getwebhook/setStoreStatus/error', JSON.stringify(e));
+              })
+            }
+          }
+        },
+        {
+          text: '改為離線', handler: () => {
+            if (this.isOnline == 'OFFLINE') {
+            } else {
+              status = 'OFFLINE';
+              this.fetchURL('post', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {
+                'status': status
+              }).then(v => {
+                this.isOnline = status;
+                if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
+                this.changeRef.detectChanges();
+                this.presentToast('修改成功');
+              }).catch(e => {
+                this.presentToast('出現錯誤，請重新嘗試後截圖通知我們' + this.isOnline);
+                console.log('getwebhook/setStoreStatus/error', JSON.stringify(e));
+              })
+            }
+          }
+        },
+        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
+      ]
+    });
+    await actionSheet.present();
+  }
+
   doRefresh(event) {
+    this.orderList = {};
     this.order_group = {};
     this.groupBuying = [];
     this.orderItem = {};
@@ -245,68 +365,6 @@ export class OrderListPage implements OnInit {
     setTimeout(() => {
       event.target.complete();
     }, 2000);
-  }
-  close() {
-    console.log('close')
-    this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
-  }
-  nowOrderList;
-  temp;
-  searchInput(e) {
-    const value = e.target.value;
-    // console.log(e);console.log(this.orderList);
-    if (this.nowOrderList) {
-      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
-    } else {
-      this.nowOrderList = JSON.parse(JSON.stringify(this.orderList));
-    }
-    // console.log(this.nowOrderList);
-    function searchByPhone(obj, phone) {
-      const foundRecords = [];
-      const popRecord = [];
-      for (const date in obj) {
-        const records = obj[date];
-        for (const key in records) {
-          const record = records[key];
-          // console.log(record);
-          let nameLowerCase;
-          if (record.name) { nameLowerCase = record.name.toLowerCase(); } else { nameLowerCase = '現場顧客'; }
-
-          if (
-            (record.phone && record.phone.indexOf(phone) > -1) ||
-            (record.name && nameLowerCase.includes(phone.toLowerCase())) ||
-            (record.city && record.city.includes(phone)) ||
-            (record.dist && record.dist.includes(phone)) ||
-            (record.road && record.road.includes(phone))
-          ) { // if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
-            foundRecords.push(record);
-          } else {
-            popRecord.push(record);
-          }
-        }
-      }
-      return popRecord;
-    }
-    if (value && value.trim() != '') {
-      const phoneToSearch = e.target.value;
-      // const foundRecords = searchByPhone(this.orderList['new'], phoneToSearch);
-      const popRecord = searchByPhone(this.orderList['new'], phoneToSearch);
-      // console.log(popRecord);
-      for (const key in popRecord) {
-        const aa = popRecord[key];
-        delete this.orderList['new'][aa['date']][aa['orderKey']];
-        if (Object.values(this.orderList['new'][aa['date']]).length) { } else { delete this.orderList['new'][aa['date']] }
-        if (Object.values(this.orderList['new']).length) { } else { delete this.orderList['new'] }
-      }
-      // console.log(this.orderList);
-      // console.log(this.nowOrderList);
-    } else {
-      console.log('cancel')
-      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
-      this.nowOrderList = undefined;
-      // console.log(this.orderList);
-      // console.log(this.nowOrderList);
-    }
   }
 
   async onEnter(): Promise<void> {
@@ -325,15 +383,15 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-             /*   this.userId = 'store111';//'xinyitogo';//faf3zmd8';//'x01f5l4t';//'store111'//98cgiccu
-          this.storeId = 'store111';//z337d0my';
+         this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
+          this.storeId = 'x01f5l4t';//
           this.identity = 'store'; console.log(this.storeId);
           this.initData();
-
-          //         */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //      /*    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
+  url = 'https://www.freeshops.co:3001';
 
   openNoti = false;
   //notiInterval = [];
@@ -349,6 +407,7 @@ export class OrderListPage implements OnInit {
     this.getDeviceToken();
     this.getShopInfo()//.then(res => { console.log(res['data']); })
     this.showStatus('new');
+    this.getStoreStatus();
     /*  setInterval(() => {//60秒檢查一次
        //   //this.updateKey = []; let newOrder = []; let changeOrder = [];
        //   this.fetchURL('get', this.url + '/orderList/orderKeyList/' + this.storeId + '/new', {})
@@ -364,6 +423,7 @@ export class OrderListPage implements OnInit {
      }, 60000);//30000);//6000);//120000);
   */
   }
+
   showStatus(status) {
     if (this.pageType == 'groupBuying') { this.changeView(); }
     //this.order_group = {};
@@ -398,7 +458,7 @@ export class OrderListPage implements OnInit {
               let orderItem = item[orderkey];
               console.log(orderItem['mealStyle']);
               if (orderItem['mealStyle'] == 'UberEats') {
-                this.fetchURL('get', `https://www.freeshops.co:3001/getwebhook/orferDetail/${orderItem['orderKey']}`, {})//getorderList/${this.shopInfo['uber']}`, {})
+                this.fetchURL('get', `https://www.freeshops.co:3001/getwebhook/orderDetail/${orderItem['orderKey']}`, {})//getorderList/${this.shopInfo['uber']}`, {})
                   .then(uberOrder => {
                     console.log(uberOrder);
                     //   const listOrder = '';
@@ -716,6 +776,71 @@ export class OrderListPage implements OnInit {
         });
     }
   }
+
+
+  close() {
+    console.log('close')
+    this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+  }
+  nowOrderList;
+  temp;
+  searchInput(e) {
+    const value = e.target.value;
+    // console.log(e);console.log(this.orderList);
+    if (this.nowOrderList) {
+      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+    } else {
+      this.nowOrderList = JSON.parse(JSON.stringify(this.orderList));
+    }
+    // console.log(this.nowOrderList);
+    function searchByPhone(obj, phone) {
+      const foundRecords = [];
+      const popRecord = [];
+      for (const date in obj) {
+        const records = obj[date];
+        for (const key in records) {
+          const record = records[key];
+          // console.log(record);
+          let nameLowerCase;
+          if (record.name) { nameLowerCase = record.name.toLowerCase(); } else { nameLowerCase = '現場顧客'; }
+
+          if (
+            (record.phone && record.phone.indexOf(phone) > -1) ||
+            (record.name && nameLowerCase.includes(phone.toLowerCase())) ||
+            (record.city && record.city.includes(phone)) ||
+            (record.dist && record.dist.includes(phone)) ||
+            (record.road && record.road.includes(phone))
+          ) { // if (record.phone && record.phone.indexOf(phone) > -1) {//record.phone.startsWith(phone)) {
+            foundRecords.push(record);
+          } else {
+            popRecord.push(record);
+          }
+        }
+      }
+      return popRecord;
+    }
+    if (value && value.trim() != '') {
+      const phoneToSearch = e.target.value;
+      // const foundRecords = searchByPhone(this.orderList['new'], phoneToSearch);
+      const popRecord = searchByPhone(this.orderList['new'], phoneToSearch);
+      // console.log(popRecord);
+      for (const key in popRecord) {
+        const aa = popRecord[key];
+        delete this.orderList['new'][aa['date']][aa['orderKey']];
+        if (Object.values(this.orderList['new'][aa['date']]).length) { } else { delete this.orderList['new'][aa['date']] }
+        if (Object.values(this.orderList['new']).length) { } else { delete this.orderList['new'] }
+      }
+      // console.log(this.orderList);
+      // console.log(this.nowOrderList);
+    } else {
+      console.log('cancel')
+      this.orderList = JSON.parse(JSON.stringify(this.nowOrderList));
+      this.nowOrderList = undefined;
+      // console.log(this.orderList);
+      // console.log(this.nowOrderList);
+    }
+  }
+
   getPrinter() {
     return new Promise<any[]>((resolve, reject) => {
       this.fetchURL('get', this.url + '/printArea/' + this.storeId, {}).then(item => {
@@ -750,6 +875,12 @@ export class OrderListPage implements OnInit {
       }
     });
   }
+
+  isIconPrint = false;
+  iconPrintOne(date, orderKey) {
+    this.isIconPrint = true;
+    this.printNewOrder(date, orderKey)
+  }
   printIcon = false;
   printArea = {};
   printNewOrder(date, orderKey) {
@@ -770,6 +901,7 @@ export class OrderListPage implements OnInit {
       //   this.printArea[print['deviceId']]['isconn'] = true;
       console.log('printNewOrder_printArea', JSON.stringify(this.printArea));
       let order = this.orderList[this.status][date][orderKey];
+
       for (const key in this.printArea) {
         const print = this.printArea[key];
         // console.log(JSON.stringify(print));
@@ -783,45 +915,52 @@ export class OrderListPage implements OnInit {
         let deviceId = print['deviceId'];
         let serviceId = print['serviceId'];
         let charaId = print['charaId'];
+        let pages = 1;
+        if (type!='manualPrint'&&this.isIconPrint) {
+          pages = 1;
+        } else {
+          pages = print['pages'];
+        }
         console.log(this.itemClass[order['orderKey']]);
         // console.log('deviceId:', deviceId, 'service:', serviceId, 'chara:', charaId);
         if (type == 'sticker') {
           let count = 0;
-          for (const key in this.itemClass[order['orderKey']]) {
-            const iClass = this.itemClass[order['orderKey']][key]; console.log(JSON.stringify(iClass));
-            for (let index = 0; index < Object.values(iClass).length; index++) {
-              const item = Object.values(iClass)[index];
-              for (let i = 1; i <= item['quan']; i++) {
-                count++; console.log(`${count}`);
-                console.log('607', JSON.stringify(order)); console.log(JSON.stringify(item));
-                let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
-                text1 = `${order['numberPlate']} ${order['mealStyle']}  ${count}/${this.countDrink(this.itemList[order['orderKey']])}`/*\n*/;
-                console.log(text1);
-                text2 = `${item['prodName'].substring(0, 12)}`;
-                if (item['specName'].length <= 12) {
-                  text3 = `(${item['specName']})`/*\n*/
-                } else {
-                  console.log(item['specName'], item['specName'].length);
-                  text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
-                  text4 = `${item['specName'].substring(11, 23)})`/*\n*/
-                }
-                if (item['itemRemark']) {
-                  console.log(item['itemRemark'], item['itemRemark'].length);
-                  if (item['itemRemark'].length <= 12) {
-                    text5 = `(${item['itemRemark']})`/*\n*/
-                    text7 = `$${item['price']}`/*\n*/
+          for (let i = 1; i <= pages; i++) {
+            for (const key in this.itemClass[order['orderKey']]) {
+              const iClass = this.itemClass[order['orderKey']][key]; console.log(JSON.stringify(iClass));
+              for (let index = 0; index < Object.values(iClass).length; index++) {
+                const item = Object.values(iClass)[index];
+                for (let i = 1; i <= item['quan']; i++) {
+                  count++; console.log(`${count}`);
+                  console.log('607', JSON.stringify(order)); console.log(JSON.stringify(item));
+                  let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+                  text1 = `${order['numberPlate']} ${order['mealStyle']}  ${count}/${this.countDrink(this.itemList[order['orderKey']])}`/*\n*/;
+                  console.log(text1);
+                  text2 = `${item['prodName'].substring(0, 12)}`;
+                  if (item['specName'].length <= 12) {
+                    text3 = `(${item['specName']})`/*\n*/
                   } else {
-                    let maxIRlen = 0;
-                    if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
-                    text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
-                    text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
+                    console.log(item['specName'], item['specName'].length);
+                    text3 = `(${item['specName'].substring(0, 11)}`/*\n*/
+                    text4 = `${item['specName'].substring(11, 23)})`/*\n*/
+                  }
+                  if (item['itemRemark']) {
+                    console.log(item['itemRemark'], item['itemRemark'].length);
+                    if (item['itemRemark'].length <= 12) {
+                      text5 = `(${item['itemRemark']})`/*\n*/
+                      text7 = `$${item['price']}`/*\n*/
+                    } else {
+                      let maxIRlen = 0;
+                      if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+                      text5 = `(${item['itemRemark'].substring(0, 11)}`/*\n*/
+                      text6 = `${item['itemRemark'].substring(11, maxIRlen)})`/*\n*/
+                      text7 = `$${item['price']}`/*\n*/
+                    }
+                  } else {
                     text7 = `$${item['price']}`/*\n*/
                   }
-                } else {
-                  text7 = `$${item['price']}`/*\n*/
-                }
-                console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
-                const tsplCommands = `
+                  console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+                  const tsplCommands = `
               SIZE 40 mm,30 mm
               GAP 2 mm
               CLS
@@ -835,19 +974,19 @@ export class OrderListPage implements OnInit {
               TEXT 20, 205,"TSS24.BF2",0,1,1,"${text8}"
              PRINT 1
             `;
-                console.log(tsplCommands);
-                var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
-                // const encoder = new TextEncoder();
-                // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
-                this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
-                  // this.presentToast('列印成功');
-                }).catch(error => {
-                  console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
-                });                  // }
+                  console.log(tsplCommands);
+                  var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+                  // const encoder = new TextEncoder();
+                  // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+                  this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+                    // this.presentToast('列印成功');
+                  }).catch(error => {
+                    console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
+                  });                  // }
+                }
               }
             }
           }
-
 
           /*let ESC = "\u001B";
           let BoldOn = ESC + "E" + "\u0001";
@@ -889,21 +1028,27 @@ export class OrderListPage implements OnInit {
           console.log('forend', content)*/
         } else if (type == 'receipt') {
           let content = this.formatContent(type, order);//('receipt', order);
-          this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-            .then(() => {
-              console.log('success', content);
-              this.ESCcut(print);
-              // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-            }).catch(e => { console.log(JSON.stringify(e)) })
+          for (let i = 1; i <= pages; i++) {
+            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+              .then(() => {
+                console.log('success', content);
+                // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+              }).catch(e => { console.log(JSON.stringify(e)) })
+            this.ESCcut(print);
+          }
+
         } else if (type == 'kitchen') {
           let content = this.formatContent(type, order); console.log(content);//('receipt', order);
-          this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-            .then(() => {
-              console.log('success', content);
-              this.ESCcut(print);
-              // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-            }).catch(e => { console.log(JSON.stringify(e)) })
+          for (let i = 1; i <= pages; i++) {
+            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+              .then(() => {
+                console.log('success', content);
+                // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+              }).catch(e => { console.log(JSON.stringify(e)) })
+            this.ESCcut(print);
+          }
         } else { }
+        if (this.isIconPrint) { this.isIconPrint = false; }
         console.log(print['isAuto']);
       }
       // }
@@ -1074,6 +1219,8 @@ export class OrderListPage implements OnInit {
         });
     });
   }
+
+
   formatContent(type, order) {
     let ESC = "\u001B";
     let GS = "\u001D";
@@ -1090,7 +1237,8 @@ export class OrderListPage implements OnInit {
     let TextAlignRight = ESC + "a" + "2";
     let content = '';
     if (type == 'receipt') {
-      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      // content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content = `${TextAlignCenter}${DoubleHeight}${order['numberPlate']} ${order['mealStyle']}${DoubleHeight}\n`
       content += `------------------------------\n`
       //content += `訂單狀態：${this.statusCN[order['status']]}\n`
       content += `${TextAlignLeft}出餐時間：${order['date']} ${(order['time']).substring(0, 5)}\n`
@@ -1109,9 +1257,12 @@ export class OrderListPage implements OnInit {
         content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
         for (const key in iClass) {
           const item = iClass[key];
-          content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
-          content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
-          if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+          content += `${TextAlignLeft}${BoldOn}x${DoubleHeight}${item['quan']}\t${item['prodName']}\t$${item['price']}${BoldOff}\n`//$${item['price']}\n
+          // content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}\t$${item['price']}${BoldOff}\n`//$${item['price']}\n
+          content += `${DoubleHeight}(${item['specName']})${DoubleHeight}\n`
+          // content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
+          // if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+          if (item['itemRemark']) { content += `${DoubleHeight}(${item['itemRemark']})${DoubleHeight}\n` }
           content += `${TextAlignCenter}______________________________${TextAlignLeft}\n`//connect += `${TextAlignRight}金額\n`
         }
       }
@@ -1119,7 +1270,8 @@ export class OrderListPage implements OnInit {
       content += `${TextAlignRight}${BoldOn}${order['payment']}總計 $${order['subtotal']}${BoldOff}\n`//$${item['price']}\n
     } else if (type == 'sticker') {
     } else if (type == 'kitchen') {
-      content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      // content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
+      content = `${TextAlignCenter}${DoubleHeight}${order['numberPlate']} ${order['mealStyle']}${DoubleHeight}\n`
       content += `------------------------------\n`
       //content += `訂單狀態：${this.statusCN[order['status']]}\n`
       content += `${TextAlignLeft}${order['date']} ${(order['time']).substring(0, 5)}。${BoldOn}共 ${this.countDrink(this.itemList[order['orderKey']])} 件${BoldOff}\n`
@@ -1129,9 +1281,11 @@ export class OrderListPage implements OnInit {
         content += `${BoldOn}${key}${BoldOff}\n`//$${item['price']}\n
         for (const key in iClass) {
           const item = iClass[key];
-          content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}${BoldOff}\n`//$${item['price']}\n
-          content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
-          if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+          content += `${TextAlignLeft}${BoldOn}x${item['quan']}\t${item['prodName']}\t$${item['price']}${BoldOff}\n`//$${item['price']}\n
+          // content += `${DoubleOn}(${item['specName']})${DoubleOff}\n`
+          content += `${DoubleHeight}(${item['specName']})${DoubleHeight}\n`
+          // if (item['itemRemark']) { content += `${DoubleOn}(${item['itemRemark']})${DoubleOff}\n` }
+          if (item['itemRemark']) { content += `${DoubleHeight}(${item['itemRemark']})${DoubleHeight}\n` }
           content += `${TextAlignCenter}______________________________${TextAlignLeft}\n`//connect += `${TextAlignRight}金額\n`
         }
       }
@@ -1229,7 +1383,11 @@ export class OrderListPage implements OnInit {
         for (const key in this.printArea) {
           const print = this.printArea[key]; console.log(print['isAuto'])
           if (print['isAuto']) {
-            this.printNewOrder(orderItem['date'], orderItem['orderKey']);
+            if (print['isAuto'] == '1') {
+              this.printNewOrder(orderItem['date'], orderItem['orderKey']);
+            } else {
+
+            }
           }
         }
         var path = this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'];
@@ -1686,24 +1844,26 @@ export class OrderListPage implements OnInit {
   }
   shopInfo;
   getShopInfo() {
-    var path = this.url + '/shopInfo/2/' + this.storeId;
-    this.fetchURL('get', path, {})
-      .then(res => {
-        this.shopInfo = res[0];
-        // this.isUber = res[0]['uber']; console.log('this.isUber', this.isUber)
-        this.isPrint = res[0]['isPrint']; console.log('this.isPrint', this.isPrint)
-        // console.log(this.isPrint)
-        if (this.isPrint) { } else { this.presentPrintNoti(); }
+    return new Promise<object>((resolve, reject) => {
+      var path = this.url + '/shopInfo/2/' + this.storeId;
+      this.fetchURL('get', path, {})
+        .then(res => {
+          this.shopInfo = res[0];
+          // this.isUber = res[0]['uber']; console.log('this.isUber', this.isUber)
+          this.isPrint = res[0]['isPrint']; console.log('this.isPrint', this.isPrint)
+          // console.log(this.isPrint)
+          if (this.isPrint) { } else { this.presentPrintNoti(); }
 
-        // if ((this.shopInfo['shopType'] != 'restaurant') && (this.shopInfo['shopType'] != 'fresh') || !(this.shopInfo['shopType'])) {
-        //   this.shoptypeCard = false;
-        // } else { this.shoptypeCard = true; }
-        // if (this.isUber) {
-        //   this.UberCard = false;
-        // } else { this.UberCard = true; }
-        console.log('shopInfo', this.shopInfo);
-      }).catch(e => { console.log('httpClient_error', e); });
-
+          // if ((this.shopInfo['shopType'] != 'restaurant') && (this.shopInfo['shopType'] != 'fresh') || !(this.shopInfo['shopType'])) {
+          //   this.shoptypeCard = false;
+          // } else { this.shoptypeCard = true; }
+          // if (this.isUber) {
+          //   this.UberCard = false;
+          // } else { this.UberCard = true; }
+          console.log('shopInfo', this.shopInfo);
+          resolve(this.shopInfo);
+        }).catch(e => { reject(e); console.log('httpClient_error', e); });
+    });
     /*return new Promise<object>((resolve, reject) => {
       let porxy = 'https://cors-anywhere.herokuapp.com/';
       //https://rest.sandbox.lalamove.com/v3/cities
@@ -1826,6 +1986,43 @@ export class OrderListPage implements OnInit {
             msg = `你有新訂單！`;
           }
           await this.toastNewOrder(msg);
+          for (const key in this.printArea) {
+            const print = this.printArea[key]; //console.log(print['isAuto'])
+
+            // const toast = await this.toastController.create({
+            //   position: 'bottom',  //default:"bottom" | "middle" | "top"
+            //   message: print['printName'] + ' isAuto ' + print['isAuto'],
+            //   duration: 5000,
+            //   cssClass: 'toastNewOrder'
+            // });   toast.present();
+
+            this.platform.ready().then(() => {
+              let timestamp = moment().valueOf().toString();
+              this.nativeAudio.preloadComplex(timestamp, 'assets/sounds/bubble.caf', 1, 1, 0).then(() => {
+                // this.nativeAudio.preloadSimple(timestamp, 'assets/sounds/bubble.caf').then(() => {
+                this.nativeAudio.play(timestamp).then(() => {
+                  console.log('sound played');
+                }, (error) => {
+                  console.error(error);
+                });
+              });
+            });
+            if (print['isAuto'] && print['isAuto'] == '2') {
+              // await this.getItemList('new', orderItem);
+              var path = this.url + '/itemList/order/' + this.storeId + '/' + orderItem['orderKey'];
+              this.fetchURL('get', path, {})
+                .then(res => {//console.log(res);
+                  for (let i = 0; i < Object.values(res).length; i++) {
+                    const item = Object.values(res)[i];
+                    if (this.itemClass[item['orderKey']]) { } else { this.itemClass[item['orderKey']] = {}; }
+                    if (this.itemClass[item['orderKey']][item['className']]) { } else { this.itemClass[item['orderKey']][item['className']] = {}; }
+                    if (this.itemClass[item['orderKey']][item['className']][item['itemKey']]) { } else { this.itemClass[item['orderKey']][item['className']][item['itemKey']] = {}; }
+                    this.itemClass[item['orderKey']][item['className']][item['itemKey']] = item;
+                  }
+                  this.printNewOrder(orderItem['date'], orderItem['orderKey']);
+                });
+            }
+          }
           // this.navStorage.setItem(this.storeId, this.orderList);
           this.changeRef.detectChanges();
         });
@@ -1840,83 +2037,6 @@ export class OrderListPage implements OnInit {
   }
 
   //============================================
-
-
-  isOnline;
-  ubstatus = false;
-  getStoreStatus() {
-    // console.log('getStoreStatus');
-    this.fetchURL('get', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {})
-      .then(status => {
-        // console.log(status['status']);
-        if (this.isOnline && this.isOnline == status['status']) {
-
-        } else {
-          if (status['status'] == 'ONLINE') {
-            this.presentToast('UberEats_ ' + status['status']);
-          } else {
-            this.presentToast('UberEats_ ' + status['status'] + '\n' + status['offline_reason']);
-          }
-        }
-        this.isOnline = status['status'];
-        if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
-        this.changeRef.detectChanges();
-      }).catch(e => {
-        console.log('getwebhook/getStoreStatus/error', JSON.stringify(e));
-      });
-  }
-
-  async setStoreStatus() {
-    this.getStoreStatus();
-    let status = 'OFFLINE';
-    const actionSheet = await this.actionSheetController.create({
-      header: 'UberEats營業狀態：' + this.isOnline,
-      buttons: [
-        {
-          text: '改為上線',/* icon: prodStatusIcon,*/ handler: () => {
-            if (this.isOnline == 'ONLINE') {
-            } else {
-              status = 'ONLINE';
-              this.fetchURL('post', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {
-                'status': status
-              }).then(v => {
-                this.isOnline = status;
-                if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
-                this.changeRef.detectChanges();
-                this.presentToast('修改成功');
-              }).catch(e => {
-                this.presentToast('出現錯誤，請重新嘗試後截圖通知我們' + this.isOnline);
-                console.log('getwebhook/setStoreStatus/error', JSON.stringify(e));
-              })
-            }
-          }
-        },
-        {
-          text: '改為離線', handler: () => {
-            if (this.isOnline == 'OFFLINE') {
-            } else {
-              status = 'OFFLINE';
-              this.fetchURL('post', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {
-                'status': status
-              }).then(v => {
-                this.isOnline = status;
-                if (this.isOnline == 'online') { this.ubstatus = true; } else { this.ubstatus = false; }
-                this.changeRef.detectChanges();
-                this.presentToast('修改成功');
-              }).catch(e => {
-                this.presentToast('出現錯誤，請重新嘗試後截圖通知我們' + this.isOnline);
-                console.log('getwebhook/setStoreStatus/error', JSON.stringify(e));
-              })
-            }
-          }
-        },
-        { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } }
-      ]
-    });
-    await actionSheet.present();    
-  }
-
-  //============================================
   async toastNewOrder(msg) {
     const toast = await this.toastController.create({
       position: 'top',  //default:"bottom" | "middle" | "top"
@@ -1926,8 +2046,8 @@ export class OrderListPage implements OnInit {
     });
     this.platform.ready().then(() => {
       let timestamp = moment().valueOf().toString();
-      this.nativeAudio.preloadComplex(timestamp, 'assets/sounds/bubble.caf',1,1,0).then(() => {
-      // this.nativeAudio.preloadSimple(timestamp, 'assets/sounds/bubble.caf').then(() => {
+      this.nativeAudio.preloadComplex(timestamp, 'assets/sounds/bubble.caf', 1, 1, 0).then(() => {
+        // this.nativeAudio.preloadSimple(timestamp, 'assets/sounds/bubble.caf').then(() => {
         this.nativeAudio.play(timestamp).then(() => {
           console.log('sound played');
         }, (error) => {
@@ -2496,26 +2616,23 @@ export class OrderListPage implements OnInit {
       .then(res => {
         console.log(res);
         console.log('success uber ready');
-
-        var body: Object = {
+        this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], {
           'status': 'deliver'
-        }
-        this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body)
-          .then(res => {
-            this.presentToast('標記為已準備好，等待配對外送員');
-            //==========================
-            var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-            if (this.orderList['deliver']) { } else { this.orderList['deliver'] = {}; }
-            if (this.orderList['deliver'][orderItem['date']]) { } else { this.orderList['deliver'][orderItem['date']] = {}; }
-            this.orderList['deliver'][orderItem['date']][orderItem['orderKey']] = temp;
-            delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
-            if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
-            if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
-            //console.log(this.orderList);
-            this.navStorage.setItem(this.storeId, this.orderList);
-            //==========================
-            this.changeRef.detectChanges();
-          }).catch(e => { this.presentToast('無法標記為已準備好UberEats訂單'); console.log('readyUber_error', e); });
+        }).then(res => {
+          this.presentToast('標記為已準備好，等待配對外送員');
+          //==========================
+          var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (this.orderList['deliver']) { } else { this.orderList['deliver'] = {}; }
+          if (this.orderList['deliver'][orderItem['date']]) { } else { this.orderList['deliver'][orderItem['date']] = {}; }
+          this.orderList['deliver'][orderItem['date']][orderItem['orderKey']] = temp;
+          delete this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
+          if (Object.values(this.orderList[orderItem['status']][orderItem['date']]).length) { } else { delete this.orderList[orderItem['status']][orderItem['date']]; }
+          if (Object.values(this.orderList[orderItem['status']]).length) { } else { delete this.orderList[orderItem['status']]; }
+          //console.log(this.orderList);
+          this.navStorage.setItem(this.storeId, this.orderList);
+          //==========================
+          this.changeRef.detectChanges();
+        }).catch(e => { this.presentToast('無法標記為已準備好UberEats訂單'); console.log('readyUber_error', e); });
       }).catch(e => {
         console.log('readyUber_error', e);
         this.presentToast('訂單已過期，無法標記為已準備好訂單');

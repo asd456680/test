@@ -40,6 +40,20 @@ a {
     text-decoration: none;
 }
 
+#mealStyleBar_grid {
+    color: #32cd32;
+    font-size: 20px; //30px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+#mealStyleBar_grid > div {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
 //====================三均等====================
 .equalParts > ion-item {
     //--border-style: none;
@@ -590,7 +604,7 @@ ion-card > ion-toolbar {
 }
 
 #printCard > #cardContent {
-    height: 72%;//82%; //57vh;
+    height: 80%; //72%;//82%; //57vh;
     overflow: scroll;
 }
 
@@ -648,6 +662,23 @@ ion-card > ion-toolbar {
 
 #printCardFooter > div > ion-button {
     font-size: 16px;
+}
+
+#printBT {
+    display: flex;
+    justify-content: space-around;
+    width:100%;
+}
+#printBT>ion-button{
+    width:40vw;
+}
+#printBT > div {
+    width: 45%;
+    border-radius: 12px;
+    height: 40px;
+    color:black;
+    text-align: center;
+    padding: 10px;
 }
 
 //=======================input============================

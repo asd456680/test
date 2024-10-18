@@ -10,6 +10,15 @@
         <ion-label>{{pageName}}</ion-label>
       </div>
       <div class="labelEnd"></div>
+
+      <!-- <ng-container *ngIf="pageType == 'plugIn'">
+        <div class="labelEnd">
+          <div id="mealStyleBar_grid" (click)="presentShareCard()">
+            <ion-icon src="assets/icon/qr-code-outline.svg"></ion-icon>
+            <div>複製客戶端網址</div>
+          </div>
+        </div>
+      </ng-container> -->
       <!--<ng-container *ngIf="lastPage!='register'"></ng-container>
       <ng-container *ngIf="lastPage=='register'">
         <div class="labelStart"></div>
@@ -386,26 +395,40 @@
     <!--=============================外掛模組申請================================-->
     <ng-container *ngIf="pageType == 'plugIn'">
       <ion-item lines="none" class="itemTitle">
-        <div>UberEats串接</div>
+        <div>客戶端網址</div><span style="font-size: 0.6em !important; color: #989aa2;">部分串接服務需要回報客戶端網址完成綁定</span>
       </ion-item>
-      <ng-container
-        *ngIf="uberStoreId&&uberStoreId!='work'&&uberStoreId!='no'&&uberStoreId!='want'&&uberStoreId!='stop'; else notRequUB;">
-        <ion-item button (click)="removeIntege()">
-          <div>取消與UberEats連動</div>
+      <ion-item class="btn" data-clipboard-action="copy" data-clipboard-target="#targetUrl" (click)="copy1()">
+        https://www.freeshops.co/cs/{{storeId}}
+        <textarea id="targetUrl" class="target" readonly="true"
+          value="https://www.freeshops.co/cs/{{storeId}}"></textarea>
+        <ion-note slot="end">
+          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#targetUrl" (click)="copy1()">複製
+          </ion-button>
+        </ion-note>
+      </ion-item>
+
+      <div style="margin-top: 50px;">
+
+        <ion-item lines="none" class="itemTitle">
+          <div>UberEats串接</div>
         </ion-item>
 
-        <ion-item></ion-item>
-        <!-- <ion-item>uberStoreId__{{uberStoreId}}</ion-item> -->
-
-        <ion-item button (click)="getStoreStatus()">
+        <ng-container
+          *ngIf="uberStoreId&&uberStoreId!='work'&&uberStoreId!='no'&&uberStoreId!='want'&&uberStoreId!='stop'; else notRequUB;">
+          <ion-item button (click)="removeIntege()">
+            <div>取消與UberEats連動</div>
+          </ion-item>
+          <ion-item></ion-item>
+          <!-- <ion-item>uberStoreId__{{uberStoreId}}</ion-item> -->
+          <!-- <ion-item button (click)="getStoreStatus()">
           <div>檢查uber營業狀態:{{UBstatus}}</div>
         </ion-item>
         <ion-item button (click)="setStoreStatus()">
           <div *ngIf="UBstatus=='ONLINE'">uber改為OFFLINE</div>
           <div *ngIf="UBstatus=='OFFLINE'">uber改為ONLINE</div>
-        </ion-item>
+        </ion-item> -->
 
-        <!-- <ion-item button (click)="hour()">
+          <!-- <ion-item button (click)="hour()">
           <ion-label>假日時間</ion-label>
         </ion-item>
         <ion-item button (click)="menu()">
@@ -414,25 +437,30 @@
         <ion-item button (click)="patchMenu()">
           <ion-label>改價格</ion-label>
         </ion-item> -->
-      </ng-container>
-      <ng-template #notRequUB>
-        <!-- <a
+        </ng-container>
+        <ng-template #notRequUB>
+          <!-- <a
       href="https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc">{{storeId}}"> -->
-        <!-- <a
+          <!-- <a
         href="https://login.uber.com/oauth/v2/authorize?client_id=nHWmd5Pw5eaTdf3QFCd4-DcM_vaDwz_l&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc"> -->
-        <!-- <a href="https://www.freeshops.co/ubersucc/{{storeId}}"> -->
-        <a
-          href="https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc">{{storeId}}
-          <ion-item button>
-            <ion-label>申請UberEats訂單功能</ion-label>
-          </ion-item>
-          <!-- <ion-item button (click)="removeUB()">
+          <!-- <a href="https://www.freeshops.co/ubersucc/{{storeId}}"> -->
+          <div (click)="checkUber()">
+            <!-- <a
+            href=""> -->
+            <ion-item button>
+              <ion-label>申請UberEats訂單功能</ion-label>
+            </ion-item>
+            <!-- <ion-item button (click)="removeUB()">
             <ion-label>removeUB</ion-label>
           </ion-item> -->
-        </a>
-      </ng-template>
+            <!-- </a> -->
+          </div>
+          <!-- <ion-item button (click)="copycsURL()">
+            <ion-label>複製客戶端網址</ion-label>
+          </ion-item> -->
+        </ng-template>
 
-
+      </div>
 
       <div style="opacity: 0.5; margin-top: 50px;">
         <ion-item lines="none" class="itemTitle">
@@ -550,9 +578,6 @@
                 <ng-container *ngIf="bt.name">
                   <div>{{bt.name}}</div>
                 </ng-container>
-                <ion-note slot="end">
-                  <ion-button size="small" fill="outline">綁定</ion-button>
-                </ion-note>
               </ion-item>
             </div>
           </ng-container>
@@ -620,17 +645,15 @@
       <!-- <div style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))"> -->
       <div style="background: white; padding-bottom: 90px;">
         <ion-item>
-          <ion-label>請輸入新密碼</ion-label>
+          <ion-label>輸入新密碼</ion-label>
           <ion-label id="inputLabel">
-            <input id="field" type="password" [(ngModel)]="newPsw" style="border: 1px solid gray;
-          border-radius: 6px;">
+            <input id="field" type="password" [(ngModel)]="newPsw" placeholder="輸入新密碼">
           </ion-label>
         </ion-item>
         <ion-item>
-          <ion-label>請再次輸入密碼</ion-label>
+          <ion-label>再次輸入密碼</ion-label>
           <ion-label id="inputLabel">
-            <input id="field" type="password" [(ngModel)]="checkPsw" style="border: 1px solid gray;
-          border-radius: 6px;">
+            <input id="field" type="password" [(ngModel)]="checkPsw" placeholder="再次輸入密碼">
           </ion-label>
         </ion-item>
 
@@ -755,7 +778,8 @@
     </ng-container>
   </ng-container>
 
-  <ng-container *ngIf="pageType!='modifyPSW'&&pageType!='QRcode'&&pageType!='service'&&pageType!='printArea'">
+  <ng-container
+    *ngIf="pageType!='modifyPSW'&&pageType!='QRcode'&&pageType!='service'&&pageType!='printArea'&&pageType!='plugIn'">
     <ion-button style="--width: 90vw;margin-left: 5vw;" (click)='checkField()'>
       <ion-label>保存</ion-label>
     </ion-button>
@@ -1020,26 +1044,26 @@
     </div>
     <div id="cardContent">
       <ion-item lines="none" class="itemTitle">
-        <div>選擇此印表機列印的分類</div>
+        <div>選擇印表機類型</div>
       </ion-item>
       <ion-list>
         <ion-radio-group [(ngModel)]="printType" (ionChange)="selectPrintType()">
           <ion-item>
-            <ion-label>完整訂單</ion-label>
+            <ion-label>完整訂單收據機</ion-label>
             <ion-radio slot="start" value="receipt"></ion-radio>
             <ion-note (click)="showTestPrint('receipt')">
               <ion-button size="small" fill="outline">預覽</ion-button>
             </ion-note>
           </ion-item>
           <ion-item>
-            <ion-label>後廚明細</ion-label>
+            <ion-label>後廚明細收據機</ion-label>
             <ion-radio slot="start" value="kitchen"></ion-radio>
             <ion-note (click)="showTestPrint('kitchen')">
               <ion-button size="small" fill="outline">預覽</ion-button>
             </ion-note>
           </ion-item>
           <ion-item>
-            <ion-label>單品貼紙標籤機</ion-label>
+            <ion-label>貼紙標籤機</ion-label>
             <ion-radio slot="start" value="sticker"></ion-radio>
             <ion-note (click)="showTestPrint('sticker')">
               <ion-button size="small" fill="outline">預覽</ion-button>
@@ -1048,25 +1072,42 @@
         </ion-radio-group>
       </ion-list>
       <ion-item lines="none" class="itemTitle">
+
+        <div>出單數量</div>
+        <input type="number" style="width: 65%;text-align: right;" placeholder="1" [(ngModel)]="pages"
+          (blur)="blurPages()">
+        <div>張</div>
+      </ion-item>
+      <ion-item lines="none" class="itemTitle">
         <div>出單方式</div>
       </ion-item>
       <ion-list>
         <ion-radio-group [(ngModel)]="isAuto" (ionChange)="selectIsAuto()">
           <ion-item>
-            <ion-label>新訂單點擊展開即出單</ion-label>
+            <ion-label>全自動出單</ion-label><!--2-->
+            <ion-radio slot="start" value="newInPrint"></ion-radio>
+          </ion-item>
+          <ion-item>
+            <ion-label>新訂單展開出單</ion-label><!--1-->
             <ion-radio slot="start" value="autoPrint"></ion-radio>
           </ion-item>
           <ion-item>
-            <ion-label>點列印按鈕後出單</ion-label>
+            <ion-label>手動列印按鈕出單</ion-label><!--0-->
             <ion-radio slot="start" value="manualPrint"></ion-radio>
           </ion-item>
         </ion-radio-group>
         <ion-img src="assets/images/orderList.jpg" style="margin-left: 10%; margin-right: 10%;"> </ion-img>
       </ion-list>
+
     </div>
     <!-- <ion-button expand="full" (click)="testTSPL(print)">tspl收據測試</ion-button> -->
-    <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
-    <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
+    <div id="printBT">
+      <!-- <div style="background: #f04141;" (click)="deleteBlueT(print.deviceId)">解除綁定</div>
+      <div style="background: #32cd32;" (click)="printNewOrder(print)">測試列印</div> -->
+
+      <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
+      <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
+    </div>
   </ion-card>
 </div>
 <!--=====================================showTestCard=========================================-->
@@ -1075,9 +1116,12 @@
     <div class="equalParts" style="height: 9%;">
       <ion-item>
         <ion-label style="font-size: 2.0rem; font-weight: bold;">
-          <ng-container *ngIf="showTest=='sticker'">模擬畫面 40mm*25mm</ng-container>
-          <ng-container *ngIf="showTest=='receipt'">模擬畫面 58mm</ng-container>
-          <ng-container *ngIf="showTest=='kitchen'">模擬畫面 58mm</ng-container>
+          <ng-container *ngIf="showTest=='sticker'">模擬畫面 40mm*25mm <span
+              style="font-size: 0.8; color: #d7d8da;">僅供參考</span></ng-container>
+          <ng-container *ngIf="showTest=='receipt'">模擬畫面 58mm <span
+              style="font-size: 0.8;color: #d7d8da;">僅供參考</span></ng-container>
+          <ng-container *ngIf="showTest=='kitchen'">模擬畫面 58mm <span
+              style="font-size: 0.8;color: #d7d8da;">僅供參考</span></ng-container>
         </ion-label>
         <ion-note slot="end" (click)="showTestPrint(false)">
           <ion-button fill="clear">

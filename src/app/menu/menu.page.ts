@@ -269,19 +269,19 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {
-         /* this.storeId = 'j507rt5o'//'faf3zmd8';'store111';//'x01f5l4t';
+             /*  this.storeId = 'j507rt5o'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //                       */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //                    */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
 
-  getDB_menu() {
+  async getDB_menu() {
     // this.navStorage.getItem('menu').then(
     //   data => {
     //     console.log(data['menuTime']);
@@ -371,9 +371,9 @@ export class MenuPage implements OnInit {
     this.DB_menuList = {};
     this.speClassList = {}; this.prod_specify = {}; this.prod_speClass = {}; this.specifyList = {};
     this.picture = {};
-    this.loading.create({ message: '取得菜單中...' }).then((response) => {
+    await this.loading.create({ message: '取得菜單中...' }).then(async (response) => {
       response.present();
-      this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
+      await this.fetchURL('get', this.url + '/menuClass/' + this.storeId, {})
         .then(res => {
           // console.log(res); console.log(this.DB_menuList);
           this.orderByTime(res).forEach(item => { this.menuClass[item['className']] = item; });
@@ -393,7 +393,7 @@ export class MenuPage implements OnInit {
                 this.changeRef.detectChanges();
                 console.log('showList');
               });
-              // this.copymenu();
+              this.copymenu();
               // this.copyclass();
             }).catch(e => {
               this.loading.dismiss().then(() => { this.presentToast('請新增菜品，或更換網路後重新嘗試') });
@@ -405,12 +405,11 @@ export class MenuPage implements OnInit {
           this.loading.dismiss().catch(() => { this.presentToast('網路不穩，請更換網路 或刷新重新嘗試') });//.then(res => { console.log(res); })
         });
     });
-    this.getPic().then(() => { });
+    await this.getPic().then(() => { });
   }
 
   getPic() {
     return new Promise<void>((resolve, reject) => {
-
       // console.log('Before_picture', JSON.stringify(this.picture))
       this.fetchURL('get', this.url + '/menuList/checkstorePic/' + this.storeId, {})
         .then(data => {//console.log(data); // console.log('picture', Object.keys(this.picture))
@@ -436,7 +435,6 @@ export class MenuPage implements OnInit {
               // console.log(idList)
               this.fetchURL('get', this.url + '/menuList/foundOnePic/' + this.storeId + '/' + idList, {})
                 .then(async data => {
-                  // await this.copypic(idList, data[0]['picture']);
                   this.picture[idList] = data[0]['picture'];
                   this.changeRef.detectChanges();
                   // console.log(data);
@@ -454,26 +452,18 @@ export class MenuPage implements OnInit {
         });
     });
   }
-  copypic(idList, pic) {
-    try {
-      // this.fetchURL('patch', `${this.url}/menuList/id/m5eiwgib/${idList}`, {
-      //   'picture': pic
-      // })
-    } catch (error) {
-      console.log(error)
-    }
 
-  }
   copymenu() {
-    console.log(this.DB_menuList);
+    // console.log(this.DB_menuList);
     Object.values(this.DB_menuList).forEach((v, i, a) => {
-      console.log(v);
-      // this.fetchURL('post', this.url + '/menuList', {
-      //   'prodName': v['prodName'],
-      //   'slot': v['slot'],
-      //   'className': v['className'],
-      //   'descript': v['descript'],
-      //   'updateField': 1,
+      // console.log(v);
+      // this.fetchURL('patch', this.url + '/menuList/m5eiwgib/'+v["prodName"], {  //post', this.url + '/menuList', {
+      //   // 'prodName': v['prodName'],
+      //   // 'slot': v['slot'],
+      //   // 'className': v['className'],
+      //   // 'descript': v['descript'],
+      //   // 'updateField': 1,
+      // 'minPrice':v['minPrice'],
       //   'storeId': "m5eiwgib"
       // })
     });

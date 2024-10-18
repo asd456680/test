@@ -3,6 +3,7 @@
   </ion-backdrop>
   <div id="header" [ngClass]="deliverCard||orderCard||UberCard ?'grayBG' :'whiteBG'">
     <!--class="whiteBG">-->
+    <!-- <ion-button (click)="patchinteg()">patchinteg</ion-button> -->
     <div class="equalParts">
       <ion-item id="title">
         <ion-searchbar placeholder="搜尋電話、姓名、地址" (ionChange)="searchInput($event)" *ngIf="status=='new'"
@@ -62,12 +63,12 @@
                   </ion-label>
                 </div>
               </ng-container>
-              <div class="showNote" id="titleIcon" (click)="openShare()" *ngIf="status!='cancel'">
-                <!--&& pageType=='orderList'">-->
-                <ion-icon name="ios-copy"></ion-icon>
-                <ion-label>
-                  <ng-container>多筆分享</ng-container>
-                </ion-label>
+              <div class="showNote" id="titleIcon" (click)="openShare()"  [ngClass]="shareMore?'':'grayIcon'" *ngIf="status!='cancel'">
+                  <ion-icon name="ios-copy"></ion-icon>
+                  <ion-label>
+                    <ng-container>多筆分享</ng-container>
+                  </ion-label>
+               
               </div>
             </div>
           </ng-container>
@@ -239,8 +240,8 @@
                     </div>
 
                     <ion-note style="padding-left: 15px;padding-right: 10px;display: flex;"
-                      (click)="printNewOrder(orderItem['date'],orderItem['orderKey'])">
-                      <!-- (click)="printNewOrder('sticker',orderItem['date'],orderItem['orderKey'])"> -->
+                      (click)="iconPrintOne(orderItem['date'],orderItem['orderKey'])">
+                      <!-- (click)="iconPrintOne('sticker',orderItem['date'],orderItem['orderKey'])"> -->
                       <ion-icon src="assets/icon/print-outline.svg" [ngClass]="printIcon ?'blackColor':'redColor'">
                       </ion-icon>
                     </ion-note>

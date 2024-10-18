@@ -1,0 +1,36 @@
+.storeItem {
+    border-radius: 10px;
+    border-radius: 10px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    border: 1px solid gray;
+    padding-left: 10px;
+    padding-bottom: 10px;
+}
+
+.select {
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+    font-size: 1.6rem;
+}
+
+.select > div > a {
+    color: #3880ff;
+}
+
+.cancel {
+    background: #f4f5f8;
+    --background-activated: #32cd32;
+    color: black;
+}
+
+.readyBG {}
+
+.noyetBG {
+    --border-style:solid;
+    --border-width: 1px;
+    --border-color: #32cd32;
+    --color:#32cd32;
+    --background:white;
+}

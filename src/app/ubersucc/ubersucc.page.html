@@ -10,22 +10,17 @@
       goToUber
     </ion-button>
   </a>
-  <!-- <div>storeId: {{storeId}}</div>
 
-
-  <div>code1: {{code1}}</div>
-  <div>code: {{code}}</div>
-  <div>response: {{response}}</div>
-  <div>error: {{error}}</div>
-  <div>error1: {{error1}}</div>
-
-  <div>uber: {{uber}}</div>
-  <div>store: {{store}}</div> -->
-  <ng-container *ngIf="code1; else unAuth;">
-    <ng-container *ngIf="storeId">
-      <div style="margin-top:50px; font-size: 50px;">已成功申請</div>
-      <div style="margin-top:50px; font-size: 50px; display: flex;">
-        點擊回報
+  <ng-container *ngIf="error; else show">
+    {{error}}
+    <div style="font-size: 20px;">
+      <ion-label>出現錯誤 請重新嘗試</ion-label>
+      <div style="font-size: 30px;">
+        <div>1. 改以網頁無痕模式重新登入</div>
+        <div>2. 請確認uber商家帳戶是否正確 </div>
+      </div>
+      <div style="margin-top:50px;  display: flex;">
+        如重複出現錯誤 點擊回報
         <a target="_blank" href="https://lin.ee/8nUxGc2" style="display: flex;align-items: center;">
           <ion-button> Line </ion-button>
           <ion-button fill="outline">
@@ -33,26 +28,58 @@
           </ion-button>
         </a>
       </div>
-      <div style="font-size: 50px;">「商家電話」及「店名」</div>
-
-    </ng-container>
-    <ng-container *ngIf="!storeId">
-      <div style="margin-top:50px; font-size: 50px;">只差最後一步</div>
-      <div style="margin-top:50px; margin-left: 10px;">
-
-
-        <ion-label>在下方貼上客戶端網址</ion-label>
-        <ion-label><span style="font-size: 12px;">請確認網址正確，否則可能導致未知錯誤</span></ion-label>
-        <ion-item style="--padding-start: 0px;"><input placeholder="https://www.freeshops.co/cs/"
-            [(ngModel)]="clientURL"></ion-item>
-        <ion-button (click)="checkURL()">送出申請</ion-button>
-      </div>
-
-    </ng-container>
+    </div>
   </ng-container>
+  <ng-template #show>
+    <ng-container *ngIf="code1; else unAuth;">
+      <ng-container *ngIf="storeId">
+        <div style="margin-top:50px; font-size: 50px;">已成功申請</div>
+        <div style="margin-top:50px; font-size: 50px; display: flex;">
+          點擊回報
+          <a target="_blank" href="https://lin.ee/8nUxGc2" style="display: flex;align-items: center;">
+            <ion-button> Line </ion-button>
+            <ion-button fill="outline">
+              <ion-icon name="ios-redo"></ion-icon>
+            </ion-button>
+          </a>
+        </div>
+        <div style="font-size: 50px;">「商家電話」及「店名」</div>
+
+      </ng-container>
+      <ng-container *ngIf="!storeId">
+
+        <div style="margin-top:10px;">
+          <span style="font-size: 30px;">step 1 </span>
+          <span style="font-size: 20px;">選擇餐廳以完成綁定</span>
+        </div>
+        <ng-container *ngIf="response; else searchUB;">
+          <div *ngFor="let storeItem of response;" (click)="selectStore(storeItem)" class="storeItem"
+            [ngClass]="bindStore&&bindStore['store_id']==storeItem.store_id ?'select' :'cancel'">
+            <!-- {{store}} {{storeItem.store_id}}-->
+            <ion-label>{{storeItem.name}}</ion-label>
+            <ion-label>{{storeItem.location.address}}</ion-label>
+            <div><a target="_blank" href={{storeItem.web_url}}>{{storeItem.web_url}}</a></div>
+          </div>
+        </ng-container>
+        <ng-template #searchUB>
+          <ion-button (click)="getAccessToken()">尋找餐廳</ion-button>
+        </ng-template>
+        <!-- <div style="margin-top:50px;"> -->
+
+        <div style="margin-top:50px; ">
+          <span style="font-size: 30px;">step 2 </span>
+          <span style="font-size: 20px;">貼上「快速點餐_客戶端」網址</span>
+          <ion-label><span style="font-size: 12px;">請確認網址正確，否則可能導致未知錯誤</span></ion-label>
+          <ion-item style="--padding-start: 0px;"><input placeholder="https://www.freeshops.co/cs/"
+              [(ngModel)]="clientURL"></ion-item>
+          <ion-button [ngClass]="bindStore ?'readyBG':'noyetBG'" (click)="checkURL()">送出申請</ion-button>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-template>
   <ng-template #unAuth>
     <div style="font-size: 50px;">
-      Hello World!
+      確認中... ...
     </div>
   </ng-template>
 
