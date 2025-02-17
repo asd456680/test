@@ -215,15 +215,15 @@ export class CheckOutPage implements OnInit {
         //============================================
       }).catch(error => {
 
-      /*     this.userId = '2a4ej00702sd';
-        this.storeId = 'store111';
-        this.orderkey = '9nxwafjeqvrf+4nz';
+        /*  this.userId = '_4p-ooj2vi-y';//2a4ej00702sd';
+        this.storeId = 'faf3zmd8';//store111';
+        this.orderkey = 'o9ywvy4x-ehhf+4+';//9nxwafjeqvrf+4nz';
 
-        //  this.userId = 'x01f5l4t';
+        //  this.userId = '_4p-ooj2vi-y';
         // this.storeId = 'x01f5l4t';
-        // this.orderkey = '7kt8kioz';
+        // this.orderkey = 'sex0tar4f12wft+k';//7kt8kioz';
         this.initData();
-        //       */ alert('請關閉視窗，重新下單'); this.goToMenu();
+        //        */ alert('請關閉視窗，重新下單'); this.goToMenu();
       });
   }
   initData() {
@@ -447,54 +447,54 @@ export class CheckOutPage implements OnInit {
       // console.log(Boolean(Object.values(this.feeBag).length),this.DB_cartTotal >= parseInt(this.freeShipping))
       // if (Object.values(this.feeBag).length) {
       // } else { 
-         if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
-          this.freeShippingChecked = true;
-        }
+      if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+        this.freeShippingChecked = true;
+      }
       // }
       this.presentShip();
     } else {
       this.deliveryFeeChecked = false;
       this.serviceFeeChecked = false;
-      this.feeBag={};
+      this.feeBag = {};
     }
     this.sumUpTotal();
   }
 
-    sumUpTotal() {
-      var feeTotal = 0;
-      if (this.serviceFeeChecked) {
-        // feeTotal += parseInt(this.serviceFee);
-        if (this.serviceFee) {
-          feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
-        }
-      } else {
-        //  feeTotal -= parseInt(this.serviceFee);    
+  sumUpTotal() {
+    var feeTotal = 0;
+    if (this.serviceFeeChecked) {
+      // feeTotal += parseInt(this.serviceFee);
+      if (this.serviceFee) {
+        feeTotal = Math.round(this.DB_cartTotal * parseInt(this.serviceFee) / 100);
       }
-      // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
-      // console.log(this.feeBag,Object.values(this.feeBag).length);
-      if (Object.values(this.feeBag).length) {
-        feeTotal += parseInt(this.deliveryFee);
-        this.freeShippingChecked = false;
-        // console.log(feeTotal, parseInt(this.deliveryFee))
-      } else {
-        // console.log(this.deliveryFeeChecked)
-        if (this.deliveryFeeChecked) {
-          feeTotal += parseInt(this.deliveryFee);
-          if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
-            this.freeShippingChecked = true;
-            feeTotal -= parseInt(this.deliveryFee);
-          }
-        } else {
-          this.freeShippingChecked = false;
-          //feeTotal -= parseInt(this.deliveryFee);
-        }
-      }
-  
-      this.cartTotal = this.DB_cartTotal + feeTotal;
-      this.income = this.cartTotal;
-      // console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
+    } else {
+      //  feeTotal -= parseInt(this.serviceFee);    
     }
- 
+    // console.log(this.DB_cartTotal, parseInt(this.freeShipping))
+    console.log(this.feeBag, Object.values(this.feeBag).length);
+    if (Object.values(this.feeBag).length) {
+      feeTotal += parseInt(this.feeBag['fee']);
+      this.freeShippingChecked = false;
+      // console.log(feeTotal, parseInt(this.deliveryFee))
+    } else {
+      // console.log(this.deliveryFeeChecked)
+      if (this.deliveryFeeChecked) {
+        feeTotal += parseInt(this.deliveryFee);
+        if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+          this.freeShippingChecked = true;
+          feeTotal -= parseInt(this.deliveryFee);
+        }
+      } else {
+        this.freeShippingChecked = false;
+        //feeTotal -= parseInt(this.deliveryFee);
+      }
+    }
+
+    this.cartTotal = this.DB_cartTotal + feeTotal;
+    this.income = this.cartTotal;
+    // console.log(this.cartTotal, this.DB_cartTotal, feeTotal)
+  }
+
   /*
   sumUpTotal() {
     var feeTotal = 0;
@@ -550,7 +550,9 @@ export class CheckOutPage implements OnInit {
           if (account['accounType'] != '員工代付') { this.accountList[account['account']] = account; }
           this.report[account['account']] = account['accounType'];
         } console.log('report', this.report);
-      }).catch(e => { alert('get' + path); });
+      }).catch(e => { 
+        //alert('get' + path); 
+      });
   }
 
 
@@ -568,8 +570,12 @@ export class CheckOutPage implements OnInit {
             this.ship[item['feeKey']] = item;
           } else {
             this.fee[item['feeKey']] = item;
-            if (item['feeKey'] == 'deliveryFee') {
-              this.deliveryFee = item['fee'];
+            if (Object.values(this.feeBag).length) {
+              this.deliveryFee = parseInt(this.feeBag['fee']);
+            } else {
+              if (item['feeKey'] == 'deliveryFee') {
+                this.deliveryFee = item['fee'];
+              }
             }
             if (item['feeKey'] == 'serviceFee') {
               this.serviceFee = item['fee'];

@@ -247,8 +247,8 @@ ion-item-divider {
     display: inline-block;
 
     //color: white;
-    --background-activated: #32cd32;
-    --background: #32cd32;
+    --background-activated: #f04141;//#32cd32;
+    --background: #f04141;;
 }
 
 .cancelMealStyle {
@@ -257,6 +257,7 @@ ion-item-divider {
     //color: #32CD32;
     --color: black;
     --background: #f4f5f8;
+    --background-activated: #f04141;
 }
 
 #mealStyleOption {
@@ -720,6 +721,31 @@ ion-card > ion-toolbar {
     overflow: scroll;
 }
 
+#fieldLabel {
+    width: 10vw;
+    margin-right: 10px;
+}
+
+#field {
+    --min-height: 1px;
+}
+
+#field > ion-label {
+    margin-bottom: 8px;
+    margin-top: 8px;
+}
+
+#field > div {
+    margin-right: 8px;
+}
+
+#field > ion-item {
+    --padding-start: 0px;
+}
+
+.fieldGray {
+    color: gray;
+}
 //==============================================
 
 #tableButton {

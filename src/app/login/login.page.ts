@@ -144,6 +144,8 @@ export class LoginPage implements OnInit {
             this.router.navigateByUrl('/clientLogin');
           }
         }).catch(e => {
+          this.presentToast('無法確認登入，請截圖聯繫我們');
+          respond.dismiss();
         });
     });
   }

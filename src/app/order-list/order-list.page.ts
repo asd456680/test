@@ -153,6 +153,54 @@ export class OrderListPage implements OnInit {
       this.presentToast('請先選擇後送出');
     }
   }
+
+  splitSpac(prop) {
+    return prop.split('_');
+  }
+  patchUberItem(item) {
+    let currentDate = new Date();
+    currentDate.setMinutes(currentDate.getMinutes() + 10);
+    currentDate.setHours(currentDate.getHours() + 8);
+    let suspendUntil = currentDate.toISOString();
+    let itemKey = item['itemKey'].split("&__")[0];
+
+    console.log(suspendUntil); // 例如：2024-10-06T08:36:23.000Z
+    this.fetchURL('post', this.url + '/getwebhook/resolve_Fulfillment/' + item["orderKey"], {
+      "fulfillment_issues": [
+        {
+          "issue_type": "OUT_OF_ITEM",//“OUT_OF_ITEM” “PARTIAL_AVAILABILITY” “OUT_OF_MODIFIER_OPTION” “CANNOT_FULFILL_ALLERGY_REQUEST” “CANNOT_FULFILL_MERCHANT_INSTRUCTION”
+          "action_type": "ASK_CUSTOMER",
+          "item": {
+            "cart_item_id": itemKey
+          },
+          // "item_availability": {
+          //   "items_requested": {
+          //     "amount": 1,
+          //     "unit": "POUND"
+          //   },
+          //   "items_available": {
+          //     "amount": 1,
+          //     "unit": "POUND"
+          //   }
+          // },
+          // "item_substitute": {
+          //   "id": "pizza_cheese",
+          //   "quantity": {
+          //     "amount": 1,
+          //     "unit": "POUND"
+          //   }
+          // },
+          "suspend_until": suspendUntil
+          // ,
+          // "store_response": "The store ran out of romaine lettuce."
+        }
+      ]
+    }).then(v => {
+      // alert(v);
+    }).catch(e => {
+      // alert(e);
+    });
+  }
   //============UberCard==============
 
   shoptypeCard = false;
@@ -251,7 +299,7 @@ export class OrderListPage implements OnInit {
   }
   getUBstatus() {
     if (this.shopInfo['uber']) {
-      this.ubStatuswebhook();
+      // this.ubStatuswebhook();
       this.fetchURL('get', this.url + '/getwebhook/getStoreStatus/' + this.shopInfo['uber'], {})
         .then(status => {
           // console.log(status['status']);
@@ -272,18 +320,18 @@ export class OrderListPage implements OnInit {
     } else {
     }
   }
-  ubStatuswebhook() {
-    console.log('ubStatuswebhook', this.shopInfo['uber']);
-    try {
-      this.fetchURL('post', this.url + '/getwebhook/openStatuswebhook/' + this.shopInfo['uber'], {})
-        .then(status => {
-          console.log(status);
-        });
+  // ubStatuswebhook() {
+  //   console.log('ubStatuswebhook', this.shopInfo['uber']);
+  //   try {
+  //     this.fetchURL('post', this.url + '/getwebhook/openStatuswebhook/' + this.shopInfo['uber'], {})
+  //       .then(status => {
+  //         console.log(status);
+  //       });
 
-    } catch (error) {
-      console.log(error);
-    }
-  }
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
   patchinteg() {
     console.log('patchinteg', this.shopInfo['uber']);
     try {
@@ -383,11 +431,11 @@ export class OrderListPage implements OnInit {
           this.initData();
           //============================================
         }, error => {//console.log(error);
-         this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
+           /*  this.userId = 'x01f5l4t';//faf3zmd8';//'x01f5l4t';//'store111'
           this.storeId = 'x01f5l4t';//
           this.identity = 'store'; console.log(this.storeId);
           this.initData();
-          //      /*    */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
+          //      */ this.router.navigateByUrl('/login'); console.log('goToLogin'); //alert('未登入');
         });
     });
   }
@@ -916,7 +964,7 @@ export class OrderListPage implements OnInit {
         let serviceId = print['serviceId'];
         let charaId = print['charaId'];
         let pages = 1;
-        if (type!='manualPrint'&&this.isIconPrint) {
+        if (type != 'manualPrint' && this.isIconPrint) {
           pages = 1;
         } else {
           pages = print['pages'];
@@ -1249,6 +1297,10 @@ export class OrderListPage implements OnInit {
         } else {
           content += `外送地址：${order['city']}${order['dist']} ${order['road']}\n`
         }
+      } else if (order['mealStyle'] == '內用') {
+        content += `桌號：${order['tableNo']}\n`
+      } else {
+
       }
       content += `共 ${this.countDrink(this.itemList[order['orderKey']])} 件\n`
       // content += `數量\t品名\n`//connect += `${TextAlignRight}金額\n`
@@ -1271,7 +1323,11 @@ export class OrderListPage implements OnInit {
     } else if (type == 'sticker') {
     } else if (type == 'kitchen') {
       // content = `${TextAlignCenter}${DoubleOn}${order['numberPlate']} ${order['mealStyle']}${DoubleOff}\n`
-      content = `${TextAlignCenter}${DoubleHeight}${order['numberPlate']} ${order['mealStyle']}${DoubleHeight}\n`
+      if (order['mealStyle'] == '內用') {
+        content = `${TextAlignCenter}${DoubleHeight}${order['numberPlate']} ${order['mealStyle']} ${order['tableNo']}${DoubleHeight}\n`
+      } else {
+        content = `${TextAlignCenter}${DoubleHeight}${order['numberPlate']} ${order['mealStyle']}${DoubleHeight}\n`
+      }
       content += `------------------------------\n`
       //content += `訂單狀態：${this.statusCN[order['status']]}\n`
       content += `${TextAlignLeft}${order['date']} ${(order['time']).substring(0, 5)}。${BoldOn}共 ${this.countDrink(this.itemList[order['orderKey']])} 件${BoldOff}\n`
@@ -2616,9 +2672,11 @@ export class OrderListPage implements OnInit {
       .then(res => {
         console.log(res);
         console.log('success uber ready');
-        this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], {
+        let body = {
           'status': 'deliver'
-        }).then(res => {
+        };
+
+        this.fetchURL('patch', this.url + '/orderList/' + this.storeId + '/' + orderItem['orderKey'], body).then(res => {
           this.presentToast('標記為已準備好，等待配對外送員');
           //==========================
           var temp = this.orderList[orderItem['status']][orderItem['date']][orderItem['orderKey']];
@@ -2871,8 +2929,9 @@ export class OrderListPage implements OnInit {
           [key: string]: any;
         };
       }
+      console.log(Object.values(accountList))
       const selectfield: AlertButton[] = Object.values(accountList)
-        .filter(account => account['showInCheckOut'] && (account['categoryType'] === 'income'))
+        .filter(account => account['showInCheckOut'] && ((account['categoryType'] === 'income') || (account['categoryType'] === 'share')))
         .map(account => {
           if (account['account'] === 'linePayMoney') {
             account['account'] = 'iPassMoney';
@@ -3882,7 +3941,7 @@ export class OrderListPage implements OnInit {
       console.log(date, orderItem['date'], Boolean(moment(nowTime).format('YYYY-MM-DD') == orderItem['date']))
       if (date == orderItem['date']) {
         var body: object = {
-          time: moment(nowTime).format('HH:mm'),
+          'time': moment(nowTime).format('HH:mm'),
           'arrivalNotice': 1
         };
         orderItem['time'] = moment(nowTime).format('HH:mm');
@@ -3899,12 +3958,12 @@ export class OrderListPage implements OnInit {
         let oldDay = orderItem['date'];
         this.setNumberPlate(moment(nowTime).format('YYYY-MM-DD')).then(numberPlate => {
           var body: object = {
-            mon: moment(nowTime).format('YYYY-MM'),
-            day: moment(nowTime).format('YYYY-MM-DD'),
-            date: moment(nowTime).format('YYYY-MM-DD'),
-            date_: moment(nowTime).format('YYYY-MM-DD'),
-            time: moment(nowTime).format('HH:mm'),
-            numberPlate: numberPlate,
+            'mon': moment(nowTime).format('YYYY-MM'),
+            'day': moment(nowTime).format('YYYY-MM-DD'),
+            'date': moment(nowTime).format('YYYY-MM-DD'),
+            'date_': moment(nowTime).format('YYYY-MM-DD'),
+            'time': moment(nowTime).format('HH:mm'),
+            'numberPlate': numberPlate,
             'arrivalNotice': 1
           };
           orderItem['numberPlate'] = numberPlate;

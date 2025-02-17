@@ -63,12 +63,13 @@
                   </ion-label>
                 </div>
               </ng-container>
-              <div class="showNote" id="titleIcon" (click)="openShare()"  [ngClass]="shareMore?'':'grayIcon'" *ngIf="status!='cancel'">
-                  <ion-icon name="ios-copy"></ion-icon>
-                  <ion-label>
-                    <ng-container>多筆分享</ng-container>
-                  </ion-label>
-               
+              <div class="showNote" id="titleIcon" (click)="openShare()" [ngClass]="shareMore?'':'grayIcon'"
+                *ngIf="status!='cancel'">
+                <ion-icon name="ios-copy"></ion-icon>
+                <ion-label>
+                  <ng-container>多筆分享</ng-container>
+                </ion-label>
+
               </div>
             </div>
           </ng-container>
@@ -299,6 +300,12 @@
                             </ng-container>
                           </div>
                         </ng-template>
+                      </ng-container>
+                      <ng-template #orderOnTheSpot>
+                        <div>
+                          <ion-label>現場顧客</ion-label>
+                        </div>
+                      </ng-template>
                         <div id="address">
                           <ng-container *ngIf="orderItem.mealStyle=='外送'">
                             <a target="_blank"
@@ -321,12 +328,6 @@
                             <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
                           </div>
                         </div>
-                      </ng-container>
-                      <ng-template #orderOnTheSpot>
-                        <div>
-                          <ion-label>現場顧客</ion-label>
-                        </div>
-                      </ng-template>
                     </div>
                     <ng-template #noCust>
                       <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
@@ -477,15 +478,44 @@
                               <!-- <ion-item-sliding #slidingItem> -->
                               <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
                                 style="width:100%">
-                                <div class="labelStart" id="prodName" style="width:100%"
-                                  (click)="patchitemRemark(item)">
+                                <div class="labelStart" id="prodName" style="width:100%">
                                   {{item.prodName}}
                                   <div class="specName">
-                                    ({{item.specName}})
-                                    <div style="display: flex; align-items: center;">
+                                    <ng-container *ngIf="orderItem.mealStyle=='UberEats'; else specNormal;">
+                                      <!-- ({{item.specName}}) -->
+                                      <!-- <div style="display: flex; align-items: center;">
                                       <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
                                       <ion-icon name="md-create"></ion-icon>
-                                    </div>
+                                    </div> -->
+                                      <ng-container *ngFor="let spe of splitSpac(item.specName)">
+                                        <ion-item (click)="patchUberItem(item)">{{spe}} <ion-note slot="end"><ion-icon
+                                              name="ios-more"></ion-icon></ion-note></ion-item>
+                                      </ng-container>
+                                      <ion-item
+                                        style="display: flex; align-items: center; color: #30ae30; font-size: 0.8em;"
+                                        (click)="patchitemRemark(item)">
+                                        <div>
+                                          <span *ngIf="item.itemRemark;">({{item.itemRemark}})</span>
+                                          <span *ngIf="!item.itemRemark;">新增備註</span>
+                                        </div>
+                                        <ion-icon name="md-create"></ion-icon>
+                                      </ion-item>
+                                    </ng-container>
+                                    <ng-template #specNormal>
+                                      <ng-container *ngFor="let spe of splitSpac(item.specName)">
+                                        <ion-item>{{spe}}</ion-item>
+                                      </ng-container>
+                                      <ion-item
+                                        style="display: flex; align-items: center; color: #30ae30; font-size: 0.8em;"
+                                        (click)="patchitemRemark(item)">
+                                        <div>
+                                          <span *ngIf="item.itemRemark;">({{item.itemRemark}})</span>
+                                          <span *ngIf="!item.itemRemark;">新增備註</span>
+                                        </div>
+                                        <ion-icon name="md-create"></ion-icon>
+                                      </ion-item>
+                                    </ng-template>
+
                                   </div>
                                 </div>
                                 <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
@@ -847,6 +877,12 @@
                             {{orderItem.name}}
                           </ng-container>
                         </div>
+                      </ng-container>
+                      <ng-template #orderOnTheSpot>
+                        <div>
+                          <ion-label>現場顧客</ion-label>
+                        </div>
+                      </ng-template>
                         <!-- </ng-template> -->
                         <div id="address">
                           <ng-container *ngIf="orderItem.mealStyle=='外送'">
@@ -860,12 +896,6 @@
                             <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
                           </div>
                         </div>
-                      </ng-container>
-                      <ng-template #orderOnTheSpot>
-                        <div>
-                          <ion-label>現場顧客</ion-label>
-                        </div>
-                      </ng-template>
                     </div>
                     <ng-template #noCust>
                       <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
@@ -1343,34 +1373,35 @@
                         {{orderItem.name}}
                       </ng-container>
                     </div>
-                    <div id="address">
-                      <ng-container *ngIf="orderItem.mealStyle=='外送'">
-                        <a target="_blank"
-                          href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
-                          <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
-                        </a>
-                      </ng-container>
-                      <ng-container *ngIf="orderItem.mealStyle!='外送'">
-                        <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
-                      </ng-container>
-                      <div *ngIf="orderItem.mealStyle=='內用'">
-                        {{orderItem.tableNo}}桌
-                      </div>
-                      <div *ngIf="orderItem.mealStyle=='外送';">
-                        {{orderItem.dist}}{{orderItem.road}}
-                        <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
-                      </div>
-                      <div *ngIf="orderItem.mealStyle=='自取';">
-                        {{orderItem.dist}}{{orderItem.road}}
-                        <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
-                      </div>
-                    </div>
                   </ng-container>
                   <ng-template #orderOnTheSpot>
                     <div>
                       <ion-label>現場顧客</ion-label>
                     </div>
                   </ng-template>
+                  <div id="address">
+                    <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                      <a target="_blank"
+                        href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                        <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                      </a>
+                    </ng-container>
+                    <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                      <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                    </ng-container>
+                    <div *ngIf="orderItem.mealStyle=='內用'">
+                      {{orderItem.tableNo}}桌
+                    </div>
+                    <div *ngIf="orderItem.mealStyle=='外送';">
+                      {{orderItem.dist}}{{orderItem.road}}
+                      <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                    </div>
+                    <div *ngIf="orderItem.mealStyle=='自取';">
+                      {{orderItem.dist}}{{orderItem.road}}
+                      <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                    </div>
+                  </div>
+
                 </div>
                 <ng-template #noCust>
                   <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
@@ -2441,6 +2472,12 @@
                   </ng-container>
                 </div>
               </ng-template>
+            </ng-container>
+            <ng-template #orderOnTheSpot>
+              <div>
+                <ion-label>現場顧客</ion-label>
+              </div>
+            </ng-template>
               <div id="address">
                 <ng-container *ngIf="orderItem.mealStyle=='外送'">
                   <a target="_blank"
@@ -2463,12 +2500,7 @@
                   <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
                 </div>
               </div>
-            </ng-container>
-            <ng-template #orderOnTheSpot>
-              <div>
-                <ion-label>現場顧客</ion-label>
-              </div>
-            </ng-template>
+           
           </div>
           <ng-template #noCust>
             <div class="labelMiddle" (click)="checkPageStatus(orderItem)">

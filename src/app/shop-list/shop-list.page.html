@@ -1,13 +1,17 @@
 <ion-header>
   <div id="header" class="whiteHeader">
     <div class="equalParts">
-      <ion-item id="title" button detailIcon="ios-arrow-down">
+      <ion-item id="title">
         <!-- (click)="presentToast('其他地區即將開放')" >-->
         <ion-icon name="ios-pin" color="limegreen"></ion-icon>
         <ion-label>
           <span style="color: #32CD32;">快速點餐</span>
           <!-- <span style="color: #32CD32;">快速點餐 | 木柵政大 (文山區開放中)</span> -->
         </ion-label>
+        <ion-note id="helpers" slot="end" (click)="goToShopLINE()" style="color:#32CD32; font-weight: bold;">
+          <img src='assets/images/LINE_outline.jpg'>
+          <div>商家列表</div>
+        </ion-note>
         <!--         
         <div id="pickAddress" (click)="presentToast('文山區開放中')">
           <span style="padding-right: 10px;">區域</span>
@@ -29,16 +33,23 @@
       <ion-item lines="none" style="margin-bottom: 5px;">
         <!----padding-start:0px;">-->
         <div id="mealStyleBar">
+          <ion-button id="timeButton" [ngClass]="shopType=='nightmarket' ?'select':'cancel'"
+          (click)="changeType('nightmarket')">夜市</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='drinksdesserts' ?'select':'cancel'"
+            (click)="changeType('drinksdesserts')">甜點</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='daily' ?'select':'cancel'"
+            (click)="changeType('daily')">日用品</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='other' ?'select':'cancel'"
+            (click)="changeType('other')">其他</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='restaur' ?'select':'cancel'"
+            (click)="changeType('restaur')">餐飲</ion-button>
           <ion-button id="timeButton" [ngClass]="shopType=='restaurant' ?'select':'cancel'"
-            (click)="changeType('restaurant')">餐飲</ion-button>
-          <ion-button id="timeButton" [ngClass]="shopType=='fresh' ?'select':'cancel'" (click)="changeType('fresh')">生鮮
-          </ion-button>
+            (click)="changeType('restaurant')">新上線</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='fresh' ?'select':'cancel'"
+            (click)="changeType('fresh')">生鮮</ion-button>
         </div>
 
-        <ion-note id="helpers" slot="end" (click)="goToShopLINE()" style="color:#32CD32; font-weight: bold;">
-          <img src='assets/images/LINE_outline.jpg'>
-          <div>商家列表</div>
-        </ion-note>
+       
       </ion-item>
     </div>
   </div>
@@ -46,287 +57,94 @@
 
 
 <ion-content>
-  <!-- ===========================生鮮列表============================= -->
-  <ng-container *ngIf="shopType=='fresh'">
-    <ng-container *ngFor="let shopcity of objectValues(shopArea);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
-        <ng-container *ngFor="let type of objectValues(shopdist); let tpyei = index;">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='fresh'">
-            <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
-              <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}} 生鮮</ion-item>
-              <!-- *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
-              <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}</ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
+  <ng-container *ngFor="let shopcity of objectValues(shopArea);">
+    <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
+      <ng-container *ngFor="let type of objectValues(shopdist); let tpyei = index;">
+        <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
+          <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}}</ion-item>
+          <!-- *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
+          <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
+            <ion-thumbnail id="prodImg">
+              <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
+              <ng-template #showDefaultPhoto>
+                <img src='assets/images/breakfast.jpg'>
+              </ng-template>
+            </ion-thumbnail>
+            <div id="shopDetail">
+              <ion-label id="shopName">{{shop.shopName}}</ion-label>
+              <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
+              <ng-template #noAddress>
+                <ion-label id="address">地址</ion-label>
+              </ng-template>
+              <!-- <ng-container *ngIf="shop.setting">
                     <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
                   </ng-container> -->
-                  <ng-container>
-                    <ng-container *ngIf="shop.openTakeOut;">
-                      <ion-button id="timeButton" class="cancelMealStyle">
-                        <ion-icon name="ios-basket"></ion-icon>
-                        自取
-                      </ion-button>
-                    </ng-container>
+              <ng-container>
+                <ng-container *ngIf="shop.openTakeOut;">
+                  <ion-button id="timeButton" class="cancelMealStyle">
+                    <ion-icon name="ios-basket"></ion-icon>
+                    自取
+                  </ion-button>
+                </ng-container>
 
-                    <ng-container *ngIf="shop.openDelivery;">
-                      <ion-button id="timeButton"  class="cancelMealStyle">
-                        <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
-                        外送
-                      </ion-button>
-                    </ng-container>
+                <ng-container *ngIf="shop.openDelivery;">
+                  <ion-button id="timeButton" class="cancelMealStyle">
+                    <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
+                    外送
+                  </ion-button>
+                </ng-container>
 
-                    <ng-container *ngIf="shop.openStayIn;">
-                      <ion-button id="timeButton" class="cancelMealStyle">
-                        <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
-                        內用
-                      </ion-button>
-                    </ng-container>
-                    <div class="clicksBar">
-                      <!-- <span id="address" *ngIf="shop.clicks">{{shop.clicks}} 人看過</span> -->
-                    </div>
-                  </ng-container>
+                <ng-container *ngIf="shop.openStayIn;">
+                  <ion-button id="timeButton" class="cancelMealStyle">
+                    <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
+                    內用
+                  </ion-button>
+                </ng-container>
+                <div class="clicksBar">
+                  <!-- <span id="address" *ngIf="shop.clicks">{{shop.clicks}} 人看過</span> -->
                 </div>
-              </ion-item>
-            </ng-container>
-          </ng-container>
-        </ng-container>
-      </ng-container>
-    </ng-container>
-
-    <ng-container *ngFor="let shopcity of objectValues(shopArea_verify);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
-        <ng-container *ngFor="let type of objectValues(shopdist);let tpyei = index;">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='fresh'">
-            <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
-              <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}} 生鮮</ion-item>
-              <!-- <ng-container *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
-              <ion-item id="shopItem" class="listItem" style="opacity: 0.7;"  (click)="goToMenu(shop)" button>
-                <!--(click)="presentToast('商家審核中')" button>-->
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}
-                    <!-- <span style="font-size:14px; text-align: right; color:#f04141;">商家審核中</span> -->
-                  </ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
-                    <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
-                  </ng-container> -->
-                </div>
-              </ion-item>
-            </ng-container>
-          </ng-container>
+              </ng-container>
+            </div>
+          </ion-item>
         </ng-container>
       </ng-container>
     </ng-container>
   </ng-container>
 
-  <!-- ===========================餐飲列表============================= -->
-  <ng-container>
-    <ng-container *ngFor="let shopcity of objectValues(shopArea);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;let first1 = first;">
-        <ng-container *ngFor="let type of objectValues(shopdist); let tpyei = index; ">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='restaurant'">
-            <ng-container *ngFor="let shop of objectValues(type);let first2 = first;">
-              <ion-item id="dateBar" *ngIf="first2">{{shop.city}} {{shop.dist}} 餐飲</ion-item>
-              <!-- <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{objectKeys(shopcity)[i]}} 餐飲</ion-item> -->
-              <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}</ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
+
+  <ng-container *ngFor="let shopcity of objectValues(shopArea_verify);">
+    <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
+      <ng-container *ngFor="let type of objectValues(shopdist);let tpyei = index;">
+        <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='fresh'">
+          <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
+            <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}} 生鮮</ion-item>
+            <!-- <ng-container *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
+            <ion-item id="shopItem" class="listItem" style="opacity: 0.7;" (click)="goToMenu(shop)" button>
+              <!--(click)="presentToast('商家審核中')" button>-->
+              <ion-thumbnail id="prodImg">
+                <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
+                <ng-template #showDefaultPhoto>
+                  <img src='assets/images/breakfast.jpg'>
+                </ng-template>
+              </ion-thumbnail>
+              <div id="shopDetail">
+                <ion-label id="shopName">{{shop.shopName}}
+                  <!-- <span style="font-size:14px; text-align: right; color:#f04141;">商家審核中</span> -->
+                </ion-label>
+                <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
+                <ng-template #noAddress>
+                  <ion-label id="address">地址</ion-label>
+                </ng-template>
+                <!-- <ng-container *ngIf="shop.setting">
                     <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
                   </ng-container> -->
-                  <ng-container>
-                    <ng-container *ngIf="shop.openTakeOut;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-icon name="ios-basket"></ion-icon>
-                        自取
-                      </ion-button>
-                    </ng-container>
-
-                    <ng-container *ngIf="shop.openDelivery;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-img style="width:23px;" src="assets/images/1650733-200.png"> </ion-img>
-                        外送
-                      </ion-button>
-                    </ng-container>
-
-                    <ng-container *ngIf="shop.openStayIn;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
-                        內用
-                      </ion-button>
-                    </ng-container>
-                    <div class="clicksBar">
-                      <!-- <span id="address" *ngIf="shop.clicks">{{shop.clicks}} 人看過</span> -->
-                    </div>
-                  </ng-container>
-                </div>
-              </ion-item>
-            </ng-container>
-          </ng-container>
-        </ng-container>
-      </ng-container>
-    </ng-container>
-
-    <ng-container *ngFor="let shopcity of objectValues(shopArea_verify);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index; let first1 = first;">
-        <ng-container *ngFor="let type of objectValues(shopdist); let tpyei = index;">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='restaurant'">
-            <ng-container *ngFor="let shop of objectValues(type);let first2 = first;">
-              <ion-item id="dateBar" *ngIf="first1&&first2">{{shop.city}} {{shop.dist}} 餐飲</ion-item>
-              <!-- <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{objectKeys(shopcity)[i]}} 餐飲</ion-item> -->
-              <ion-item id="shopItem" class="listItem" style="opacity: 0.7;" (click)="goToMenu(shop)" button>
-                <!--(click)="presentToast('商家審核中')" button>-->
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}
-                    <!-- <span style="font-size:14px; text-align: right; color:#f04141;">商家審核中</span> -->
-                  </ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
-                    <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
-                  </ng-container> -->
-                </div>
-              </ion-item>
-            </ng-container>
+              </div>
+            </ion-item>
           </ng-container>
         </ng-container>
       </ng-container>
     </ng-container>
   </ng-container>
-
-  <ng-container *ngIf="shopType=='restaurant'">
-    <!-- ===========================生鮮列表============================= -->
-    <!-- <ng-container *ngIf="shopType=='fresh'"> -->
-    <ng-container *ngFor="let shopcity of objectValues(shopArea);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
-        <ng-container *ngFor="let type of objectValues(shopdist); let tpyei = index;">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='fresh'">
-            <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
-              <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}} 生鮮</ion-item>
-              <!-- *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
-              <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}</ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
-                    <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
-                  </ng-container> -->
-                  <ng-container>
-                    <ng-container *ngIf="shop.openTakeOut;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-icon name="ios-basket"></ion-icon>
-                        自取
-                      </ion-button>
-                    </ng-container>
-
-                    <ng-container *ngIf="shop.openDelivery;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-img style="width:23px;" src="assets/images/1650733-200.png"> </ion-img>
-                        外送
-                      </ion-button>
-                    </ng-container>
-
-                    <ng-container *ngIf="shop.openStayIn;">
-                      <ion-button id="timeButton" size="small" class="cancelMealStyle">
-                        <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
-                        內用
-                      </ion-button>
-                    </ng-container>
-                    <div class="clicksBar">
-                      <!-- <span id="address" *ngIf="shop.clicks">{{shop.clicks}} 人看過</span> -->
-                    </div>
-                  </ng-container>
-                </div>
-              </ion-item>
-            </ng-container>
-          </ng-container>
-        </ng-container>
-      </ng-container>
-    </ng-container>
-
-    <ng-container *ngFor="let shopcity of objectValues(shopArea_verify);">
-      <ng-container *ngFor="let shopdist of objectValues(shopcity); let i = index;">
-        <ng-container *ngFor="let type of objectValues(shopdist);let tpyei = index;">
-          <ng-container *ngIf="objectKeys(shopdist)[tpyei]=='fresh'">
-            <ng-container *ngFor="let shop of objectValues(type); let first1 = first;">
-              <ion-item id="dateBar" *ngIf="first1">{{shop.city}} {{shop.dist}} 生鮮</ion-item>
-              <!-- <ng-container *ngIf="(mealStyle == '內用' && shop['openStayIn'])||(mealStyle == '外送' && shop['openDelivery'])||mealStyle == '自取' && shop['openTakeOut']"> -->
-              <ion-item id="shopItem" class="listItem" style="opacity: 0.7;" (click)="goToMenu(shop)" button>
-                <!--(click)="presentToast('商家審核中')" button>-->
-                <ion-thumbnail id="prodImg">
-                  <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
-                  <ng-template #showDefaultPhoto>
-                    <img src='assets/images/breakfast.jpg'>
-                  </ng-template>
-                </ion-thumbnail>
-                <div id="shopDetail">
-                  <ion-label id="shopName">{{shop.shopName}}
-                    <!-- <span style="font-size:14px; text-align: right; color:#f04141;">商家審核中</span> -->
-                  </ion-label>
-                  <ion-label id="address" *ngIf="shop.address; else noAddress">{{shop.address}}</ion-label>
-                  <ng-template #noAddress>
-                    <ion-label id="address">地址</ion-label>
-                  </ng-template>
-                  <!-- <ng-container *ngIf="shop.setting">
-                    <ion-label id="fee" *ngIf="shop.setting.fee">${{shop.setting.fee.freeShipping.fee}}起免運</ion-label>
-                  </ng-container> -->
-                </div>
-              </ion-item>
-            </ng-container>
-          </ng-container>
-        </ng-container>
-      </ng-container>
-    </ng-container>
-    <!-- </ng-container> -->
-  </ng-container>
-
 
 
 

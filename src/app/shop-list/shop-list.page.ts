@@ -63,7 +63,7 @@ export class ShopListPage implements OnInit {
 
   today_ = moment().format("YYYY-MM-DD");
 
-  shopType = 'restaurant';//'fresh';//'restaurant';
+  // shopType = 'restaurant';//'fresh';//'restaurant';
 
   userId;
   storeId;
@@ -119,15 +119,95 @@ export class ShopListPage implements OnInit {
   shopArea = {};
   shopArea_verify = {};
   freshList = {};
+  shopType = 'nightmarket';//'fresh';//'restaurant'//'drinksdesserts'//'daily'//'daily'//'nightmarket'//'other'//'restaur';
   initData() {
     // this.getshop('restaurant', '台北市', '文山區');
     // this.getshop('restaurant', '新北市', '新店區');
     // this.getshop('fresh', '台北市', '文山區');
     // this.getshop('fresh', '新北市', '新店區');
-    this.getOnline('fresh');
-    this.getOnline('restaurant');
+    this.getOnline(this.shopType);
+    // this.getOnline('restaurant');
+    // this.getOnline('fresh');
+
   }
   getOnline(shopType) {
+    var path = this.url + '/shopInfo/allOnline';
+    this.fetchURL('post', path, { 'shopType': shopType })
+      .then(res => {
+        for (const key in res) {
+          const shopList = res[key]; console.log(shopList);
+          //console.log(shopList['shopName'], shopList['city'], shopList['dist'], shopList['showInBrand'] + '0=商家審核中');//,shopList)
+          var city = shopList['city'];
+          var dist = shopList['dist'];
+          if (shopList['city'] && shopList['dist']) {
+            // if (shopList['showInBrand']) {//商家審核中
+            var storeId = shopList['storeId'];
+            this.shopList[storeId] = {};
+            //this.shopList['shopOnline']['online']=shopList['online'];
+            this.shopList[storeId]['storeId'] = shopList['storeId'];
+            this.shopList[storeId]['openDelivery'] = shopList['openDelivery'];
+            this.shopList[storeId]['openStayIn'] = shopList['openStayIn'];
+            this.shopList[storeId]['openTakeOut'] = shopList['openTakeOut'];
+            //this.shopList[storeId] = {};
+            this.shopList[storeId]['shopLogo'] = false;
+            this.shopList[storeId]['storeId'] = shopList['storeId'];
+            this.shopList[storeId]['shopName'] = shopList['shopName'];
+            this.shopList[storeId]['shopPhone'] = shopList['shopPhone'];
+            this.shopList[storeId]['openingHours'] = shopList['openingHours'];
+            this.shopList[storeId]['closingTime'] = shopList['closingTime'];
+            this.shopList[storeId]['clicks'] = shopList['clicks'];
+            this.shopList[storeId]['showInBrand'] = shopList['showInBrand'];
+            this.shopList[storeId]['address'] = city + ' ' + dist + ' ' + shopList['road'];
+            this.shopList[storeId]['city'] = city;
+            this.shopList[storeId]['dist'] = dist;
+            this.shopList[storeId]['shopType'] = shopType;
+            // if (this.shopArea) { } else { this.shopArea = {} }
+            if (this.shopArea[city]) { } else { this.shopArea[city] = {} }
+            if (this.shopArea[city][dist]) { } else { this.shopArea[city][dist] = {} }
+            if (this.shopArea[city][dist][shopType]) { } else { this.shopArea[city][dist][shopType] = {} }
+            this.shopArea[city][dist][shopType][storeId] = this.shopList[storeId];
+            // } else { }
+          } else {
+            //   // if (shopList['online']) {
+            var storeId = shopList['storeId'];
+            this.shopList_verify[storeId] = {};
+            //this.shopList['shopOnline']['online']=shopList['online'];
+            this.shopList_verify[storeId]['storeId'] = shopList['storeId'];
+            this.shopList_verify[storeId]['openDelivery'] = shopList['openDelivery'];
+            this.shopList_verify[storeId]['openStayIn'] = shopList['openStayIn'];
+            this.shopList_verify[storeId]['openTakeOut'] = shopList['openTakeOut'];
+            //this.shopList[storeId] = {};
+            this.shopList_verify[storeId]['shopLogo'] = false;
+            this.shopList_verify[storeId]['storeId'] = shopList['storeId'];
+            this.shopList_verify[storeId]['shopName'] = shopList['shopName'];
+            this.shopList_verify[storeId]['shopPhone'] = shopList['shopPhone'];
+            this.shopList_verify[storeId]['openingHours'] = shopList['openingHours'];
+            this.shopList_verify[storeId]['closingTime'] = shopList['closingTime'];
+            this.shopList_verify[storeId]['clicks'] = shopList['clicks'];
+            this.shopList_verify[storeId]['showInBrand'] = shopList['showInBrand'];
+            this.shopList_verify[storeId]['address'] = city + ' ' + dist + ' ' + shopList['road'];
+            this.shopList_verify[storeId]['city'] = city;
+            this.shopList_verify[storeId]['dist'] = dist;
+            this.shopList_verify[storeId]['shopType'] = shopType;
+
+            if (this.shopArea_verify[city]) { } else { this.shopArea_verify[city] = {} }
+            if (this.shopArea_verify[city][dist]) { } else { this.shopArea_verify[city][dist] = {} }
+            if (this.shopArea_verify[city][dist][shopType]) { } else { this.shopArea_verify[city][dist][shopType] = {} }
+            this.shopArea_verify[city][dist][shopType][storeId] = this.shopList_verify[storeId];
+            // } else { }
+            // }/* */
+          }
+        }
+        // console.log(this.shopArea);
+        // console.log(this.shopArea_verify);
+        // console.log(this.shopList);
+      }).catch(e => {
+        // console.log('shopList/' + this.shopType + '/' + this.city + '/' + this.dist);
+      });
+
+  }
+
+  getOnline1(shopType) {
     var path = this.url + '/shopInfo/allOnline';
     this.fetchURL('post', path, { 'shopType': shopType })
       .then(res => {
@@ -210,7 +290,7 @@ export class ShopListPage implements OnInit {
         for (const key in res) {
           const shopList = res[key];//console.log(shopList);
           console.log(shopList['shopName'], shopList['showInBrand'] + ',0=商家審核中');//,shopList)
-          if (shopList['showInBrand']) {//商家審核中
+          if (shopList['showInBrand']) {//showInBrand審核狀態
             // if (shopList['online']) { //顯示在商家列表中
             var storeId = shopList['storeId'];
             this.shopList[storeId] = {};
@@ -238,7 +318,7 @@ export class ShopListPage implements OnInit {
             if (this.shopArea[city][dist][shopType]) { } else { this.shopArea[city][dist][shopType] = {} }
             this.shopArea[city][dist][shopType][storeId] = this.shopList[storeId];
             // } else { }
-          } else {
+          } else {//商家審核中
             // if (shopList['online']) {
             var storeId = shopList['storeId'];
             this.shopList_verify[storeId] = {};
@@ -277,7 +357,17 @@ export class ShopListPage implements OnInit {
     //this.getCart();
     console.log('ngOnInit');
   }
+
+  typeList = {}
   changeType(type) {
+    this.typeList[this.shopType] = this.shopArea;
+    if (this.typeList[type]) {
+      this.shopArea = this.typeList[type];
+    } else {
+      this.shopArea={};
+      this.getOnline(type);
+    }
+
     this.shopType = type;
   }
 
@@ -482,7 +572,7 @@ export class ShopListPage implements OnInit {
     });
     console.log('goTo Menu');
     let shopName_N;
-    if (this.shopList[shop['storeId']]&&this.shopList[shop['storeId']]['shopName']) {
+    if (this.shopList[shop['storeId']] && this.shopList[shop['storeId']]['shopName']) {
       shopName_N = this.shopList[shop['storeId']]['shopName'];
     } else {
       shopName_N = this.shopList_verify[shop['storeId']]['shopName'];

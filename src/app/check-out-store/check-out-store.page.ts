@@ -191,9 +191,11 @@ export class CheckOutStorePage implements OnInit {
         this.initData();
         //============================================
       }).catch(error => {
-   /*  
-      this.storeId = 'x01f5l4t';//'gua1jccp';//x01f5l4t
-        this.orderkey = 'kx+p44ss';//1693819971379';//1eo5gec3';
+
+
+        /* 
+        this.storeId = 'x01f5l4t';//'gua1jccp';//x01f5l4t
+        this.orderkey = 'm52c1yl+zxm88apb';//kx+p44ss';//1693819971379';//1eo5gec3';
         this.userId = 'x01f5l4t';//myz055ur';
         // this.phone='0000';this.city='台北市';this.dist='信義區';this.Rd='2345678654321'
         // this.mealStyle='外送';this.No2='23456789098765432345678987654234565432345654321'
@@ -203,7 +205,7 @@ export class CheckOutStorePage implements OnInit {
         // this.storeId = 'x01f5l4t';
         // this.orderkey = 'v0xocimc';
         // this.initData();
-        //     */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
+        //       */ alert('請關閉視窗，重新下單'); this.router.navigateByUrl('/login')
 
         //this.goToMenu();
       });
@@ -566,7 +568,8 @@ export class CheckOutStorePage implements OnInit {
   getFee() {
     var path = this.url + '/fee/' + this.storeId;
     this.fetchURL('get', path, {})
-      .then(res => {//console.log(res);
+      .then(res => {
+        console.log(res);
         for (const key in res) {
           const item = res[key];
           if (item['feeKey'].includes(this.storeId)) {
@@ -574,7 +577,11 @@ export class CheckOutStorePage implements OnInit {
           } else {
             this.fee[item['feeKey']] = item;
             if (item['feeKey'] == 'deliveryFee') {
-              this.deliveryFee = item['fee'];
+              if (Object.values(this.feeBag).length) {
+                this.deliveryFee = parseInt(this.feeBag['fee']);
+              } else {
+                this.deliveryFee = item['fee'];
+              }
             }
             if (item['feeKey'] == 'serviceFee') {
               this.serviceFee = item['fee'];
@@ -588,7 +595,7 @@ export class CheckOutStorePage implements OnInit {
       }).catch(e => { /*console.log('httpClient_error', e);*/ });
   }
 
-  sumUpTotal() {
+  async sumUpTotal() {
     var feeTotal = 0;
     if (this.serviceFeeChecked) {
       // feeTotal += parseInt(this.serviceFee);
@@ -599,34 +606,44 @@ export class CheckOutStorePage implements OnInit {
     } else {
       //  feeTotal -= parseInt(this.serviceFee);    
     }
-    console.log(this.DB_cartTotal, parseInt(this.freeShipping))
-    if (Object.values(this.feeBag).length) {
-      if (this.deliveryFeeChecked) {
-        if (this.freeShippingChecked) {
+    // console.log(this.DB_cartTotal, this.freeShipping, parseInt(this.freeShipping))
+    if (this.mealStyle == '外送') {
+      if (Object.values(this.feeBag).length) {
+        if (this.deliveryFeeChecked) {
+          if (this.freeShippingChecked) {
+          } else {
+            feeTotal += parseInt(this.deliveryFee);
+          }
+          // console.log(feeTotal, parseInt(this.deliveryFee))
         } else {
-          feeTotal += parseInt(this.deliveryFee);
+          this.freeShippingChecked = false;
         }
-        // console.log(feeTotal, parseInt(this.deliveryFee))
       } else {
-        this.freeShippingChecked = false;
-      }
-    } else {
-      if (this.deliveryFeeChecked) {
-        feeTotal += parseInt(this.deliveryFee);
-        if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
-          this.freeShippingChecked = true;
-          feeTotal -= parseInt(this.deliveryFee);
+        if (this.deliveryFeeChecked) {
+          feeTotal += parseInt(this.deliveryFee);
+          if (this.defaultship) {
+            if (this.DB_cartTotal >= parseInt(this.freeShipping)) {
+              this.freeShippingChecked = true;
+            }
+          } else {
+          }
+        } else {
+          this.freeShippingChecked = false;
+          // feeTotal -= parseInt(this.deliveryFee);
         }
         if (this.freeShippingChecked) {
           feeTotal -= parseInt(this.deliveryFee);
+        } else {
         }
-      } else {
-        this.freeShippingChecked = false;
-        //feeTotal -= parseInt(this.deliveryFee);
       }
     }
     this.cartTotal = this.DB_cartTotal + feeTotal;
     this.income = this.cartTotal;
+  }
+  defaultship = true;
+  changefreeship() {
+      this.defaultship = false;
+    this.sumUpTotal();
   }
 
   Rmoney(m) {

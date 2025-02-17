@@ -177,17 +177,6 @@ export class MenuPage implements OnInit {
       }
     });
   }
-
-  // changeViewCard = true;
-  // chooseView() {
-  //   if (this.changeViewCard) {
-  //     this.changeViewCard = false;
-  //     console.log('關掉card');
-  //   } else {
-  //     this.changeViewCard = true;
-  //     console.log('打開card');
-  //   }
-  // }
   async changeView() {//type) {
     // this.menuType = type;
     if (this.menuType == 'grid') {
@@ -216,20 +205,4461 @@ export class MenuPage implements OnInit {
       event.target.complete();
     }, 2000);
   }
-  /*    
-  this.afDB.database.ref(this.userId + '/newOrder').on('value', function (snapshot) {
-    var newOrder = snapshot.val(); console.log('newOrder', newOrder);
-    //that.showNotification();
-  });
-  this.sumUpTotal();
-  this.getShopInfo();
-  this.getTable();
-  if (this.tableUpdate) { this.getTable(); }
-  this.updateDatetime();
-  if (this.version == newVersion) {
-  } else {    this.updateApp();  } }*/
+
+  nowTime;
+  ubermenucard = false;
+  ubermenu = false;
+  ubermenu1
+  //  = {
+  //   "menus": [
+  //     {
+  //       "id": "全日菜單",
+  //       "title": {
+  //         "translations": {
+  //           "en": "全日菜單"
+  //         }
+  //       },
+  //       "service_availability": [
+  //         {
+  //           "day_of_week": "monday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "10:30",
+  //               "end_time": "18:30"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "tuesday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "10:30",
+  //               "end_time": "18:30"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "wednesday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "10:30",
+  //               "end_time": "18:30"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "thursday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "10:30",
+  //               "end_time": "18:30"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "friday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "10:30",
+  //               "end_time": "18:30"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "saturday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "11:30",
+  //               "end_time": "16:45"
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           "day_of_week": "sunday",
+  //           "time_periods": [
+  //             {
+  //               "start_time": "11:30",
+  //               "end_time": "16:45"
+  //             }
+  //           ]
+  //         }
+  //       ],
+  //       "category_ids": [
+  //         "人氣精選",
+  //         "經典茶葉及茶包",
+  //         "純茶",
+  //         "天然蜂蜜-一窩蜂",
+  //         "鮮果飲",
+  //         "企業桶茶"
+  //       ],
+  //       "invisible": false
+  //     }
+  //   ],
+  //   "categories": [
+  //     {
+  //       "id": "經典茶葉及茶包",
+  //       "title": {
+  //         "translations": {
+  //           "en": "茶農紅玉茶葉＆茶包"
+  //         }
+  //       },
+  //       "entities": [
+  //         {
+  //           "id": "日月潭頂級紅玉紅茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "紅玉紅茶茶包",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "企業桶茶",
+  //       "title": {
+  //         "translations": {
+  //           "en": "企業桶茶"
+  //         }
+  //       },
+  //       "entities": []
+  //     },
+  //     {
+  //       "id": "天然蜂蜜-一窩蜂",
+  //       "title": {
+  //         "translations": {
+  //           "en": "天然蜂蜜-一窩蜂"
+  //         }
+  //       },
+  //       "entities": [
+  //         {
+  //           "id": "天然蜂蜜水",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "蜂蜜檸檬",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "天然蜂蜜綠",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "蜂蜜紅茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "蜂蜜蘆薈綠",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "鮮果飲",
+  //       "title": {
+  //         "translations": {
+  //           "en": "香檸鮮果飲"
+  //         }
+  //       },
+  //       "entities": [
+  //         {
+  //           "id": "屏東九如檸檬汁",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "檸檬綠",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "檸檬紅茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "凍頂檸檬",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "純茶",
+  //       "title": {
+  //         "translations": {
+  //           "en": "台灣茶旅-自坊茶園"
+  //         }
+  //       },
+  //       "entities": [
+  //         {
+  //           "id": "果香紅玉紅茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "半熟香烏龍",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "自然金萱青茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "波椰紅茶",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "人氣精選",
+  //       "title": {
+  //         "translations": {
+  //           "en": "酪農人氣精選"
+  //         }
+  //       },
+  //       "entities": [
+  //         {
+  //           "id": "台灣純粹茶旅＋單一牧場鮮乳",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "厚奶鮮奶茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "芒果青茶"
+  //         },
+  //         {
+  //           "id": "芒果滿滿",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "芒果鮮奶酪_82468"
+  //         },
+  //         {
+  //           "id": "果香紅玉鮮奶茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "金萱輕鮮奶茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "半熟香烏龍鮮奶茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "古坑柳丁青茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "黑糖脆粒鮮奶茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "阿華田鮮奶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "梅嶺脆梅梅汁綠",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "可爾必思多多綠",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "頂級純釀梅汁-南投梅嶺"
+  //         },
+  //         {
+  //           "id": "芒果鮮奶酪"
+  //         },
+  //         {
+  //           "id": "草莓滿滿🍓",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     }
+  //   ],
+  //   "items": [
+  //     {
+  //       "id": "主恩牧場",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "主恩牧場"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "鮮乳選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "小芋圓",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "小芋圓"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "內含芋頭顆粒"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 500,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "選擇加料",
+  //             "price": 1000
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "古坑柳丁青茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "古坑柳丁青茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "雲林古坑柳丁原汁搭配金萱青茶．7分糖以上建議"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/ffe942e3-cbf4-4dfd-abb3-28171cf43ab9.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "日月潭頂級紅玉紅茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "頂級手採紅玉紅茶-茶條"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "完整茶條，自用送禮都合適\n產區：南投魚池鄉。\n栽種：自然農法。\n容量：150克4兩。\n節氣：夏天。"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/46ce745c-3dd2-454d-8eba-851440c0937c.jpeg",
+  //       "price_info": {
+  //         "price": 69000,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1731427409
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "梅嶺脆梅梅汁綠",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "頂級純釀脆梅梅汁綠-南投梅嶺"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "南投梅嶺2年陳釀天然梅汁．七分甜建議"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/3117f58a-a8a2-4cac-a226-73d67e749232.jpeg",
+  //       "price_info": {
+  //         "price": 6900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "頂級純釀梅汁-南投梅嶺",
+  //       "title": {
+  //         "translations": {
+  //           "en": "頂級純釀梅汁-南投梅嶺"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "酪農選用\n南投梅嶺2年純釀梅汁\n沒有強烈的酸澀味\n口感微酸潤口。\n不是一般的鹹酸梅\n建議半糖-全糖"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/c9ed4487-61fb-4835-b6a5-129ad60ce4c8.jpeg",
+  //       "price_info": {
+  //         "price": 6500,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1723492800
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "選擇加料"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "半熟香烏龍",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "台灣茶旅-半熟香烏龍"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "產區：南投鹿谷凍頂山。\n風味：自然清爽大麥香。\n建議：微糖即可。"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 4500,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "芒果青茶",
+  //       "title": {
+  //         "translations": {
+  //           "en": "芒果青茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "新鮮愛文搭配台灣金萱青茶\n每口都有滿滿的芒果果肉"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/image-proc/processed_images/fe4589f2e79fc073ae4fd9d8c4434fc3/f0d1762b91fd823a1aa9bd0dab5c648d.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 3305079313
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "vat_rate_percentage": 5
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_type": "BEVERAGE",
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "波椰紅茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "波椰紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 5900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "紅茶更換",
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "紅茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "紅玉紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712865600
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "無糖",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "無糖"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1655222399
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "禾香牧場",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "禾香牧場"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "鮮乳選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "青茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "金萱青茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "紅茶更換",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "波芋",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "波霸+小芋圓各半"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 500,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "選擇加料",
+  //             "price": 1000
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "果香紅玉紅茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "台灣茶旅-日月潭-紅玉紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "酪農產地選茶\n取自日月潭紅玉。\n自然豐富果香。\n是美好台灣紅茶的風味\n無糖微糖建議"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/eats-approver/ebe18bee-5a6e-4e00-81ba-f924b38e0fd6.jpeg",
+  //       "price_info": {
+  //         "price": 4500,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712865600
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "CAT_PREPARED_FOOD",
+  //             "TEMP_HEATED"
+  //           ],
+  //           "source": "MANUAL"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "果香紅玉鮮奶茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "果香紅玉鮮奶茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "米其林2星台灣紅玉＋牧場鮮乳。\n純粹果香鮮奶茶的美好體驗。\n微糖建議。"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/1971fe31-a527-4da6-b735-231ea7c6846d.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712865600
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "鮮乳選擇"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "芒果滿滿",
+  //       "title": {
+  //         "translations": {
+  //           "en": "芒果滿滿"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "香濃滿滿的愛文芒果+滑順的鮮奶霜。\n是酪農5-9月超人氣飲品\n\n🛵店內另有鮮乳飲料外送服務\n🛵店內另有鮮乳飲料外送服務"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/c0ea8fb2-59c5-4025-a5be-78f25f61b636.jpeg",
+  //       "price_info": {
+  //         "price": 10900,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 3303610619
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_COLD"
+  //           ],
+  //           "source": "MANUAL"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "正常蜜",
+  //       "title": {
+  //         "translations": {
+  //           "en": "正常蜜（純蜂蜜建議正常蜜）"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "蜂蜜專用",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "蜂蜜專用",
+  //             "quantity": {
+  //               "max_permitted": 1,
+  //               "default_quantity": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1679932799
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "多冰",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "多冰"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "quantity": {}
+  //           }
+  //         ]
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "溫熱",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "溫熱"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "quantity": {}
+  //           }
+  //         ]
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "烏龍茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "半熟烏龍"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "紅茶更換",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "檸檬紅茶",
+  //       "title": {
+  //         "translations": {
+  //           "en": "檸檬紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "天然豐富🍋萊姆檸檬香。\n大杯七分建議。"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 5900,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712865600
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "初鹿牧場",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "初鹿牧場"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "鮮乳選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "椰果",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "椰果"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 500,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "選擇加料",
+  //             "price": 1000
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "蜂蜜紅茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "天然蜂蜜紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "正常蜜建議。純天然蜂蜜-一窩蜂"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 6900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "蜂蜜專用",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "5分糖",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "5分糖"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1639583999
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "常溫",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "常溫"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "quantity": {}
+  //           }
+  //         ]
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "紅玉紅茶茶包",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "手採紅玉茶包-台灣頂尖紅茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "選用手採紅玉尖芽，酪農小批量茶農限定訂制。\n產區：南投魚池鄉。\n容量：10包\n"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/d3033c37-9d85-4a14-a54c-f27ec08f3a29.jpeg",
+  //       "price_info": {
+  //         "price": 19000,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "黑糖脆粒鮮奶茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "黑糖脆粒鮮奶茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "新竹寶山糖廠。\n只有黑糖原力原粒。\n大杯正常甜建議。"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/eats-approver/603cddf1-fe50-4936-80a9-83875e4b3933.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712865600
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "黑糖甜度",
+  //           "飲品溫度",
+  //           "鮮乳選擇"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "波霸",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "招牌波霸（Q糯口感）"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 500,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "選擇加料",
+  //             "price": 1000
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "蜂蜜蘆薈綠",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "蜂蜜蘆薈綠"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 6000,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "蜂蜜專用",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "可爾必思多多綠",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "可爾必思多多綠"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "餐飲限定可爾必思．微糖建議"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 6500,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "台灣純粹茶旅＋單一牧場鮮乳",
+  //       "title": {
+  //         "translations": {
+  //           "en": "台灣在地茶園&牧場鮮乳"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "酪農早期源益產地攝影。\n結識土地勤懇的故事。\n珍惜這分真誠。\n選用台灣茶葉自然培酵的美好香氣。\n與單一牧場純粹乳源。\n最後再由紅玉茶廠師傅的支持。\n才完整一份酪農高品質的台灣牧場茶旅。\n10杯起送-寶僑萬芳\n15杯起送-大坪林景美七張\n來電預定0919272932\n店內價優惠"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1710619200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "半熟香烏龍鮮奶茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "半熟香烏龍鮮奶茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "南投鹿谷半熟烏龍。\n自然培酵的豐富大麥香。\n大杯。微糖以上建議。"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/a6ea0a28-2f55-4a6e-b84b-1b81e2a65f9e.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "鮮乳選擇"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "天然蜂蜜水",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "天然蜂蜜水"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "正常蜜限定。純一窩蜂蜂蜜。"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 6900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "蜂蜜專用",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "厚奶鮮奶茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "厚奶鮮奶茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "牧場鮮奶增量30%。\n大杯。"
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/594c9af6-36d7-4746-ab9c-43e7b4a3f420.jpeg",
+  //       "price_info": {
+  //         "price": 8900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1712779200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "茶選擇",
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "選擇加料",
+  //           "鮮乳選擇"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "草莓滿滿🍓",
+  //       "title": {
+  //         "translations": {
+  //           "en": "草莓滿滿🍓甜冰固定"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "大湖草莓🍓\n法國鐵塔🇫🇷動物鮮奶霜\n歡迎門店購買，\n享受超值優惠！"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/eats-approver/pep-fractal/18e94124-847e-4af9-9678-0ab4bf5aab18-33cda3c7-5e7d-469a-9ded-b09cdd07dbed.jpeg",
+  //       "price_info": {
+  //         "price": 12500,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 3291083469
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "屏東九如檸檬汁",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "屏東九如檸檬汁"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "天然豐富🍋檸檬香。\n大杯。七分以上建議。"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 4900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "選擇加料"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "阿華田鮮奶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "阿華田鮮奶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "家用醇香可可。"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1710619200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度",
+  //           "鮮乳選擇"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "微冰",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "微冰"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "quantity": {}
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1673193599
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "七分蜜",
+  //       "title": {
+  //         "translations": {
+  //           "en": "七分蜜"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "蜂蜜專用",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "蜂蜜專用",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1679932799
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {},
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "蜂蜜檸檬",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "蜂蜜檸檬"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "正常蜜建議。純一窩蜂蜂蜜無調和＋萊姆香檸🍋"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 6500,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "飲品溫度",
+  //           "蜂蜜專用"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "自然金萱青茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "自然金萱青茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "產區：南投竹山。\n風味：自然清香沒有奇怪的奶香。\n建議：無糖即可。"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 4500,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "3分糖",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "3分糖"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1673193599
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "全糖",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "全糖"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "建議甜度"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "price": 0
+  //           },
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "黑糖甜度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           },
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "黑糖甜度",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "金萱輕鮮奶茶",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "金萱青鮮奶茶"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "https://d1ralsognjng37.cloudfront.net/bc2e3f89-c990-4e60-8c66-cabf2255e8d7.jpeg",
+  //       "price_info": {
+  //         "price": 7900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "選擇加料",
+  //           "鮮乳選擇",
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "凍頂檸檬",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "凍頂檸檬"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "天然豐富🍋萊姆檸檬香，醇厚烏龍的強烈風味。\n大杯。七分以上建議。"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 6900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "去冰",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "去冰"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "飲品溫度",
+  //             "quantity": {}
+  //           }
+  //         ]
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "天然蜂蜜綠",
+  //       "title": {
+  //         "translations": {
+  //           "en": "天然蜂蜜綠"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "正常蜜建議。純天然蜂蜜-一窩蜂"
+  //         }
+  //       },
+  //       "price_info": {
+  //         "price": 6900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "蜂蜜專用",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "vat_rate_percentage": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "7分糖",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "7分糖"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "price": 0
+  //           },
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "黑糖甜度",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "甜度選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           },
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "黑糖甜度",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1673193599
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "檸檬綠",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "檸檬綠"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "天然豐富🍋檸檬香。\n大杯七分建議。"
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 5900,
+  //         "overrides": []
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1717531200
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_group_ids": {
+  //         "ids": [
+  //           "甜度選擇",
+  //           "飲品溫度"
+  //         ],
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "吉蒸牧場",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "吉蒸牧場"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": ""
+  //         }
+  //       },
+  //       "image_url": "",
+  //       "price_info": {
+  //         "price": 0,
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "鮮乳選擇",
+  //             "price": 0
+  //           }
+  //         ]
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {},
+  //         "overrides": [
+  //           {
+  //             "context_type": "MODIFIER_GROUP",
+  //             "context_value": "鮮乳選擇",
+  //             "quantity": {
+  //               "max_permitted": 1
+  //             }
+  //           }
+  //         ]
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 1693670399
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "tax_rate": 0
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": null,
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "芒果鮮奶酪",
+  //       "title": {
+  //         "translations": {
+  //           "en": "草莓鮮奶酪"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "季節限定，酪農濃郁手作\n最好原料給最好的你\n❤️初鹿鮮奶\n❤️鐵塔鮮奶油\n❤️不加一滴水\n❤️大湖草莓整顆新鮮"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/eats-approver/add14383-233e-4d4e-9ab5-80af54be5d09.jpeg",
+  //       "price_info": {
+  //         "price": 28800,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "vat_rate_percentage": 5
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_HEATED",
+  //             "CAT_PREPARED_FOOD"
+  //           ],
+  //           "source": "DEFAULT"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_type": "FOOD",
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     },
+  //     {
+  //       "id": "芒果鮮奶酪_82468",
+  //       "title": {
+  //         "translations": {
+  //           "en": "芒果鮮奶酪"
+  //         }
+  //       },
+  //       "description": {
+  //         "translations": {
+  //           "en": "新鮮愛文芒果搭配酪農手作鮮奶酪"
+  //         }
+  //       },
+  //       "image_url": "https://tb-static.uber.com/prod/eats-approver/6225f617-76e4-4278-ad1e-2d5e551e01f6.jpeg",
+  //       "price_info": {
+  //         "price": 28000,
+  //         "overrides": []
+  //       },
+  //       "suspension_info": {
+  //         "suspension": {
+  //           "suspend_until": 8640000000
+  //         },
+  //         "overrides": []
+  //       },
+  //       "tax_info": {
+  //         "vat_rate_percentage": 5
+  //       },
+  //       "nutritional_info": {
+  //         "allergens": null
+  //       },
+  //       "dish_info": {
+  //         "classifications": {
+  //           "alcoholic_items": 0,
+  //           "ingredients": null,
+  //           "additives": null
+  //         }
+  //       },
+  //       "tax_label_info": {
+  //         "default_value": {
+  //           "labels": [
+  //             "TEMP_COLD"
+  //           ],
+  //           "source": "MANUAL"
+  //         }
+  //       },
+  //       "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //       },
+  //       "bundled_items": null
+  //     }
+  //   ],
+  //   "modifier_groups": [
+  //     {
+  //       "id": "鮮乳選擇",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "單一牧場鮮乳選擇"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "初鹿牧場",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "主恩牧場",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "禾香牧場",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "蜂蜜專用",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "純蜂蜜-七分以上建議"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "正常蜜",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "七分蜜",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "黑糖甜度",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "黑糖甜度-新竹寶山黑糖"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "全糖",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "紅茶更換",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "紅茶更換"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "青茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "烏龍茶",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "甜度選擇",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "甜度-天然蔗糖"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "全糖",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "7分糖",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "5分糖",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "3分糖",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "無糖",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "選擇加料",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "選擇加料"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "max_permitted": 2
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "波霸",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "小芋圓",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "椰果",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "波芋",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "飲品溫度",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "飲品溫度"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "多冰",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "微冰",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "去冰",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "常溫",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "溫熱",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       "id": "茶選擇",
+  //       "external_data": "",
+  //       "title": {
+  //         "translations": {
+  //           "en": "茶選擇"
+  //         }
+  //       },
+  //       "quantity_info": {
+  //         "quantity": {
+  //           "min_permitted": 1,
+  //           "max_permitted": 1
+  //         },
+  //         "overrides": []
+  //       },
+  //       "modifier_options": [
+  //         {
+  //           "id": "紅茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "青茶",
+  //           "type": "ITEM"
+  //         },
+  //         {
+  //           "id": "烏龍茶",
+  //           "type": "ITEM"
+  //         }
+  //       ]
+  //     }
+  //   ]
+  // };
+  // ubermenu2 = {};
+  // ubermenu3 = {};
+
+  selectProduct
+  // showOption = false;
+  // showNhideoption(prod,modilist) {
+  //   if (this.showOption) {
+  //     this.showOption = false;
+  //     this.selectProduct = "";
+  //   } else {
+  //     this.showOption = true;
+  //     this.selectProduct = "#" + prod;
+  //   }
+  // }
+  showOption;
+  showNhideoption(prod, modilist) {
+    if (this.showOption && this.showOption[modilist]) {
+      delete this.showOption[modilist];
+      this.selectProduct = "";
+    } else {
+      if (this.showOption) { } else { this.showOption = {}; }
+      this.showOption[modilist] = true;
+      this.selectProduct = "#" + prod;
+    }
+    console.log(this.showOption);
+  }
+
+  async uberStopSelling() {
+    console.log('uberStopSelling');
+    if (this.shopInfo['uber']) {
+      let nowTime = new Date();
+      nowTime.setHours(nowTime.getHours() + 8);
+      this.nowTime = nowTime.valueOf();
+
+      // for (let i = 0; i < this.ubermenu1['categories'].length; i++) {
+      //   const catelist = this.ubermenu1['categories'][i];
+      //   console.log(catelist);
+      // }
+      // for (let i = 0; i < this.ubermenu1['modifier_groups'].length; i++) {
+      //   const modif = this.ubermenu1['modifier_groups'][i];
+      //   for (let i = 0; i < this.ubermenu1['items'].length; i++) {
+      //     const item = this.ubermenu1['items'][i];
+      //     if (item['modifier_group_ids']) {
+      //       if (this.ubermenu2[item['id']]) { } else { this.ubermenu2[item['id']] = {}; }
+      //       if (item['modifier_group_ids']['ids'].includes(modif['id'])) {
+      //         this.ubermenu2[item['id']][modif['id']] = modif['modifier_options'];
+      //       } else { }
+      //     }
+      //   }
+      // }
+      // console.log(this.ubermenu2);
+
+      this.fetchURL('get', this.url + '/getwebhook/getMenu/' + this.shopInfo['uber'], {})
+        .then(v => {
+          console.log(v);
+          if (this.ubermenu1) { } else { this.ubermenu1 = {}; }
+          // let ubermenu = v['items'];
+
+          this.ubermenu1 = v;// 
+          this.changeRef.detectChanges();
+          console.log(this.ubermenu1)
+
+        }).catch(e => { console.log(e); })      /*     */
+    } else {
+      this.presentToast('uberID null');
+    }
+  }
+  sort(prop) {
+    return Object.values(prop).sort((a, b) => a['id'].localeCompare(b['id']));
+  }
+  async presentubermenu() {
+    let nowTime = new Date();
+    nowTime.setHours(nowTime.getHours() + 8);
+    console.log(nowTime.toISOString());
+    this.nowTime = nowTime.valueOf();
+    if (this.ubermenucard) {
+      this.ubermenucard = false;
+    } else {
+      this.ubermenucard = true;
+      this.uberStopSelling();
+    }
+  }
+  unixdatetomill(prop) {
+    // console.log(prop, prop.toString().length,typeof(prop))
+    return prop.toString().length <= 10 ? prop * 1000 : prop;
+  }
+  checkSuspedToday(prop) {
+    let suspendTime = new Date(prop).toISOString();
+    let today = new Date(this.nowTime).toISOString();
+    return suspendTime.substring(0, 10) == today.substring(0, 10);
+  }
 
 
+  getModifierOptions(modifierGroupId: string) {
+    const group = this.ubermenu1.modifier_groups.find(group => group.id === modifierGroupId);
+    return group ? group.modifier_options : [];
+  }
+
+  getProdlist(itemid) {
+    // console.log(itemid);
+    const group = this.ubermenu1.items.find(group => group.id === itemid);
+    return group ? group : [];
+  }
+
+  // checkOptionSuspedToday(prop) {
+  //   const prop1= this.getProdlist(prop)
+  //   let suspendTime = new Date(prop1).toISOString();
+  //   let today = new Date(this.nowTime).toISOString();
+  //   return suspendTime.substring(0, 10) == today.substring(0, 10);
+  // }
+  toISOString(prop: Date) {
+    return new Date(prop).toISOString();
+  }
+  stopSellingToday(item, i) {
+    this.loading.create().then((response) => {
+      response.present();
+      console.log(item, i);
+      let nowTime = new Date();
+      nowTime.setHours(nowTime.getHours() + 8);
+      console.log(nowTime.toISOString(), nowTime.valueOf());
+      this.nowTime = nowTime.valueOf();
+      // let todayoff= new Date(new Date(new Date().getHours() + 8).setHours(23, 59, 59, 0));
+      // let todayoff = new Date(new Date().setHours(23, 59, 59, 0));
+      // let todayoff1= new Date(todayoff.setHours(todayoff.getHours() + 8));
+      let todayoff = new Date();
+      todayoff.setHours(23, 59, 59, 0);
+      todayoff.setHours(todayoff.getHours() + 8);
+      let todayoff1 = todayoff.valueOf();
+      // console.log(new Date(todayoff1).toISOString())
+      // console.log(todayoff.toISOString(), todayoff.valueOf())//, todayoff1.toISOString(), todayoff1.valueOf());
+      console.log(item, i);
+      // console.log(new Date(this.unixdatetomill(item.suspension_info.suspension.suspend_until)).toISOString());
+      // console.log(item['suspension_info'] ,item['suspension_info']['suspension'] , this.checkSuspedToday(this.unixdatetomill(this.ubermenu[i]['suspension_info']['suspension']['suspend_until'])))
+      // console.log(item['suspension_info'] && item['suspension_info']['suspension'] && this.checkSuspedToday(this.unixdatetomill(this.ubermenu[i]['suspension_info']['suspension']['suspend_until'])))
+      let body = {};
+      let stopSelling = false;
+      // console.log(this.unixdatetomill(this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until']),this.checkSuspedToday(this.unixdatetomill(this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until'])))
+      if (item['suspension_info'] && item['suspension_info']['suspension'] && this.checkSuspedToday(this.unixdatetomill(this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until']))) {
+        stopSelling = false;
+        body = {
+          "suspension_info": {
+            "suspension": {
+            }
+          }
+        };
+      } else {
+        stopSelling = true;
+        console.log('else');
+        body = {
+          "suspension_info": {
+            "suspension": {
+              "suspend_until": todayoff1
+            }
+          }
+        };
+      }
+      this.fetchURL('post', this.url + '/getwebhook/updateMenu/' + this.shopInfo['uber'] + '/' + item['id'], body)
+        .then(v => {
+          // this.uberStopSelling();
+          if (stopSelling) {
+            if (this.ubermenu1['items'][i]['suspension_info']) { } else { this.ubermenu1['items'][i]['suspension_info'] = {}; }
+            if (this.ubermenu1['items'][i]['suspension_info']['suspension']) { } else { this.ubermenu1['items'][i]['suspension_info']['suspension'] = {}; }
+            if (this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until']) { } else { this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until'] = {}; }
+            this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until'] = todayoff1;
+            this.loading.dismiss().then(res => { this.presentToast('本日售完') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          } else {
+            this.ubermenu1['items'][i]['suspension_info'] = {};
+            this.loading.dismiss().then(res => { this.presentToast('開賣') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          }
+          console.log(this.ubermenu1['items']);
+          this.changeRef.detectChanges();
+        }).catch(e => {
+          console.log(e);
+          this.loading.dismiss().then(res => { this.presentToast('關閉或重新嘗試') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+        })
+    });
+  }
+  stopSellingFromNow(item, i) { //8640000000
+    this.loading.create().then((response) => {
+      response.present();
+      let body = {};
+      let stopSelling = false;
+      if (item['suspension_info'] && item['suspension_info']['suspension'] && !(this.checkSuspedToday(this.unixdatetomill(item.suspension_info.suspension.suspend_until))) && this.unixdatetomill(this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until']) >= this.nowTime) {
+        stopSelling = false;
+        body = {
+          "suspension_info": {
+            "suspension": {
+            }
+          }
+        };
+      } else {
+        stopSelling = true;
+        body = {
+          "suspension_info": {
+            "suspension": {
+              "suspend_until": 8640000000
+            }
+          }
+        };
+      }
+      this.fetchURL('post', this.url + '/getwebhook/updateMenu/' + this.shopInfo['uber'] + '/' + item['id'], body)
+        .then(v => {
+          // this.uberStopSelling();
+          if (stopSelling) {
+            if (this.ubermenu1['items'][i]['suspension_info']) { } else { this.ubermenu1['items'][i]['suspension_info'] = {}; }
+            if (this.ubermenu1['items'][i]['suspension_info']['suspension']) { } else { this.ubermenu1['items'][i]['suspension_info']['suspension'] = {}; }
+            if (this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until']) { } else { this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until'] = {}; }
+            this.ubermenu1['items'][i]['suspension_info']['suspension']['suspend_until'] = 8640000000;
+            this.loading.dismiss().then(res => { this.presentToast('已永久售完') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+
+          } else {
+            this.ubermenu1['items'][i]['suspension_info'] = {};
+            this.loading.dismiss().then(res => { this.presentToast('開賣') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+
+          }
+          console.log(this.ubermenu1['items']);
+          this.changeRef.detectChanges();
+        }).catch(e => {
+          console.log(e);
+          this.loading.dismiss().then(res => { this.presentToast('關閉或重新嘗試') }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+        })
+    });
+  }
+  editUtype;
+
+  editUnameprice
+  editUmodifier
+  editUprice_info
+  editUquantity_info
+  oldUI;
+  editU(type) {
+    if (type == 'editUnameprice') {
+      if (this.editUnameprice) {
+        this.editUnameprice = false;
+        if (this.oldUI == this.editUberItem) {
+          this.presentToast('未更動');
+        } else {
+          this.fetchURL('post', this.url + '/getwebhook/uploadMenu/' + this.shopInfo['uber'] + '/' + type, this.editUberItem)
+            .then(v => {
+              console.log(v);
+              this.presentToast('已儲存');
+            }).catch(e => { console.log(e); });
+        }
+      } else {
+        console.log(this.editUberItem);
+        this.oldUI = this.editUberItem;
+        this.editUnameprice = true;
+        if (this.editUmodifier && this.editUprice_info && this.editUquantity_info) { }
+      }
+    } else if (type == 'editUmodifier') {
+      if (this.editUmodifier) {
+        this.editUmodifier = false;
+        if (this.oldUI == this.editUberItem) {
+          this.presentToast('未更動');
+        } else {
+          this.fetchURL('post', this.url + '/getwebhook/uploadMenu/' + this.shopInfo['uber'] + '/' + type, this.editUberItem)
+            .then(v => {
+              console.log(v);
+              this.presentToast('已儲存');
+            }).catch(e => { console.log(e); });
+        }
+      } else {
+        this.oldUI = this.editUberItem;
+        this.editUmodifier = true;
+      }
+    } else if (type == 'editUprice_info') {
+      if (this.editUprice_info) {
+        this.editUprice_info = false;
+        if (this.oldUI == this.editUberItem) {
+          this.presentToast('未更動');
+        } else {
+          this.fetchURL('post', this.url + '/getwebhook/uploadMenu/' + this.shopInfo['uber'] + '/' + type, this.editUberItem)
+            .then(v => {
+              console.log(v);
+              this.presentToast('已儲存');
+            }).catch(e => { console.log(e); });
+        }
+      } else {
+        this.oldUI = this.editUberItem;
+        this.editUprice_info = true;
+      }
+    } else if (type == 'editUquantity_info') {
+      if (this.editUquantity_info) {
+        this.editUquantity_info = false;
+        if (this.oldUI == this.editUberItem) {
+          this.presentToast('未更動');
+        } else {
+          this.fetchURL('post', this.url + '/getwebhook/uploadMenu/' + this.shopInfo['uber'] + '/' + type, this.editUberItem)
+            .then(v => {
+              console.log(v);
+              this.presentToast('已儲存');
+            }).catch(e => { console.log(e); });
+        }
+      } else {
+        this.oldUI = this.editUberItem;
+        this.editUquantity_info = true;
+      }
+    } else {
+
+    }
+
+  }
+
+  uploadUberMenu() {
+    // let item_id = '四季豆';
+    //   let menuData = {
+    //     "id": "四季豆",
+    //     "external_data": "",
+    //     "title": {
+    //         "translations": {
+    //             "en": "海帶"
+    //         }
+    //     },
+    //     "description": {
+    //         "translations": {
+    //             "en": ""
+    //         }
+    //     },
+    //     "price_info": {
+    //         "price": 2800,
+    //         "overrides": [
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "小菜",
+    //                 "price": 3000
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "備選小菜（請勿與套餐小菜重覆）",
+    //                 "price": 0
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(3菜)",
+    //                 "price": 0
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(7菜)",
+    //                 "price": 0
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(2菜)",
+    //                 "price": 0
+    //             }
+    //         ]
+    //     },
+    //     "quantity_info": {
+    //         "quantity": {},
+    //         "overrides": [
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "小菜",
+    //                 "quantity": {
+    //                     "max_permitted": 100
+    //                 }
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "備選小菜（請勿與套餐小菜重覆）",
+    //                 "quantity": {
+    //                     "max_permitted": 1
+    //                 }
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(3菜)",
+    //                 "quantity": {
+    //                     "max_permitted": 2
+    //                 }
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(7菜)",
+    //                 "quantity": {
+    //                     "max_permitted": 2
+    //                 }
+    //             },
+    //             {
+    //                 "context_type": "MODIFIER_GROUP",
+    //                 "context_value": "套餐小菜(2菜)",
+    //                 "quantity": {
+    //                     "max_permitted": 2
+    //                 }
+    //             }
+    //         ]
+    //     },
+    //     "suspension_info": {
+    //         "suspension": {
+    //             "suspend_until": 8640000000
+    //         },
+    //         "overrides": []
+    //     },
+    //     "tax_info": {},
+    //     "nutritional_info": {
+    //         "allergens": null
+    //     },
+    //     "dish_info": {
+    //         "classifications": {
+    //             "alcoholic_items": 0,
+    //             "ingredients": null,
+    //             "additives": null
+    //         }
+    //     },
+    //     "product_info": {
+    //         "product_traits": [],
+    //         "countries_of_origin": null
+    //     },
+    //     "bundled_items": null
+    // };
+    this.fetchURL('post', this.url + '/getwebhook/uploadMenu/' + this.shopInfo['uber'], {})
+      .then(v => { console.log('success') }).catch(e => {
+        console.log(e);
+      });
+  }
+  editUberItem;
+  // {
+  //   "id": "豬耳朵絲",
+  //   "external_data": "",
+  //   "title": {
+  //     "translations": {
+  //       "en": "豬耳朵絲"
+  //     }
+  //   },
+  //   "description": {
+  //     "translations": {
+  //       "en": ""
+  //     }
+  //   },
+  //   "image_url": "",
+  //   "price_info": {
+  //     "price": 2800,
+  //     "overrides": [
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "小菜",
+  //         "price": 3000
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "備選小菜（請勿與套餐小菜重覆）",
+  //         "price": 0
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(3菜)",
+  //         "price": 0
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(7菜)",
+  //         "price": 0
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(2菜)",
+  //         "price": 0
+  //       }
+  //     ]
+  //   },
+  //   "quantity_info": {
+  //     "quantity": {},
+  //     "overrides": [
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "小菜",
+  //         "quantity": {
+  //           "max_permitted": 100
+  //         }
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "備選小菜（請勿與套餐小菜重覆）",
+  //         "quantity": {
+  //           "max_permitted": 1
+  //         }
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(3菜)",
+  //         "quantity": {
+  //           "max_permitted": 2
+  //         }
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(7菜)",
+  //         "quantity": {
+  //           "max_permitted": 2
+  //         }
+  //       },
+  //       {
+  //         "context_type": "MODIFIER_GROUP",
+  //         "context_value": "套餐小菜(2菜)",
+  //         "quantity": {
+  //           "max_permitted": 2
+  //         }
+  //       }
+  //     ]
+  //   },
+  //   "suspension_info": {
+  //     "suspension": {
+  //       "suspend_until": 1724961600
+  //     },
+  //     "overrides": []
+  //   },
+  //   "tax_info": {},
+  //   "nutritional_info": {
+  //     "allergens": null
+  //   },
+  //   "dish_info": {
+  //     "classifications": {
+  //       "alcoholic_items": 0,
+  //       "ingredients": null,
+  //       "additives": null
+  //     }
+  //   },
+  //   "product_info": {
+  //     "product_traits": [],
+  //     "countries_of_origin": null
+  //   },
+  //   "bundled_items": null
+  // };
+  //   editUberItem=
+  // {
+  //     "id": "單點小菜_36049",
+  //     "title": {
+  //         "translations": {
+  //             "en": "①單點小菜(最少需二份小菜））"
+  //         }
+  //     },
+  //     "description": {
+  //         "translations": {
+  //             "en": ""
+  //         }
+  //     },
+  //     "price_info": {
+  //         "price": 6000,
+  //         "overrides": []
+  //     },
+  //     "suspension_info": {
+  //         "overrides": []
+  //     },
+  //     "modifier_group_ids": {
+  //         "ids": [
+  //             "套餐小菜(2菜)",
+  //             "小菜",
+  //             "筍片份量選擇",
+  //             "蔥份量選擇",
+  //             "蒜份量選擇",
+  //             "辣度選擇",
+  //             "胡椒份量選擇",
+  //             "檸檬份量選擇",
+  //             "竹籤",
+  //             "天氣炎熱，未即時食用請冷藏",
+  //             "備選小菜（請勿與套餐小菜重覆）"
+  //         ],
+  //         "overrides": []
+  //     },
+  //     "tax_info": {
+  //         "vat_rate_percentage": 5
+  //     },
+  //     "nutritional_info": {
+  //         "allergens": null
+  //     },
+  //     "dish_info": {
+  //         "classifications": {
+  //             "alcoholic_items": 0,
+  //             "ingredients": null,
+  //             "additives": null
+  //         }
+  //     },
+  //     "product_info": {
+  //         "product_traits": [],
+  //         "countries_of_origin": null
+  //     },
+  //     "bundled_items": null
+  // };
+  editUberMenu(listitem) {
+    console.log(listitem);
+    if (this.editUberItem) {
+      this.editUberItem = undefined;
+      this.selectProduct = "";
+    } else {
+      this.editUberItem = listitem;
+      this.selectProduct = "#" + listitem['title']['translations']['en'];
+    }
+  }
+  toTWD(prop) {
+    return prop ? prop.toString().slice(0, -2) : '0';
+  }
+  checkUberList(prop) {
+    return Boolean(prop) ? "否" : "是";
+  }
+  transla(option_id) {
+    return this.getProdlist(option_id)['title']['translations']['en'];
+    // this.ubermenu1['items']
+  }
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
@@ -260,26 +4690,32 @@ export class MenuPage implements OnInit {
             this.changeRef.detectChanges();
             this.getDB_menu();
             this.getCart();
+            this.getShopInfo();
           } else {
             this.getDB_menu();
             this.getCart();
+            this.getShopInfo();
           }
           //if (data['lastPage'] == 'addNewSpec' || data['lastPage'] == 'login' || data['lastPage'] == 'register') {
           //this.presentLoading(1500).then(() => {
           //});
           //console.log(data);
-        }, error => {
-             /*  this.storeId = 'j507rt5o'//'faf3zmd8';'store111';//'x01f5l4t';
+        }, error => {//e6f7c061-36d8-5f66-920c-5cd43dc25f79
+       /* this.storeId = 'x01f5l4t';//'hi4n5qgb'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
           // this.className = '鮮奶茶';
           this.getDB_menu();
           this.getCart();
-          //                    */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          this.getShopInfo().then(() => { });
+
+          // console.log(new Date(1730664000000).toISOString())
+          //                           */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
+
 
   async getDB_menu() {
     // this.navStorage.getItem('menu').then(
@@ -1037,12 +5473,12 @@ export class MenuPage implements OnInit {
       this.sentToCart(cartDetail).then(itemKey => {
         //this.cart_itemId[itemKey] = cartDetail;
         this.sumUpTotal();
-        //this.presentToast('成功加到購物車');
+        this.presentToast('成功加到購物車');
       }).catch(e => {
-        this.sentToCart(cartDetail).then(itemKey => {
-          //this.cart_itemId[itemKey] = cartDetail;
-          this.sumUpTotal();
-        });
+        // this.sentToCart(cartDetail).then(itemKey => {
+        //   //this.cart_itemId[itemKey] = cartDetail;
+        //   this.sumUpTotal();
+        // });
       })
       this.presentAddToCart(false);
       this.itemRemark = '';
@@ -1100,7 +5536,7 @@ export class MenuPage implements OnInit {
   // 随机 ID 生成函数
   userIDRandom(): string {
     const characters = "0123456789abcdefghijklmnopqrstuvwxyz+-_";
-    const passwordLength = 16;
+    const passwordLength = 22;
     let password = "";
 
     for (let i = 0; i < passwordLength; i++) {
@@ -1108,7 +5544,7 @@ export class MenuPage implements OnInit {
       password += characters[randomIndex];
     }
 
-    return password;
+    return this.storeId + "__" + password;
   }
   // checkOrderkey() {
   //   return new Promise<string>((resolve, reject) => {// alert(this.storeId + '/' + this.orderkey);
@@ -1144,123 +5580,202 @@ export class MenuPage implements OnInit {
   //   }
   // }
 
-  sentToCart(item) {
-    function userIDRandom() {
-      var characters = "0123456789abcdefghijklmnopqrstuvwxyz+-_"
-      var passwordlength = 11
-      var password = ""
-      var n = 0
-      var randomnumber = 0
-      while (n < passwordlength) {
-        n++
-        randomnumber = Math.floor(characters.length * Math.random());
-        password += characters.substring(randomnumber, randomnumber + 1)
-      }//alert(password);
-      return password;
-    }//alert(JSON.stringify(this.cart_itemId));
-    return new Promise<string>((resolve, reject) => {
-      var itemKey = (moment().valueOf()) + '_' + this.storeId; console.log(itemKey);//userIDRandom();
-      this.checkOrderkey().then(orderkey => {
-        this.orderkey = orderkey; console.log('checkOrderkey_then')
-        var body: Object = {
-          'prodName': item['prodName'],
-          'className': item['className'],
-          'specName': item['specName'],
-          'quan': item['quan'],
-          'price': item['price'],
-          'itemRemark': item['itemRemark'],
-          'storeId': this.storeId,
-          'orderkey': orderkey,
-          'itemKey': itemKey,
-          'identity': this.storeId
-        };//alert(JSON.stringify(body));
-        this.fetchURL('post', this.url + '/itemList', body)
-          .then(itemId => {//console.log(itemId);
-            body["itemId"] = itemId;
-            this.cart_itemId[itemKey] = body;
-            var cartbody: Object = {
-              'storeId': this.storeId,
-              'orderkey': orderkey,
-              'identity': this.storeId,
-              'shopName': this.shopName,
-              'mealStyle': this.mealStyle
-            }; this.fetchURL('get', this.url + '/cart/getorderKey/' + this.storeId, {})
-              .then(res => {
-                // console.log(res[0], orderkey);
-                var data = res[0];
-                if (data['count(*)'] == 0) {
+
+  /*
+    sentToCart(item) {
+      return new Promise<string>((resolve, reject) => {
+        var itemKey = (moment().valueOf()) + '_' + this.storeId; console.log(itemKey);//userIDRandom();
+        this.checkOrderkey().then(orderkey => {
+          this.orderkey = orderkey; console.log('checkOrderkey_then')
+          var body: Object = {
+            'prodName': item['prodName'],
+            'className': item['className'],
+            'specName': item['specName'],
+            'quan': item['quan'],
+            'price': item['price'],
+            'itemRemark': item['itemRemark'],
+            'storeId': this.storeId,
+            'orderkey': orderkey,
+            'itemKey': itemKey,
+            'identity': this.storeId
+          };//alert(JSON.stringify(body));
+          this.fetchURL('post', this.url + '/itemList', body)
+            .then(itemId => {//console.log(itemId);
+              body["itemId"] = itemId;
+              this.cart_itemId[itemKey] = body;
+              var cartbody: Object = {
+                'storeId': this.storeId,
+                'orderkey': orderkey,
+                'identity': this.storeId,
+                'shopName': this.shopName,
+                'mealStyle': this.mealStyle
+              }; 
+              this.fetchURL('get', this.url + '/cart/getorderKey/' + this.storeId, {})
+                .then(res => {
+                  // console.log(res[0], orderkey);
+                  var data = res[0];
+                  if (data['count(*)'] == 0) {
+                    var path = this.url + '/cart';
+                    this.fetchURL('post', path, cartbody)
+                      .then(res => {
+                        resolve(itemKey.toString());
+                      }).catch(e => { console.log('httpClient_error', e); });
+                  } else {
+                    var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
+                    this.fetchURL('patch', path, cartbody)
+                      .then(res => {
+                        resolve(itemKey.toString());
+                      }).catch(e => { console.log('httpClient_error', e); });
+                  }
+                }).catch(e => {
                   var path = this.url + '/cart';
                   this.fetchURL('post', path, cartbody)
                     .then(res => {
                       resolve(itemKey.toString());
                     }).catch(e => { console.log('httpClient_error', e); });
-                } else {
-                  var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
-                  this.fetchURL('patch', path, cartbody)
-                    .then(res => {
-                      resolve(itemKey.toString());
-                    }).catch(e => { console.log('httpClient_error', e); });
-                }
-              }).catch(e => {
-                var path = this.url + '/cart';
-                this.fetchURL('post', path, cartbody)
-                  .then(res => {
-                    resolve(itemKey.toString());
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
-          }).catch(e => { reject(e); });
-      }).catch(orderkey => {
-        console.log('checkOrderkey_catch')
-        this.orderkey = orderkey;
-        var body: Object = {
-          'prodName': item['prodName'],
-          'className': item['className'],
-          'specName': item['specName'],
-          'quan': item['quan'],
-          'price': item['price'],
-          'itemRemark': item['itemRemark'],
-          'storeId': this.storeId,
-          'orderkey': orderkey,
-          'itemKey': itemKey,
-          'identity': this.storeId
-        };//alert(JSON.stringify(body));
-        this.fetchURL('post', this.url + '/itemList', body)
-          .then(itemId => {//console.log(itemId);
-            body["itemId"] = itemId;
-            this.cart_itemId[itemKey] = body;
-            var cartbody: Object = {
-              'storeId': this.storeId,
-              'orderkey': orderkey,
-              'identity': this.storeId,
-              'shopName': this.shopName,
-              'mealStyle': this.mealStyle
-            }; this.fetchURL('get', this.url + '/cart/getorderKey/' + this.storeId, {})
-              .then(res => {
-                // console.log(res[0], orderkey);
-                var data = res[0];
-                if (data['count(*)'] == 0) {
+                });
+            }).catch(e => { reject(e); });
+        }).catch(orderkey => {
+          console.log('checkOrderkey_catch')
+          this.orderkey = orderkey;
+          var body: Object = {
+            'prodName': item['prodName'],
+            'className': item['className'],
+            'specName': item['specName'],
+            'quan': item['quan'],
+            'price': item['price'],
+            'itemRemark': item['itemRemark'],
+            'storeId': this.storeId,
+            'orderkey': orderkey,
+            'itemKey': itemKey,
+            'identity': this.storeId
+          };//alert(JSON.stringify(body));
+          this.fetchURL('post', this.url + '/itemList', body)
+            .then(itemId => {//console.log(itemId);
+              body["itemId"] = itemId;
+              this.cart_itemId[itemKey] = body;
+              var cartbody: Object = {
+                'storeId': this.storeId,
+                'orderkey': orderkey,
+                'identity': this.storeId,
+                'shopName': this.shopName,
+                'mealStyle': this.mealStyle
+              }; this.fetchURL('get', this.url + '/cart/getorderKey/' + this.storeId, {})
+                .then(res => {
+                  // console.log(res[0], orderkey);
+                  var data = res[0];
+                  if (data['count(*)'] == 0) {
+                    var path = this.url + '/cart';
+                    this.fetchURL('post', path, cartbody)
+                      .then(res => {
+                        resolve(itemKey.toString());
+                      }).catch(e => { console.log('httpClient_error', e); });
+                  } else {
+                    var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
+                    this.fetchURL('patch', path, cartbody)
+                      .then(res => {
+                        resolve(itemKey.toString());
+                      }).catch(e => { console.log('httpClient_error', e); });
+                  }
+                }).catch(e => {
                   var path = this.url + '/cart';
                   this.fetchURL('post', path, cartbody)
                     .then(res => {
                       resolve(itemKey.toString());
                     }).catch(e => { console.log('httpClient_error', e); });
-                } else {
-                  var path = this.url + '/cart/' + this.storeId + '/' + orderkey;
-                  this.fetchURL('patch', path, cartbody)
-                    .then(res => {
-                      resolve(itemKey.toString());
-                    }).catch(e => { console.log('httpClient_error', e); });
-                }
-              }).catch(e => {
-                var path = this.url + '/cart';
-                this.fetchURL('post', path, cartbody)
-                  .then(res => {
-                    resolve(itemKey.toString());
-                  }).catch(e => { console.log('httpClient_error', e); });
-              });
-          }).catch(e => { reject(e); });
+                });
+            }).catch(e => { reject(e); });
+        });
       });
-    });
+    }
+    */
+
+  async checkNsentCart(cartbody) {
+    try {
+      const res = await this.fetchURL('get', `${this.url}/cart/getorderKey/${this.storeId}`, {});
+      if (res) {
+        await this.manageCart('patch', cartbody);
+      } else {
+        await this.manageCart('post', cartbody);
+      }
+      // return itemKey.toString();
+
+    } catch (error) {
+      // console.error('Error in sentToCart:', error);
+      const cartbody: Object = {
+        'storeId': this.storeId,
+        'orderkey': this.orderkey,
+        'identity': this.storeId,
+        'shopName': this.shopName,
+        'mealStyle': this.mealStyle
+      };
+      await this.manageCart('post', cartbody);
+      throw error;
+
+
+    }
+  }
+  async sentToCart(item): Promise<string> {
+
+    const itemKey = `${moment().valueOf()}_${this.storeId}`;
+    console.log(itemKey);
+    this.orderkey = await this.checkOrderkey();
+    console.log('checkOrderkey_then');
+    const body: Object = {
+      'prodName': item['prodName'],
+      'className': item['className'],
+      'specName': item['specName'],
+      'quan': item['quan'],
+      'price': item['price'],
+      'itemRemark': item['itemRemark'],
+      'storeId': this.storeId,
+      'orderkey': this.orderkey,
+      'itemKey': itemKey,
+      'identity': this.storeId
+    };
+
+    const itemId = await this.fetchURL('post', `${this.url}/itemList`, body);
+    body["itemId"] = itemId;
+    this.cart_itemId[itemKey] = body;
+
+    const cartbody: Object = {
+      'storeId': this.storeId,
+      'orderkey': this.orderkey,
+      'identity': this.storeId,
+      'shopName': this.shopName,
+      'mealStyle': this.mealStyle
+    };
+    this.checkNsentCart(cartbody);
+    // const res = await this.fetchURL('get', `${this.url}/cart/getorderKey/${this.storeId}`, {});
+    //   if (res) {
+    //     await this.manageCart('patch', cartbody);
+    //   } else {
+    //     await this.manageCart('post', cartbody);
+    //   }
+      return itemKey.toString();
+
+    // } catch (error) {
+    //   // console.error('Error in sentToCart:', error);
+    //   const cartbody: Object = {
+    //     'storeId': this.storeId,
+    //     'orderkey': this.orderkey,
+    //     'identity': this.storeId,
+    //     'shopName': this.shopName,
+    //     'mealStyle': this.mealStyle
+    //   };
+    //   await this.manageCart('post', cartbody);
+    //   throw error;
+    // }
+  }
+
+  async manageCart(method: 'post' | 'patch', cartbody: Object): Promise<void> {
+    try {
+      const path = method === 'post' ? `${this.url}/cart` : `${this.url}/cart/${this.storeId}/${this.orderkey}`;
+      await this.fetchURL(method, path, cartbody); // 添加 await 确保异步操作完成
+    } catch (e) {
+      console.log('httpClient_error', e);
+      throw e;
+    }
   }
 
   presentShareCard() {
@@ -1494,6 +6009,17 @@ export class MenuPage implements OnInit {
       this.fetchURL('get', path, {})
         .then(res => {//console.log(res);    
           this.shopInfo = res[0];
+          if (res[0]['uber']) {
+            if (res[0]['uber'] == 'no' || res[0]['uber'] == 'work' || res[0]['uber'] == 'want' || res[0]['uber'] == 'stop') {
+              if (this.storeId == 'hi4n5qgb') {
+                this.shopUber = true;
+                this.shopInfo['uber'] = 'e6f7c061-36d8-5f66-920c-5cd43dc25f79';
+              }
+            } else {
+              this.shopUber = true;
+            }
+          }
+
           this.shopName = res[0]['shopName'];
           this.isClosed = res[0]['isClosed']; console.log(this.isClosed)
           if (this.isClosed) { this.presentClosed(); }
@@ -1505,7 +6031,7 @@ export class MenuPage implements OnInit {
 
   cardType;
   shopInfo;
-
+  shopUber = false;
   shopInfoCard;
   deliveryCard
   discountCard;

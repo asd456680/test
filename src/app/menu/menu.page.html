@@ -1,3 +1,267 @@
+<!--======================================ubermenucard========================================-->
+<div *ngIf='ubermenucard' [ngClass]="ubermenucard ?'div_addToCart':''">
+  <ng-container *ngIf="!editUberItem">
+    <ion-card id="addToCart" style="height: 99%;">
+      <div class="equalParts" style="height: 9%;">
+        <ion-item>
+          <!-- <ion-note slot="start" (click)="uploadUberMenu()">
+          <ion-button fill="clear">上傳菜單</ion-button>
+        </ion-note> -->
+
+          <ion-label style="font-size: 2.0rem; font-weight: bold;">uber停賣狀態 {{selectProduct}}</ion-label>
+          <ion-note slot="end" (click)="presentubermenu()">
+            <ion-button fill="clear">
+              <ion-icon id="cardTitleIcon" style="color: black;" name="ios-close"></ion-icon>
+            </ion-button>
+          </ion-note>
+        </ion-item>
+      </div>
+      <div id="cardContent" style="height: 88%;">
+        <ion-list *ngIf="ubermenu1">
+          <div *ngFor="let catelist of sort(ubermenu1['categories']);">
+            <ion-item-divider>{{catelist.title.translations.en}}</ion-item-divider>
+            <div *ngFor="let item of catelist.entities;">
+              <ng-container *ngFor="let listitem of objectValues(ubermenu1['items']); let i = index;">
+                <!-- <ng-container *ngIf="ubermenu"> -->
+                <!-- <div *ngIf="listitem.modifier_group_ids"> -->
+                <div *ngIf="item.id==listitem.id">
+                  <ion-item id="{{item.id}}">{{listitem.title.translations.en}}<!--|{{i}}|-->
+                    <ion-note slot="end">
+                      <ion-button (click)="stopSellingToday(listitem,i)"
+                        [ngClass]="listitem.suspension_info&&listitem.suspension_info.suspension && checkSuspedToday(unixdatetomill(listitem.suspension_info.suspension.suspend_until))?'selectMealStyle':'cancelMealStyle'">本日售完</ion-button>
+                      <ion-button (click)="stopSellingFromNow(listitem,i)"
+                        [ngClass]="listitem.suspension_info&&listitem.suspension_info.suspension && !(checkSuspedToday(unixdatetomill(listitem.suspension_info.suspension.suspend_until)))&&unixdatetomill(listitem.suspension_info.suspension.suspend_until) >= nowTime ?'selectMealStyle':'cancelMealStyle'">永久售完</ion-button>
+                      <ion-button fill="clear" (click)="editUberMenu(listitem)"><ion-icon
+                          name="ios-more"></ion-icon></ion-button>
+                    </ion-note>
+                  </ion-item>
+                  <div *ngIf="listitem.modifier_group_ids">
+                    <div style="padding-left: 10px;" *ngFor="let modilist of listitem.modifier_group_ids.ids;" detail
+                      id="{{item.id}}{{modilist}}">
+                      <a style="text-decoration: none;" href="/tabs/(menu:menu)#{{item.id}}{{modilist}}">
+                        <!-- <a style="text-decoration: none;"  href="/menu#{{item.id}}{{modilist}}"> -->
+                        <ion-item detail (click)="showNhideoption(item.id,modilist)">
+                          {{modilist}}
+                          <ion-note slot="end" style="font-size: 12px;">展開</ion-note>
+                        </ion-item>
+                      </a>
+                      <ng-container *ngIf="showOption&&showOption[modilist]">
+                        <ion-item *ngFor="let option of getModifierOptions(modilist); let j = index">
+                          <ul>
+                            <li>{{transla(option.id)}}</li><!--蓮藕_4321-->
+                          </ul>
+                          <ion-note slot="end">
+                            <ion-button (click)="stopSellingToday(getProdlist(option.id),j)"
+                              [ngClass]="getProdlist(option.id).suspension_info&&getProdlist(option.id).suspension_info.suspension && checkSuspedToday(unixdatetomill(getProdlist(option.id).suspension_info.suspension.suspend_until))?'selectMealStyle':'cancelMealStyle'">本日售完</ion-button>
+                            <ion-button (click)="stopSellingFromNow(option.id,j)"
+                              [ngClass]="getProdlist(option.id).suspension_info&&getProdlist(option.id).suspension_info.suspension && !(checkSuspedToday(unixdatetomill(getProdlist(option.id).suspension_info.suspension.suspend_until)))&&unixdatetomill(getProdlist(option.id).suspension_info.suspension.suspend_until) >= nowTime ?'selectMealStyle':'cancelMealStyle'">永久售完</ion-button>
+                          </ion-note>
+                        </ion-item>
+                      </ng-container>
+                    </div>
+                  </div>
+                  <!-- </div> -->
+                </div>
+                <!-- </ng-container> -->
+              </ng-container>
+            </div>
+          </div>
+        </ion-list>
+        <ng-container *ngIf="ubermenu">
+          <!-- {{toISOString(nowTime)}}{{nowTime}} -->
+          <div *ngFor="let item of objectValues(ubermenu); let i = index">
+            <ion-item><ion-note></ion-note>
+              <!-- <ion-toggle color="success"
+              [(ngModel)]="item.suspension_info&&item.suspension_info.suspension&&unixdatetomill(item.suspension_info.suspension.suspend_until) >= nowTime"></ion-toggle> -->
+              {{item.id}}
+              <!-- <ng-container *ngIf="item.suspension_info&&item.suspension_info.suspension">
+              {{toISOString(unixdatetomill(item.suspension_info.suspension.suspend_until))}}
+              {{checkSuspedToday(unixdatetomill(item.suspension_info.suspension.suspend_until))}}</ng-container> -->
+              <ion-note slot="end">
+                <ion-button (click)="stopSellingToday(item,i)"
+                  [ngClass]="item.suspension_info&&item.suspension_info.suspension && checkSuspedToday(unixdatetomill(item.suspension_info.suspension.suspend_until))?'selectMealStyle':'cancelMealStyle'">本日售完</ion-button>
+                <ion-button (click)="stopSellingFromNow(item,i)"
+                  [ngClass]="item.suspension_info&&item.suspension_info.suspension && !(checkSuspedToday(unixdatetomill(item.suspension_info.suspension.suspend_until)))&&unixdatetomill(item.suspension_info.suspension.suspend_until) >= nowTime ?'selectMealStyle':'cancelMealStyle'">永久售完</ion-button>
+              </ion-note>
+            </ion-item>
+          </div>
+        </ng-container>
+      </div>
+    </ion-card>
+  </ng-container>
+
+  <ng-container *ngIf="editUberItem">
+    <ion-card id="addToCart" style="height: 99%;">
+      <div class="equalParts" style="height: 9%;">
+        <ion-item>
+          <ion-note>
+            <ion-button fill="outline" (click)="editUberMenu(false)">
+              回上頁
+            </ion-button>
+          </ion-note>
+          <ion-label style="font-size: 2.0rem; font-weight: bold; text-align: center;">uber編輯
+            {{selectProduct}}</ion-label>
+          <ion-note slot="end">
+            <ion-button fill="clear"></ion-button>
+          </ion-note>
+        </ion-item>
+      </div>
+      <div id="cardContent" style="height: 88%; background: #f5f5f5; ">
+        <div style="background: white; border-radius: 10px; margin: 10px;">
+          <ion-item>
+            <ion-label style="font-size: 20px;">品名價格</ion-label>
+            <ion-note slot="end">
+              <ion-button fill="outline" (click)="editU('editUnameprice')">
+                <ng-container *ngIf="!editUnameprice"> 編輯 </ng-container>
+                <ng-container *ngIf="editUnameprice"> 保存 </ng-container>
+              </ion-button>
+            </ion-note>
+          </ion-item>
+          <ng-container *ngIf="!editUnameprice">
+            <ion-item id="field">
+              <div id="fieldLabel">品名</div>
+              <ion-label>{{editUberItem.title.translations.en}}</ion-label>
+            </ion-item>
+            <ion-item id="field">
+              <div id="fieldLabel">價格</div>
+              <ion-label>${{toTWD(editUberItem.price_info.price)}}</ion-label>
+            </ion-item>
+            <ion-item id="field" lines="none">
+              <div id="fieldLabel">說明</div>
+              <ion-label>
+                <span *ngIf="!editUberItem.description.translations.en" style="color: gray;">選填</span>
+                <span *ngIf="editUberItem.description.translations.en">{{editUberItem.description.translations.en}}</span>
+              </ion-label>
+            </ion-item>
+          </ng-container>
+          <ng-container *ngIf="editUnameprice">
+            <ion-item id="field">
+              <div id="fieldLabel">品名</div>
+              <ion-label id="inputLabel">
+                <input placeholder="" [(ngModel)]="editUberItem.title.translations.en">
+              </ion-label>
+            </ion-item>
+            <ion-item id="field" lines="none">
+              <span style="font-size: 12px; color:gray;">在價格最後加上「00」</span></ion-item>
+            <ion-item id="field" lines="none">
+              <span style="font-size: 12px; color:gray;">如價格為28，請填2800。如價格為399，請填39900。</span></ion-item>
+            <ion-item id="field">
+              <div id="fieldLabel">價格</div>
+              <ion-label id="inputLabel">
+                <input placeholder="" type="number" [(ngModel)]="editUberItem.price_info.price">
+              </ion-label>
+            </ion-item>
+             <ion-item id="field">
+              <div id="fieldLabel">說明</div>
+              <ion-label id="inputLabel">
+                <input placeholder="選填" [(ngModel)]="editUberItem.description.translations.en">
+              </ion-label>
+            </ion-item>
+
+            <!-- <ion-item lines="none"><ion-label></ion-label></ion-item>
+            <ion-item lines="none"><ion-label></ion-label></ion-item> -->
+          </ng-container>
+        </div>
+        <div style="background: white; border-radius: 10px; margin: 10px;">
+          <ion-item>
+            <ion-label style="font-size: 20px;">是否單獨販售
+              {{checkUberList(editUberItem.price_info.overrides.length)}}</ion-label>
+            <ion-note slot="end">
+              <ion-button fill="outline" (click)="editU('editUmodifier')">
+                <ng-container *ngIf="!editUmodifier"> 編輯 </ng-container>
+                <ng-container *ngIf="editUmodifier"> 保存 </ng-container>
+              </ion-button>
+            </ion-note>
+          </ion-item>
+          <!-- <ion-item id="field" disable>
+            <div>是否單獨販售</div>
+            <ion-label>{{checkUberList(editUberItem.price_info.overrides.length)}}</ion-label>
+          </ion-item> -->
+          <ng-container *ngIf="!editUmodifier">
+            <div *ngIf="editUberItem.modifier_group_ids&&editUberItem.modifier_group_ids.ids">
+              <ion-item id="field" lines="none">
+                <div>細項分類</div>
+              </ion-item>
+              <ion-item *ngFor="let modi of editUberItem.modifier_group_ids.ids;">
+                <ul style="margin-top: 0px;margin-bottom: 0px;">
+                  <li>{{modi}}</li>
+                </ul>
+              </ion-item>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="editUmodifier"></ng-container>
+
+        </div>
+
+        <!-- <ion-item lines="none"><ion-label></ion-label></ion-item>
+        <ion-item lines="none"><ion-label></ion-label></ion-item> -->
+
+        <ng-container *ngIf="editUberItem.price_info.overrides.length">
+          <div style="background: white; border-radius: 10px; margin: 10px;">
+            <!-- <ion-item id="field" lines="none">
+              <div>客製化項目群組<span style="font-size: 12px; color:gray;">此細項綁定在哪些分類下</span></div>
+            </ion-item> -->
+            <ion-item>
+              <ion-label style="font-size: 20px;">此細項綁定在哪些分類下</ion-label>
+              <ion-note slot="end">
+                <ion-button fill="outline" (click)="editU('editUprice_info')">
+                  <ng-container *ngIf="!editUprice_info"> 編輯 </ng-container>
+                  <ng-container *ngIf="editUprice_info"> 保存 </ng-container>
+                </ion-button>
+              </ion-note>
+            </ion-item>
+
+            <ion-item id="field" lines="none">
+              <span style="font-size: 12px; color:gray;">在價格最後加上「00」</span></ion-item>
+            <ion-item id="field" lines="none">
+              <span style="font-size: 12px; color:gray;">如價格為28，請填2800。如價格為399，請填39900。</span></ion-item>
+            <ion-item *ngFor="let pri of editUberItem.price_info.overrides;">
+              <ul style="margin-top: 0px;margin-bottom: 0px;">
+                <li>{{pri.context_value}}
+                  <ion-label id="inputLabel">
+                    <ng-container *ngIf="!editUprice_info">${{toTWD(pri.price)}}</ng-container>
+                    <ng-container *ngIf="editUprice_info">價格
+                      <input style="width: 70%;" placeholder="" type="number" [(ngModel)]="pri.price">
+                    </ng-container>
+                  </ion-label>
+                </li>
+              </ul>
+            </ion-item>
+
+            <!-- <ion-item lines="none"><ion-label></ion-label></ion-item>
+            <ion-item lines="none"><ion-label></ion-label></ion-item> -->
+          </div>
+          <div style="background: white; border-radius: 10px; margin: 10px;">
+            <ion-item>
+              <ion-label style="font-size: 20px;">預設數量</ion-label>
+              <ion-note slot="end">
+                <ion-button fill="outline" (click)="editU('editUquantity_info')">
+                  <ng-container *ngIf="!editUquantity_info"> 編輯 </ng-container>
+                  <ng-container *ngIf="editUquantity_info"> 保存 </ng-container>
+                </ion-button>
+              </ion-note>
+            </ion-item>
+
+            <ion-item *ngFor="let quan of editUberItem.quantity_info.overrides;">
+              <ul style="margin-top: 0px;margin-bottom: 0px;">
+                <li>{{quan.context_value}}
+                  <ion-label id="inputLabel"><ng-container *ngIf="!editUquantity_info">最大數量
+                      {{quan.quantity.max_permitted}}</ng-container>
+                    <ng-container *ngIf="editUquantity_info">最大數量
+                      <input style="width: 70%;" placeholder="" type="number" [(ngModel)]="quan.quantity.max_permitted">
+                    </ng-container></ion-label>
+                </li>
+              </ul>
+            </ion-item>
+          </div>
+        </ng-container>
+      </div>
+    </ion-card>
+  </ng-container>
+</div>
+
+<!--==============================================================================-->
+
 <ion-header>
   <ion-backdrop
     *ngIf='cartCard||addToCart||tableCard||QRCard||shareCard||shopInfoCard||discountCard||deliveryCard||newProdCard'
@@ -38,7 +302,6 @@
            <ion-button fill="outline" (click)="presentDeliver()">
             <div>運費</div>
           </ion-button> -->
-
           <!--<div><ion-icon name="md-apps"></ion-icon></div>
           <ion-button fill="outline" (click)="presentNewProd()">
             <div>新品上市</div>
@@ -50,7 +313,10 @@
         </div>
 
         <ion-note slot="end">
-
+          <div id="mealStyleBar_grid" (click)="presentubermenu()" *ngIf="shopInfo&&shopUber">
+            <ion-icon name="ios-restaurant"></ion-icon>
+            <div>uber停賣</div>
+          </div>
           <ng-container *ngIf="menuType=='list'">
             <div id="mealStyleBar_grid" (click)="presentSlot()">
               <ng-container *ngIf="slot">

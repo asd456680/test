@@ -196,10 +196,10 @@ export class ShowMenuPage implements OnInit {
     //console.log('storeRandom', this.storeRandom, Boolean(this.storeRandom));
     //console.log('storeId', this.storeId, Boolean(this.storeId));
     //console.log('userId', this.userId);
-  //  if(this.storeId=='x01f5l4t'){ }else{ }
-      if(window.location.protocol=='http:'){window.location.protocol="https:";}else{}
-   
-   if (!this.storeId) {
+    //  if(this.storeId=='x01f5l4t'){ }else{ }
+    if (window.location.protocol == 'http:') { window.location.protocol = "https:"; } else { }
+
+    if (!this.storeId) {
       this.storeRandom = this.storeId;
     }
     this.platform.ready().then(() => {
@@ -232,10 +232,11 @@ export class ShowMenuPage implements OnInit {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           var path = this.url + '/shopInfo/onlineStore';
           this.fetchURL('get', path, {})
-            .then(res => {console.log(res);
-             this.onlineStore=res[0]['count(*)'];
-            }).catch(e => {console.log(e); });
-          
+            .then(res => {
+              console.log(res);
+              this.onlineStore = res[0]['count(*)'];
+            }).catch(e => { console.log(e); });
+
           this.presentShopInfo();
           console.log(this.shopInfo);
         });
@@ -256,10 +257,11 @@ export class ShowMenuPage implements OnInit {
           this.shopInfo = shopInfo[0]; this.shopInfoCard = false;
           var path = this.url + '/shopInfo/onlineStore';
           this.fetchURL('get', path, {})
-            .then(res => {console.log(res);
-             this.onlineStore=res[0]['count(*)'];
-            }).catch(e => {console.log(e); });
-           if (this.isClosed) { this.presentClosed(); }
+            .then(res => {
+              console.log(res);
+              this.onlineStore = res[0]['count(*)'];
+            }).catch(e => { console.log(e); });
+          if (this.isClosed) { this.presentClosed(); }
           this.presentShopInfo();
           console.log(this.shopInfo);
         });
@@ -384,6 +386,7 @@ export class ShowMenuPage implements OnInit {
                   this.cart = undefined;
                   this.cart_itemId = undefined;
                   this.cartTotal = 0;
+                  this.orderkey = undefined;
                   resolve();
                 }
               }).catch(e => { });
@@ -545,7 +548,7 @@ export class ShowMenuPage implements OnInit {
           const orderItem = orderList[key];
           let orderKey = orderItem['orderKey'];
           let name = '';
-          if (orderItem['name']){
+          if (orderItem['name']) {
             if (orderItem['name'] == '現場顧客') {
               name = '現ＯＯＯ';
             } else {
@@ -1594,17 +1597,20 @@ export class ShowMenuPage implements OnInit {
     await alert.present();
   }
   clearDB(storeId, orderkey) {
+    // alert(storeId + '||' + orderkey + '||' + this.storeId);
     var path = this.url + '/itemList/order/' + storeId + '/' + orderkey;
     this.fetchURL('delete', path, {})
-      .then(data => {
-        this.fetchURL('delete', this.url + '/cart/' + this.userId + '/' + orderkey, {})
-          .then(res => {
-            this.cartTotal = 0;
-            this.cart_itemId = [];
-            this.changeRef.detectChanges();
-            this.getCart();
-          }).catch(e => { });
+      .then(data => { 
+        this.cart_itemId = [];
+        this.changeRef.detectChanges();
       }).catch(e => { });
+    this.fetchURL('delete', this.url + '/cart/' + this.userId + '/' + orderkey, {})
+      .then(res => {
+        this.getCart();
+        // this.presentToast('已刪除');
+        this.cartTotal = 0;
+        this.changeRef.detectChanges();
+      }).catch(e => { alert(e);});
   }
   goToCartList() {
     this.router.navigateByUrl('/tabs/(cartList:cartList)');
