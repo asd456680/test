@@ -114,14 +114,14 @@
   <!--==================================-->
   <ng-container *ngIf="speClassList">
     <div class='speClassList' *ngFor="let itemClass of orderByTime(speClassList)">
-      <ion-item lines="none" (click)="deleteSpeClass(itemClass.speClass)" style="--padding-start: 0px;">
+      <ion-item lines="none" (click)="actionSpeClass(itemClass.speClass)" style="--padding-start: 0px;">
         <ion-label>
           {{itemClass.speClass}}
           <span [ngClass]="itemClass.specType=='必選' ?'redColor':''">{{itemClass.specType}}</span>
           <span *ngIf="itemClass.specQuan!=1">最多可選擇 {{itemClass.specQuan}}</span>
         </ion-label>
         <ion-note slot="end">
-          <ion-icon name="ios-trash"></ion-icon>
+          <ion-icon name="md-create"></ion-icon>
         </ion-note>
       </ion-item>
       <div id="divSpeClass">

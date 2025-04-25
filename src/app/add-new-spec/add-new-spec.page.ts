@@ -133,13 +133,13 @@ export class AddNewSpecPage implements OnInit {
         }, error => {
           //this.presentLoading(2000, '取得資料中...');
           console.log(error);
-
-           /*  this.identity = 'store';
-          this.storeId = 'l0xug7f0';//xinyitogo';//'edu4tlbv';//faf3zmd8';//x01f5l4t
-          this.className = '食材';
-          this.prodId = '59992';//38726';
+  /*  
+          this.identity = 'store';
+          this.storeId = 'store111';//xinyitogo';//'edu4tlbv';//faf3zmd8';//x01f5l4t
+          this.className = '純果茶';
+          this.prodId = '2107';//38726';
           this.initData();
-          //                 */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //               */ this.presentLoading(2000, '網路不穩 請重新嘗試'); this.lastPage = 'editSpec'; this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -797,16 +797,18 @@ export class AddNewSpecPage implements OnInit {
           'prodName': this.prodName,
           'speClass': this.speClass,
           'specType': this.specType,
-          'specQuan': this.specQuan
+          'specQuan': this.specQuan,
+          'prodId': this.prodId
         }
         this.fetchURL('post', path, body)
           .then(res => {
             //console.log(path, res);
             this.speClassList[this.speClass] = {
-              speClass: this.speClass,
-              createTime: parseInt(createTime),
-              specType: this.specType,
-              'specQuan': this.specQuan
+              'speClass': this.speClass,
+              'createTime': parseInt(createTime),
+              'specType': this.specType,
+              'specQuan': this.specQuan,
+              'prodId': this.prodId
             };
 
             this.presentAddSpeCard(false);
@@ -816,6 +818,109 @@ export class AddNewSpecPage implements OnInit {
     } else {
       this.presentToast('輸入分類名稱');
     }
+  }
+
+  async actionSpeClass(speClassName) {
+    console.log(this.speClassList[speClassName])
+    const alert = await this.alertController.create({
+      buttons: [
+        {
+          text: `編輯必選/選填`, handler: data => {
+            this.actionSCT(speClassName);
+          }
+        },
+        {
+          text: `編輯最多可選擇數量`, handler: data => {
+            this.actionSCQ(speClassName);
+          }
+        },
+        {
+          text: `刪除「${speClassName}」`, cssClass: 'secondary', handler: data => {
+            this.deleteSpeClass(speClassName);
+          }
+        },
+        {
+          text: '取消', role: 'cancel', handler: () => { console.log('Cancel'); }
+        }]
+    });
+    await alert.present();
+  }
+  async actionSCQ(speClassName) {
+    const speclisId = this.speClassList[speClassName]['speclisId'].toString();
+    const currentSpecQuan = this.speClassList[speClassName]['specQuan'] || '';
+
+    const alert = await this.alertController.create({
+      header: '最多可選擇數量',
+      inputs: [
+        { name: 'specQuan', placeholder: '輸入數量', type: 'number', value: currentSpecQuan }
+      ],
+      buttons: [
+        {
+          text: '編輯完成',
+          handler: data => {
+            console.log('輸入的 specQuan:', data.specQuan);
+            const inputValue = data.specQuan;
+            if (inputValue === undefined || inputValue === null || inputValue === '' || isNaN(inputValue) || Number(inputValue) < 0) {
+              this.presentToast('請輸入有效的非負整數，需>=1');
+              return false; // 阻止 alert 關閉
+            }
+            const path = `${this.url}/speClassList/patchspeclistId/${this.storeId}/${speclisId}`;
+
+            this.fetchURL('patch', path, { specQuan: data.specQuan })
+              .then(res => {
+                this.speClassList[speClassName]['specQuan'] = data.specQuan;
+                this.presentToast('成功修改');
+                this.changeRef.detectChanges();
+              })
+              .catch(e => {
+                console.log('httpClient_error', e);
+              });
+          }
+        },
+        {
+          text: '取消', role: 'cancel', handler: () => { console.log('取消修改'); }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+  async actionSCT(speClassName) {
+    let speclisId = this.speClassList[speClassName]['speclisId'].toString();
+    let isRequired = this.speClassList[speClassName]['specType'] === '必選';
+
+    const alert = await this.alertController.create({
+      header: '是否為必選',
+      inputs: [
+        { name: 'specType', label: '必選', type: 'radio', value: '必選', checked: isRequired },
+        { name: 'specType', label: '選填', type: 'radio', value: '選填', checked: !isRequired }
+      ],
+      buttons: [
+        {
+          text: '編輯完成', handler: (data) => {
+            // data 就是 '必選' 或 '選填'
+            console.log('選擇結果:', data);
+
+            const path = this.url + '/speClassList/patchspeclistId/' + this.storeId + '/' + speclisId;
+
+            this.fetchURL('patch', path, { specType: data })
+              .then(res => {
+                this.speClassList[speClassName]['specType'] = data;
+                this.presentToast('成功修改');
+                this.changeRef.detectChanges();
+              })
+              .catch(e => {
+                console.log('httpClient_error', e);
+              });
+
+            console.log(this.speClassList[speClassName], '更新後 specType:', data);
+          }
+        },
+        { text: '取消', role: 'cancel', handler: () => { console.log('取消修改'); } }
+      ]
+    });
+
+    await alert.present();
   }
 
   async deleteSpeClass(speClassName) {

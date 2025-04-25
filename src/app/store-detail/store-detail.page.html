@@ -414,7 +414,7 @@
         </ion-item>
 
         <ng-container
-          *ngIf="uberStoreId&&uberStoreId!='work'&&uberStoreId!='no'&&uberStoreId!='want'&&uberStoreId!='stop'; else notRequUB;">
+          *ngIf="uberStoreId&&uberStoreId!='work'&&uberStoreId!='no'&&uberStoreId!='want'&&uberStoreId!='stop'&& uberStoreId != 'apply'; else notRequUB;">
           <ion-item button (click)="removeIntege()">
             <div>取消與UberEats連動</div>
           </ion-item>

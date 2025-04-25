@@ -67,6 +67,7 @@ export class StorePage implements OnInit {
       }
     });
   }
+  uber
   device = 'browser';
   async onEnter(): Promise<void> {
     console.log('onEnter');
@@ -81,7 +82,7 @@ export class StorePage implements OnInit {
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               this.shopName = data[0]['shopName'];
-
+              this.uber = data[0]['uber'];
             });
           this.appVersion.getVersionNumber().then(value => {//比對version
             this.version = value;
@@ -90,19 +91,21 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-        /*  this.storeId = 'x01f5l4t';
-          this.userId = 'x01f5l4t';
+         /*   this.storeId = 'xinyitogo';
+          this.userId = 'xinyitogo';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
               console.log(data);
               this.shopName = data[0]['shopName'];
+              this.uber = data[0]['uber'];
+
               // this.shopInfo = data[0];
               // console.log(this.shopInfo);
 
             });
           // this.getDeviceToken();
-          //             */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //            */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }

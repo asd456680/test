@@ -31,6 +31,8 @@ import { Platform } from '@ionic/angular';
 import { FetchService } from '../fetch.service';
 import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
 
+// import { AdMob } from 'admob-plus-cordova';
+
 
 @Component({
   selector: 'app-report',
@@ -50,8 +52,20 @@ export class ReportPage implements OnInit {
     private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private fetch: FetchService, private push: Push
+    // , private admob: AdMob
+  ) { moment.locale('zh-tw');
 
-  ) { moment.locale('zh-tw'); }
+    // this.platform.ready().then(async () => {
+    //   const banner = new this.admob.BannerAd({
+    //     adUnitId: 'ca-app-pub-5419899923420985~1248308657',
+    //   });
+    //   await banner.show();
+    //   // this.admob.on('admob.banner.impression').subscribe(async () => {
+    //   //   await banner.hide();
+    //   // });
+
+    // });
+   }
 
   canlen = {};
 

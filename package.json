@@ -76,7 +76,6 @@
         "macos-release": "^3.2.0",
         "moment": "^2.24.0",
         "ngx-qrcode2": "0.0.9",
-        "PrinterSDK": "/src/PrinterSDK.xcframework",
         "rxjs": "^6.3.0",
         "rxjs-compat": "^6.3.3",
         "storage": "0.2.0",

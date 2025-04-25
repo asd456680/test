@@ -286,8 +286,11 @@ export class OrderListPage implements OnInit {
   getStoreStatus() {
     // console.log('getStoreStatus');
     if (this.shopInfo) {
-      if (this.shopInfo['uber'] && this.shopInfo['uber'] != 'want' && this.shopInfo['uber'] != 'no' && this.shopInfo['uber'] != 'stop' && this.shopInfo['uber'] != 'work') {
-        this.getUBstatus();
+      // if (this.shopInfo['uber'] && this.shopInfo['uber'] != 'want' && this.shopInfo['uber'] != 'no' && this.shopInfo['uber'] != 'stop' && this.shopInfo['uber'] != 'work') {
+      if (this.shopInfo['uber'] && this.shopInfo['uber'] != 'stop' && this.shopInfo['uber'] != 'want' &&
+        this.shopInfo['uber'] != 'apply' && this.shopInfo['uber'] !== 'no' &&
+        this.shopInfo['uber'] !== 'work' && this.shopInfo['uber'] !== 'null') {
+          this.getUBstatus();
       }
     } else {
       this.getShopInfo().then(() => {

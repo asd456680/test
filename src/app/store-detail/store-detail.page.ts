@@ -218,11 +218,11 @@ export class StoreDetailPage implements OnInit {
         //============================================
       }, error => {
         console.log(error);
-       /* this.storeId = 'x01f5l4t';//'store111';//'x01f5l4t';//'xinyitogo';
-        this.userId = 'x01f5l4t';
+         /*  this.storeId = 'xinyitogo';//'store111';//'x01f5l4t';//'xinyitogo';
+        this.userId = 'xinyitogo';
         this.identity = 'store';
         this.initData();
-        //       */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+        //    */        alert('請重新整理或重新登入'); this.router.navigateByUrl('/login'); console.log('goToLogin');
       });
     console.log('ionViewDidEnter');
   }
@@ -237,7 +237,7 @@ export class StoreDetailPage implements OnInit {
         var item = res[0];
         this.uberStoreId = item['uber'];
         this.changeRef.detectChanges();
-        if (this.uberStoreId && this.uberStoreId != 'work' && this.uberStoreId != 'no' && this.uberStoreId != 'want' && this.uberStoreId != 'stop') {
+        if (this.uberStoreId && this.uberStoreId != 'work' && this.uberStoreId != 'no' && this.uberStoreId != 'want' && this.uberStoreId != 'stop'&& this.uberStoreId != 'apply') {
           this.presentToast('已申請');
         } else {
           this.iab.create('https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc');

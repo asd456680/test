@@ -86,13 +86,13 @@ export class EditSpecPage implements OnInit {
           this.initData();
           // console.log(' this.speClass', this.speClass);
         }, error => {
-          console.log(error);
-          /*  this.storeId = 'l0xug7f0';//x01f5l4t
-          this.prodName = '白米';
-          this.speClass = '加購單麻袋';
-          this.prodId = '59992';
+      /*     console.log(error);
+      this.storeId = 'store111';//x01f5l4t
+          this.prodName = '檸檬系列';
+          this.speClass = '溫度';
+          this.prodId = '2107';
           this.initData();
-          //       */this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //            */this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
       console.log('platform_ready');
     });
