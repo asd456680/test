@@ -83,13 +83,14 @@
       <ion-label>帳戶設定<span style="color:gray; font-size: 12px;">密碼 註銷</span></ion-label>
     </ion-item>
     <!-- ||storeId=='2td29r1y'||storeId=='jcc1nk7w' -->
-    <ng-container *ngIf="
+    <ng-container
+      *ngIf="
     storeId == 'x01f5l4t' || storeId == 'store111' || storeId == '23n7pgwr' || storeId == 'hi4n5qgb' ||
     storeId == '94gev4b5' || storeId == '0mgn8rop' || storeId == 'soydik14' || storeId == '6tivbapa' ||
     uber == 'apply' || uber == 'stop' || (uber && uber !== 'no'&& uber !== 'want' && uber !== 'work' && uber !== 'null'); else comingSoon">
       <!-- <ng-container *ngIf="storeId=='x01f5l4t'; else comingSoon;"> -->
-        <!-- <ion-item button (click)="presentToast('進')"> -->
-        <ion-item button (click)="checkPage('plugIn')">
+      <!-- <ion-item button (click)="presentToast('進')"> -->
+      <ion-item button (click)="checkPage('plugIn')">
         <ion-label>串接服務申請<span style="color:gray; font-size: 12px;">UberEats/Lalamove/LinePay</span></ion-label>
       </ion-item>
     </ng-container>
@@ -143,13 +144,13 @@
 
 
 
-  <ion-item (click)="changeStore()" button *ngIf="storeId=='store111'">
+  <ion-item (click)="changeStore1('faf3zmd8')" button *ngIf="storeId=='store111'||storeId=='freeshops'">
     切換為 建國晨光
   </ion-item>
-  <ion-item (click)="changeStore()" button *ngIf="storeId=='faf3zmd8'">
+  <ion-item (click)="changeStore1('freeshops')" button *ngIf="storeId=='faf3zmd8'||storeId=='store111'">
     切換為 快速點餐設備
   </ion-item>
-  <ion-item (click)="changeStore()" button *ngIf="storeId=='freeshops'">
+  <ion-item (click)="changeStore1('store111')" button *ngIf="storeId=='freeshops'||storeId=='faf3zmd8'">
     切換為 酪農初茶
   </ion-item>
 

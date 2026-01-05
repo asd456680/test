@@ -32,7 +32,6 @@
 </ion-header>
 
 <ion-content scroll-y="false">
-  <!-- #content [scrollEvents]="true" (ionScroll)="logScrolling($event)" (ionScrollEnd)="logScrollEnd($event)"> -->
   <ion-backdrop *ngIf='printCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
   <div style="height: 80vh;overflow: scroll;">
     <!--=============================線上點餐================================-->
@@ -1107,6 +1106,8 @@
 
       <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
       <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
+      <ion-button expand="full"  color="danger" (click)="test1(print)" *ngIf="storeId=='store111'">成份表</ion-button>
+
     </div>
   </ion-card>
 </div>

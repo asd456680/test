@@ -107,7 +107,7 @@
         </ng-container>
         <!--</div><div *ngIf="showOrder"><div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)"></!-->
         <ng-container *ngIf="objectValues(showOrder).length">
-          <div *ngFor="let orderItem of objectValues(showOrder)">
+          <div *ngFor="let orderItem of sortshowOrder(showOrder)">
             <ng-container>
               <ion-item button (click)="goToOrderDetail(orderItem)" id="orderItem" *ngIf="orderItem.status!='cancel'">
                 <ion-label>{{orderItem.numberPlate}} {{orderItem.mealStyle}}

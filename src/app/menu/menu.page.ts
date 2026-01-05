@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 
-import { NavController, ShowWhen } from '@ionic/angular';
+import { NavController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
@@ -622,7 +622,7 @@ export class MenuPage implements OnInit {
           //});
           //console.log(data);
         }, error => {//e6f7c061-36d8-5f66-920c-5cd43dc25f79
-           /* this.storeId = 'x01f5l4t';//'hi4n5qgb'//'faf3zmd8';'store111';//'x01f5l4t';
+       /* this.storeId = 'x01f5l4t';//'hi4n5qgb'//'faf3zmd8';'store111';//'x01f5l4t';
           // this.addToCart = true;
           // this.className = '大湖直送';
           // this.prodName = '香水草莓';
@@ -632,7 +632,7 @@ export class MenuPage implements OnInit {
           this.getShopInfo().then(() => { });
 
           // console.log(new Date(1730664000000).toISOString())
-          //                          */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
+          //                              */  this.presentToast('網路不穩，請嘗試重開/刷新'); this.router.navigateByUrl('/login'); console.log(error);
         });
     });
   }
@@ -886,54 +886,125 @@ export class MenuPage implements OnInit {
       reader.readAsDataURL(blob)
     });
   }
-  getCart() {
-    return new Promise<void>((resolve, reject) => {
-      //console.log('getCart_', this.orderkey);
-      var path = this.url + '/cart/count/' + this.storeId;
-      this.fetchURL('get', path, {})
-        .then(async res => {
-          var data = res[0];
-          if (data['count(*)'] == 0) {
-            this.cart = undefined;
-            this.cart_itemId = {};
-            this.cartTotal = 0;
-            this.orderkey = await this.checkOrderkey().then(orderkey => {
-              return orderkey;
-            }).catch(orderkey => {
-              return orderkey;
-            });
-            this.getShopInfo().then(data => { });
-            //console.log('orderkey', this.orderkey);
-            resolve();
-          } else {
-            var path = this.url + '/cart/' + this.storeId;
-            this.fetchURL('get', path, {})
-              .then(res => {
-                var data = res[0];
-                if (data['storeId'] == this.storeId) {
-                  this.orderkey = data['orderkey'];
-                  if (data['shopName']) { this.shopName = data['shopName']; } else {
-                    this.getShopInfo().then(data => { });
-                  }
-                  if (data['mealStyle']) { this.mealStyle = data['mealStyle']; } else {
-                    this.mealStyle = '自取';
-                  } this.cart = data;
-                  //console.log('cart', this.cart);
-                  this.getItemList();
-                  resolve();
-                } else {
-                  this.presentToast('你已選擇不同餐廳，購物車將被清空');
-                  this.clearDB(data['storeId'], data['orderkey'])
-                  this.cart = undefined;
-                  this.cart_itemId = undefined;
-                  this.cartTotal = 0;
-                  resolve();
-                }
-              }).catch(e => { console.log('httpClient_error', e); });
-          }
-        }).catch(e => { console.log('httpClient_error', e); });
-    });
+
+  async getCart() {
+    try {
+      // 查詢購物車數量
+      const countRes = await this.fetchURL('get', `${this.url}/cart/count/${this.storeId}`, {});
+      const count = (countRes[0] && countRes[0]['count(*)']) || 0;  // 改成傳統寫法
+
+      if (count === 0) {
+        // 購物車為空
+        await this.handleEmptyCart();
+      } else {
+        // 購物車有資料
+        await this.handleCartData();
+      }
+    } catch (error) {
+      console.error('getCart error:', error);
+      throw error; // 往上拋錯
+    }
   }
+  // 處理購物車為空的情況
+  async handleEmptyCart() {
+    this.cart = undefined;
+    this.cart_itemId = {};
+    this.cartTotal = 0;
+    try {
+      this.orderkey = await this.checkOrderkey();
+    } catch (orderkey) {
+      this.orderkey = orderkey;
+    }
+    await this.getShopInfo();
+  }
+  async handleCartData() {
+    const cartRes = await this.fetchURL('get', `${this.url}/cart/${this.storeId}`, {});
+    const cartData = cartRes[0];
+
+    // 改成傳統寫法檢查 cartData 是否存在
+    if (cartData && cartData['storeId'] === this.storeId) {
+      let newOrderkey;
+      try {
+        newOrderkey = await this.checkOrderkey();
+      } catch (orderkey) {
+        newOrderkey = orderkey;
+      }
+
+      // 比對如果 orderkey 改了，要 patch
+      if (cartData['orderkey'] !== newOrderkey) {
+        await this.fetchURL('patch', `${this.url}/cart/${this.storeId}/${cartData['orderkey']}`,{
+        // await this.fetchURL('patch', `${this.url}/cart/${this.storeId}`, {
+          'orderkey': newOrderkey
+        });
+      }
+
+      this.orderkey = newOrderkey;
+      cartData['orderkey']=newOrderkey;
+      this.shopName = cartData['shopName'] || (await this.getShopInfo());
+      this.mealStyle = cartData['mealStyle'] || '自取';
+      this.cart = cartData;
+      this.getItemList();
+    } else {
+      this.presentToast('你已選擇不同餐廳，購物車將被清空');
+      this.clearDB(cartData ? cartData['storeId'] : undefined, cartData ? cartData['orderkey'] : undefined);
+      this.cart = undefined;
+      this.cart_itemId = undefined;
+      this.cartTotal = 0;
+    }
+  }
+  // getCart() {
+  //   return new Promise<void>((resolve, reject) => {
+  //     //console.log('getCart_', this.orderkey);
+  //     var path = this.url + '/cart/count/' + this.storeId;
+  //     this.fetchURL('get', path, {})
+  //       .then(async res => {
+  //         var data = res[0];
+  //         if (data['count(*)'] == 0) {
+  //           this.cart = undefined;
+  //           this.cart_itemId = {};
+  //           this.cartTotal = 0;
+  //           this.orderkey = await this.checkOrderkey().then(orderkey => {
+  //             return orderkey;
+  //           }).catch(orderkey => {
+  //             return orderkey;
+  //           });
+  //           this.getShopInfo().then(data => { });
+  //           //console.log('orderkey', this.orderkey);
+  //           resolve();
+  //         } else {
+  //           var path = this.url + '/cart/' + this.storeId;
+  //           this.fetchURL('get', path, {})
+  //             .then(res => {
+  //               var data = res[0];
+  //               if (data['storeId'] == this.storeId) {
+  //                 this.orderkey = data['orderkey'];
+  //                 this.orderkey =  this.checkOrderkey().then(orderkey => {
+  //                   return orderkey;
+  //                 }).catch(orderkey => {
+  //                   return orderkey;
+  //                 });
+  //                 if (data['shopName']) { this.shopName = data['shopName']; } else {
+  //                   this.getShopInfo().then(data => { });
+  //                 }
+  //                 if (data['mealStyle']) { this.mealStyle = data['mealStyle']; } else {
+  //                   this.mealStyle = '自取';
+  //                 } this.cart = data;
+  //                 //console.log('cart', this.cart);
+  //                 this.getItemList();
+  //                 resolve();
+  //               } else {
+  //                 this.presentToast('你已選擇不同餐廳，購物車將被清空');
+  //                 this.clearDB(data['storeId'], data['orderkey'])
+  //                 this.cart = undefined;
+  //                 this.cart_itemId = undefined;
+  //                 this.cartTotal = 0;
+  //                 resolve();
+  //               }
+  //             }).catch(e => { console.log('httpClient_error', e); });
+  //         }
+  //       }).catch(e => { console.log('httpClient_error', e); });
+  //   });
+  // }
   clearDB(storeId, orderkey) {
     var path = this.url + '/itemList/order/' + storeId + '/' + orderkey;
     this.fetchURL('delete', path, {})
@@ -1459,7 +1530,7 @@ export class MenuPage implements OnInit {
         return resolve(this.userIDRandom() + "_" + moment().valueOf());
       }
 
-      const randomID = this.userIDRandom()+ "__" + moment().valueOf();
+      const randomID = this.userIDRandom() + "__" + moment().valueOf();
       const checkPath = `${this.url}/orderList/checkKey/${this.storeId}/${randomID}`;
       const data = await this.fetchURL('get', checkPath, {});
 
@@ -1953,7 +2024,7 @@ export class MenuPage implements OnInit {
         .then(res => {//console.log(res);    
           this.shopInfo = res[0];
           if (res[0]['uber']) {
-            if (res[0]['uber'] == 'no' || res[0]['uber'] == 'work' || res[0]['uber'] == 'want' || res[0]['uber'] == 'stop'|| res[0]['uber'] == 'apply') {
+            if (res[0]['uber'] == 'no' || res[0]['uber'] == 'work' || res[0]['uber'] == 'want' || res[0]['uber'] == 'stop' || res[0]['uber'] == 'apply') {
               if (this.storeId == 'hi4n5qgb') {
                 this.shopUber = true;
                 this.shopInfo['uber'] = 'e6f7c061-36d8-5f66-920c-5cd43dc25f79';

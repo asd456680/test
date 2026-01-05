@@ -53,7 +53,8 @@ export class ReportPage implements OnInit {
     private platform: Platform, private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
     , private fetch: FetchService, private push: Push
     // , private admob: AdMob
-  ) { moment.locale('zh-tw');
+  ) {
+    moment.locale('zh-tw');
 
     // this.platform.ready().then(async () => {
     //   const banner = new this.admob.BannerAd({
@@ -65,7 +66,7 @@ export class ReportPage implements OnInit {
     //   // });
 
     // });
-   }
+  }
 
   canlen = {};
 
@@ -128,7 +129,7 @@ export class ReportPage implements OnInit {
       }
     });
   }
-  
+
   async onEnter(): Promise<void> {
     console.log('onEnter');
     this.platform.ready().then(() => {
@@ -153,8 +154,8 @@ export class ReportPage implements OnInit {
             lastPage => {
               console.log('lastPage', lastPage);
               if (lastPage == 'orderDetail') {
-                this.lastPage = 'orderDetail';                  
-                } else {
+                this.lastPage = 'orderDetail';
+              } else {
                 this.navStorage.setItem('lastPage', 'report');
                 this.lastPage = 'report';
                 this.initData();
@@ -163,10 +164,11 @@ export class ReportPage implements OnInit {
           //============================================
         }, error => {
           console.log(error);
-        /*
-          this.storeId = 'store111';//faf3zmd8';//x01f5l4t
+          /*  this.lastPage = 'report';
+
+          this.storeId = 'gua1jccp';//faf3zmd8';//x01f5l4t
           this.initData();
-          //     */this.presentToast('網路不穩，請嘗試重開或刷新'); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //   */this.presentToast('網路不穩，請嘗試重開或刷新'); this.router.navigateByUrl('/login'); console.log('goToLogin');
 
         });
     });
@@ -240,7 +242,7 @@ export class ReportPage implements OnInit {
     //================================orderList===========================================
     this.fetchURL('get', this.url + '/orderList/mon/' + this.storeId + '/' + this.showYear + '-' + this.showMon, {})
       .then(hasOrderData => {
-        console.log('hasOrderData', hasOrderData);
+        // console.log('hasOrderData', hasOrderData);
         for (const key in hasOrderData) {
           const orderItem = hasOrderData[key];
           var mon_date = moment(orderItem['date'] + 'T' + orderItem['time']).format('YYYY-M-DD');
@@ -258,7 +260,7 @@ export class ReportPage implements OnInit {
 
     this.fetchURL('get', path, {})
       .then(hasRecordData => {
-        console.log(path, 'hasRecordData', hasRecordData);
+        // console.log(path, 'hasRecordData', hasRecordData);
         for (const key in hasRecordData) {
           const record = hasRecordData[key];
           var mon_date = moment(record['date']).format('YYYY-M-DD');
@@ -277,26 +279,26 @@ export class ReportPage implements OnInit {
       var path = this.url + '/workShiftRecord/count/' + this.storeId + '/' + nowDate;
       this.fetchURL('get', path, {})
         .then(countWorkData => {
-          console.log(countWorkData);
+          // console.log(countWorkData);
           if (countWorkData[0]['count(*)'] >= 1) {
             var path = this.url + '/workShiftRecord/date/' + this.storeId + '/' + nowDate;
             this.fetchURL('get', path, {})
               .then(hasWorkData => {
-                console.log('hasWorkData', hasWorkData);
+                // console.log('hasWorkData', hasWorkData);
                 Object.values(hasWorkData).forEach(workItem => {
                   var mon_date = moment(workItem['nowDate']).format('YYYY-M-DD');
-                  console.log('mon_date', mon_date);
+                  // console.log('mon_date', mon_date);
                   if (this.hasWorkData[mon_date]) { } else { this.hasWorkData[mon_date] = {}; }
                   if (this.hasWorkData[mon_date][workItem['workKey']]) { } else { this.hasWorkData[mon_date][workItem['workKey']] = {}; }
                   this.hasWorkData[mon_date][workItem['workKey']] = workItem;
-                  console.log('this.hasWorkData', this.hasWorkData);
+                  // console.log('this.hasWorkData', this.hasWorkData);
                 });
                 resolve();
               }).catch(e => { });
           } else {
             rejects();
           }
-        }).catch(e => { });
+        }).catch(e => { rejects(); });
     });
   }
   tapDay(days) {
@@ -320,9 +322,13 @@ export class ReportPage implements OnInit {
       });
     } else { }
   }
+  sortshowOrder(list) {
+    return Object.values(list)
+    .sort((a, b) => Number(b['numberPlate']) - Number(a['numberPlate']));
+  }
 
   updateDetail() {
-    console.log('updateDetail', this.hasOrderData[this.thisDay], this.hasOrderData, this.thisDay);
+    // console.log('updateDetail', this.hasOrderData[this.thisDay], this.hasOrderData, this.thisDay);
     this.showOrder = {};
     if (this.hasOrderData[this.thisDay]) {
       Object.values(this.hasOrderData[this.thisDay]).forEach(orderItem => {
@@ -478,7 +484,7 @@ await actionSheet.present();*/
   goToAnalysis() {
     this.router.navigateByUrl('/analysis');
   }
-  goToAddress(){
+  goToAddress() {
     this.router.navigateByUrl('/addressList');
     this.navStorage.setItem('lastPage', 'report');
   }

@@ -278,7 +278,7 @@ export class LoginPage implements OnInit {
   // }
 
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   goToClientLogin() {

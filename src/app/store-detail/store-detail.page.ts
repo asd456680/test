@@ -32,7 +32,7 @@ import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
-import { Content } from '@ionic/angular';
+import { IonContent as Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
@@ -237,7 +237,7 @@ export class StoreDetailPage implements OnInit {
         var item = res[0];
         this.uberStoreId = item['uber'];
         this.changeRef.detectChanges();
-        if (this.uberStoreId && this.uberStoreId != 'work' && this.uberStoreId != 'no' && this.uberStoreId != 'want' && this.uberStoreId != 'stop'&& this.uberStoreId != 'apply') {
+        if (this.uberStoreId && this.uberStoreId != 'work' && this.uberStoreId != 'no' && this.uberStoreId != 'want' && this.uberStoreId != 'stop' && this.uberStoreId != 'apply') {
           this.presentToast('已申請');
         } else {
           this.iab.create('https://login.uber.com/oauth/v2/authorize?client_id=CmWXpZqHSSGeK5naaUhBD-AmYrwDe6Aw&response_type=code&redirect_uri=https://www.freeshops.co/ubersucc');
@@ -581,7 +581,7 @@ export class StoreDetailPage implements OnInit {
             } else if (pageType == 'freeshop') {
             } else if (pageType == 'service') {
             } else if (pageType == 'cancelAccount') {
-              this.navCtrl.goBack();
+              this.navCtrl.back();
             } else { }
           }
         }
@@ -715,7 +715,7 @@ export class StoreDetailPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
-      //this.navCtrl.goBack();//this.goBack();
+      //this.navCtrl.back();//this.goBack();
 
     } else if (pageType == 'clientInfo') {
       var path = this.url + '/clientInfo/' + this.userId;
@@ -737,7 +737,7 @@ export class StoreDetailPage implements OnInit {
         .then(res => {
           console.log(path);
           this.presentToast('保存成功');
-          this.navCtrl.goBack();//this.goBack();
+          this.navCtrl.back();//this.goBack();
         }).catch(e => { this.presentToast('保存失敗，請勿輸入表情符號，或檢查網路連線') });
       //this.goBack();
     }
@@ -1800,7 +1800,96 @@ export class StoreDetailPage implements OnInit {
 
   }
   //================================================================
-  itemClass={}
+
+  // async test1(print) {
+  //   const alert = await this.alertController.create({
+  //     header: '列印張數？',
+  //     inputs: [{ name: 'pages', type: 'tel', placeholder: '列印張數' }],
+  //     buttons: [
+  //       { text: '取消', role: 'cancel', handler: () => { console.log('Cancel clicked'); } },
+  //       {
+  //         text: '列印', cssClass: 'secondary', handler: data => {
+  //           this.test2(print, data.pages);
+  //         }
+  //       }]
+  //   });
+  //   await alert.present();
+  // }
+  test1(print) {
+    this.presentToast('列印處理中...');
+    let deviceId = print['deviceId'];
+    let serviceId = print['serviceId'];
+    let charaId = print['charaId'];
+    let type = this.printType;
+    let pages = this.pages;
+    if (type == 'sticker') {
+      let count = 0;
+      for (let i = 1; i <= pages; i++) {
+        count++; console.log(`${count}`);
+        let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+        text1 = `酪農家芒果鮮奶酪` // \n;
+        text2 = `牛奶鮮奶油芒果糖吉利丁`;
+        text3 = `重量 500g+`; // \n
+        text4 = `文山區指南路二段58號`; // \n
+        text5 = `0919272932`;//\n
+        text6 = `冷藏保存 期限三天`;//\n
+        text7 = `製作日期7/22`; // \n
+
+        // console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+        const tsplCommands = `
+                  SIZE 40 mm,30 mm
+                  GAP 2 mm
+                  CLS
+                  TEXT 20, 20,"TSS24.BF2",0,1,1,"${text1}"
+                  TEXT 20, 45,"TSS24.BF2",0,1,1,"${text2}"
+                  TEXT 20, 70,"TSS24.BF2",0,1,1,"${text3}"
+                  TEXT 20, 100,"TSS24.BF2",0,1,1,"${text4}"
+                  TEXT 20, 125,"TSS24.BF2",0,1,1,"${text5}"
+                  TEXT 20, 155,"TSS24.BF2",0,1,1,"${text6}"
+                  TEXT 20, 180,"TSS24.BF2",0,1,1,"${text7}"
+                  PRINT 1
+                `;
+        console.log(tsplCommands);
+        var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+        // const encoder = new TextEncoder();
+        // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+        this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+          // this.presentToast('列印成功');
+        }).catch(error => {
+          console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
+        });                  // }
+      }
+    } else if (type == 'receipt') {
+      const data1 = `酪農家芒果鮮奶酪\n
+      牛奶鮮奶油芒果糖吉利丁\n
+      文山區指南路二段58號\n
+      0919272932\n
+      冷藏保存 期限三天\n
+      製作日期7/1\n`;
+      let content = data1;
+      for (let i = 1; i <= pages; i++) {
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => {
+            console.log('success', content);
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+          }).catch(e => { console.log(JSON.stringify(e)); alert(JSON.stringify(e)); })
+        this.ESCcut(print);
+      }
+
+    } else { }
+    if (this.isIconPrint) { this.isIconPrint = false; }
+    console.log(print['isAuto']);
+    /* */
+    // }
+
+    //==============================================
+    function stringToArrayBuffer(string) {
+      var array = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(string);
+      return array.buffer as ArrayBuffer;
+    }
+  }
+  //================================================================
+  itemClass = {}
   order
   itemList
   isIconPrint = false;
@@ -1820,43 +1909,43 @@ export class StoreDetailPage implements OnInit {
     let pages = this.pages;
 
     if (type == 'sticker') {
-          let count = 0;
-          for (let i = 1; i <= pages; i++) {
-            for (const key in this.itemClass[order['orderKey']]) {
-              const iClass = this.itemClass[order['orderKey']][key]; console.log(JSON.stringify(iClass));
-              for (let index = 0; index < Object.values(iClass).length; index++) {
-                const item = Object.values(iClass)[index];
-                for (let i = 1; i <= item['quan']; i++) {
-                  count++; console.log(`${count}`);
-                  console.log('607', JSON.stringify(order)); console.log(JSON.stringify(item));
-                  let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
-                  text1 = `${order['numberPlate']} ${order['mealStyle']}  ${count}/${this.countDrink(this.itemList[order['orderKey']])}` // \n;
-                  console.log(text1);
-                  text2 = `${item['prodName'].substring(0, 12)}`;
-                  if (item['specName'].length <= 12) {
-                    text3 = `(${item['specName']})` // \n
-                  } else {
-                    console.log(item['specName'], item['specName'].length);
-                    text3 = `(${item['specName'].substring(0, 11)}` // \n
-                    text4 = `${item['specName'].substring(11, 23)})` // \n
-                  }
-                  if (item['itemRemark']) {
-                    console.log(item['itemRemark'], item['itemRemark'].length);
-                    if (item['itemRemark'].length <= 12) {
-                      text5 = `(${item['itemRemark']})` // \n
-                      text7 = `$${item['price']}` // \n
-                    } else {
-                      let maxIRlen = 0;
-                      if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
-                      text5 = `(${item['itemRemark'].substring(0, 11)}` // \n
-                      text6 = `${item['itemRemark'].substring(11, maxIRlen)})` // \n
-                      text7 = `$${item['price']}` // \n
-                    }
-                  } else {
-                    text7 = `$${item['price']}` // \n
-                  }
-                  console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
-                  const tsplCommands = `
+      let count = 0;
+      for (let i = 1; i <= pages; i++) {
+        for (const key in this.itemClass[order['orderKey']]) {
+          const iClass = this.itemClass[order['orderKey']][key]; console.log(JSON.stringify(iClass));
+          for (let index = 0; index < Object.values(iClass).length; index++) {
+            const item = Object.values(iClass)[index];
+            for (let i = 1; i <= item['quan']; i++) {
+              count++; console.log(`${count}`);
+              console.log('607', JSON.stringify(order)); console.log(JSON.stringify(item));
+              let text1 = "", text2 = "", text3 = "", text4 = "", text5 = "", text6 = "", text7 = "", text8 = "";
+              text1 = `${order['numberPlate']} ${order['mealStyle']}  ${count}/${this.countDrink(this.itemList[order['orderKey']])}` // \n;
+              console.log(text1);
+              text2 = `${item['prodName'].substring(0, 12)}`;
+              if (item['specName'].length <= 12) {
+                text3 = `(${item['specName']})` // \n
+              } else {
+                console.log(item['specName'], item['specName'].length);
+                text3 = `(${item['specName'].substring(0, 11)}` // \n
+                text4 = `${item['specName'].substring(11, 23)})` // \n
+              }
+              if (item['itemRemark']) {
+                console.log(item['itemRemark'], item['itemRemark'].length);
+                if (item['itemRemark'].length <= 12) {
+                  text5 = `(${item['itemRemark']})` // \n
+                  text7 = `$${item['price']}` // \n
+                } else {
+                  let maxIRlen = 0;
+                  if (item['itemRemark'].length > 25) { maxIRlen = 23; } else { maxIRlen = item['itemRemark'].length; } console.log('maxIRlen', maxIRlen)
+                  text5 = `(${item['itemRemark'].substring(0, 11)}` // \n
+                  text6 = `${item['itemRemark'].substring(11, maxIRlen)})` // \n
+                  text7 = `$${item['price']}` // \n
+                }
+              } else {
+                text7 = `$${item['price']}` // \n
+              }
+              console.log(text1); console.log(text2); console.log(text3); console.log(text4); console.log(text5); console.log(text6); console.log(text7); console.log(text8);
+              const tsplCommands = `
                   SIZE 40 mm,30 mm
                   GAP 2 mm
                   CLS
@@ -1870,45 +1959,45 @@ export class StoreDetailPage implements OnInit {
                   TEXT 20, 205,"TSS24.BF2",0,1,1,"${text8}"
                  PRINT 1
                 `;
-                  console.log(tsplCommands);
-                  var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
-                  // const encoder = new TextEncoder();
-                  // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
-                  this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
-                    // this.presentToast('列印成功');
-                  }).catch(error => {
-                    console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
-                  });                  // }
-                }
-              }
+              console.log(tsplCommands);
+              var dataArray = new TextEncoder('gb18030', { NONSTANDARD_allowLegacyEncoding: true }).encode(tsplCommands).buffer;
+              // const encoder = new TextEncoder();
+              // const dataArray = encoder.encode(tsplCommands).buffer;  // 将Uint8Array转换为ArrayBuffer
+              this.ble.write(deviceId, serviceId, charaId, dataArray).then(() => {
+                // this.presentToast('列印成功');
+              }).catch(error => {
+                console.error('出現錯誤。請重新嘗試列印，或重新配對', error);
+              });                  // }
             }
           }
-    
-        } else if (type == 'receipt') {
-          let content = this.formatContent(type, order);//('receipt', order);
-          for (let i = 1; i <= pages; i++) {
-            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-              .then(() => {
-                console.log('success', content);
-                // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-              }).catch(e => { console.log(JSON.stringify(e)) })
-            this.ESCcut(print);
-          }
-    
-        } else if (type == 'kitchen') {
-          let content = this.formatContent(type, order); console.log(content);//('receipt', order);
-          for (let i = 1; i <= pages; i++) {
-            this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
-              .then(() => {
-                console.log('success', content);
-                // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
-              }).catch(e => { console.log(JSON.stringify(e)) })
-            this.ESCcut(print);
-          }
-        } else { }
-        if (this.isIconPrint) { this.isIconPrint = false; }
-        console.log(print['isAuto']);
-       /* */
+        }
+      }
+
+    } else if (type == 'receipt') {
+      let content = this.formatContent(type, order);//('receipt', order);
+      for (let i = 1; i <= pages; i++) {
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => {
+            console.log('success', content);
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+          }).catch(e => { console.log(JSON.stringify(e)) })
+        this.ESCcut(print);
+      }
+
+    } else if (type == 'kitchen') {
+      let content = this.formatContent(type, order); console.log(content);//('receipt', order);
+      for (let i = 1; i <= pages; i++) {
+        this.ble.write(deviceId, serviceId, charaId, stringToArrayBuffer(content))
+          .then(() => {
+            console.log('success', content);
+            // if (print['isAuto']) { this.notiTo0(order, date, orderKey); }
+          }).catch(e => { console.log(JSON.stringify(e)) })
+        this.ESCcut(print);
+      }
+    } else { }
+    if (this.isIconPrint) { this.isIconPrint = false; }
+    console.log(print['isAuto']);
+    /* */
     // }
 
     //==============================================
@@ -2231,7 +2320,7 @@ export class StoreDetailPage implements OnInit {
   }
 
   // gotoPrintSetting() {
-  //   //this.navCtrl.goBack();
+  //   //this.navCtrl.back();
   //   this.router.navigateByUrl('/printSetting');
   // }
   presentPrintCard(print) {
@@ -2421,7 +2510,7 @@ export class StoreDetailPage implements OnInit {
   }
 
   goToShopOnline() {
-    //this.navCtrl.goBack();
+    //this.navCtrl.back();
     this.router.navigateByUrl('/storeDetail/shopOnline');
 
   }
@@ -2436,7 +2525,7 @@ export class StoreDetailPage implements OnInit {
           }
         }, {
           text: '離開', handler: () => {
-            this.navCtrl.goBack();
+            this.navCtrl.back();
             // this.router.navigateByUrl('/tabs/(store:store)');
           }
         }

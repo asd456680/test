@@ -14,7 +14,6 @@ import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 
-import { Tabs, Tab } from '@ionic/angular';
 
 import { LoadingController } from '@ionic/angular';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
@@ -150,10 +149,10 @@ export class AnalysisPage implements OnInit {
 
           //============================================
         }, error => {
-           /* this.storeId = 'kmfyofbh';//faf3zmd8';//x01f5l4t
+      /*  this.storeId = 'gua1jccp';//'kmfyofbh';//faf3zmd8';//x01f5l4t
           this.checkPageEncrypt();
           this.setReportAccount();
-          //  */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //      */ console.log(error); this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -1322,7 +1321,7 @@ export class AnalysisPage implements OnInit {
     if (this.analysisType == 'expense' || this.analysisType == 'income' || this.analysisType == 'payDetail') {
       this.changeType('sale');
     } else {
-      this.navCtrl.goBack();
+      this.navCtrl.back();
     }
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }

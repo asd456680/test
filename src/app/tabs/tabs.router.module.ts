@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+/**/import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { TabsPage } from './tabs.page';
@@ -34,11 +34,7 @@ const routes: Routes = [
         outlet: 'report', component: ReportPage
         //,children: [{ path: '', loadChildren: './report/report.module#ReportPageModule' }]
       },
-     /* {
-        path: 'person',
-        outlet: 'person', component: PersonPage
-        //,children: [{ path: '', loadChildren: './person/person.module#PersonPageModule'}]
-      },*/
+
       {
         path: 'store',
         outlet: 'store', component: StorePage

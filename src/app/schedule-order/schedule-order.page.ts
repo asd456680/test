@@ -1114,7 +1114,7 @@ export class ScheduleOrderPage implements OnInit {
   }
 
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
   }
 
 

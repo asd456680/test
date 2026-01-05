@@ -872,7 +872,7 @@ export class AddressListPage implements OnInit {
           this.loading.dismiss().then((response) => { }).catch((err) => { });
         });
       } else {
-        this.navCtrl.goBack();
+        this.navCtrl.back();
         this.loading.dismiss().then((response) => { }).catch((err) => { });
       }
       // }

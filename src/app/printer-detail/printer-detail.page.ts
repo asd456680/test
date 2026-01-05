@@ -421,7 +421,7 @@ export class PrinterDetailPage implements OnInit {
 
 
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 

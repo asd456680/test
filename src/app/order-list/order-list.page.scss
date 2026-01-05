@@ -743,6 +743,18 @@ ion-card > ion-toolbar {
     border-radius: 10px;
 }
 
+#accNum5::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+    opacity: 1; /* Firefox */
+}
+
+.nullplaceholder::placeholder {
+    color: red;
+}
+
+.readyplaceholder::placeholder {
+    color: gray;
+}
+
 #stops {
     padding: 10px;
     padding-top: 0px;

@@ -28,12 +28,11 @@ import { format, resolve } from 'url';
 import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 
-
+import { IonContent as Content } from '@ionic/angular';
 import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
-import { Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
@@ -573,7 +572,7 @@ export class TestCPage implements OnInit {
             } else if (pageType == 'freeshop') {
             } else if (pageType == 'service') {
             } else if (pageType == 'cancelAccount') {
-              this.navCtrl.goBack();
+              this.navCtrl.back();
             } else { }
           }
         }
@@ -664,7 +663,7 @@ export class TestCPage implements OnInit {
     } else if (pageType == 'invoicePayflow') {
     } else if (pageType == 'bonus') {
     } else if (pageType == 'printArea') {
-      //this.navCtrl.goBack();//this.goBack();
+      //this.navCtrl.back();//this.goBack();
 
     } else if (pageType == 'clientInfo') {
       var path = this.url + '/clientInfo/' + this.userId;
@@ -686,7 +685,7 @@ export class TestCPage implements OnInit {
         .then(res => {
           console.log(path);
           this.presentToast('保存成功');
-          this.navCtrl.goBack();//this.goBack();
+          this.navCtrl.back();//this.goBack();
         }).catch(e => { this.presentToast('保存失敗，請勿輸入表情符號，或檢查網路連線') });
       //this.goBack();
     }
@@ -1939,7 +1938,7 @@ export class TestCPage implements OnInit {
   }
 
   goToShopOnline() {
-    //this.navCtrl.goBack();
+    //this.navCtrl.back();
     this.router.navigateByUrl('/storeDetail/shopOnline');
 
   }
@@ -1954,7 +1953,7 @@ export class TestCPage implements OnInit {
           }
         }, {
           text: '離開', handler: () => {
-            this.navCtrl.goBack();
+            this.navCtrl.back();
             // this.router.navigateByUrl('/tabs/(store:store)');
           }
         }

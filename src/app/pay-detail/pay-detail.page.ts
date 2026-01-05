@@ -139,7 +139,7 @@ initData(){
 
   goBack() {
     // this.afDB.list(this.userId + '/payDetail').remove();
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
 

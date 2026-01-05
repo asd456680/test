@@ -53,7 +53,9 @@ const routes: Routes = [
   { path: 'checkLine/:storeId/:cartTotal', loadChildren: './check-line/check-line.module#CheckLinePageModule' },
   { path: 'printSetting', loadChildren: './print-setting/print-setting.module#PrintSettingPageModule' },
   { path: 'ubersucc/:store', loadChildren: './ubersucc/ubersucc.module#UbersuccPageModule' },
-  { path: 'ubersucc', loadChildren: './ubersucc/ubersucc.module#UbersuccPageModule' }
+  { path: 'ubersucc', loadChildren: './ubersucc/ubersucc.module#UbersuccPageModule' },
+  { path: 'gemini/cs/:storeId',  loadChildren: './show-menu/show-menu.module#ShowMenuPageModule' },
+  { path: 'gemi', loadChildren: './gemi/gemi.module#GemiPageModule' },
 
 ];
 @NgModule({

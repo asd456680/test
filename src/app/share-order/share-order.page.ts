@@ -397,11 +397,11 @@ export class ShareOrderPage implements OnInit {
     //   if (lastPage == 'report') {
 
     //   } else {
-        this.navCtrl.goBack();
+        this.navCtrl.back();
         this.payCard = false;
     //   }
     // }).catch(e => {
-    //   this.navCtrl.goBack();
+    //   this.navCtrl.back();
     //   this.payCard = false;
     // })
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');

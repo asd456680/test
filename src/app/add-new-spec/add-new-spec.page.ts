@@ -1630,7 +1630,7 @@ export class AddNewSpecPage implements OnInit {
   }
 
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
   }
 
 

@@ -665,7 +665,7 @@ const alert = await this.alertController.create({
   }
 
   goBack() {
-    //this.navCtrl.goBack();
+    //this.navCtrl.back();
     this.router.navigateByUrl('/addNewSpec/id/' + this.prodId);
   }
   //====================================fetchURL====================================================

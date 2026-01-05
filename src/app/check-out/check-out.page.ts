@@ -14,7 +14,6 @@ import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 
-import { Tabs, Tab } from '@ionic/angular';
 
 import { LoadingController } from '@ionic/angular';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
@@ -1594,7 +1593,7 @@ export class CheckOutPage implements OnInit {
     this.router.navigateByUrl('/cs/' + this.storeId);
   }
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
   }
 
   async presentToast(message) {

@@ -14,7 +14,6 @@ import { PickerController } from '@ionic/angular';
 
 import * as moment from 'moment';
 
-import { Tabs, Tab } from '@ionic/angular';
 
 import { LoadingController } from '@ionic/angular';
 import { NativeStorage } from '@ionic-native/native-storage/ngx';
@@ -402,7 +401,7 @@ export class WorkShiftPage implements OnInit {
   }
   goBack() {
     this.router.navigateByUrl('/tabs/(report:report)');
-    //this.navCtrl.goBack();
+    //this.navCtrl.back();
   }
 
   async presentToast(message) {

@@ -751,7 +751,7 @@ export class AddBankPage implements OnInit {
     if (this.transferCard) {
       this.presentTransfer();
     } else {
-      this.navCtrl.goBack();
+      this.navCtrl.back();
     }
   }
 

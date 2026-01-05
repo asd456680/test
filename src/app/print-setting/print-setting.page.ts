@@ -32,7 +32,6 @@ import { ImagePicker } from '@ionic-native/image-picker/ngx';
 import { Crop } from '@ionic-native/crop/ngx';
 import { File } from '@ionic-native/file/ngx';
 
-import { Content } from '@ionic/angular';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { BLE } from '@ionic-native/ble/ngx';
@@ -173,7 +172,7 @@ export class PrintSettingPage implements OnInit {
 
   }
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
   }
 
   async presentToast(message) {

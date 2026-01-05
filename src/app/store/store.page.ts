@@ -91,8 +91,8 @@ export class StorePage implements OnInit {
           //===========================================
         }, error => {
           console.log(error);
-         /*   this.storeId = 'xinyitogo';
-          this.userId = 'xinyitogo';
+           /* this.storeId = 'store111';//'x01f5l4t';
+          this.userId = 'store111';//'x01f5l4t';
           this.identity = 'store';
           this.fetchURL('get', this.url + '/shopInfo/2/' + this.storeId, {})
             .then(data => {
@@ -105,7 +105,7 @@ export class StorePage implements OnInit {
 
             });
           // this.getDeviceToken();
-          //            */  this.router.navigateByUrl('/login'); console.log('goToLogin');
+          //               */  this.router.navigateByUrl('/login'); console.log('goToLogin');
         });
     });
   }
@@ -156,6 +156,29 @@ export class StorePage implements OnInit {
 
   version = '1.0.0';
 
+
+  changeStore1(store) {
+    this.storeId = store;
+    let shopPhone1;
+    if (this.storeId == 'store111') {
+      shopPhone1 = '0919272932';
+    } else if (this.storeId == 'faf3zmd8') {
+      shopPhone1 = '0919102886';
+    } else if (this.storeId == 'freeshops') {
+      shopPhone1 = '0919272931';
+    } else { }
+    this.navStorage.setItem('shopInfo', {
+      lastPage: 'login',
+      status: 'logged_in',
+      nowUser: store,
+      shopPhone: shopPhone1,
+      identity: 'store',
+      storeId: store
+    }).then(() => {
+      this.onEnter();
+      this.changeRef.detectChanges();
+    });
+  }
   changeStore() {
     if (this.storeId == 'store111') {
       this.storeId = 'faf3zmd8';

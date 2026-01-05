@@ -1,6 +1,6 @@
 import { Component, ViewChild, AfterViewInit, ElementRef, OnInit } from '@angular/core';
 
-import { Tabs, Tab } from '@ionic/angular';
+import { IonTabs as Tabs } from '@ionic/angular';
 
 import { Observable } from 'rxjs/Observable';
 import * as moment from 'moment';

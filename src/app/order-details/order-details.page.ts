@@ -216,9 +216,10 @@ export class OrderDetailsPage implements OnInit {
           this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
         });
       }).catch(e => {//無資料
-        /*  this.storeId = 'x01f5l4t';//'store111';
-        this.userId = '2a4ej00702sd';//"dvblgdpx";
-        this.orderKey = '0zw3vl+gp4oxn-o3';//'m7m1opmtnm';//'kxppda5y';//this.route.snapshot.paramMap.get('orderkey');
+       /*  https://localhost:8080/orderDetails/
+      this.storeId = 'v7l12jab';//'store111';
+        this.userId = 'i2cv6ofaopka';//"dvblgdpx";
+        this.orderKey = 'y-s2v0bmtmshwckq';//'0zw3vl+gp4oxn-o3';//'m7m1opmtnm';//'kxppda5y';//this.route.snapshot.paramMap.get('orderkey');
         // this.storeId = 'xinyitogo';
         // this.userId = "aghyu6y6";
         // this.orderKey = '5b0dzjqj';//this.route.snapshot.paramMap.get('orderkey');
@@ -241,7 +242,7 @@ export class OrderDetailsPage implements OnInit {
             // }
           });
         });
-        //      */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
+        //         */this.router.navigateByUrl('/showMenu/' + this.storeId); alert('請關閉視窗，重新下單');
       });
       //============================================
     });
@@ -550,7 +551,7 @@ export class OrderDetailsPage implements OnInit {
     this.router.navigateByUrl('/trade');// + this.storeId);
   }
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     this.payCard = false;
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }

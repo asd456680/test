@@ -20,6 +20,6 @@ export class BackToComponent implements OnInit {
   }
   goBack() {
     console.log('goBack');
-    // this.navCtrl.goBack();
+    // this.navCtrl.back();
   }
 }

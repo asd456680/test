@@ -729,7 +729,7 @@ export class RegisterPage implements OnInit {
   }
 
   goBack() {
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     //this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
   goToLINE() {

@@ -44,8 +44,6 @@
 
 
 <!-->
-
-</!-->
 <ion-tabs #tabs>
   <ion-tab label="接單" icon="ios-paper" href="/tabs/(orderList:orderList)" #orderList
     (ionSelect)="selectTabPage(orderList,tabs)">
@@ -63,4 +61,29 @@
     (ionSelect)="selectTabPage(store,tabs)">
     <ion-router-outlet name="store"></ion-router-outlet>
   </ion-tab>
+</ion-tabs>
+</!-->
+
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+    
+    <ion-tab-button tab="orderList">
+      <ion-icon name="ios-paper"></ion-icon>
+      <ion-label>接單</ion-label>
+      </ion-tab-button>
+
+    <ion-tab-button tab="menu">
+      <ion-icon name="ios-book"></ion-icon>
+      <ion-label>菜單</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="report">
+      <ion-icon name="md-pie"></ion-icon>
+      <ion-label>財報</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="store">
+      <ion-icon name="ios-information-circle-outline"></ion-icon>
+      <ion-label>設定</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
 </ion-tabs>

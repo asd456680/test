@@ -204,19 +204,19 @@ export class OrderDetailPage implements OnInit {
         alert('請關閉視窗，重新下單');
       });
     }).catch(e => {//無資料
- /* 
+ /*
     this.orderKey = this.route.snapshot.paramMap.get('key');
       var date = this.route.snapshot.paramMap.get('date');
       this.days = this.formatDate(date);
 
       this.identity = 'store';
-      this.userId = 'x01f5l4t';
-      this.storeId = 'x01f5l4t';
+      this.userId = 'gua1jccp';
+      this.storeId = 'gua1jccp';
       this.initData().then(data => {
         this.getShopInfo();
         this.getItemList(this.orderKey);
       });
-      //   */ alert('無資料，請重新下單');
+      //    */ alert('無資料，請重新下單');
     });
 
   }
@@ -473,7 +473,7 @@ export class OrderDetailPage implements OnInit {
 
   goBack() {
     //this.router.navigateByUrl('/analysis');
-    this.navCtrl.goBack();
+    this.navCtrl.back();
     this.payCard = false;
     //  this.router.navigateByUrl('/tabs/(orderList:orderList)');
   }
