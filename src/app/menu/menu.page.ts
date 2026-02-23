@@ -20,8 +20,6 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import 'rxjs/add/operator/map';
-import { format, resolve } from 'url';
-import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core';
 
 import { Tabs, Tab } from '@ionic/angular';
@@ -29,9 +27,7 @@ import { Platform } from '@ionic/angular';
 
 import { LoginPage } from '../login/login.page';
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { e } from '@angular/core/src/render3';
 
 
 @Component({

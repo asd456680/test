@@ -17,9 +17,7 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import * as moment from 'moment';
-import { e } from '@angular/core/src/render3';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { store } from '@angular/core/src/render3/instructions';
 
 
 @Component({

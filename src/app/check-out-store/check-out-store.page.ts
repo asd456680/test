@@ -22,13 +22,10 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import 'rxjs/add/operator/map'
 import { ChangeDetectorRef } from '@angular/core'
-import { format, resolve } from 'url';
-import { rejects } from 'assert';
 import { Platform } from '@ionic/angular';
 
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
-import { e } from '@angular/core/src/render3';
 
 
 @Component({

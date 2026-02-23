@@ -23,7 +23,6 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 
 import 'rxjs/add/operator/map'
-import { stringify } from 'querystring';
 
 import { ChangeDetectorRef } from '@angular/core';
 import { Platform } from '@ionic/angular';

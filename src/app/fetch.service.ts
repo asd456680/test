@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
-import { of } from 'rxjs/observable/of';
+import { Observable, of } from 'rxjs';
 
 
 import { HTTP } from '@ionic-native/http/ngx';
@@ -60,37 +59,45 @@ export class FetchService {
     if (method == 'get') {
       return new Promise<Object>((resolve, reject) => {
         try {
-          this.httpClient.get(proxy + path)
-            .map(res => {
+          this.httpClient.get(proxy + path).pipe(
+            map(res => {
               resolve(res);//console.log('map___' ,res)
-            }).subscribe(res => { }, error => { reject(error); });
+              return res;
+            })
+          ).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'post') {
       return new Promise<Object>((resolve, reject) => {
         try {
-          this.httpClient.post(proxy + path, body, option)
-            .map(res => {
+          this.httpClient.post(proxy + path, body, option).pipe(
+            map(res => {
               resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
+              return res;
+            })
+          ).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'patch') {
       return new Promise<Object>((resolve, reject) => {
         try {
-          this.httpClient.patch(proxy + path, body, option)
-            .map(res => {
+          this.httpClient.patch(proxy + path, body, option).pipe(
+            map(res => {
               resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
+              return res;
+            })
+          ).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else if (method == 'delete') {
       return new Promise<Object>((resolve, reject) => {
         try {
-          this.httpClient.delete(proxy + path, option)
-            .map(res => {
+          this.httpClient.delete(proxy + path, option).pipe(
+            map(res => {
               resolve(res);
-            }).subscribe(res => { }, error => { reject(error); });
+              return res;
+            })
+          ).subscribe(res => { }, error => { reject(error); });
         } catch (error) { console.log('httpClient_error', error); reject(error); }
       });
     } else {

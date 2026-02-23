@@ -23,12 +23,9 @@ import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 
 import 'rxjs/add/operator/map'
-import { stringify } from 'querystring';
 
 import { ChangeDetectorRef } from '@angular/core';
 import { Platform } from '@ionic/angular';
-import { e } from '@angular/core/src/render3';
-import { async } from '@angular/core/testing';
 
 @Component({
   selector: 'app-add-new-spec',

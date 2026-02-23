@@ -17,14 +17,12 @@ import { NativeStorage } from '@ionic-native/native-storage/ngx';
 import { HTTP } from '@ionic-native/http/ngx';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import * as moment from 'moment';
-import { stringify } from 'querystring';
 import { Platform } from '@ionic/angular';
 import { Storage } from '@ionic/storage';
 import { CheckService } from '../check.service'
 
 import * as ClipboardJS from 'clipboard/dist/clipboard.min.js';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-import { dashCaseToCamelCase } from '@angular/compiler/src/util';
 import { promise } from 'protractor';
 
 

@@ -28,8 +28,6 @@ import 'rxjs/add/observable/interval';
 import 'rxjs/add/operator/mergeMapTo';
 import 'rxjs/add/operator/map';
 
-import { format, resolve } from 'url';
-import { rejects } from 'assert';
 import { ChangeDetectorRef } from '@angular/core'
 import { Platform } from '@ionic/angular';
 import { AppVersion } from '@ionic-native/app-version/ngx';
