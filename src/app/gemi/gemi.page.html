@@ -1,0 +1,248 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-title>{{ storeName || '快速點餐' }}</ion-title>    
+    <ion-buttons slot="end">
+      <!-- 上傳按鈕：現在支援 JSON 與 圖片 -->
+      <input 
+        type="file" 
+        #menuFileInput 
+        style="display: none" 
+        (change)="onMenuFileSelected($event)" 
+        accept=".json, image/*">
+        
+      <ion-button (click)="menuFileInput.click()" color="dark">
+        <ion-icon slot="icon-only" name="camera"></ion-icon>
+        上傳菜單</ion-button>
+
+      <!-- 使用者資訊 -->
+      <!-- <ion-chip color="light" outline class="user-chip">
+        <ion-icon name="camera"></ion-icon>
+        <ion-label></ion-label>
+      </ion-chip> -->
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  
+  <!-- Loading 遮罩 (AI 辨識時顯示) -->
+  <div class="loading-overlay" *ngIf="isProcessing">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Gemini AI 正在努力看懂菜單...</p>
+    </div>
+  </div>
+
+  <!-- 分頁 1: 點餐區 -->
+  <div *ngIf="activeTab === 'order'" class="order-container">
+    <!-- 分類標籤 (動態生成) -->
+    <div class="category-bar">
+      <ion-button 
+        *ngFor="let cat of menuClass" 
+        size="small" 
+        shape="round"
+        [color]="activeCategory === cat.className ? 'warning' : 'light'"
+        (click)="setCategory(cat.className)"
+        class="cat-btn">
+        {{ cat.className }}
+      </ion-button>
+    </div>
+
+    <!-- 菜單列表 -->
+    <ion-list lines="none" class="menu-list">
+      <ion-item *ngFor="let item of currentItems" class="menu-item-card">
+        <ion-label class="ion-text-wrap">
+          <h2 class="prod-name">{{ item.prodName }}</h2>
+          <p class="prod-desc" *ngIf="item.descript">{{ item.descript }}</p>
+          <h3 class="prod-price">${{ item.cost }}</h3>
+          <ion-badge *ngIf="item.tag" color="danger" class="prod-tag">{{ item.tag }}</ion-badge>
+        </ion-label>
+        <ion-button slot="end" fill="solid" color="warning" shape="round" (click)="openAddToCart(item)">
+          <ion-icon name="add"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <!-- 若無資料顯示提示 -->
+      <div *ngIf="currentItems.length === 0" class="empty-list-msg">
+        <p>此分類暫無餐點，或請點擊右上角上傳菜單 (JSON/圖片)</p>
+      </div>
+    </ion-list>
+    
+    <div class="footer-spacer"></div>
+  </div>
+
+  <!-- 分頁 2: 購物車清單區 -->
+  <div *ngIf="activeTab === 'list'" class="cart-container">
+    <div *ngIf="cart.length === 0" class="empty-state">
+      <ion-icon name="cart" class="empty-icon"></ion-icon>
+      <p>肚子餓了嗎？快去點餐吧！</p>
+    </div>
+
+    <ion-list *ngIf="cart.length > 0">
+      <!-- <ion-item *ngFor="let item of cart" class="cart-item">
+        <ion-label class="ion-text-wrap">
+          <h2>
+            {{ item.customerName }} 
+            <span class="phone-hint">({{ item.customerPhone.slice(-4) }})</span>
+          </h2>
+          <h3>{{ item.prodName }} x {{ item.qty }}</h3>
+          <p class="cart-options">
+            {{ item.flavor }} / {{ item.garnish }} 
+            <span *ngIf="item.toppings.length > 0">/ +{{ item.toppings.join(',') }}</span>
+          </p>
+        </ion-label>
+        <div slot="end" class="price-action">
+          <span class="price">${{ item.finalItemPrice * item.qty }}</span>
+          <ion-button 
+            fill="clear" color="danger" (click)="deleteItem(item)">
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item> -->
+      <ion-item *ngFor="let item of cart" class="cart-item">
+        <ion-label class="ion-text-wrap">
+          <h2>
+            {{ item.customerName }} 
+            <span class="phone-hint">({{ item.customerPhone.slice(-4) }})</span>
+          </h2>
+          
+          <h3>{{ item.prodName }} x {{ item.qty }}</h3>
+          
+          <p class="cart-options" *ngIf="item.specList && item.specList.length > 0">
+            <span *ngFor="let spec of item.specList; let isLast = last">
+              {{ spec.speClass }}:{{ spec.specName }}<span *ngIf="!isLast"> / </span>
+            </span>
+          </p>
+        </ion-label>
+
+        <div slot="end" class="price-action">
+          <span class="price">${{ item.price * item.qty }}</span>
+          <ion-button fill="clear" color="danger" (click)="deleteItem(item)">
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+
+    <div *ngIf="cart.length > 0" class="cart-summary">
+      <div class="summary-row">
+        <span>總份數</span>
+        <strong>{{ totalQty }} 份</strong>
+      </div>
+      <div class="summary-row total">
+        <span>總金額</span>
+        <strong>${{ totalPrice }}</strong>
+      </div>
+      <!-- <ion-button expand="block" color="warning" (click)="sendSMS()">
+        <ion-icon name="send" slot="start"></ion-icon>
+        傳送訂單簡訊
+      </ion-button> -->
+    </div>
+    <div class="footer-spacer"></div>
+  </div>
+
+</ion-content>
+
+<!-- Custom Modal Overlay (模擬 Modal) -->
+<div class="custom-modal-overlay" *ngIf="isModalOpen">
+  <div class="custom-modal-content">
+    <div class="modal-header">
+      <h2>{{ editingItem?.prodName }}</h2>
+      <ion-button fill="clear" color="medium" (click)="closeModal()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- 訂購人資訊 -->
+      <div class="section-box user-info-box">
+        <h3 class="section-title"><ion-icon name="person"></ion-icon> 訂購人資訊</h3>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="stacked">稱呼</ion-label>
+          <ion-input [(ngModel)]="modalData.name" placeholder="例: 小明"></ion-input>
+        </ion-item>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="stacked">手機</ion-label>
+          <ion-input type="tel" [(ngModel)]="modalData.phone" placeholder="09xxxxxxxx" maxlength="10"></ion-input>
+        </ion-item>
+      </div>
+      <div class="section-box" *ngIf="variantOptions && variantOptions.length > 0">
+        <h3 class="section-title">
+          價格 <span style="color: #f04141; font-size: 0.8em; margin-left: 5px">必選</span>
+        </h3>
+        <div class="option-grid">
+          <div 
+            *ngFor="let v of variantOptions" 
+            class="option-chip" 
+            [class.active]="modalData.selectedVariant && modalData.selectedVariant.specName === v.specName"
+            (click)="selectVariant(v)">
+            <div style="text-align: center">
+              {{ v.specName }}<br>
+              <span style="font-size: 0.9em">${{ v.price }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box" *ngFor="let group of specGroups">
+        <h3 class="section-title">
+          {{ group.speClass }}
+          <span *ngIf="group.specType === '必選'" style="color: #f04141; font-size: 0.8em; margin-left: 5px">必選</span>
+        </h3>
+
+        <div class="option-grid" *ngIf="group.specType === '必選'">
+          <div 
+            *ngFor="let opt of group.options" 
+            class="option-chip"
+            [class.active]="group.selectedValue === opt.specName"
+            (click)="group.selectedValue = opt.specName">
+            {{ opt.specName }}
+            <span *ngIf="opt.price > 0" style="font-size: 0.8em; display:block">
+              +${{ opt.price }}
+            </span>
+          </div>
+        </div>
+
+        <div *ngIf="group.specType !== '必選'">
+           <div class="list-option" *ngFor="let opt of group.options" (click)="toggleDynamicOption(group, opt)">
+            <span>
+              {{ opt.specName }} 
+              <span *ngIf="opt.price > 0" style="color: #e09000">(+${{ opt.price }})</span>
+            </span>
+            <ion-icon 
+              [name]="isOptionSelected(group, opt) ? 'checkbox' : 'square-outline'"
+              [color]="isOptionSelected(group, opt) ? 'warning' : 'medium'">
+            </ion-icon>
+          </div>
+        </div>
+      </div>
+      
+      </div> 
+
+    <div class="modal-footer">
+      <div class="qty-control">
+        <ion-button size="small" fill="outline" (click)="changeQty(-1)">-</ion-button>
+        <span class="qty-text">{{ modalData.qty }}</span>
+        <ion-button size="small" fill="outline" (click)="changeQty(1)">+</ion-button>
+      </div>
+      <ion-button expand="block" color="warning" class="add-btn" (click)="confirmAddToCart()">
+        加入購物車 (${{ currentModalPrice }})
+      </ion-button>
+    </div>
+  </div>
+</div>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="activeTab" color="warning">
+      <ion-segment-button value="order">
+        <ion-icon name="restaurant"></ion-icon>
+        <ion-label>點餐</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="list">
+        <ion-icon name="cart"></ion-icon>
+        <ion-label>清單 <ion-badge *ngIf="totalQty > 0" color="danger">{{ totalQty }}</ion-badge></ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-footer>

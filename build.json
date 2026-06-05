@@ -1,0 +1,18 @@
+{
+  "ios": {
+    "debug": {
+      "codeSignIdentity": "A2A11664895AB7078B3A2AA0F33F84F0EE13D917",
+      "developmentTeam": "R85X6HG46W",
+      "packageType": "development",
+      "provisioningProfile": "5ccd8e86-285b-4dc4-9aed-0cc624033c40",
+      "automaticProvisioning": false
+    },
+    "release": {
+      "codeSignIdentity": "Apple Distribution",
+      "developmentTeam": "R85X6HG46W",
+      "packageType": "app-store",
+      "provisioningProfile": "2a6de01d-9d03-4562-aef6-62017f309166",
+      "automaticProvisioning": false
+    }
+  }
+}

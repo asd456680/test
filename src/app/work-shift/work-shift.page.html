@@ -1,0 +1,144 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" (click)="goBack()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle">
+          <ion-label>交班與現金存取</ion-label>
+        </div>
+        <div class="labelEnd">
+          <!--<ion-button fill="clear"></ion-button>-->
+        </div>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ng-container *ngIf="pageType=='edit'">
+
+    <ion-item id="employeeList">交班人員
+      <ion-label style="text-align:center; font-weight:bold;">{{employee}}</ion-label>
+    </ion-item>
+    <ion-item>目前時間
+      <ion-label style="text-align:center; font-weight:bold;">{{nowDate}} {{nowTime}}</ion-label>
+    </ion-item>
+    <ion-item>交班區間
+      <ion-label style="text-align:center; font-weight:bold;">{{lastShift}} - {{nowTime}}</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-label>現金營業額<span style="color:gray;">(A)</span></ion-label>{{showIncome}}
+    </ion-item>
+    <ion-item>
+      <ion-label>現金記帳支出<span style="color:gray;">(B)</span></ion-label>{{showExpense}}
+    </ion-item>
+    <ion-item>
+      <ion-label>存入收銀現金<span style="color:gray;">(C)</span></ion-label>{{deposit}}
+    </ion-item>
+    <ion-item>
+      <ion-label>取出收銀現金<span style="color:gray;">(D)</span></ion-label>{{withdraw}}
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label>目前收銀現金<span style="color:gray;">(E)</span></ion-label>{{nowCash}}
+    </ion-item>
+    <div class="graybg1px"></div>
+    <ion-item lines="none" style="font-weight:bold;">
+      <ion-label>交班現金損益<span style="color:gray; font-weight:bold;">(A-B+C-D-E)</span></ion-label>
+      <span [ngClass]="shortage >= 0 ?'labelGreen' :'labelRed'">{{shortage}}</span>
+    </ion-item>
+  </ng-container>
+
+
+  <ng-container *ngIf="pageType=='add'">
+    <ion-item id="employeeList">
+      <ion-label [ngClass]="employee ?'' :'labelRed'">交班人員</ion-label>
+      <div *ngIf="employeeList">
+        <ng-container *ngFor="let empl of objectValues(employeeList)">
+          <ion-button size="default" [ngClass]="employee==empl.account ?'select' :'cancel'" (click)="selectEmployee(empl.account)">{{empl.account}}</ion-button>
+        </ng-container>
+      </div>
+    </ion-item>
+
+    <ion-item>目前時間
+      <ion-label style="text-align:center; font-weight:bold;">{{nowDate}} {{nowTime}}</ion-label>
+    </ion-item>
+    <ion-item>交班區間
+      <ion-label style="text-align:center; font-weight:bold;">{{lastShift}} - {{nowTime}}</ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>存入收銀現金</ion-label>
+      <ion-input id="field" placeholder="2000" [(ngModel)]="deposit" type="tel"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>取出收銀現金</ion-label>
+      <ion-input id="field" placeholder="1000" [(ngModel)]="withdraw" type="tel"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>現金記帳支出</ion-label>
+      <ion-note slot="end" color="dark">{{showExpense}}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-label>目前收銀現金</ion-label>
+      <ion-note slot="end" color="dark">{{nowCash}}</ion-note>
+    </ion-item>
+
+    <div id="money">
+      <ion-item>
+        <div class="labelStart">1000元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="thousand" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">500元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="fiveHundred" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">200元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="twoHundred" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">100元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="hundred" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">50元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="fifty" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">10元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="ten" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">5元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="five" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="labelStart">1元</div>
+        <div class="labelMiddle">x</div>
+        <ion-input placeholder="數量" type="tel" [(ngModel)]="one" (ionChange)="countCash()"></ion-input>
+      </ion-item>
+    </div>
+
+  </ng-container>
+</ion-content>
+
+
+<ion-footer *ngIf="pageType=='add'">
+  <div id="button" style="visibility:hidden;">
+    <ion-label>刪除</ion-label>
+  </div>
+  <div id="button" (click)='saveShift()'>
+    <ion-label>交班</ion-label>
+  </div>
+</ion-footer>

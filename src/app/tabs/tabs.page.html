@@ -1,0 +1,21 @@
+<ion-tabs (ionTabsWillChange)="onTabChange($event)">
+  <ion-router-outlet [animated]="false"></ion-router-outlet>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="orderList" #orderList>
+      <ion-icon name="ios-paper"></ion-icon>
+      <ion-label>接單</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="menu">
+      <ion-icon name="ios-book"></ion-icon>
+      <ion-label>菜單</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="report">
+      <ion-icon name="md-pie"></ion-icon>
+      <ion-label>財報</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="store">
+      <ion-icon name="ios-information-circle-outline"></ion-icon>
+      <ion-label>設定</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

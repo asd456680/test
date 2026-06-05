@@ -1,0 +1,380 @@
+import { environment } from '../../environments/environment';
+import { Component, ViewChild, ElementRef, OnInit, OnDestroy } from '@angular/core';
+
+import { IonTabs as Tabs } from '@ionic/angular';
+import { NavController, ToastController, AlertController, LoadingController, Platform } from '@ionic/angular';
+import { Router, ActivatedRoute, Data } from '@angular/router';
+import { ChangeDetectorRef } from '@angular/core';
+
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AppVersion } from '@ionic-native/app-version/ngx';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { Push, PushObject, PushOptions } from '@ionic-native/push/ngx';
+
+import * as moment from 'moment';
+import { Subscription } from 'rxjs';
+
+
+@Component({
+  selector: 'app-tabs',
+  templateUrl: 'tabs.page.html',
+  styleUrls: ['tabs.page.scss']
+})
+
+
+
+export class TabsPage implements OnInit, OnDestroy {
+
+  constructor(
+    public alertController: AlertController, public toastController: ToastController, private localNotifications: LocalNotifications,
+    private router: Router, private route: ActivatedRoute, public navCtrl: NavController,
+    private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+    , public platform: Platform, private appVersion: AppVersion, private iab: InAppBrowser
+    , private push: Push
+
+  ) { }
+  url = environment.apiUrl;
+
+  //userId;
+  nowUser;
+  orderList;
+
+  identity;
+  showLabel1;
+  showUrl1;
+  showIcon1;
+  showLabel2;
+  showUrl2;
+  showIcon2;
+  showLabel3;
+  showUrl3;
+  showIcon3;
+
+  private pushSubs: Subscription[] = [];
+
+  @ViewChild(Tabs) tabs: Tabs;
+  @ViewChild('orderList') orderListTab: ElementRef;
+
+  ngOnDestroy() {
+    this.pushSubs.forEach(s => s.unsubscribe());
+  }
+
+  ngOnInit() {
+    // this.platform.ready().then(() => {
+    //   this.check_shopInfo();
+    // });
+    console.log('tabs_ngOnInit');
+  }
+  ionViewWillEnter() {
+    this.platform.ready().then(() => {
+
+      this.check_shopInfo();
+    });
+    console.log('tabs_ionViewWillEnter');
+    //手機 safari    iphone,ios,phablet,cordova,mobile,hybrid
+    //app           iphone,ios,cordova,mobile,hybrid
+    //電腦版 chrome  cordova,desktop,hybrid
+    //電腦版 safari  tablet,desktop
+    console.log('this.platform= ', this.platform.platforms());
+    if (this.platform.is('ios')) {
+      // this.appVersion.getAppName().then(value => { console.log('appname', value); });
+      // this.appVersion.getPackageName().then(value => { console.log('PackageName', value); });
+      // this.appVersion.getVersionCode().then(value => { console.log('versioncode', value); });
+
+    }
+
+  }
+
+  async updataApp(msg) {
+    const alert = await this.alertController.create({
+      header: msg,//message: msg, subHeader: msg,
+      buttons: [
+        {
+          text: '前往更新', role: 'cancel', cssClass: 'secondary', handler: () => {
+            //console.log(this.orderList);
+            const browser = this.iab.create('https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181');
+            browser.on('loadstop').subscribe(event => {
+              browser.insertCSS({ code: "body{color: red;}" });
+              console.log(event);
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
+
+  }
+  showNotification() {
+    this.localNotifications.schedule({
+      id: 1,
+      text: '新接單_tabs',
+      sound: 'bubble1.caf',
+      data: { secret: 'key_data' }
+    });
+  }
+
+  setBadge(count: number) {
+    if (!this.orderListTab) { return; }
+    const el = this.orderListTab['nativeElement'] || this.orderListTab;
+    if (count) {
+      el['badge'] = 'N';
+    } else {
+      el['badge'] = null;
+    }
+    this.changeRef.detectChanges();
+  }
+
+  checkOrder() {
+    /*
+    setInterval(() => {
+      this.fetchURL('get', this.url + '/orderList/countStatus/' + this.nowUser + '/new', {})
+        .then(data => {//console.log(data[0]['count(*)']);
+          if (data[0]['count(*)']) {
+            alert('有新接單！請至接單管理');
+          } else {  }
+        }).catch(e => { });
+    }, 60000);
+    */
+    this.fetchURL('get', this.url + '/orderList/countStatus/' + this.nowUser + '/new', {})
+      .then(res => {
+        this.setBadge(res[0]['count(*)']);
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+  onTabChange(event: { tab: string }) {
+    if (event.tab === 'orderList') {
+      this.setBadge(0);
+    }
+  }
+
+  checkLogin() {
+    function userIDRandom() {
+      var characters = "0123456789abcdefghijklmnopqrstuvwxyz"
+      var passwordlength = 8
+      var password = ""
+      var n = 0
+      var randomnumber = 0
+      while (n < passwordlength) {
+        n++
+        randomnumber = Math.floor(characters.length * Math.random());
+        password += characters.substring(randomnumber, randomnumber + 1)
+      }//alert(password);
+      return password;
+    }
+    return new Promise<string>((resolve, reject) => {
+      this.navStorage.getItem('shopInfo')
+        .then(nowUser => {
+          //alert('tabs'+JSON.stringify(nowUser));
+          //this.nowUser = nowUser;
+          if (nowUser['nowUser']) {
+            this.fetchURL('get', this.url + '/checkId/' + nowUser['nowUser'], {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+              if (owerId[0]['identity'] == 'store') {
+                resolve(nowUser);
+              } else {
+                alert('請以商家帳號重新登入');
+                this.router.navigateByUrl('/login');
+              }
+            }).catch(e => {//alert('請關閉頁面或重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
+              //reject(userIDRandom());
+              alert('無此用戶，請重新註冊');
+              this.router.navigateByUrl('/login');
+            });
+          } else {//alert('false nowUser[nowUser]');
+            //reject(userIDRandom());
+            alert('未登入，請重新登入1');
+            this.router.navigateByUrl('/login');
+          }
+        }, error => { //無資料//alert('checkLogin > nowUser> 無資料' + JSON.stringify(error));
+          this.presentToast('錯誤，請關閉頁面或重新整理！')
+          this.router.navigateByUrl('/login');
+          /*    this.fetchURL('get', this.url + '/checkId/' + this.nowUser, {}).then(owerId => {//alert('已註冊' + nowUser['nowUser'] + JSON.stringify(owerId));
+            if (owerId[0]['identity'] == 'store') {
+              resolve(this.nowUser);
+            } else {
+              alert('請以商家帳號重新登入');
+              this.router.navigateByUrl('/login');
+            }
+          }).catch(e => {//alert('請關閉頁面或重新整理');alert('未註冊' + data[0]['count(*)']);//alert('false data[count0]');
+            //reject(userIDRandom());
+            // alert('無此用戶，請重新註冊');
+            this.router.navigateByUrl('/login');
+          });
+          //alert('未登入_error_tab');
+          //reject(userIDRandom());
+        */  });
+    });
+  }
+
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',
+      message: message,
+      duration: 1500,
+      cssClass: 'toastBlack'
+    });
+    toast.present();
+  }
+  check_shopInfo() {
+    this.checkLogin().then(nowUser => {      //identity==store
+      //alert('tabs'+JSON.stringify(nowUser));
+      this.nowUser = nowUser['nowUser'];
+      this.identity = 'store';
+      this.showLabel1 = '接單';
+      this.showUrl1 = '/tabs/(orderList:orderList)';
+      this.showIcon1 = 'ios-paper';
+      this.showLabel2 = '菜單';
+      this.showUrl2 = '/tabs/(menu:menu)';
+      this.showIcon2 = 'ios-book';
+      this.showLabel3 = '財報';
+      this.showUrl3 = '/tabs/(report:report)';
+      this.showIcon3 = 'md-pie';
+      this.changeRef.detectChanges();
+      this.checkOrder();
+      //this.getDeviceToken();
+
+    }).catch(e => {//identity==client
+      this.router.navigateByUrl('/login'); console.log('goToLogin');
+    });
+  }
+
+
+  getDeviceToken() {
+    this.appVersion.getVersionNumber().then(value => {
+      // console.log('getshopInfo', this.url + '/shopInfo/' + this.nowUser);
+      // console.log('versionNumber', value);
+    });
+    this.push.hasPermission()
+      .then((res: any) => {
+        if (res.isEnabled) {
+          console.log('We have permission to send push notifications');
+        } else {
+          console.log('We do not have permission to send push notifications');
+        }
+      });
+
+    const options: PushOptions = {
+      android: {},
+      ios: {
+        alert: 'true',
+        badge: true,
+        sound: 'true'
+      },
+      windows: {},
+      browser: {
+        pushServiceURL: 'http://push.api.phonegap.com/v1/push'
+      }
+    }
+
+    const pushObject: PushObject = this.push.init(options);
+
+    this.pushSubs.push(
+      pushObject.on('notification').subscribe((data: any) => {}),
+      pushObject.on('registration').subscribe((data: Data) => {
+        this.checkToken(data.registrationId);
+      }),
+      pushObject.on('error').subscribe(error => console.error('Error with Push plugin', error))
+    );
+  }
+  checkToken(token) {
+    this.fetchURL('get', this.url + '/deviceToken/count/' + this.nowUser, {})
+      .then(res => {
+        //console.log('tabs', res[0]['count(*)'])
+        if (res[0]['count(*)']) {
+          this.patchToken(token);
+        } else {
+          this.registerToken(token);
+        }
+      }).catch(e => {
+        this.registerToken(token);
+        console.log('tabs_count')
+
+      });
+  }
+  patchToken(token) {
+    var updateDevice = {};
+    //console.log(updateDevice, Boolean(Object.values(updateDevice).length))
+    //console.log(this.url + '/deviceToken/' + this.nowUser);
+    this.fetchURL('get', this.url + '/deviceToken/' + this.nowUser + '/' + token, {})
+      .then(isToken => {
+        //checkT(list).then(isToken => {//確認此帳號有無 一個以上的storeId 
+        //console.log('isToken_', JSON.stringify(isToken), Boolean(isToken),Boolean(isToken[0]['count(*)']));
+        if (isToken[0]['count(*)']) {//比對是否有此裝置
+          this.appVersion.getVersionNumber().then(value => {//比對version
+            this.fetchURL('get', this.url + '/shopInfo/2/' + this.nowUser, {}).then(shopInfo => {
+              //console.log('shopInfo', JSON.stringify(shopInfo));
+              //console.log(shopInfo[0]['version'] > value, shopInfo[0]['version'], value)
+              if (shopInfo[0]['version'] > value) {
+                this.router.navigateByUrl('/updateApp');
+                this.updataApp('有新版本，請前往更新');
+              }
+            }).catch(e => { console.log('getshopInfo_error', e); });
+            //console.log('getVersionNumber', isToken['version'] == value);
+            updateDevice['loginTime'] = moment().format('YYYY/MM/DDTHH:mm:ss');
+            if (isToken['version'] == value) {
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
+            } else {
+              updateDevice['version'] = value;
+              this.fetchURL('patch', this.url + '/deviceToken/' + this.nowUser + '/' + token, updateDevice).then(res => { }).catch(e => { });
+            }
+          });
+        } else {//此token未註冊
+          console.log('此token未註冊');
+          this.registerToken(token);
+        }
+      });
+  }
+  registerToken(token) {
+    console.log('registerToken');
+    this.appVersion.getVersionNumber().then(version => {//比對version
+      this.fetchURL('post', this.url + '/deviceToken/' + this.nowUser, {
+        storeId: this.nowUser,
+        token: token,
+        userName: this.nowUser,
+        version: version
+      }).then(res => { console.log('done_deviceToken') }).catch(e => {
+        console.log('registerToken_post_error_', e);
+      });
+    });
+  }
+
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+      if (method == 'get') {
+        return new Promise<Object>((resolve, reject) => {
+          // this.httpClient.get(proxy + path)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          this.http.get(path, {}, headers).then(res => { resolve(res.data); })
+        });
+      } else if (method == 'post') {
+        return new Promise<Object>((resolve, reject) => {
+          // this.httpClient.post(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          this.http.post(path, body, headers).then(res => { resolve(res.data); })
+        });
+      } else if (method == 'patch') {
+        return new Promise<Object>((resolve, reject) => {
+          // this.httpClient.patch(proxy + path, body, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          this.http.patch(path, body, headers).then(res => { resolve(res.data); })
+        });
+      } else if (method == 'delete') {
+        return new Promise<Object>((resolve, reject) => {
+          // this.httpClient.delete(proxy + path, option)//.subscribe(res => { resolve(res); }, error => { console.log('httpClient_error', error); reject(error); });
+          //   .subscribe(res => { resolve(res); }, error => { reject(error); console.log('httpClient_error', JSON.stringify(error)); });
+          this.http.delete(path, {}, headers).then(res => { resolve(res.data); })
+        });
+      } else { alert('method不屬於其中'); }
+    });
+  }
+
+}
+

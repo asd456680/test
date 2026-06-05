@@ -1,0 +1,155 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <ion-label>
+          <ion-icon name="ios-arrow-back" (tap)="mon(-1)" id="dateIcon"></ion-icon>
+          <div id="titleDate">{{showYear}} {{showMon}}月</div>
+          <ion-icon name="ios-arrow-forward" (tap)="mon(1)" id="dateIcon"></ion-icon>
+        </ion-label>
+        <!--<div id="addNew" (tap)="goToAddNewExpense()">
+          <ion-icon name="ios-add"></ion-icon>
+          <div>記帳</div>
+        </div> -->
+        <ion-note slot="end">
+          <div id="titleIcon">
+            <ion-icon name="ios-contacts" (click)="goToAddress()"></ion-icon>
+            <div>客戶資料</div>
+          </div>
+          <div id="titleIcon">
+            <ion-icon name="ios-add" (click)="goToAddNewExpense()"></ion-icon>
+            <div>記帳</div>
+          </div>
+          <div id="titleIcon">
+            <ion-icon name="ios-stats" (tap)="goToAnalysis()"></ion-icon>
+            <div>統計</div>
+          </div>
+          <!-- <ion-icon name="ios-alarm" (tap)="goToWorkShift()"></ion-icon>-->
+          <!--<ion-icon name="ios-list" (tap)="goToProductAnalysis()"></ion-icon>-->
+        </ion-note>
+      </ion-item>
+    </div>
+
+  </div>
+
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher>
+  <div id="content">
+    <div id="calDiv">
+      <div id="weeks">
+        <div *ngFor="let week of weekdays;" id="week">
+          <div>{{week}}</div>
+        </div>
+      </div>
+      <div id="calendar" *ngIf="canlen" (swipe)="swipe($event)">
+        <div class="days" [ngClass]="days.day==showDay && days.thismon ?'today' :''"
+          *ngFor="let days of objectValues(canlen)" (tap)="tapDay(days)">
+          <div [ngClass]="days.hasData && days.thismon  ?'thisDayHasData' :'thisDayNoData'">
+            <div [ngClass]="days.thismon ?'' :'lastNextMon '">{{days.day}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ion-list id="listDiv" style="background: white;">
+      <!--
+    <div id="list">
+      <div *ngIf="showRecord">
+        <ion-item *ngFor="let id of objectValues(showRecord)" (tap)="goToEditExpense(id)">
+          </!-->
+      <ion-item lines="none" id="statement">
+        <ion-label>{{showMon}}/{{showDay}}</ion-label>
+        <ion-label>收入 {{showIncome}}</ion-label>
+        <ion-label>支出 {{showExpense}}</ion-label>
+        <ion-label>盈餘 {{showRevenue}}</ion-label>
+      </ion-item>
+      <ng-container
+        *ngIf="objectValues(showWorkShift).length||objectValues(showRecord).length||objectValues(showOrder).length; then showList; else noData;">
+      </ng-container>
+      <ng-template #showList>
+        <ng-container *ngIf="objectValues(showWorkShift).length">
+          <div *ngFor="let workShift of objectValues(showWorkShift)">
+            <ion-item button (click)="goToEditWorkShift(workShift)">
+              <ion-label><span style="color:red;">交班</span> {{workShift.employee}}
+                {{substringTime(workShift.lastShift)}}-
+                {{substringTime(workShift.nowShift)}}</ion-label>
+              <ion-note slot="end" color="dark">
+                <span *ngIf="workShift.shortage>0">+</span>{{workShift.shortage}}
+              </ion-note>
+            </ion-item>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="objectValues(showRecord).length">
+          <div *ngFor="let recordItem of objectValues(showRecord)">
+            <ion-item button (click)="goToEditExpense(recordItem)">
+              <ion-label>{{recordItem.employee}} {{recordItem.category}}
+                <div id="remark">{{recordItem.remark}}</div>
+              </ion-label>
+              <ion-note slot="end" color="dark">
+                <!--
+            <div *ngIf="recordItem.categoryType=='expense';else categoryIncome">- {{recordItem.amount}}</div>
+            <ng-template #categoryIncome>+ {{recordItem.amount}}</ng-template>
+          </!-->
+                <div *ngIf="recordItem.categoryType=='income'">+ {{recordItem.amount}}</div>
+                <div *ngIf="recordItem.categoryType=='expense'">- {{recordItem.amount}}</div>
+                <div *ngIf="recordItem.categoryType=='transfer'">
+                  <span *ngIf="recordItem.category=='取出零用金'">-</span>
+                  <span *ngIf="recordItem.category=='存入零用金'">+</span> {{recordItem.amount}}
+                </div>
+                <div id="account">{{recordItem.account}}</div>
+              </ion-note>
+            </ion-item>
+          </div>
+        </ng-container>
+        <!--</div><div *ngIf="showOrder"><div *ngFor="let id of objectValues(showOrder)" (tap)="goToOrderDetail(id)"></!-->
+        <ng-container *ngIf="objectValues(showOrder).length">
+          <div *ngFor="let orderItem of sortshowOrder(showOrder)">
+            <ng-container>
+              <ion-item button (click)="goToOrderDetail(orderItem)" id="orderItem" *ngIf="orderItem.status!='cancel'">
+                <ion-label>{{orderItem.numberPlate}} {{orderItem.mealStyle}}
+                  <div id="remark">
+                    <ng-container *ngIf="orderItem.payStatus">已付款</ng-container>
+                    <ng-container *ngIf="!orderItem.payStatus">未付款</ng-container>
+                  </div>
+                </ion-label>
+                <ion-note style="text-align: right;" slot="end">+ {{orderItem.subtotal}}
+                  <div id="account">{{orderItem.payment}}</div>
+                </ion-note>
+              </ion-item>
+            </ng-container>
+          </div>
+        </ng-container>
+      </ng-template>
+      <ng-template #noData>
+        <ion-item id="orderItem" style="text-align: center; color: gray;">
+          <ion-label>本日無資料</ion-label>
+        </ion-item>
+      </ng-template>
+      <!--</div></div></!-->
+    </ion-list>
+  </div>
+</ion-content>
+
+<!--====================三均等====================-->
+<!-->
+<div class="equalParts">
+  <ion-item>
+    <div class="labelStart">三均等</div>
+    <div class="labelMiddle">三均等</div>
+    <div class="labelEnd">
+      <ion-button fill="clear" color="dark">
+        <ion-icon name="ios-trash"></ion-icon>
+        <ion-label>三均等</ion-label>
+      </ion-button>
+    </div>
+  </ion-item>
+</div>
+</!-->
+<!--====================兩等份====================-->
+
+
+<!--=============================================-->

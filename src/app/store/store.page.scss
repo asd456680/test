@@ -1,0 +1,122 @@
+// ── Profile Toolbar ────────────────────────────────────────
+#profile-toolbar {
+  --background: #32CD32;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --min-height: 72px;
+}
+
+#profile-card {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+#profile-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 26px;
+    color: white;
+  }
+}
+
+#profile-info {
+  margin-left: 14px;
+}
+
+#profile-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+}
+
+#profile-id {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 2px;
+}
+
+// ── Section Label ──────────────────────────────────────────
+.section-label {
+  font-size: 12px;
+  color: #888;
+  padding: 16px 16px 6px;
+  letter-spacing: 0.3px;
+}
+
+// ── Section Card ───────────────────────────────────────────
+// 注意：不使用 overflow:hidden，避免 iOS WKWebView 的 touch event 問題
+.section-card {
+  background: white;
+  border-radius: 12px;
+  margin: 0 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 16px;
+    --inner-padding-end: 12px;
+    --min-height: 52px;
+    --border-style: none;
+  }
+}
+
+// ── Item Divider ───────────────────────────────────────────
+.item-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 0 16px;
+}
+
+// ── Item Icons ─────────────────────────────────────────────
+.item-icon {
+  font-size: 22px;
+  margin-right: 4px;
+  flex-shrink: 0;
+
+  &.green  { color: #32CD32; }
+  &.blue   { color: #3880ff; }
+  &.orange { color: #ff9500; }
+  &.dark   { color: #444;    }
+  &.gray   { color: #aaa;    }
+}
+
+.arrow-icon {
+  font-size: 16px;
+  color: #c7c7cc;
+}
+
+// ── Sub Label ──────────────────────────────────────────────
+.sub-label {
+  font-size: 11px;
+  color: #aaa;
+  margin-left: 6px;
+}
+
+// ── Logout Button ──────────────────────────────────────────
+.logout-wrap {
+  margin: 24px 12px 8px;
+
+  ion-button {
+    --border-radius: 12px;
+    font-size: 15px;
+  }
+}
+
+// ── Version ────────────────────────────────────────────────
+.version-label {
+  text-align: center;
+  font-size: 12px;
+  color: #bbb;
+  padding: 16px 0 32px;
+}

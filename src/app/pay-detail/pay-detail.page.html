@@ -1,0 +1,106 @@
+<ion-header>
+  <div class="equalParts" id="header">
+    <ion-item id="title">
+      <div class="labelStart">
+        <ion-button fill="clear" color="dark" (click)="goBack()">
+          <ion-icon name="ios-arrow-back"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="labelMiddle" id="analysisType">
+        {{pay}}
+      </div>
+      <div class="labelEnd">
+        <div>{{start}}</div>
+        <div *ngIf="start!=end">{{end}}</div>
+      </div>
+    </ion-item>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ng-container *ngIf="payDetail">
+    <ng-container *ngFor="let year of objectValues(payDetail)">
+      <ng-container *ngFor="let mon of objectValues(year)">
+        <ng-container *ngFor="let date of orderByDay(mon)">
+          <ng-container *ngFor="let thisDay of objectValues(date);">
+            <ion-item-divider>
+              <ion-label color="dark">{{objectKeys(date)}}</ion-label>
+            </ion-item-divider>
+            <ng-container *ngFor="let key of objectValues(thisDay);">
+              <ion-item (click)="goToDetail(key)">
+                <ion-label>#{{key.showName}}
+                  <div id="remark">{{key.remark}}</div>
+                </ion-label>
+                <ion-note slot="end" color="dark">
+                  <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
+                  <div *ngIf="categoryType=='expense'||categoryType=='category'">- {{key.amount}}</div>
+                  <div *ngIf="categoryType=='transfer'">
+                    <span *ngIf="category=='取出零用金'">-</span>
+                    <span *ngIf="category=='存入零用金'">+</span> {{key.amount}}
+                  </div>
+                  <!-->
+                  <div *ngIf="categoryType=='income'">+ {{key.amount}}</div>
+                  <div *ngIf="categoryType=='expense'">- {{key.amount}}</div>
+                  </!-->
+                  <div id="account">{{key.account}}</div>
+                </ion-note>
+              </ion-item>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</ion-content>
+
+
+<ion-footer>
+
+</ion-footer>
+<!-->
+  
+              <ng-container *ngIf="categoryType=='income'">
+                <ion-item (click)="">
+                  <ion-label>#{{key.showName}}
+                    <div id="remark">{{key.remark}}</div>
+                  </ion-label>
+                  <ion-note slot="end" color="dark">
+                    <div>+ {{key.amount}}</div>
+                    <div id="account">{{key.account}}</div>
+                  </ion-note>
+                </ion-item>
+              </ng-container>
+
+
+
+              <ng-container *ngIf="categoryType=='expense'||categoryType=='category'">
+                <ion-item>
+                  <ion-label>#{{key.showName}}
+                    <div id="remark">{{key.remark}}</div>
+                  </ion-label>
+                  <ion-note slot="end" color="dark">
+                    <div>- {{key.amount}}</div>
+                    <div id="account">{{key.account}}</div>
+                  </ion-note>
+                </ion-item>
+              </ng-container>
+
+
+
+              <ng-container *ngIf="categoryType=='transfer'">
+                <ion-item>
+                  <ion-label>#{{key.showName}}
+                    <div id="remark">{{key.remark}}</div>
+                  </ion-label>
+                  <ion-note slot="end" color="dark">
+                    <div>
+                      <span *ngIf="category=='取出零用金'">-</span>
+                      <span *ngIf="category=='存入零用金'">+</span> {{key.amount}}
+                    </div>
+                    <div id="account">{{key.account}}</div>
+                  </ion-note>
+                </ion-item>
+              </ng-container>
+
+  
+  </!-->

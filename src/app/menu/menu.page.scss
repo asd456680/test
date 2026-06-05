@@ -1,0 +1,1248 @@
+.greenButton {
+    --background: #32cd32;
+    --background-activated: #32cd32;
+}
+
+.whiteColor {
+    --color:white;
+}
+
+.redColor {
+    color: #f04141;
+}
+
+.greenIcon{
+    color: #32cd32;
+}
+.blackColor {
+    color: black;
+}
+
+.target {
+    opacity: 0;
+    position: absolute;
+    z-index: -9999;
+    pointer-events: none;
+}
+
+#QRBox {
+    //width: 50vw;
+    text-align: center;
+}
+
+ion-item-divider {
+    font-size: 1.6rem;
+    --background:#f4f5f8;
+    --color:black;
+}
+
+//====================三均等====================
+.equalParts > ion-item {
+    --border-style: none;
+
+    //--min-height: 1px;
+}
+
+.equalParts > ion-item > div {
+    display: inline-block;
+}
+
+.labelStart {
+    width: 25vw;
+
+    //background:yellow;
+}
+
+.labelMiddle {
+    width: 50vw;
+
+    //background:skyblue;
+}
+
+.labelEnd {
+    width: 25vw;
+
+    //background:salmon;
+}
+
+.labelMiddle > ion-label {
+    margin-right: 0px;
+}
+
+//----------------header-------------------
+#title {
+    --border-style: none;
+
+    //--inner-padding-end: 0px;
+    --padding-start: 8px;
+
+    //padding-top: 14px;
+    padding-left: 0px;
+    padding-right: 0px;
+
+    //padding-bottom: 14px;
+
+    //color: #32CD32;
+}
+
+#shareIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 100%;
+    padding: 4px;
+    border: 1px solid #f5f5f5;
+
+    //background: #F5F5F5;
+}
+
+#shareIcon > ion-img {
+    width: 20px;
+    height: 20px;
+}
+
+#title > div > ion-icon {
+    color: #32cd32;
+    font-size: 30px;
+}
+
+#title > ion-label {
+    margin-right: 0px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+#title > ion-label > img {
+    height: 10vw;
+}
+
+#title > ion-note {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+#mealStyleBar_grid {
+    color: #32cd32;
+    font-size: 20px;//30px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+#mealStyleBar_grid > div {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.whiteHeader {
+    background: white;
+}
+
+.grayHeader {
+    background: #f5f5f58f;
+}
+
+#personIcon {
+    width: 28vw;
+}
+
+#personIcon > ion-item {
+    --padding-start: 0px;
+}
+
+#personIcon > ion-item > ion-img {
+    width: 40px;
+}
+
+#helpers {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+
+    // padding: 1vw;
+    // margin-top: 2vw;
+}
+
+#helpers > img {
+    width: 30px;
+}
+
+#helpers > div {
+    font-size: 1.2rem;
+    color: #25b94f;
+    font-weight: bold;
+}
+
+#titleIcon {
+    height: 20px;
+    width: 20px;
+}
+
+//===============mealStyleBar====================
+#mealStyleBar {
+    // width: 100%;
+    display: flex;
+    align-items: flex-end;
+    overflow: scroll;
+}
+
+#mealStyleBarBT {
+    /*--height: 40px;
+    --width: 70px;
+    margin-right: 10px;*/
+    --height: 3.5rem;
+    --width: 6.0rem;
+    margin-right: 5px;
+    font-size: 1rem;
+    --border-radius: 10px;
+    color:#32CD32;
+    font-weight: bold;
+}
+
+#mealStyleBar > ion-button > ion-img {
+    height: 20px;
+    width: 20px;
+}
+
+/*
+#mealStyleBar {
+	padding-left: 0.5vw;
+	padding-right: 0.5vw; 
+	height: 20vw;
+}
+#mealStyleBar > div {
+	//border-bottom: 1px solid #d7d8da;
+	width: 19vw;
+	height:  18vw;
+	margin: 1.5vw;
+	border-radius: 10px;	
+	display: inline-block;
+	border: 1px solid white;
+}
+#mealStyleBar>div>ion-img {
+	display: inline-block;
+	padding-top:2vw;
+	height: 42.5px;
+	width: inherit;
+}
+#mealStyleBar>div>ion-icon {
+	display: inline-block;	
+	padding-top:2vw;
+	font-size: 35px;
+	width: inherit;
+	color:black;
+}
+#mealStyleBar>div>div {
+	text-align: center;
+	font-size: 12px;
+	margin-top: -3%;
+	color: black;
+}
+*/
+.selectMealStyle {
+    display: inline-block;
+
+    //color: white;
+    --background-activated: #f04141;//#32cd32;
+    --background: #f04141;;
+}
+
+.cancelMealStyle {
+    display: inline-block;
+
+    //color: #32CD32;
+    --color: black;
+    --background: #f4f5f8;
+    --background-activated: #f04141;
+}
+
+#mealStyleOption {
+    padding-left: 20px;
+    background: white;
+    border-bottom: 5px solid #f5f5f5;
+}
+
+#mealDetailBar {
+    --padding-start: 0px;
+}
+
+#mealDetail {
+    --border-style: none;
+    --padding-start: 0px;
+
+    //--min-height:0px;
+    //font-weight: bold;
+    //color: #333333;
+    font-size: 12px;
+    min-width: 40vw;
+}
+
+#mealDetail > ion-img {
+    width: 22px;
+    height: 22px;
+}
+
+#mealDetail > ion-label {
+    margin-left: 5px;
+}
+
+/*
+@font-face {
+  font-family: 'font2';
+  src: '../assets/font/QingSongShouXieTi1-2.ttf';
+}*/
+//================================================
+#ad {
+    width: 100vw;
+    height: 8vh;
+    background: #accf0d;
+    color: white;
+    text-align: center;
+    font-size: 40px;
+}
+
+#ad > img {
+    height: 100%;
+}
+
+ion-list {
+    margin: 0px;
+    padding-bottom: 16vh;
+}
+
+//================================================
+@media (min-width: 1300px) {
+    #listClass {
+        max-width: 150px!important; //154px;
+    }
+    #listProd {
+        max-width: 1150px !important; //746px; //614px;
+        width: 100% !important;
+        // background: #f5f5f5;
+    }
+}
+
+@media (min-width: 900px) { //寬度在900px以上，最小900
+
+    ion-header, ion-content, ion-footer, #menu {
+        max-width: 1300px;
+    }
+
+    ion-card {
+        max-width: 700px;
+        width: 80%;
+        border-radius: 10px;
+    }
+
+    #listClass {
+        max-width: 12vw; //154px;
+   
+    }
+
+    #listClass > .listItem {
+        font-size: 1.2rem !important;
+
+        // height: 100%;
+        // width: 100% !important;
+   
+    }
+
+    // padding-top: 0px !important;
+    //     padding-bottom: 0px !important;
+    // #listClass > .listItem > div {
+    //     padding-top: 15px !important;
+    //     padding-bottom: 15px !important;
+    // }
+
+    #listProd {
+        max-width: 88vw; //746px; //614px;
+        width: 100% !important;
+        // background: #f5f5f5;
+    }
+
+    #itemDetail {
+        max-width: 80%; //68%;
+        width: 100% !important;
+    }
+
+    #prodImg {
+        min-width: 80px; //18vw; //25vw;
+        min-height: 80px; //18vw; //25vw;
+        // max-width: 25vw;
+        // max-height: 25vw;
+        width: 100%;
+        height: 100%;
+        margin-right: 2vw;
+    }
+
+    .type_list {
+        max-width: 100px;
+        max-height: 100px;
+    }
+
+    #defaultPhoto {
+        padding: 5%;
+    }
+
+    #itemDesc {
+        min-width: 350px; //350px 400px;
+   
+    }
+
+    #divSpeClass {
+        padding-left: 5% !important;
+        width: 100% !important;
+    }
+
+    .classList {
+        padding: 4% !important;
+    }
+
+    .specButton {
+        margin-right: 2% !important;
+        margin-bottom: 2% !important;
+        padding: 2% !important;
+        width: 24% !important;
+        min-height: 12% !important;
+    }
+
+    #photoG_class > ion-label {
+        font-size: 1.2rem;
+    }
+
+    #photoG_prod {
+        width: 19% !important; //24% !important;
+        margin-right: 1% !important;
+        padding: 8px !important;
+        margin-top: 1% !important;
+    }
+
+    #photoG_img {
+        height: auto !important;
+        min-height: 117px !important; //156px !important;
+   
+    }
+
+    #photoG_prodName {
+        min-height: 6% !important;
+        font-size: 1rem !important;
+    }
+
+    #photoG_price {
+        font-size: 1rem !important;
+    }
+
+    .type_grid_item {
+        --min-height: 4rem;
+    }
+
+    .type_grid_icon {
+        margin-right: 1.5rem;
+    }
+
+    .div_addToCart {
+        align-items: center !important;
+    }
+
+    #shopInfoFab {
+        left: 1%; //2%; //right: 2%;//15%;
+        top: 1%; //2%; //13%;
+        margin-left: 0px;
+    }
+}
+
+@media (max-width: 1300px) { //900以下，最大900
+    .type_grid_item {
+        --min-height: 8vw;//13vw;
+    }
+
+    #shopInfoFab {
+        left: 1%; //2%; //right: 2%;//5%;
+        top: 1%; //2%; //9%;
+        margin-left: 0px;
+    }
+}
+
+//=======================listClass=========================
+
+#listClass {
+    display: inline-block;
+    width: 25vw; //20vw; //25vw;
+    height: 100%; //80vh
+    overflow: scroll;
+    overflow-x: hidden;
+    background: #f5f5f5;
+}
+
+#listClass > .listItem {
+    --border-style: none;
+    --background-activated: white;
+    --inner-padding-end: 0px;
+    --padding-start: 0px;
+
+    // padding-top: 15px; //8px;//3vh;
+    // padding-bottom: 15px; //8px;//3vh;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+#listClass > .listItem > div {
+    // text-align: center;
+    // width: 25vw; //width: 100vw;
+    width: 25vw;
+    height: 100%;
+    padding-top: 20px; //8px;//3vh;
+    padding-bottom: 20px; //8px;//3vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.selectClass {
+    background: white;
+    color: black;
+    font-weight: bold;
+}
+
+.cancelClass {
+    color: gray;
+}
+
+//=======================listProd=========================
+#listProd {
+    display: inline-block;
+    width: 75vw; //80vw; //75vw;
+    height: 100%; //80vh
+    overflow: scroll;
+    overflow-x: hidden;
+}
+
+#listProd > .listItem {
+    --border-style: none;
+    --inner-padding-end: 0px;
+    --padding-start: 8px;
+    margin-top: 1vh;
+    padding-bottom: 1vh; //3vh; //8px; //3vh;
+    //--min-height: 25vw; //13vw; //25vw;
+    --background-activated:#f5f5f5;
+}
+
+#itemDetail {
+    width: 48vw; //54vw; //52vw;
+    text-align: left;
+}
+
+.item_disabled {
+    opacity: 0.3;
+}
+
+//================================================
+#prodImg {
+    width: 16vw; //25vw; //18vw; //25vw;
+    height: 16vw; //25vw; //18vw; //25vw;
+    margin-right: 2vw;
+}
+
+#defaultPhoto {
+    max-width: 14vw; //23vw; //16vw; // 23vw;
+    max-height: 14vw; //23vw; //16vw; // 23vw;
+}
+
+#imgIcon {}
+
+#imgIcon > ion-icon {
+    position: absolute;
+    left: 0vw;
+    background: #f5f5f5;
+    opacity: 0.7;
+}
+
+#prodName {
+    //width: 40vw;
+    font-size: 2.0rem;
+    font-weight: bold;
+}
+
+#itemList {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+#itemDesc {
+    display: inline-block;
+    width: 35vw; //39vw; //25vw;
+}
+
+#itemIcon {
+    display: flex;
+    align-items: flex-end;
+    width: 13vw; //18vw;
+    text-align: left; //center;
+}
+
+#desc {
+    font-size: 1.4rem; //14px;
+    color: gray;
+    margin: 0px;
+}
+
+#price {
+    color: red;
+    height: 90%;
+}
+
+#addToCartIcon {
+    //font-size: 35px;
+    font-size: 3.0rem;
+    color: #32cd32;
+    margin-right: 1.5rem;
+}
+
+#addNewButton {
+    text-align: center;
+    margin-bottom: 3vh;
+}
+
+//========================================================
+
+//====================card======================
+ion-card > ion-toolbar {
+    --padding-bottom: 0px;
+    --padding-end: 0px;
+    --padding-start: 0px;
+    --padding-top: 0px;
+    --min-height: 1px;
+}
+
+//===================================================
+#cardTitle {
+    --min-height: 6vh;
+    background: #32cd32; //F5F5F5; //DCDCDC;
+    color: white;
+
+    //font-size: 2.0rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+#cardTitleIcon {
+    font-size: 3.0rem;
+    color: white;
+}
+
+#cardContent {
+    height: 49vh;
+    overflow: scroll;
+}
+
+#cardContent > ion-item {
+    --min-height:1px;
+}
+
+#cardFooter {
+    background: #f4f5f8;
+    border-top: 1px solid #f4f5f8;
+    min-height: 50px; //7vh;
+    max-height: 11%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+#cardFooter > div {
+    display: flex;
+    width: 60%;
+}
+
+#cardFooter > div > ion-icon {
+    font-size: 25px;
+}
+
+// #cardFooter > div > input {
+//     margin: 0px;
+//     width: 50px;
+//     height: 30px;
+//     font-size: 2.0rem;
+//     text-align: center;
+// }
+
+#quanList {
+    display: flex;
+    align-items: center;
+}
+
+#quanList > input {
+    margin: 0px;
+    width: 50px;
+    height: 30px;
+    font-size: 16px; //1.6rem;//2.0rem;
+    text-align: center;
+    border: 1px solid gray;
+    border-radius: 5px;
+}
+
+#quanList > ion-icon {
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 25px;
+}
+
+//====================addToCart======================
+.div_addToCart {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: #f5f5f58f;
+    z-index: 15;
+}
+
+#addToCart {
+    margin: 0px;
+    height: 89%; //72vh
+    width: 100%;
+    // margin-left: 3vw;
+    // margin-right: 3vw;
+
+    //height: 36vh;
+    background: white;
+}
+
+#addToCart > #cardContent {
+    height: 81%; //57vh;
+    overflow: scroll;
+}
+
+#fieldLabel {
+    width: 10vw;
+    margin-right: 10px;
+}
+
+#field {
+    --min-height: 1px;
+}
+
+#field > ion-label {
+    margin-bottom: 8px;
+    margin-top: 8px;
+}
+
+#field > div {
+    margin-right: 8px;
+}
+
+#field > ion-item {
+    --padding-start: 0px;
+}
+
+.fieldGray {
+    color: gray;
+}
+//==============================================
+
+#tableButton {
+    font-size: 1.6rem;
+    --background: #32cd32;
+    --background-activated: #32cd32;
+    --color: white;
+}
+
+#quanButton {
+    font-size: 2.0rem;
+    width: 15vw;
+    height: 12vw;
+    display: flex;
+    justify-content: center; //align-items: center;
+}
+
+#bagConfirmButton {
+    border-radius: 8px;
+    font-size: 1.6rem;
+
+    //margin-left: 20vw;
+    width: 30vw;
+    height: 5vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.readyConfirm {
+    border: 1px solid #32cd32;
+    background: #32cd32;
+    color: white;
+    --background: #32cd32;
+    --color: white;
+}
+
+.unReadyConfirm {
+    border: 1px solid #d7d8da;
+    background: #d7d8da;
+    color: black;
+    --background: #d7d8da;
+    --color: black;
+}
+
+//====================shopInfoCard======================
+.div_shopInfoCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f58f;
+}
+
+#shopInfoCard {
+    //margin: 0px;
+    //height: 36vh;//75vh;
+    //margin-left: 3vw;
+    //margin-right: 3vw;
+    // display: flex; align-items: center; justify-content: center;
+    width: 95vw; //90vw;
+    background: #35363a; // #d7d8da;//white;
+    color: white;
+    overflow: scroll;
+    max-height: 60vh;
+    margin: 2%;
+}
+
+#shopInfoFab > ion-fab-button {
+    --width: 40px;
+    --height: 40px;
+    --background: gray;
+    --background-activated: #f5f5f5;
+}
+
+#shopInfoFab > ion-fab-button > ion-icon {
+    font-size: 3.5rem;
+    color: white;
+}
+
+.shopInfoLabel {
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+#shopInfoLabel {
+    color: white;
+}
+
+#shopInfoLabel > ion-label {
+    text-align: right;
+}
+
+#shopInfoCard > #cardTitle {
+    // text-align: center;
+    background: none;
+    --min-height: 1px;
+}
+
+#shopInfoCard > #cardTitle > ion-note > ion-button > ion-icon {
+    font-size: 3.5rem;
+    color: white;
+}
+
+#shopInfoCard > #cardFooter {
+    --min-height: 6vh;
+    background: #f5f5f5; //#f4f5f8; //#32CD32;//#F5F5F5;
+    border-top: 1px solid #f4f5f8;
+    text-align: center;
+}
+
+#shopInfoCard > #cardContent {
+    height: 56vh; //45vh;
+    overflow: scroll;
+    background: #35363a;
+    color: white;
+    font-size: 17px;
+    padding: 12px;
+}
+
+#shopInfoCard > #cardContent > div {
+    min-height: 3vh;
+}
+
+//====================tableCard======================
+#tableCard {
+    margin: 0px;
+    height: 74vh;
+    margin-left: 3vw;
+    margin-right: 3vw;
+}
+
+//====================spec======================
+.classList {
+    border-bottom: 1px solid #f4f5f8;
+    padding: 4vw;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    font-size: 1.6rem;
+}
+
+#divSpeClass {
+    padding-left: 5vw;
+    width: 86vw;
+}
+
+.specButton {
+    border: 1px solid #f4f5f8;
+    border-radius: 10px;
+    margin-right: 2vw;
+    margin-bottom: 2vw;
+    padding: 2vw;
+    width: 24vw;
+    min-height: 12vw;
+    text-align: center;
+    vertical-align: top;
+    display: inline-block;
+    font-size: 1.6rem;
+}
+
+.select {
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+}
+
+.cancel {
+    background: #f4f5f8;
+    --background-activated: #32cd32;
+    color: black;
+}
+
+.stopSellingSpec {
+    opacity: 0.3;
+    background: #f4f5f8;
+    --background-activated: #32cd32;
+    color: black;
+}
+
+#shareCard {
+    height: 70vh;
+    margin: 0px;
+    background: white;
+    z-index: 20;
+}
+
+//====================cartCard======================
+
+.div_cartCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: #f5f5f58f;
+}
+
+#cartCard {
+    margin: 0px;
+    background: white;
+    z-index: 20;
+}
+
+//------------------cartTitle-------------------
+#cartTitle {
+    text-align: center;
+}
+
+#cartTitle > .labelMiddle {
+    font-size: 1.6rem;
+
+    //color: #444444;
+    text-align: center;
+}
+
+//------------------cartList--------------------
+#cartList {
+    --border-style: solid;
+}
+
+.stopSelling {
+    opacity: 0.3;
+    background: #f0414147;
+}
+
+.Selling {
+    background: white;
+}
+
+#cartList > .labelStart {
+    width: 50vw;
+}
+
+#cartList > .labelStart > div {
+    display: inline-block;
+}
+
+#cartSpec {
+    font-size: 12px;
+}
+
+#cartList > .labelMiddle {
+    width: 15vw;
+}
+
+#cartList > .labelEnd {
+    width: 30vw;
+}
+
+#cartListIcon {
+    display: flex;
+}
+
+#cartListIcon > ion-icon {
+    width: 9vw;
+    vertical-align: middle;
+    font-size: 25px;
+}
+
+#cartListIcon > div {
+    width: 9vw;
+    vertical-align: middle;
+    text-align: center;
+    display: inline-block;
+}
+
+//-------------------footer----------------------
+ion-footer {
+    padding-bottom: 0px;
+}
+
+#footer {
+    //--padding-start: 0px;
+    --inner-padding-end: 0px;
+    background: white;
+
+    //height: 7vh;
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+
+#footer > .labelMiddle {}
+
+#footer > .labelEnd {
+    //height: 7vh;
+    width: 34vw;
+    text-align: center;
+    border: 1px solid #32cd32;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.selectFooter {
+    color: white;
+    background: #32cd32;
+}
+
+.cancelFooter {
+    color: #32CD32;
+    background: white;
+}
+
+#total {
+    font-weight: bold;
+    color: #f04141;
+    width: 40vw;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+#money {
+    font-weight: bold;
+    color: #f04141;
+    font-size: 12px; //6
+    display: inline-block;
+}
+
+ion-fab {
+    margin-left: 6vw;
+}
+
+ion-fab-button {
+    --width: 65px;
+    --height: 65px;
+}
+
+ion-fab-button > ion-icon {
+    font-size: 35px;
+}
+
+#fabIcon {
+    z-index: 40;
+    position: absolute;
+    bottom: 4vh;
+    left: 27vw;
+    color: white;
+    background: red;
+    border: 1px solid red;
+    border-radius: 20px;
+    width: 25px;
+    height: 25px;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+//==============================================
+#photoG_class {
+    padding: 2vw;
+    padding-top: 3px;
+    padding-bottom: 0px;
+    background: #f5f5f5;
+}
+
+#photoG_class > ion-label {
+    font-weight: bold;
+    margin-bottom: 3px;
+    margin-top: 3px;
+}
+
+#photoG_prod:active {
+    background: #d7d8da;
+}
+
+#photoG_prod {
+    width: 34vw; //31vw;
+    margin-right: 1vw;
+    padding: 3px;
+
+    // padding-bottom: 0px;
+    //margin-bottom: 1vw;
+    background: white; //#f4f5f87a;
+    display: inline-flex;
+    align-content: center;
+    flex-direction: column;
+    margin-top: 1px;
+}
+
+#photoG_img {
+    background: #f5f5f5;
+    width: 100%;
+    height: 100%;
+    min-height: 29vw;
+}
+
+#photoG_prodName {
+    display: flex;
+    overflow: hidden;
+    font-size: 1.6rem;
+    font-weight: bold;
+    min-height: 10vw;
+
+    //height: 15vw;
+}
+
+#photoG_price {
+    color: #f04141;
+    display: flex;
+    font-size: 1.4rem;
+
+    // justify-content: flex-end;
+}
+
+//==============================================
+#grid_class {
+    padding: 5vw;
+    padding-top: 1vw;
+    padding-bottom: 1vw;
+    border-bottom: 1px solid #f5f5f5;
+    background: #f5f5f5;
+}
+
+#grid_class > ion-label {
+    margin-bottom: 3px;
+}
+
+#grid_prod:active {
+    background: #d7d8da;
+}
+
+#grid_prod {
+    width: 29vw;
+    margin-right: 1vw;
+    height: 24vw;
+    margin-bottom: 1vw;
+    display: inline-flex;
+    align-content: center;
+
+    /* border: 1px solid gray; */
+    //border-radius: 10px;
+    //border: 1px solid #f5f5f5;
+    background: white;
+    padding: 8px;
+}
+
+#grid_prod > div {
+    width: 24vw;
+}
+
+.grid_opt {
+    display: flex;
+}
+
+#grid_price {
+    color: #f04141;
+    justify-content: flex-start;
+}
+
+#grid_setting {
+    justify-content: flex-end;
+    width: 100%;
+}
+
+#grid_prodName {
+    display: flex;
+    height: 15vw;
+    overflow: hidden;
+    font-size: 2.0rem;
+    font-weight: bold;
+}
+
+#menu {
+    width: 100vw;
+    height: 84vh;
+    display: inline-block;
+    background: #f5f5f5;
+
+    //overflow: scroll;
+}
+
+.flow {
+    overflow: scroll;
+}
+
+// @media (min-width: 900px) {
+//     ion-content {
+//         --padding-start:20vw;
+//         --padding-end:20vw;
+
+//         // width: 80vw;
+
+//     }
+
+//     #menu {
+//         width: 60vw;
+//     }
+// }
+
+// @media (max-width: 900px) {
+//     #menu {
+//         width: 100vw;
+//     }
+// }

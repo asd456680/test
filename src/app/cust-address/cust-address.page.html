@@ -1,0 +1,57 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" (click)="goToAddress()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle" *ngIf="orderList_client">
+          <ion-label>{{orderList_client[orderList_client.length-1].phone}}｜{{orderList_client[orderList_client.length-1].name}}</ion-label>
+          <div>{{orderList_client[orderList_client.length-1].city}}{{orderList_client[orderList_client.length-1].dist}}
+            {{orderList_client[orderList_client.length-1].road}}</div>
+          <div>{{orderList_client[orderList_client.length-1].custRemark}}</div>
+        </div>
+      </ion-item>
+    </div>
+  </div>
+
+</ion-header>
+
+
+<ion-content>
+  <ng-container *ngIf="orderList_client; else noOrder;">
+    <ng-container *ngFor="let orderItem of orderByClientTime(orderList_client)">
+      <div class="blockCorner equalParts">
+        <ion-item id="logoBar" (click)="goToDetail(orderItem)">
+          <ion-icon name="ios-home"></ion-icon>
+          <ion-label>{{orderItem.shopName}} | {{orderItem.date.substring(5)}} {{(orderItem.time).substring(0,5)}}
+          </ion-label>
+          <ion-note slot="end" color="dark">{{statusCN[orderItem.status]}}</ion-note>
+        </ion-item>
+        <ion-item (click)="goToDetail(orderItem)">
+          <ion-label style="font-size: 30px; font-weight: bold;">
+            {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+            <ng-container *ngIf="orderItem.mealStyle=='內用'">
+              <ng-container *ngIf="orderItem.tableNo!='選擇桌號'">{{orderItem.tableNo}}</ng-container>
+            </ng-container>
+          </ion-label>
+          <ion-note slot="end" color="dark">
+            {{orderItem.payment}} | ${{orderItem.subtotal}}
+          </ion-note>
+        </ion-item>
+      </div>
+    </ng-container>
+  </ng-container>
+  <ng-template #noOrder>
+    <div id="remind">
+      <ion-label>
+        <ng-container>________ 無訂單 ________</ng-container>
+      </ion-label>
+    </div>
+  </ng-template>
+
+</ion-content>
+
+<!--==============================================================================-->

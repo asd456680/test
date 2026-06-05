@@ -1,0 +1,67 @@
+<ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <ion-note slot="start">
+          <ion-button fill="clear" (click)="goBack()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </ion-note>
+        <ion-note slot="end" style="margin: 0px;">
+          <div id="helpers" (click)="goToLINE()">
+            <img src='assets/images/LINE_outline.jpg'>
+            <div>立即聯繫</div>
+          </div>
+        </ion-note>
+      </ion-item>
+    </div>
+  </div>
+  <div id="logo">
+    <img src="assets/images/logo.jpg">
+  </div>
+
+  <div id="registerData">
+    <ion-label style="text-align: center; font-size: 3.0rem;">
+      立即開店
+    </ion-label>
+  </div>
+
+  <div id="registerData">
+    <ion-item>
+      <ion-icon name="ios-call"></ion-icon>
+      <ion-input type="tel" placeholder="手機電話" [(ngModel)]="shopPhone" maxlength=10 minlength=8></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-icon name="ios-unlock"></ion-icon>
+      <ion-input type="text" placeholder="輸入密碼" [(ngModel)]="userPwd"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-icon name="ios-home"></ion-icon>
+      <ion-input type="text" placeholder="輸入店名" [(ngModel)]="shopName"></ion-input>
+    </ion-item>
+    <!--
+    <ion-item>
+      <ion-icon name="ios-call"></ion-icon>
+      <ion-input type="text" placeholder="輸入電話" [(ngModel)]="shopPhone"></ion-input>
+    </ion-item>-->
+    <div style="width: 100%; display: flex; justify-content: space-evenly;">
+      <ion-button (click)="pickerShopType('restaurant')" [ngClass]="shopType=='restaurant' ?'select':'cancel'">餐飲
+      </ion-button>
+      <ion-button (click)="pickerShopType('fresh')" [ngClass]="shopType=='fresh' ?'select':'cancel'">生鮮</ion-button>
+    </div>
+  </div>
+  <div id="registerButton">
+    <ion-button size="large" (click)="register()">
+      <ion-label>開始使用</ion-label>
+    </ion-button>
+  </div>
+</ion-header>
+
+<!--<ion-content>
+ <div>
+    respond_fetch {{respond_fetch}}
+  </div>
+  <div>
+    respond_printOrder {{respond_printOrder}}
+  </div>
+</ion-content>-->

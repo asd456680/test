@@ -1,0 +1,1098 @@
+<ion-header>
+  <ion-backdrop
+    *ngIf='cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||discountCard||deliveryCard||newProdCard'
+    (ionBackdropTap)='ionBackdropTap($event)'>
+  </ion-backdrop>
+  <div id="header"
+    [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
+    <div class="equalParts">
+      <ion-item id="title">
+        <ng-container *ngIf="shopInfo">
+          <div id="titleLabel">
+            {{shopName}}
+            <!-- <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181"
+              style="display: flex;">
+              <img id="titleIcon" src="assets/images/logo.png">
+              商家線上開店</a> -->
+          </div>
+          <!-- <ng-container *ngIf="shopInfo.dist=='文山區'||shopInfo.dist=='新店區'; else closebrand;">
+            <div id="titleLabel" (click)="goToShopList()">
+              <ion-icon id="backButton" name="ios-arrow-back"></ion-icon>
+              <span style="font-size: 2.0rem;">商家列表</span>
+              <ion-label *ngIf="shopName" style="margin:0px;">
+                <div style="display: inline-flex; margin-left: 3px; margin-right: 3px;">|</div>{{shopName}}
+              </ion-label>
+            </div>
+          </ng-container> -->
+          <ion-note slot="end" (click)="downloadApp()" style=" margin: 0px; display: flex;align-items: right;">
+            <div>已商家上線數：{{onlineStore}}</div>
+          </ion-note>
+        </ng-container>
+
+        <ng-template #closebrand>
+          <img id="titleIcon" src="assets/images/logo.png" (click)="goToShopList()">
+          <ion-label>
+            快速點餐
+            <ng-container *ngIf="shopName"> | {{shopName}}</ng-container>
+          </ion-label>
+          <ion-note slot="end" (click)="downloadApp()"
+            style="color:#32CD32; font-weight: bold; margin: 0px; display: flex;align-items: center;">
+            <div>商家註冊</div>
+          </ion-note>
+        </ng-template>
+
+      </ion-item>
+      <!--<ion-button fill="clear" (click)="goToShopList()"><ion-icon name="ios-home"></ion-icon></ion-button>      
+        <ion-button (click)="goToOrderList()">追蹤訂單</ion-button>-->
+      <!--<ion-button fill="clear" (click)="presentShopInfo()">
+          <ion-icon name="ios-home"></ion-icon>
+        </ion-button>-->
+      <ion-item lines="none" style="--padding-start:0px;">
+        <div id="mealStyleBar">
+          <!-- <div (click)="changeView()" id="mealStyleBarBT">
+            <div style="display: flex;">
+              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </div> -->
+          <div (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''" id="mealStyleBarBT">
+            <div style="display: flex;    margin-left: 5px;">
+              公告聯繫
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </div>
+
+          <!-- <ion-button fill="outline" (click)="presentShopInfo()" [ngClass]="barBtn=='聯繫' ?'greenButton whiteColor' :''">
+            <div>公告聯繫</div>
+          </ion-button>
+          <ion-button fill="outline" (click)="changeView()">
+            <div style="display: flex;">
+              <ng-container *ngIf="menuType == 'grid'||menuType== 'list'">快速模式</ng-container>
+              <ng-container *ngIf="menuType == 'photoG'">圖片模式</ng-container>
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </ion-button> -->
+
+          <!-- <ion-button fill="outline" (click)="presentDiscount()">
+            <div>公告</div>
+          </ion-button>
+           <ion-button fill="outline" (click)="presentDeliver()">
+            <div>運費</div>
+          </ion-button> -->
+          <!--<ion-button fill="outline" (click)="presentNewProd()">
+          <div>新品上市</div>
+        </ion-button>-->
+          <!-- <ion-button fill="outline" (click)="goToOrderList()">
+            <div>訂單</div>
+          </ion-button> -->
+        </div>
+
+        <ion-note slot="end" style="margin: 0px;">
+          <div id="mealStyleBar">
+            <!-- <div id="mealStyleBar_grid" (click)="changeView()">
+              <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
+              <div>切換模式</div>
+            </div> -->
+            <!-- <div id="mealStyleBar_grid" (click)="presentShopInfo()">
+              <ion-icon name="ios-chatbubbles"></ion-icon>
+              <div>聯繫店家</div>
+            </div> -->
+            <div id="mealStyleBar_grid" (click)="changeView()">
+              <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
+              <div>
+                <span *ngIf="menuType == 'list'">編輯模式</span>
+                <span *ngIf="menuType == 'photoG'">圖片模式</span>
+                <span *ngIf="menuType == 'grid'">快速模式</span>
+                <!-- <span [ngClass]="menuType == 'list' ?'blackColor' :'greenIcon'">編輯模式</span>
+                /<span [ngClass]="menuType == 'photoG' ?'blackColor' :'greenIcon'">圖片模式</span>
+                /<span [ngClass]="menuType == 'grid' ?'blackColor' :'greenIcon'">快速模式</span> -->
+              </div>
+            </div>
+
+            <div id="mealStyleBar_grid" (click)="goToOrderList()">
+              <ion-icon name="ios-paper"></ion-icon>
+              <div>我的訂單</div>
+            </div>
+            <div id="mealStyleBar_grid" (click)="presentShareCard()">
+              <ion-icon src="assets/icon/qr-code-outline.svg"></ion-icon>
+              <div>分享店鋪</div>
+            </div>
+            <a href="https://apps.apple.com/tw/app/%E5%BF%AB%E9%80%9F%E9%BB%9E%E9%A4%90/id1590713181">
+              <!-- style="text-decoration: none;" -->
+              <div id="mealStyleBar_grid">
+                <img src="assets/images/logo.png">
+                <div>線上開店</div>
+              </div>
+            </a>
+          </div>
+        </ion-note>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+<ion-content scrollY="false">
+  <!-- <ion-backdrop
+  *ngIf='cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||discountCard||deliveryCard||newProdCard'
+  (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>    -->
+  <!-- <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher> -->
+  <div id="menu">
+    <!-- [ngClass]="menuType=='photoG' ?'flow':''"> -->
+    <ng-container *ngIf="menuType=='photoG'">
+      <ion-list id='listClass'>
+        <ng-container *ngFor="let classItem of orderByTime(menuClass); let i = index;">
+          <ion-item [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'"
+            detail="false" (click)="checkClass(classItem.className)" style=" padding-top: 0px;padding-bottom: 0px;">
+            <div style="width: 100%; padding: 0px;">
+              <a style="text-decoration: none; color: black; height:100%; width: 100%; display: flex;align-items: center; justify-content: center;
+              padding-top: 20px;padding-bottom: 20px; " href="/cs/{{storeId}}#{{classItem.className}}">
+                {{classItem.className}}
+              </a>
+            </div>
+          </ion-item>
+        </ng-container>
+        <ion-item class="listItem"> </ion-item>
+        <ion-item class="listItem"> </ion-item>
+
+      </ion-list>
+      <ion-list id='listProd' style="background: #f5f5f5;">
+        <div id="photoG_class" *ngFor="let classItem of orderByTime(menuClass)">
+          <ion-label id="{{classItem.className}}" style="font-size: 2rem;">{{classItem.className}}</ion-label>
+          <ng-container *ngIf="grid_menu[classItem.className]">
+            <div style="display: flex;flex-wrap: wrap;">
+              <ng-container *ngFor="let item of orderByTime(grid_menu[classItem.className])">
+                <!-- <ng-container *ngIf="picture[item['prodId']];else showGrid;"> -->
+                <div id="photoG_prod">
+                  <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
+                    <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                      [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentAddToCart(item)">
+                    <ng-template #showDefaultPhoto>
+                      <div id="photoG_img" (click)="presentAddToCart(item)">
+                      </div>
+                    </ng-template>
+                    <div (click)="presentAddToCart(item)">
+                      <div id="photoG_prodName">{{item.prodName}}</div>
+                      <div id="photoG_price">${{item.minPrice}}</div>
+                    </div>
+                  </ng-container>
+                  <ng-template #grid_stopSelling>
+                    <img *ngIf="picture[item['prodId']]; else showDefaultPhoto" style="opacity: 0.3;"
+                      [src]="'data:image/jpeg;base64,'+picture[item['prodId']]" (click)="presentToast('已售完')">
+                    <ng-template #showDefaultPhoto>
+                      <div id="photoG_img" (click)="presentToast('已售完')"></div>
+                    </ng-template>
+                    <div style="opacity: 0.5;" (click)="presentToast('已售完')">
+                      <div id="photoG_prodName">{{item.prodName}}</div>
+                      <div id="photoG_price">${{item.minPrice}}起</div>
+                    </div>
+                  </ng-template>
+                </div>
+                <!-- </ng-container> 
+              <ng-template #showGrid>
+                <div style="width: 31vw;" id="grid_prod">
+                  <div style="background: white; width:31vw;"></div>
+                  <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
+                    <div style="width: 100%;" (click)="presentAddToCart(item)">
+                      <div id="grid_prodName">{{item.prodName}}</div>
+                      <div id="grid_price">${{item.minPrice}}</div>
+                    </div>
+                  </ng-container>
+                  <ng-template #grid_stopSelling>
+                    <div style="opacity: 0.5;width: 100%;" (click)="presentToast('已售完')">
+                      <div id="grid_prodName">{{item.prodName}}</div>
+                      <div id="grid_price">${{item.minPrice}}起</div>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-template>-->
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </ion-list>
+
+      <!-- <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
+
+      </ion-item> -->
+    </ng-container>
+    <ng-container *ngIf="menuType=='grid'">
+      <ion-list id='listClass'>
+        <ion-item *ngFor="let classItem of orderByTime(classList)" (click)="showList(classItem.className)"
+          [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
+          <div>{{classItem.className}}</div>
+        </ion-item>
+        <ion-item class="listItem"> </ion-item>
+        <ion-item class="listItem"> </ion-item>
+      </ion-list>
+      <ion-list id='listProd'>
+        <ng-container *ngIf="grid_menu&&className">
+          <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
+            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)"
+              class="listItem type_grid_item" button detail="false">
+              <!-- <ion-label id="prodName"> -->
+              <ion-label style="margin: 0px; height:100%;">
+                <div id="prodName">{{item.prodName}}</div>
+                <div id="desc">{{item.descript}}</div>
+              </ion-label>
+              <!-- {{item.prodName}}</ion-label> -->
+              <div id="price" style="height:100%;"> ${{item.minPrice}}起</div>
+              <ion-note slot="end" class="type_grid_icon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </ion-note>
+            </ion-item>
+            <ng-template #stopSelling>
+              <ion-item (click)="presentToast('已售完')" class="item_disabled listItem type_grid_item" button
+                detail="false">
+                <!-- <ion-label id="prodName">{{item.prodName}}</ion-label> -->
+                <ion-label style="margin: 0px; height:100%;">
+                  <div id="prodName">{{item.prodName}}</div>
+                  <div id="desc">{{item.descript}}</div>
+                </ion-label>
+                <div id="price" style="height:100%;"> ${{item.minPrice}}起</div>
+                <ion-note slot="end" class="type_grid_icon">
+                  <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                </ion-note>
+              </ion-item>
+            </ng-template>
+          </ng-container>
+        </ng-container>
+
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+    <!-- 
+      <ng-container *ngIf="menuType=='grid'">
+      <div id="grid_class" *ngFor="let classItem of orderByTime(menuClass)">
+        <ion-label (press)="editClass(classItem)">{{classItem.className}}</ion-label>
+        <ng-container *ngIf="grid_menu[classItem.className]">
+          <div id="grid_prod" *ngFor="let item of orderByTime(grid_menu[classItem.className])">
+            <ng-container *ngIf="item.stopSelling==0; else grid_stopSelling;">
+              <div (click)="presentAddToCart(item)">
+                <div id="grid_prodName">{{item.prodName}}</div>
+                <div id="grid_price">${{item.minPrice}}</div>
+              </div>
+            </ng-container>
+            <ng-template #grid_stopSelling>
+              <div style="opacity: 0.5;" (click)="presentToast('已售完')">
+                <div id="grid_prodName">{{item.prodName}}</div>
+                <div id="grid_price">${{item.minPrice}}起</div>
+              </div>
+            </ng-template>
+          </div>
+        </ng-container>
+      </div>
+      <ion-item class="listItem" lines="none" style="background: #f5f5f5;">
+
+      </ion-item>
+    </ng-container> -->
+
+    <ng-container *ngIf="menuType=='list'">
+      <ion-list id='listClass'>
+        <ion-item *ngFor="let classItem of orderByTime(classList)" (click)="showList(classItem.className)"
+          [ngClass]="className===classItem.className ?'selectClass listItem' :'cancelClass listItem'" detail="false">
+          <div>{{classItem.className}}</div>
+        </ion-item>
+        <ion-item class="listItem"> </ion-item>
+        <ion-item class="listItem"> </ion-item>
+
+      </ion-list>
+      <ion-list id='listProd'>
+        <ng-container *ngIf="grid_menu&&className">
+          <ng-container *ngFor="let item of orderByTime(grid_menu[className])">
+            <ion-item *ngIf="item.stopSelling==0; else stopSelling;" (click)="presentAddToCart(item)" class="listItem"
+              button detail="false">
+              <ion-thumbnail id="prodImg" class="type_list">
+                <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                  [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
+                <ng-template #showDefaultPhoto>
+                  <div id="photoG_img"></div>
+                </ng-template>
+              </ion-thumbnail>
+              <!---->
+              <div id="itemDetail">
+                <div id="prodName">{{item.prodName}}</div>
+                <div id="itemList">
+                  <div id="itemDesc">
+                    <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
+                    <ng-template #noDesc>
+                      <ion-label> </ion-label>
+                    </ng-template>
+                    <div id="price"> ${{item.minPrice}}起</div>
+                  </div>
+                  <div id="itemIcon">
+                    <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                  </div>
+                </div>
+              </div>
+            </ion-item>
+            <ng-template #stopSelling>
+              <ion-item class="item_disabled listItem" button detail="false" (click)="presentToast('已售完')">
+                <ion-thumbnail id="prodImg" class="type_list">
+                  <img *ngIf="picture[item['prodId']]; else showDefaultPhoto"
+                    [src]="'data:image/jpeg;base64,'+picture[item['prodId']]">
+                  <ng-template #showDefaultPhoto>
+                    <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+                  </ng-template>
+                </ion-thumbnail>
+                <div id="itemDetail">
+                  <div id="prodName">{{item.prodName}}</div>
+                  <div id="itemList">
+                    <div id="itemDesc">
+                      <ion-label id="desc" *ngIf="item.descript!=''; else noDesc">{{item.descript}}</ion-label>
+                      <ng-template #noDesc>
+                        <ion-label> </ion-label>
+                      </ng-template>
+                      <div id="price"> ${{item.minPrice}}起</div>
+                    </div>
+                    <div id="itemIcon">
+                      <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+                    </div>
+                  </div>
+                </div>
+              </ion-item>
+            </ng-template>
+          </ng-container>
+        </ng-container>
+
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item class="listItem" style="background: white; opacity: 0;">
+          <ion-thumbnail id="prodImg">
+            <img id="defaultPhoto" src='assets/images/breakfast.jpg'>
+          </ion-thumbnail>
+          <div id="itemDetail">
+            <div id="prodName">預留</div>
+            <div id="itemList">
+              <div id="itemDesc">
+                <ion-label id="desc">預留</ion-label>
+                <div id="price"> 預留</div>
+              </div>
+              <div id="itemIcon">
+                <ion-icon id="addToCartIcon" name="ios-add-circle"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+  </div>
+</ion-content>
+<!--======================================shopInfoCard========================================-->
+<div *ngIf="cardType" [ngClass]="shopInfoCard||deliveryCard||discountCard||newProdCard ?'div_shopInfoCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(56, 13, 13, 0.3))">
+  <ng-container *ngIf="cardType=='shopInfoCard'">
+    <!-- <ion-fab (click)="presentShopInfo()" id="shopInfoFab">
+      <ion-fab-button>
+        <ion-icon name="ios-close"></ion-icon>
+      </ion-fab-button>
+    </ion-fab> -->
+
+    <ion-card *ngIf="shopInfo" id="shopInfoCard">
+      <!-- <ion-item id="cardTitle" lines="none" (click)="presentShopInfo()">
+        <ion-note slot="start"></ion-note>
+        <ion-label></ion-label>
+        <ion-note slot="end">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
+          </ion-button>
+        </ion-note>
+      </ion-item> -->
+      <ion-fab (click)="presentShopInfo()" id="shopInfoFab">
+        <ion-fab-button>
+          <ion-icon name="ios-close"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+      <div id="cardContent">
+        <ng-container *ngIf="showDisc">
+          <ion-item lines="none" class="shopInfoLabel">
+            <div style="width: 100%; text-align: center;">店舖公告</div>
+            <!-- <ion-note slot="end" (click)="presentShopInfo()">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close" style="font-size: 3.5rem; color: white;"></ion-icon>
+          </ion-button>
+        </ion-note> -->
+          </ion-item>
+          <!-- <ion-item-divider>店舖公告</ion-item-divider> -->
+          <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
+            <div *ngFor="let str of showDisc">
+              {{str}}
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="showDeli">
+          <ion-item lines="none" class="shopInfoLabel">
+            <div style="width: 100%; text-align: center;">運費公告</div>
+          </ion-item>
+          <div padding style="font-size: 1.6rem; font-weight: bold; border-bottom: 1px solid;">
+            <!-- 滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}} -->
+            <div *ngFor="let str of showDeli">
+              {{str}}
+            </div>
+          </div>
+        </ng-container>
+        <!-- <ion-item id="shopInfoLabel">
+        <div>店鋪名稱</div>
+        <ion-label>{{shopInfo.shopName}}</ion-label>
+      </ion-item> -->
+        <ion-item lines="none" class="shopInfoLabel">
+          <div style="width: 100%; text-align: center;">店舖資訊</div>
+        </ion-item>
+        <ion-item id="shopInfoLabel" lines="none">
+          <div>營業時間</div>
+          <ion-label>{{(shopInfo.openingHours).substring(0,5)}} -
+            {{(shopInfo.closingTime).substring(0,5)}}</ion-label>
+        </ion-item>
+        <ion-item id="shopInfoLabel" style="--min-height:1px;">
+          <ion-label
+            style="font-size: 1.6rem; font-weight: bold; margin-top: 0px;">{{formatBusinessDay(shopInfo.businessDay)}}</ion-label>
+        </ion-item>
+        <ion-item id="shopInfoLabel">
+          <div>店鋪LINE</div>
+          <ion-label>
+            <a target="_blank" href="{{shopInfo.lineURL}}">{{shopInfo.lineURL}}</a>
+          </ion-label>
+        </ion-item>
+        <ion-item id="shopInfoLabel">
+          <div>店鋪地址</div>
+          <ion-label style="margin: 2vw;">
+            <a target="_blank"
+              href="https://www.google.com.tw/maps/place/{{shopInfo.city}}{{shopInfo.dist}}{{shopInfo.road}}">
+              {{shopInfo.city}}{{shopInfo.dist}} {{shopInfo.road}}</a>
+          </ion-label>
+          <ion-note slot="end">
+            <a target="_blank"
+              href="https://www.google.com.tw/maps/place/{{shopInfo.city}}{{shopInfo.dist}}{{shopInfo.road}}">
+              <ion-icon name="ios-pin" class="greenIcon"></ion-icon>
+            </a>
+          </ion-note>
+        </ion-item>
+        <ion-item id="shopInfoLabel">
+          <div>店鋪電話</div>
+          <ng-container *ngIf="!shopInfo.homePhone">
+            <ion-label>
+              <a href="tel:{{shopInfo.shopPhone}}">{{shopInfo.shopPhone}}</a>
+            </ion-label>
+            <ion-note slot="end">
+              <a href="tel:{{shopInfo.shopPhone}}">
+                <ion-icon name="ios-call"></ion-icon>
+              </a>
+            </ion-note>
+          </ng-container>
+          <ng-container *ngIf="shopInfo.homePhone">
+            <ion-label>
+              <a href="tel:{{shopInfo.homePhone}}">{{shopInfo.homePhone}}</a>
+            </ion-label>
+            <ion-note slot="end">
+              <a href="tel:{{shopInfo.homePhone}}">
+                <ion-icon name="ios-call"></ion-icon>
+              </a>
+            </ion-note>
+          </ng-container>
+        </ion-item>
+        <!-- <ion-item id="shopInfoLabel" (click)="presentDeliver()" detail>
+        <div>免運額度</div>
+        <ion-label *ngIf="fee">
+          滿{{fee['freeShipping']}}免運，或運費{{fee['deliveryFee']}}
+        </ion-label>
+      </ion-item>
+      <ion-item id="shopInfoLabel" (click)="presentDiscount()" detail>
+        <div>店舖公告</div>
+      </ion-item> -->
+        <!-- <ion-item id="cardFooter" lines="none" (click)="presentShopInfo()">
+        <ion-label>確定</ion-label>
+      </ion-item> -->
+      </div>
+    </ion-card>
+  </ng-container>
+
+  <ng-container *ngIf="cardType=='deliveryCard'">
+    <ion-card *ngIf="deliveryCard" id="shopInfoCard">
+      <ion-item id="cardTitle" (click)="presentDeliver()">
+        <ion-note slot="start">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close" style="color: #32CD32;"></ion-icon>
+          </ion-button>
+        </ion-note>
+        <ion-label>運費資訊</ion-label>
+        <ion-note slot="end" (click)="presentDeliver()">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close"></ion-icon>
+          </ion-button>
+        </ion-note>
+      </ion-item>
+      <div id="cardContent">
+        <ng-container *ngIf="showDeli">
+          <div *ngFor="let str of showDeli">
+            {{str}}
+          </div>
+        </ng-container>
+        <ng-container *ngIf="!showDeli">
+          > 無公告
+        </ng-container>
+      </div>
+      <!-- <ion-item id="cardFooter" lines="none" (click)="presentDeliver()">
+        <ion-label>確定</ion-label>
+      </ion-item> -->
+    </ion-card>
+  </ng-container>
+
+  <ng-container *ngIf="cardType=='discountCard'">
+    <ion-card *ngIf="discountCard" id="shopInfoCard">
+      <ion-item id="cardTitle" (click)="presentDiscount()">
+        <ion-note slot="start">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close" style="color: #32CD32;"></ion-icon>
+          </ion-button>
+        </ion-note>
+        <ion-label>店舖公告</ion-label>
+        <ion-note slot="end" (click)="presentDiscount()">
+          <ion-button fill="clear">
+            <ion-icon name="ios-close"></ion-icon>
+          </ion-button>
+        </ion-note>
+      </ion-item>
+      <div id="cardContent">
+        <ng-container *ngIf="showDisc">
+          <div *ngFor="let str of showDisc">
+            {{str}}
+          </div>
+        </ng-container>
+        <ng-container *ngIf="!showDisc">
+          > 無公告
+        </ng-container>
+      </div>
+      <!-- <ion-item id="cardFooter" lines="none" (click)="presentDiscount()">
+        <ion-label>確定</ion-label>
+      </ion-item> -->
+    </ion-card>
+  </ng-container>
+
+  <ng-container *ngIf="cardType=='newProdCard'">
+    <ion-card *ngIf="newProdCard" id="shopInfoCard">
+      <div class="equalParts">
+        <ion-item id="cardTitle" (click)="presentDiscount()">
+          <div class="labelStart"></div>
+          <div class="labelMiddle">
+            <ion-label>新品上市</ion-label>
+          </div>
+          <div class="labelEnd">
+            <!--<ion-button fill="clear">
+            <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
+            </ion-button>-->
+          </div>
+        </ion-item>
+      </div>
+      <div id="cardContent">
+        <ion-item>
+          <ion-label>我應該是一張圖片</ion-label>
+        </ion-item>
+      </div>
+      <ion-item id="cardFooter" lines="none" (click)="presentDiscount()">
+        <ion-label>確定</ion-label>
+      </ion-item>
+    </ion-card>
+  </ng-container>
+</div>
+
+<!--======================================shareCard========================================-->
+<div *ngIf="shareCard" [ngClass]="shareCard ?'div_shopInfoCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">
+  <ion-card *ngIf='shareCard' id="shopInfoCard" style="background: white;">
+    <div class="equalParts">
+      <ion-item id="cardTitle" (click)="presentShareCard()">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">
+          <ion-label>分享店鋪</ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-button fill="clear" color="dark">
+            <ion-icon name="ios-close" id="cardTitleIcon"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </div>
+
+    <div class="equalParts">
+      <textarea id="target" class="target" readonly="true" value="https://www.freeshops.co/cs/{{storeId}}"></textarea>
+      <div id="shopUrl">
+        <ion-item lines="none" style="--min-height: 1px; margin-top: 10px;">
+          <div>{{shopName}}_點餐網址</div>
+        </ion-item>
+        <ion-item>
+          <a href="https://www.freeshops.co/cs/{{storeId}}">https://www.freeshops.co/cs/{{storeId}}</a>
+          <ion-note slot="end">
+            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target" (click)="copy()">複製
+            </ion-button>
+          </ion-note>
+        </ion-item>
+      </div>
+    </div>
+    <ion-item lines="none"></ion-item>
+  </ion-card>
+</div>
+
+<!--================================addToCart=====================================
+   <div *ngIf="addToCart" [ngClass]="addToCart ?'div_shopInfoCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">-->
+<div *ngIf='addToCart' [ngClass]="addToCart ?'div_addToCart':''">
+  <ion-card *ngIf='addToCart' id="addToCart">
+    <div class="equalParts" style="height: 9%;">
+      <ion-item>
+        <ion-label style="font-size: 2.0rem; font-weight: bold;">{{prodName}}</ion-label>
+        <ion-note padding slot="end" (click)="presentAddToCart(false)">
+          <ion-button fill="clear">
+            <ion-icon id="cardTitleIcon" style="color: black;" name="ios-close"></ion-icon>
+          </ion-button>
+        </ion-note>
+      </ion-item>
+    </div>
+    <div id="cardContent">
+      <div class='classList'>
+        <ng-container *ngIf="menuType=='list'; else otherDescript;">
+          <ion-item lines="none" *ngIf="menuList[prodName]['descript']" style="text-align: center; font-size: 1.6rem;">
+            <div style="display: flex; flex-direction: column; align-items: flex-start;">
+              <div *ngFor="let str of stringSplit(menuList[prodName]['descript'])">
+                {{str}}
+              </div>
+            </div>
+            <!-- <div></div> -->
+          </ion-item>
+        </ng-container>
+        <ng-template #otherDescript>
+          <!-- ng-container *ngIf="menuType=='grid'"> -->
+          <ion-item lines="none" *ngIf="grid_menu && grid_menu[className][prodName]['descript']"
+            style="text-align: center;">
+            <div *ngIf="grid_menu[className][prodName]['descript'];"
+              style="display: flex; flex-direction: column; align-items: flex-start;">
+              <div *ngFor="let str of stringSplit(grid_menu[className][prodName]['descript'])">
+                {{str}}
+              </div>
+            </div>
+          </ion-item>
+        </ng-template><!-- </ng-container> -->
+      </div>
+
+      <div class='classList' style="display: flex;justify-content: space-between;align-items: center;padding-top: 4vw;">
+        <div>數量 <span class="redColor">必選</span></div>
+        <div id="quanList">
+          <ion-icon name="ios-remove-circle" class="greenIcon" (click)="rmQuan()"></ion-icon>
+          <input placeholder="數量" type="tel" [(ngModel)]="quan" (blur)="patchQuan(quan)">
+          <ion-icon name="ios-add-circle" class="greenIcon" (click)="addQuan()"></ion-icon>
+          <!-- <ion-button id="quanButton" fill="clear" (click)="rmQuan()">
+            <ion-icon name="ios-remove-circle" class="greenIcon"></ion-icon>
+          </ion-button>
+          <input placeholder="數量" type="tel" [(ngModel)]="quan" (blur)="patchQuan(quan)" style="width: 15%;">
+          <ion-button id="quanButton" fill="clear" (click)="addQuan()">
+            <ion-icon name="ios-add-circle" class="greenIcon"></ion-icon>
+          </ion-button> -->
+        </div>
+      </div>
+
+      <div class='classList'>
+        <ion-label>價格
+          <span class="redColor">必選</span>
+        </ion-label>
+        <div id="divSpeClass" *ngIf="prod_specify[prodName] && prodName">
+          <ng-container *ngFor="let itemSpec of orderByTime(prod_specify[prodName])">
+            <ng-container *ngIf="itemSpec">
+              <ng-container *ngIf="itemSpec.stopSelling; then stopSellingSpec0; else sellingSpec0;">
+              </ng-container>
+            </ng-container>
+            <ng-template #sellingSpec0>
+              <div class="specButton" [ngClass]="bag['價格']&&bag['價格'][itemSpec.specName] ?'select' :'cancel'"
+                (click)="addToBag(itemSpec)">
+                <div style="font-size:1.8rem;">{{itemSpec.specName}}</div>
+                <div>${{itemSpec.price}}</div>
+              </div>
+            </ng-template>
+            <ng-template #stopSellingSpec0>
+              <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
+                <div style="font-size:1.8rem;">{{itemSpec.specName}}</div>
+                <div>${{itemSpec.price}}</div>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+      </div>
+      <ng-container *ngIf="speClassList[prodName] && prodName">
+        <div class='classList' *ngFor="let itemClass of orderByTime(speClassList[prodName])">
+          <ion-label>{{itemClass.speClass}}
+            <ng-container *ngIf="itemClass.specType>=1; else showSpecType;">
+              <span class="redColor">必選{{itemClass.specType}}項</span>
+            </ng-container>
+            <ng-template #showSpecType>
+              <span [ngClass]="itemClass.specType=='必選' ?'redColor':''">{{itemClass.specType}}</span>
+            </ng-template>
+            <span class="redColor" *ngIf="itemClass.specQuan!=1">, 最多可選擇 {{itemClass.specQuan}}</span>
+          </ion-label>
+          <div id="divSpeClass" *ngIf="prod_speClass[prodName]">
+            <ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">
+              <!--<ng-container *ngFor="let speClass of orderByTime(prod_speClass[prodName])">-->
+              <ng-container *ngFor="let itemSpec of orderByTime(speClass)">
+                <ng-container *ngIf="itemSpec.speClass==itemClass.speClass && specifyList[itemSpec.specName]">
+                  <ng-container
+                    *ngIf="specifyList[itemSpec.specName]['stopSelling']; then stopSellingSpec1; else sellingSpec1;">
+                  </ng-container>
+                </ng-container>
+                <ng-template #sellingSpec1>
+                  <div class="specButton"
+                    [ngClass]="bag[itemClass.speClass]&&bag[itemClass.speClass][itemSpec.specName] ?'select' :'cancel'"
+                    (click)="addToBag(itemSpec)">
+                    <div style="font-size:1.8rem;">{{specifyList[itemSpec.specName]['specName']}}</div>
+                    <div>${{specifyList[itemSpec.specName]['price']}}</div>
+                  </div>
+                </ng-template>
+                <ng-template #stopSellingSpec1>
+                  <div class="stopSellingSpec specButton" (click)="presentToast('售完')">
+                    <div style="font-size:1.8rem;">{{specifyList[itemSpec.specName]['specName']}}</div>
+                    <div>${{specifyList[itemSpec.specName]['price']}}</div>
+                  </div>
+                </ng-template>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+
+      <div>
+        <ion-item>
+          <ion-label>備註:</ion-label>
+          <ion-input placeholder="如需額外備註「人名/編號」，請在此填寫" [(ngModel)]="itemRemark"></ion-input>
+        </ion-item>
+      </div>
+      <div class='classList' *ngIf="orderList[prodName]">
+        <ion-label style="color:black">訂單列表</ion-label>
+        <ion-item lines="none" style="--min-height:1px; color: gray; --padding-start:0px;">
+          <ion-note slot="start" style="width: 33%;">下單時間</ion-note>
+          <ion-note>姓名</ion-note>
+          <ion-note slot="end">數量</ion-note>
+        </ion-item>
+        <ng-container *ngFor="let orderItem of orderByCreatTime(orderList[prodName])">
+          <ion-item lines="none" style="--min-height:1px; color: gray; --padding-start:0px;">
+            <ion-note slot="start" style="width: 33%;">{{substr(orderItem.createOrderTime,5,10)}}
+              {{substr(orderItem.createOrderTime,11,16)}}</ion-note>
+            <ion-note>{{substr(orderItem.name,0,6)}}</ion-note>
+            <ion-note slot="end">+{{orderItem.quan}}</ion-note>
+          </ion-item>
+        </ng-container>
+      </div>
+    </div>
+    <div>
+      <ion-item [ngClass]="required ?'readyConfirm' :'unReadyConfirm'" (click)='bagConfirm()'>
+        <ion-label style="text-align: center; font-weight:bold;">確定</ion-label>
+        <!-- <div id="bagConfirmButton" [ngClass]="required ?'readyConfirm' :'unReadyConfirm'" (click)='bagConfirm()'>確定
+        </div> -->
+      </ion-item>
+    </div>
+  </ion-card>
+</div>
+<!--======================================cartCard========================================-->
+<div *ngIf="cartCard" [ngClass]="cartCard ?'div_cartCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">
+  <ion-backdrop style="z-index: 10;"
+    *ngIf='cartCard||addToCart||tableCard||QRCard||shareCard||shopInfoCard||discountCard||deliveryCard||newProdCard'
+    (ionBackdropTap)='ionBackdropTap($event)'>
+  </ion-backdrop>
+  <ion-card *ngIf='cartCard' id="cartCard">
+    <ion-toolbar class="equalParts">
+      <ion-item id="cartTitle">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">訂單明細</div>
+        <div class="labelEnd" (click)="clear()">
+          <ion-button fill="clear" color="dark">
+            <ion-icon name="ios-trash"></ion-icon>
+            <ion-label>清空</ion-label>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-toolbar>
+    <div style="max-height: 50vh; overflow: scroll;" class="equalParts" *ngIf="objectValues(cart_itemId).length">
+      <div *ngFor="let itemId of objectValues(cart_itemId); let i = index">
+        <ion-item-sliding #slidingItem>
+          <ion-item id="cartList"
+            [ngClass]="itemId.hasOwnProperty('stopSelling')&&itemId.stopSelling ?'stopSelling' :'Selling'">
+            <div class="labelStart">
+              <!--<div>{{itemId.prodName}}</div><div id="cartSpec">({{itemId.specName}})</div>-->
+              {{itemId.prodName}}
+              <div style="color:gray; font-size:1.6rem;">({{itemId.specName}})</div>
+              <div style="color:gray; font-size:1.6rem;" *ngIf="itemId.itemRemark">({{itemId.itemRemark}})</div>
+            </div>
+            <div class="labelMiddle">${{itemId.price}}</div>
+            <div class="labelEnd">
+              <div id="cartListIcon">
+                <ion-icon name="ios-remove-circle" class="greenIcon" (click)="cartRmQuan(itemId,itemId.quan,i)">
+                </ion-icon>
+                <!-- <input placeholder="數量" type="tel" [(ngModel)]="itemId.quan" (blur)="patchCartQuan(itemId,i)"
+                style="width: 40px;height: 30px;margin: 0px;"> -->
+                <div>{{itemId.quan}}</div>
+                <ion-icon name="ios-add-circle" class="greenIcon" (click)="cartAddQuan(itemId,itemId.quan,i)">
+                </ion-icon>
+              </div>
+            </div>
+          </ion-item>
+          <ion-item-options>
+            <ion-item-option (click)="deleteCartItem(slidingItem,itemId,i)">刪除</ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </div>
+    </div>
+    <div style="padding-left: 2vw;padding-right: 2vw;">
+      <ion-button class="greenButton" expand='full' (click)='checkDetail()'>
+        下一步
+      </ion-button>
+    </div>
+    <div style="padding-bottom: 2vh;"></div>
+  </ion-card>
+</div>
+
+<!-- 
+<ion-card id="multipleCard" *ngIf="multipleCard">
+  <div class="equalParts">
+    <ion-item id="cartTitle">
+      <div class="labelStart"></div>
+      <div class="labelMiddle">{{nextButton}}</div>
+      <div class="labelEnd" (click)="clear()">
+        <ion-button fill="clear" color="dark">
+          <ion-icon name="ios-trash"></ion-icon>
+          <ion-label>清空</ion-label>
+        </ion-button>
+      </div>
+    </ion-item>
+  </div>
+  <ion-list id="cartContent"> 
+    <ng-container *ngFor="let shopItem of cartList; let i = index;">
+      <ion-item [ngClass]="openDetail==shopItem.storeId ?'listItemTop':'multipleCartListItem'">
+        <ion-checkbox (ionChange)="storeIdChecked(shopItem,shopItem.storeId,shopItem.isChecked,shopItem.cartTotal)"
+          [(ngModel)]="shopItem.isChecked"></ion-checkbox>
+        <ion-item id="shopItem">
+          <div>
+            <div (click)="goToMenu(shopItem.storeId)">
+              <ion-label id="shopName">{{shopItem.shopName}}</ion-label>
+              <ion-label id="shopIcon">
+                <ion-icon name="md-create"></ion-icon>
+              </ion-label>
+            </div>
+            <div (click)="openCartDetail(shopItem.storeId)">
+              <div id="shopDetail">
+                <ion-label id="amount">
+                  <div>共{{objectValues(shopItem.itemId).length}}件</div>
+                  <div id="price">
+                    <div id="money">$</div>{{shopItem.other.subtotal}}
+                  </div>
+                </ion-label>
+              </div>
+              <div id="shopIcon">
+                <ion-icon name="ios-arrow-down"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+      </ion-item>
+      <div *ngIf="openDetail==shopItem.storeId" class='listItemBottom'>
+        <ion-item id="cartList" *ngFor="let item of objectValues(shopItem.itemId); ">
+          <div class="labelStart">
+            <div>{{item.prodName}}</div>
+            <div id="cartSpec">({{item.specName}})</div>
+          </div>
+          <div class="labelMiddle">${{item.price}}</div>
+          <div class="labelEnd">
+            <div id="cartListIcon">
+              <ion-icon name="ios-remove-circle" class="greenIcon"
+                (click)="cartRmQuan(item,item.quan,shopItem.storeId,shopItem.other.subtotal)"></ion-icon>
+              <div>{{item.quan}}</div>
+              <ion-icon name="ios-add-circle" class="greenIcon"
+                (click)="cartAddQuan(item,item.quan,shopItem.storeId,shopItem.other.subtotal)"></ion-icon>
+            </div>
+          </div>
+        </ion-item>
+      </div>
+    </ng-container>
+    <div id="addNewShopButton">
+      <ion-button size="large" (click)="goToShopList()">
+        <ion-icon name="ios-add"></ion-icon>
+        商家列表 再去逛逛 合併配送
+      </ion-button>
+    </div>
+  </ion-list>
+  <div id="remind">
+    <ion-label> ________ 合併外送最多同時配送兩間店 ________ </ion-label>
+  </div>
+  <ion-item id="multipleCardButton" (click)="goToCheckOut()">
+    <ion-label>{{nextButton}}</ion-label>
+  </ion-item>
+</ion-card> -->
+<!--=======================================================================-->
+<ng-container *ngIf="isClosed; else isOpen;">
+  <ion-footer (click)="presentToast('目前暫停接單')" *ngIf="(!cartCard)"
+    [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
+
+    <div id="fabIcon">
+      <ng-container *ngIf="cart_itemId; else cart_0;">{{objectValues(cart_itemId).length}}</ng-container>
+      <ng-template #cart_0>0</ng-template>
+    </div>
+    <ion-item id="footer" lines="none">
+      <!--*ngIf="cartTotal != 0; else cartNoData;">-->
+      <div class="labelStart">
+        <ion-label>
+          <span id="money">合計 $</span><span id="total">{{cartTotal}}</span>
+        </ion-label>
+      </div>
+      <div class="labelEnd cancelFooter">
+        <ion-label>明細</ion-label>
+      </div>
+      <div class="labelEnd selectFooter">
+        <ion-label>去結算</ion-label>
+      </div>
+    </ion-item>
+  </ion-footer>
+</ng-container>
+<ng-template #isOpen>
+  <ion-footer *ngIf="(!cartCard)"
+    [ngClass]="cartCard||addToCart||shareCard||Boolean(cardType)||shopInfoCard||deliveryCard||discountCard||newProdCard ?'grayHeader':'whiteHeader'">
+
+    <div id="fabIcon">
+      <ng-container *ngIf="cart_itemId; else cart_0;">{{objectValues(cart_itemId).length}}</ng-container>
+      <ng-template #cart_0>0</ng-template>
+    </div>
+    <ion-item id="footer" lines="none">
+      <!--*ngIf="cartTotal != 0; else cartNoData;">-->
+      <div class="labelStart" (click)='presentCart()'>
+        <ion-label>
+          <span id="money">合計 $</span><span id="total">{{cartTotal}}</span>
+        </ion-label>
+      </div>
+
+      <div class="labelEnd cancelFooter" (click)="presentCart()">
+        <ion-label>明細</ion-label>
+      </div>
+      <div class="labelEnd selectFooter" (click)="checkDetail()">
+        <ion-label>去結算</ion-label>
+      </div>
+    </ion-item>
+    <!--  20220415
+  <ion-fab id="cartIcon" vertical="bottom" horizontal="start" slot="fixed" (click)='presentCart()'>
+    <div>
+      <ng-container *ngIf="cart_itemId; else cart_0;">{{objectValues(cart_itemId).length}}</ng-container>
+      <ng-template #cart_0>0</ng-template>
+    </div>
+    <ion-fab-button class="greenButton">
+      <ion-icon name="ios-cart"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <ion-item id="footer" lines="none" (click)='presentCart()'>
+    <div class="labelStart"> </div>
+    <div class="labelMiddle">
+      <ion-label>
+        <div id="money">合計 $</div>{{cartTotal}}
+      </ion-label>
+    </div>
+    <div class="labelEnd">
+      <ion-label>去結算</ion-label>
+    </div>
+  </ion-item> -->
+    <!--
+  <ng-template #cartNoData>
+    <div class="equalParts">
+      <ion-item id="footer" (click)="presentToast('購物車沒有商品')">
+        <div class="labelStart"> </div>
+        <div class="labelMiddle">
+          <ion-label>
+            <div id="money">合計 $</div>{{cartTotal}}
+          </ion-label>
+        </div>
+        <div class="labelEnd">
+          <ion-label>去結算</ion-label>
+        </div>
+      </ion-item>
+    </div>
+  </ng-template>-->
+  </ion-footer></ng-template>
+<!--
+<ion-footer *ngIf="(!addToCart)&& (!multipleCard)">
+  <ion-fab id="cartIcon" vertical="bottom" horizontal="start" slot="fixed" (click)="presentMultipleCard()">
+    <ion-fab-button class="greenButton">
+      <ion-icon name="ios-list"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <ion-item id="footer" lines="none" *ngIf="cartTotal != 0;else cartNoData;">
+    <div class="labelStart" (click)="presentMultipleCard()"> </div>
+    <div class="labelMiddle" (click)="presentMultipleCard()">
+      <ion-label>
+        <div id="money">$</div>{{cartTotal}}
+      </ion-label>
+    </div>
+    <div class="labelEnd">
+      //// <div id="addCart" (click)="presentMultipleCard()">多店配送</div>
+      <div id="goCheckOut" (click)="presentMultipleCard()">{{nextButton}}</div>
+    </div>
+  </ion-item>
+
+  <ng-template #cartNoData>
+    <div class="equalParts">
+      <ion-item id="footer" (click)="presentToast('購物車沒有商品')">
+        <div class="labelStart"> </div>
+        <div class="labelMiddle">
+          <ion-label>
+            <div id="money">$</div>{{cartTotal}}
+          </ion-label>
+        </div>
+        <div class="labelEnd">
+         /////<div id="addCart" (click)="presentMultipleCard()">多店配送</div>
+          <div id="goCheckOut">立即結帳</div>
+        </div>
+      </ion-item>
+    </div>
+  </ng-template>
+</ion-footer>-->

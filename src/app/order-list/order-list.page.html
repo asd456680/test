@@ -1,0 +1,2862 @@
+<ion-header>
+  <ion-backdrop *ngIf='deliverCard||UberCard' (ionBackdropTap)='ionBackdropTap($event)'>
+  </ion-backdrop>
+  <div id="header" [ngClass]="deliverCard||orderCard||UberCard ?'grayBG' :'whiteBG'">
+    <!--class="whiteBG">-->
+    <!-- <ion-button (click)="patchinteg()">patchinteg</ion-button> -->
+    <div class="equalParts">
+      <ion-item id="title">
+        <ion-searchbar placeholder="搜尋電話、姓名、地址" (ionChange)="searchInput($event)" *ngIf="status=='new'"
+          [(ngModel)]="searchPhone" style="padding:0px;"></ion-searchbar>
+        <!-- <div class="labelMiddle">
+        </div> -->
+        <ion-note slot="end">
+          <ng-container *ngIf="status=='cancel'">
+            <div>
+              <div class="showNote" id="titleIcon" (click)="checkHistoryOrder()">
+                <ion-icon name="ios-trash"></ion-icon>
+                <ion-label>刪除訂單</ion-label>
+              </div>
+            </div>
+          </ng-container>
+          <ng-container>
+            <div style="display: flex;">
+              <ng-container *ngIf="status=='new'">
+                <ng-container
+                  *ngIf="shopInfo&&shopInfo.uber&&shopInfo.uber!='work'&&shopInfo.uber!='no'&&shopInfo.uber!='stop'">
+                  <div>
+                    <div class="showNote" id="titleIcon" (click)="setStoreStatus()">
+                      <!-- <ion-toggle color="success" style="zoom: 0.6;" [(ngModel)]="ubstatus" (ionChange)="getStoreStatus()"></ion-toggle> -->
+                      <ng-container *ngIf="isOnline; else UECHECK;">
+                        <ng-container *ngIf="isOnline=='ONLINE'; else UEOFF;">
+                          <ion-icon name="ios-play-circle"></ion-icon>
+                          <ion-label style="display: flex;flex-direction: column;">
+                            <span>UE上線中</span>
+                            <span style="text-align: center;">{{(updateTime).substring(11,16)}}</span>
+                          </ion-label>
+                        </ng-container>
+                        <ng-template #UEOFF>
+                          <ion-icon name="ios-remove-circle" color="medium"></ion-icon>
+                          <ion-label color="medium" style="display: flex;flex-direction: column;">
+                            <span>UE未上線</span>
+                            <span style="text-align: center;">{{(updateTime).substring(11,16)}}</span>
+                          </ion-label>
+                        </ng-template>
+                      </ng-container>
+                      <ng-template #UECHECK>
+                        <ion-icon name="ios-repeat"></ion-icon>
+                        <ion-label>下拉更新UE狀態</ion-label>
+                      </ng-template>
+                    </div>
+                  </div>
+                </ng-container>
+                <div class="showNote" id="titleIcon" (click)="changeView()">
+                  <ion-icon src="assets/icon/grid-outline.svg"></ion-icon>
+                  <ion-label>
+                    <!-- 訂單/團購 -->
+                    <span [ngClass]="pageType=='orderList' ?'blackColor' :'greenColor'">牌號</span>
+                    /<span [ngClass]="pageType=='groupBuying' ?'blackColor' :'greenColor'">團購</span>
+                    /<span [ngClass]="pageType=='kitchen' ?'blackColor' :'greenColor'">後廚</span>
+                    <!-- <ng-container *ngIf="pageType=='orderList'">分類統計</ng-container>
+                    <ng-container *ngIf="pageType=='groupBuying'">訂單匯總</ng-container>
+                    <ng-container *ngIf="pageType=='kitchen'">後廚模式</ng-container> -->
+                  </ion-label>
+                </div>
+              </ng-container>
+              <div class="showNote" id="titleIcon" (click)="openShare()" [ngClass]="shareMore?'':'grayIcon'"
+                *ngIf="status!='cancel'">
+                <ion-icon name="ios-copy"></ion-icon>
+                <ion-label>
+                  <ng-container>多筆操作</ng-container>
+                </ion-label>
+
+              </div>
+            </div>
+          </ng-container>
+        </ion-note>
+      </ion-item>
+    </div>
+    <div id="statusList">
+      <!--<div (click)="showStatus('new')" [ngClass]="status=='new' ?'selectStatus' :'cancelStatus'"> 新訂單 </div> -->
+      <!--<div (click)="showStatus('預約中')" [ngClass]="status=='預約中' ?'selectStatus' :'cancelStatus'"> 預約中 </div>-->
+      <div (click)="showStatus('new')" [ngClass]="status=='new' ?'selectStatus' :'cancelStatus'"> 新訂單 </div>
+      <div (click)="showStatus('deliver')" [ngClass]="status=='deliver' ?'selectStatus' :'cancelStatus'"> 配送中 </div>
+      <div (click)="showStatus('success')" [ngClass]="status=='success' ?'selectStatus' :'cancelStatus'"> 已完成 </div>
+      <div (click)="showStatus('cancel')" [ngClass]="status=='cancel' ?'selectStatus' :'cancelStatus'"> 已取消 </div>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="pageType=='groupBuying'">
+    <ng-template #noOrder>
+      <div id="div_content">
+        <div class="div_content">可多台手機登入</div>
+        <div class="div_content">廚房安置手機架顯示</div>
+        <div class="div_content">即可無紙化作業</div>
+      </div>
+      <div id="remind">
+        <ion-label>
+          <ng-container>________ 無新訂單 ________</ng-container>
+        </ion-label>
+      </div>
+    </ng-template>
+    <ng-container *ngIf="objectValues(order_group).length; else noOrder;">
+      <ng-container *ngFor="let thisDay of objectValues(order_group); let i = index;">
+        <ion-item id="dateBar">取餐日期：{{objectKeys(order_group)[i]}} ({{getLocalWeek(objectKeys(order_group)[i])}})
+        </ion-item>
+        <div *ngFor="let classList of orderByTime(thisDay); let idLast = last;" class="equalParts blockCorner">
+          <div
+            style="display: flex;align-items: center; margin-left: 5px;margin-right: 7px;padding-top: 10px;padding-bottom: 10px; ">
+            <ng-container *ngIf="!shareMore; else showCheck;">
+              <ion-checkbox></ion-checkbox>
+            </ng-container>
+            <ng-template #showCheck>
+              <ion-checkbox (ionChange)="selectOrder(classList)"></ion-checkbox>
+            </ng-template>
+            <div id="prodName" style="width: 83%;" (click)="openGroupDetail(classList)">
+              <div style="display: flex;">
+                <!--flex-direction: column;">-->
+                <div style="width:30%;">{{classList['class']}}</div>
+                <div style="width:70%;display: flex;flex-wrap: wrap;">
+                  <ng-container *ngFor="let num of objectValues(classList.numList)">
+                    <div style="margin-left: 3px;margin-right: 3px;">{{num}}</div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+            <div id="titleIcon" (click)="openGroupDetail(classList)">
+              <ion-icon name="ios-arrow-down"></ion-icon>
+            </div>
+          </div>
+          <div *ngIf="openGroup['date']==classList['date']&&openGroup['class']==classList['class']">
+            <div *ngFor="let prodList of orderByTime(classList.prodList); let idLast = last;"
+              class="equalParts blockCorner">
+              <ion-item id="prodName">
+                <!-- <ion-checkbox style="opacity: 0;"></ion-checkbox>  -->
+                {{prodList.prodName}} | 共{{prodList.quan}}件
+              </ion-item>
+              <ng-container>
+                <div *ngFor="let prodItem of objectValues(prodList.specList); let idLast = last;">
+                  <ion-item lines="none">
+                    <ng-container *ngIf="!shareMore;">
+                      <ion-checkbox></ion-checkbox>
+                    </ng-container>
+                    <div style="display: flex; flex-direction: column;">
+                      <div style="height:100%;">
+                        {{prodItem.specName}} +{{prodItem.quan}}
+                      </div>
+                      <div style="display: flex; flex-wrap: wrap;">
+                        <ion-button size="small" *ngFor="let spec of objectValues(prodItem.numList)"
+                          (click)="openOrder(spec)">
+                          {{spec.num}}+{{spec.quan}}
+                        </ion-button>
+                      </div>
+                    </div>
+                  </ion-item>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+  <div *ngIf="pageType=='orderList'">
+    <div *ngIf="identity=='store'">
+      <!--============================cancel new deliver===========================-->
+      <ng-template #otherStatus>
+        <ng-template #noOrder>
+          <div id="div_content">
+            <div class="div_content">可多台手機登入</div>
+            <div class="div_content">廚房安置手機架顯示</div>
+            <div class="div_content">即可無紙化作業</div>
+          </div>
+        </ng-template>
+        <ng-container *ngIf="status!='deliver'">
+          <ng-container *ngIf="orderList&&orderList[status]; then showOrder; else noOrder;"></ng-container>
+        </ng-container>
+        <ng-template #showOrder>
+          <ng-container *ngIf="orderList&&orderList[status];">
+            <ng-container *ngFor="let thisDay of objectValues(orderList[status]); let i = index;">
+              <ion-item id="dateBar">取餐日期：{{objectKeys(orderList[status])[i]}}
+                ({{getLocalWeek(objectKeys(orderList[status])[i])}})</ion-item>
+              <div *ngFor="let orderItem of orderByTime(thisDay); let idLast = last; trackBy: trackByOrderKey" class="equalParts blockCorner">
+                <!--============================number & mealStyle===========================-->
+                <ng-container *ngIf="(status=='new' && orderItem.notification); else showDetail;">
+                  <ion-item id="mealBar" [ngClass]="checkTime(orderItem) ?'blueBG':'greenBG'"
+                    (click)="shareMore ?selectMore(orderItem) :checkPageStatus(orderItem)"
+                    style="border-radius:10px; padding-top: 5px;">
+                    <div class="labelStart width_25vw">
+                      <ng-container *ngIf="(orderItem.numberPlate).length<=3; else uberNum;">
+                        {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                      </ng-container>
+                      <ng-template #uberNum>
+                        <div
+                          style="display: flex;font-size: 2.0rem;font-weight: bold;color:black;text-align: center;margin-bottom: 5px;justify-content: center;flex-wrap: wrap;">
+                          <div>{{orderItem.numberPlate}}</div>
+                          <div>{{orderItem.mealStyle}}</div>
+                        </div>
+                      </ng-template>
+                      <div (click)="changePayStatus(orderItem)">
+                        <span>
+                          <ng-container *ngIf="orderItem.payStatus">
+                            已收
+                          </ng-container>
+                          <ng-container *ngIf="!orderItem.payStatus">
+                            未收
+                            <ion-icon name="ios-arrow-down"></ion-icon>
+                          </ng-container>
+                        </span>
+                      </div>
+                      <div *ngIf="orderItem.accNum5">
+                        <span class="gray_14p">末4碼{{orderItem.accNum5}}</span>
+                      </div>
+                    </div>
+                    <div class="labelMiddle">
+                      <div>
+                        <span
+                          style="color: white; font-size: 2.5rem; font-weight: bold;">{{(orderItem.time).substring(0,5)}}</span>取餐
+                      </div>
+                    </div>
+                    <div class="labelEnd">
+                      <ng-container *ngIf="shareMore;">
+                        <ion-checkbox style="margin-right: 20px;  flex-direction: row-reverse;" color="Tertiary"
+                          value="checkMore(orderItem['orderKey'])">
+                        </ion-checkbox>
+                      </ng-container>
+                    </div>
+                  </ion-item>
+                </ng-container>
+                <ng-template #showDetail>
+                  <div
+                    style="padding:0.5rem; display: flex;flex-wrap: wrap; justify-content: space-between; font-size: 24px;align-items: center; padding-bottom: 0px;">
+                    <!-- <div id="classBtn"(click)="autoConnBT(orderItem['date'],orderItem['orderKey'])">
+                      重新列印
+                    </div> -->
+
+                    <div id="classBtn" *ngIf="(itemClass&&itemClass[orderItem.orderKey])&& (status!='cancel')">
+                      <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                        <div id="classBtn" style="background: #f5f5f5;">
+                          {{(objectValues(iClass)[0]['className']).substring(0,4)}}
+                        </div>
+                      </ng-container>
+                    </div>
+
+                    <ion-note style="padding-left: 15px;padding-right: 10px;display: flex;"
+                      (click)="iconPrintOne(orderItem['date'],orderItem['orderKey'])">
+                      <!-- (click)="iconPrintOne('sticker',orderItem['date'],orderItem['orderKey'])"> -->
+                      <ion-icon src="assets/icon/print-outline.svg" [ngClass]="printIcon ?'blackColor':'redColor'">
+                      </ion-icon>
+                    </ion-note>
+                  </div>
+                  <ion-item id="mealBar" [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
+                    <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
+                      <ng-container *ngIf="(orderItem.numberPlate).length<=3; else uberNum;">
+                        {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                      </ng-container>
+                      <ng-template #uberNum>
+                        <div
+                          style="display: flex;font-size: 2.0rem;font-weight: bold;color:black;text-align: center;margin-bottom: 5px;justify-content: center;flex-wrap: wrap;">
+                          <div>{{orderItem.numberPlate}}</div>
+                          <div>{{orderItem.mealStyle}}</div>
+                        </div>
+                      </ng-template>
+                      <div>
+                        <span
+                          [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>取餐
+                        <!-- <ng-container *ngIf="orderItem.identity==storeId">店家訂單</ng-container>
+                      <ng-container *ngIf="orderItem.identity!=storeId">客戶訂單</ng-container>-->
+                      </div>
+                      <div style="color: #f04141; font-size: 1.4rem;" (click)="changePayStatus(orderItem)">
+                        <span>
+                          <ng-container *ngIf="orderItem.payStatus">
+                            已收
+                            <!-- <ion-icon name="ios-arrow-down"></ion-icon> -->
+                          </ng-container>
+                          <ng-container *ngIf="!orderItem.payStatus">
+                            未收
+                            <ion-icon name="ios-arrow-down"></ion-icon>
+                          </ng-container>
+                        </span>
+                      </div>
+                      <div *ngIf="orderItem.accNum5">
+                        <span class="gray_14p">末4碼{{orderItem.accNum5}}</span>
+                      </div>
+                    </div>
+                    <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
+                      <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
+                        <ng-container *ngIf="status=='new' && orderItem.notification; else greenBG_disable;">
+                        </ng-container>
+                        <ng-template #greenBG_disable>
+                          <div id="phone">
+                            <ng-container *ngIf="orderItem.phone">
+                              <a href="tel:{{orderItem.phone}}">
+                                <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                                <span style="color:#30ae30;">{{orderItem.phone}}</span>
+                                |{{orderItem.name}}
+                              </a>
+                            </ng-container>
+                            <ng-container *ngIf="!orderItem.phone">
+                              <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                              {{orderItem.name}}
+                            </ng-container>
+                          </div>
+                        </ng-template>
+                      </ng-container>
+                      <ng-template #orderOnTheSpot>
+                        <div>
+                          <ion-label>現場顧客</ion-label>
+                        </div>
+                      </ng-template>
+                      <div id="address">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          <a target="_blank"
+                            href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                            <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                          </a>
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                        </ng-container>
+                        <div *ngIf="orderItem.mealStyle=='內用'">
+                          {{orderItem.tableNo}}桌
+                        </div>
+                        <div *ngIf="orderItem.mealStyle=='外送'">
+                          {{orderItem.dist}}{{orderItem.road}}
+                          <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                        </div>
+                        <div *ngIf="orderItem.mealStyle=='自取';">
+                          {{orderItem.dist}}{{orderItem.road}}
+                          <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                        </div>
+                      </div>
+                    </div>
+                    <ng-template #noCust>
+                      <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
+                        <ion-label>無資料</ion-label>
+                      </div>
+                    </ng-template>
+                    <!--=============================icon receivable & more==============================-->
+                    <!--=============================new==============================-->
+                    <ion-note slot="end" *ngIf="status=='new'&& (!orderItem.notification)">
+                      <ng-container *ngIf="shareMore; else noShare;">
+                        <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                          value="checkMore(orderItem['orderKey'])">
+                        </ion-checkbox>
+                      </ng-container>
+                      <ng-template #noShare>
+                        <ng-container *ngIf="orderItem.mealStyle=='UberEats'; else showDefaultBTN">
+                          <ion-button size="default" class="actionButton" fill="outline" style="--margin-top:0px;"
+                            (click)="cancelUber(orderItem)">
+                            退單
+                          </ion-button>
+                          <ng-container *ngIf="orderItem.arrivalNotice; else showAcceptBTN;">
+                            <ion-button size="default" class="cancel actionButton" (click)="readyUber(orderItem)">
+                              準備好
+                            </ion-button>
+                          </ng-container>
+                          <ng-template #showAcceptBTN>
+                            <ion-button size="default" class="cancel actionButton" (click)="acceptUber(orderItem)">
+                              接單
+                            </ion-button>
+                          </ng-template>
+
+                        </ng-container>
+                        <ng-template #showDefaultBTN>
+                          <ion-button size="default" class="actionButton" fill="outline" style="--margin-top:0px;"
+                            (click)="changeStatusTo(orderItem,'cancel')">
+                            修改
+                          </ion-button>
+                          <ng-container *ngIf="orderItem.date <= today; else noToday;">
+                            <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
+                              <ion-button size="default" class="cancel actionButton"
+                                (click)="presentTable(orderItem)">排位
+                              </ion-button>
+                            </ng-container>
+                            <ng-template #tableReady>
+                              <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                                <ion-button size="default" class="cancel actionButton" style="--margin-top:0px;"
+                                  (click)="changeStatusTo(orderItem,'deliver')">
+                                  配送
+                                </ion-button>
+                              </ng-container>
+                              <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                                <ion-button size="default" (click)="changeStatusTo(orderItem,'success')"
+                                  class="cancel actionButton">
+                                  完成
+                                </ion-button>
+                              </ng-container>
+                            </ng-template>
+                          </ng-container>
+                          <ng-template #noToday>
+                            <!-- <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
+                            出貨
+                          </ion-button> -->
+                          </ng-template>
+                        </ng-template>
+                      </ng-template>
+                    </ion-note>
+                    <!--=============================deliver==============================-->
+                    <ng-container *ngIf="status=='deliver'">
+                      <ng-container *ngIf="shareMore; else noShare;">
+                        <ion-note slot="end">
+                          <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                            value="checkMore(orderItem['orderKey'])">
+                          </ion-checkbox>
+                        </ion-note>
+                      </ng-container>
+                      <ng-template #noShare>
+                        <ng-container *ngIf="orderItem['deliverId']; else noDeliverId;">
+                          <ion-note slot="end" style="width: 20vw;">
+                            <ion-button size="default" style="font-size: 1.2rem;" class="cancel"
+                              (click)="callDeliver(orderItem)">
+                              聯絡外送
+                            </ion-button>
+                            <a href="tel:{{deliPhone[orderItem.orderKey]}}" id="deliverPhone"></a>
+                          </ion-note>
+                        </ng-container>
+                        <ng-template #noDeliverId>
+                          <ion-note slot="end" style="width: 20vw;">
+                            <ng-container *ngIf="orderItem.mealStyle=='UberEats';else originalMealStyle;">
+
+                            </ng-container>
+                            <ng-template #originalMealStyle>
+                              <div class="payment_round" (click)="changeStatusTo(orderItem,'success')">
+                                <ng-container *ngIf="!orderItem.payStatus">
+                                  未收
+                                </ng-container>
+                                <ng-container *ngIf="orderItem.payStatus">
+                                  完成
+                                </ng-container>
+                                <ion-icon name="ios-arrow-down"></ion-icon>
+                              </div>
+                            </ng-template>
+
+                            <ion-button *ngIf="orderItem.lalaOrderId" size="default" style="font-size: 1.2rem;"
+                              class="cancel" (click)="openShareLink(orderItem)">
+                              管理LALA
+                            </ion-button>
+                          </ion-note>
+                        </ng-template>
+                      </ng-template>
+                    </ng-container>
+                  </ion-item>
+                </ng-template>
+                <!--===========================itemDetail===============================-->
+                <!-- <div *ngIf=" (status=='new'||status=='deliver')"> -->
+                <div *ngIf="checkSomeKey(orderItem['orderKey']) && (status=='new'||status=='deliver')">
+                  <div class="gray_padding_05px"></div>
+                  <div id="divPadding">
+                    <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+                      <div class="itemDiv">
+                        <ion-checkbox style="visibility: hidden;"></ion-checkbox>
+                        <ion-item id="itemDetail" lines="none" style="width: 100%;">
+                          <div class="labelMiddle" style="font-weight:bold; display: flex;align-items: center;">
+                            {{countDrink(itemList[orderItem.orderKey])}}件</div>
+                          <ion-note slot="end" style="font-size:12px;  margin: 0px;">
+                            長按停賣
+                          </ion-note>
+                        </ion-item>
+                      </div>
+                      <!--===============-->
+                      <!--===============-->
+                      <!--===============-->
+                      <ng-container
+                        *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); let classI=index; let classLast=last;">
+                        <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                          <ng-container *ngIf="item.className!='價格調整'; then showItemDetail;">
+                          </ng-container>
+                          <ng-template #showItemDetail>
+                            <ion-item id="itemDetail">
+                              <span *ngIf="i==0"
+                                style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                            </ion-item>
+                            <div class="itemDiv">
+                              <ion-item id="itemDetail">
+                                <ion-checkbox></ion-checkbox>
+                                <div style="width:9vw; height: 100%; color: black;" id="prodName"> x {{item.quan}}
+                                </div>
+                              </ion-item>
+                              <!-- <ion-item-sliding #slidingItem> -->
+                              <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
+                                style="width:100%">
+                                <div class="labelStart" id="prodName" style="width:100%">
+                                  {{item.prodName}}
+                                  <div class="specName">
+                                    <ng-container *ngIf="orderItem.mealStyle=='UberEats'; else specNormal;">
+                                      <!-- ({{item.specName}}) -->
+                                      <!-- <div style="display: flex; align-items: center;">
+                                      <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                                      <ion-icon name="md-create"></ion-icon>
+                                    </div> -->
+                                      <ng-container *ngFor="let spe of splitSpac(item.specName)">
+                                        <ion-item (click)="patchUberItem(item)">{{spe}} <ion-note slot="end"><ion-icon
+                                              name="ios-more"></ion-icon></ion-note></ion-item>
+                                      </ng-container>
+                                      <ion-item
+                                        style="display: flex; align-items: center; color: #30ae30; font-size: 0.8em;"
+                                        (click)="patchitemRemark(item)">
+                                        <div>
+                                          <span *ngIf="item.itemRemark;">({{item.itemRemark}})</span>
+                                          <span *ngIf="!item.itemRemark;">新增備註</span>
+                                        </div>
+                                        <ion-icon name="md-create"></ion-icon>
+                                      </ion-item>
+                                    </ng-container>
+                                    <ng-template #specNormal>
+                                      <ng-container *ngFor="let spe of splitSpac(item.specName)">
+                                        <ion-item>{{spe}}</ion-item>
+                                      </ng-container>
+                                      <ion-item
+                                        style="display: flex; align-items: center; color: #30ae30; font-size: 0.8em;"
+                                        (click)="patchitemRemark(item)">
+                                        <div>
+                                          <span *ngIf="item.itemRemark;">({{item.itemRemark}})</span>
+                                          <span *ngIf="!item.itemRemark;">新增備註</span>
+                                        </div>
+                                        <ion-icon name="md-create"></ion-icon>
+                                      </ion-item>
+                                    </ng-template>
+
+                                  </div>
+                                </div>
+                                <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
+                                <!-- (press)="checkDelete(item,i,orderItem)">-->
+                                <ion-note color="dark" slot="end"
+                                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                                  <ng-container *ngIf="item.selling;">
+                                    <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
+                                      ${{item.quan*item.price}}
+                                    </div>
+                                  </ng-container>
+                                  <ng-container *ngIf="!item.selling;">
+                                    <div>${{item.quan*item.price}}</div>
+                                  </ng-container>
+                                </ion-note>
+                              </ion-item>
+                              <!-- <ng-container *ngIf="item.selling;">
+                              <ion-item-options>
+                                <-- else itemStopSelling;"> ->
+                                <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">
+                                  <ng-container>停賣</ng-container>
+                                  <-- <ng-template #itemStopSelling>復原</ng-template> ->
+                                </ion-item-option>
+                              </ion-item-options>
+                            </ng-container>
+                          </ion-item-sliding> -->
+                            </div>
+                          </ng-template>
+                        </ng-container>
+                        <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                          <ng-container *ngIf="classLast&&itemLast then showTotal;">
+                          </ng-container>
+                          <ng-template #showTotal>
+                            <ion-item id="itemDetail">
+                              <div class="labelStart"><span style="font-weight:bold">小計</span></div>
+                              <div class="labelMiddle"></div>
+                              <ion-note color="dark" slot="end"
+                                style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                                <div>${{showSubtotal(orderItem)}}</div>
+                              </ion-note>
+                            </ion-item>
+                            <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                              <div class="labelStart">服務費</div>
+                              <div class="labelMiddle"></div>
+                              <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                                ${{fee['serviceFee']}}</div>
+                              <ng-template #serviceFee0>
+                                <div class="labelEnd">$0</div>
+                              </ng-template>
+                            </ion-item>
+                            <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                              <ion-item id="custData">
+                                <ng-container
+                                  *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
+                                  <ng-container
+                                    *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                                    <div class="labelStart">外送費</div>
+                                    <div class="labelMiddle"></div>
+                                    <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                                  </ng-container>
+                                  <ng-template #otherFee>
+                                    <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                                      <div class="labelStart" style="width:17vw;">運費</div>
+                                      <div class="labelMiddle" style="width:50vw;">
+                                        {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                      <!-- <div class="labelEnd" style="width:18vw;display: flex;flex-direction: row; align-items: center;"> -->
+                                      <ion-note slot="end"
+                                        style="margin: 0px;display: flex;align-items: center;color: black;">
+                                        <!-- <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button> -->
+                                        <div>${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                                      </ion-note>
+                                      <!-- </div> -->
+                                    </ng-container>
+                                    <ng-template #showship>
+                                      <div class="labelStart" style="width:17vw;">運費</div>
+                                      <div class="labelMiddle" style="width:50vw;">
+                                        {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                      <div class="labelEnd"
+                                        style="width:18vw;display: flex;flex-direction: row; align-items: center;">
+                                        <div>${{ship[orderItem.deliveryFee]['fee']}}</div>
+                                      </div>
+                                    </ng-template>
+                                  </ng-template>
+                                </ng-container>
+                                <ng-template #deliveryFee0>
+                                  <div class="labelStart">外送費</div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd">$0</div>
+                                </ng-template>
+                              </ion-item>
+                              <ng-container *ngIf="orderItem.freeShipping">
+                                <ion-item id="itemDetail">
+                                  <ng-container
+                                    *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                                    <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                                    <div class="labelMiddle"></div>
+                                    <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+                                  </ng-container>
+                                  <ng-template #otherFeeShipp>
+                                    <div class="labelStart">店家免運</div>
+                                    <div class="labelMiddle"></div>
+                                    <div class="labelEnd">
+                                      <ng-container *ngIf="!indexOf(orderItem.deliveryFee,'_&$');">
+                                        - ${{ship[orderItem.deliveryFee]['fee']}}</ng-container>
+                                      <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$');">
+                                        - ${{substrFee(orderItem.deliveryFee)['fee']}}</ng-container>
+                                    </div>
+                                  </ng-template>
+                                </ion-item>
+                              </ng-container>
+                              <!-- <ng-container *ngIf="!orderItem.freeShipping">
+                              <ng-container *ngIf="orderItem.deliveryFee!='false' && orderItem.deliveryFee!='0';">
+                                <ion-item id="itemDetail" style="--inner-padding-end:0px;">
+                                  <div class="labelStart">滿額免運</div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd">
+                                    <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button>
+                                  </div>
+                                </ion-item>
+                              </ng-container>
+                            </ng-container> -->
+                            </ng-container>
+                          </ng-template>
+                        </ng-container>
+                        <ng-container *ngIf="filterClass(itemClass[orderItem.orderKey])">
+                          <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                            <ng-container *ngIf="item.className=='價格調整'; then showdiscount;">
+                            </ng-container>
+                            <ng-template #showdiscount>
+                              <ion-item id="itemDetail">
+                                <div class="labelStart">
+                                  <span style="font-weight:bold">價格調整</span>{{item.prodName}}
+                                </div>
+                                <div class="labelMiddle"></div>
+                                <div class="labelEnd" (press)="deleteDiscount(orderItem,item)">
+                                  <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                                  <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                                </div>
+                              </ion-item>
+                            </ng-template>
+                          </ng-container>
+                        </ng-container>
+                      </ng-container>
+                      <!--===============-->
+                      <!--===============-->
+                      <!--===============-->
+                      <ion-item id="itemDetail">
+                        <ion-label style="margin: 0px;">
+                          <ion-button fill="outline" (click)="chooseDiscount(orderItem)">＋新增折扣、費用、免運</ion-button>
+                        </ion-label>
+                      </ion-item>
+                      <ion-item id="itemDetail">
+                        <div class="labelStart"><span style="font-weight:bold">總額</span></div>
+                        <div class="labelMiddle"></div>
+                        <ion-note color="dark" slot="end"
+                          style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                          <div>${{orderItem.subtotal}}</div>
+                        </ion-note>
+                      </ion-item>
+                      <ion-item lines="none" style="--min-height:10px;"></ion-item>
+                    </div>
+                  </div>
+                  <div class="gray_padding_05px"></div>
+                  <div id="divPadding">
+                    <!-- <ion-item id="custData">
+                    <div class="labelStart">地址備註:</div>
+                    <div id="div_remark">{{orderItem.custRemark}}</div>
+                    </ion-item> -->
+                    <ion-item id="custData">
+                      <div class="labelStart">訂單備註:</div>
+                      <div id="div_remark">{{orderItem.orderRemarks}}</div>
+                      <ion-note slot="end" (click)="patchOrderData(orderItem,'orderRemarks')">
+                        <ion-icon name="md-create"></ion-icon>
+                      </ion-note>
+                    </ion-item>
+                  </div>
+                  <div class="gray_padding_05px"></div>
+                  <div id="divPadding">
+                    <div class="equalParts">
+                      <ion-item id="custData">
+                        <div class="labelStart">付款方式:</div>
+                        <div class="labelMiddle">
+                          <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                            <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                              貨到付款
+                            </ng-container>
+                            <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                              現金
+                            </ng-container>
+                          </ng-container>
+                          <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                            <ng-container *ngIf="orderItem.payment=='linePayMoney';else showorderItempayment;">
+                              iPassMoney
+                            </ng-container>
+                            <ng-template #showorderItempayment>
+                              {{orderItem.payment}}
+                            </ng-template>
+                          </ng-container>
+                        </div>
+                        <ion-note slot="end" style="margin: 0px;">
+                          <ion-button fill="clear" style="color:white;">分享</ion-button>
+                        </ion-note>
+                        <!-- <ion-note slot="end">
+                          <ion-button fill="clear">
+                            <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                          </ion-button>
+                        </ion-note> -->
+                      </ion-item>
+                      <ion-item id="custData">
+                        <div class="labelStart">客戶資訊:</div>
+                        <div class="labelMiddle">{{orderItem.name}} |
+                          <a href="tel:{{orderItem.phone}}" class="darkGreen">
+                            {{orderItem.phone}}
+                          </a>
+                        </div>
+                        <ion-note slot="end" style="margin: 0px;">
+                          <ion-button class="copyphone" data-clipboard-action="copy"
+                            data-clipboard-target="#targetphone" (click)="copyphone(orderItem)" size="small">
+                            複製
+                          </ion-button>
+                        </ion-note>
+                      </ion-item>
+                      <ion-item id="custData">
+                        <div class="labelStart">收餐地址:</div>
+                        <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                          {{orderItem.tableNo}}
+                          <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
+                        </div>
+                        <ng-template #showAddress>
+                          <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                            (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                            <a target="_blank" class="darkGreen"
+                              href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                              {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}} <ng-container
+                                *ngIf="orderItem.custRemark">
+                                ({{orderItem.custRemark}})</ng-container>
+                            </a>
+                          </div>
+                          <ng-template #noAddress>
+                            <div class="labelMiddle dangerData" *ngIf="orderItem.mealStyle=='外送'">
+                              請事先確認外送地址
+                            </div>
+                            <div class="labelMiddle" *ngIf="orderItem.mealStyle!='外送'">
+                              {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}({{orderItem.custRemark}})</div>
+                          </ng-template>
+                        </ng-template>
+                        <ion-note slot="end" style="margin: 0px;">
+                          <ng-container *ngIf="orderItem;">
+                            <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                              (click)="copy(orderItem)" size="small">
+                              複製
+                            </ion-button>
+                          </ng-container>
+                        </ion-note>
+                      </ion-item>
+                    </div>
+                  </div>
+                  <div class="gray_padding_05px"></div>
+                  <div id="divPadding">
+                    <div class="equalParts">
+                      <!--<ion-item id="custData">
+                          <div class="labelStart">發票開立:</div>
+                          <div class="labelMiddle">
+                          <div *ngIf="orderItem.invote=='paper'">已印出紙本發票</div>
+                          <div *ngIf="orderItem.invote=='electronic'">載具 {{orderItem.electronicNumber}}
+                          </div>
+                          </div>
+                          <div class="labelEnd"></div>
+                          </ion-item>-->
+                      <ion-item id="custData">
+                        <div class="labelStart">下單時間:</div>
+                        <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
+                        <ion-note slot="end" style="margin: 0px;">
+                          <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1"
+                            (click)="copy_pre(orderItem)">分享</ion-button>
+                        </ion-note>
+                      </ion-item>
+                      <ion-item id="custData" *ngIf="orderItem.lalaOrderId">
+                        LALA訂單編號: {{orderItem.lalaOrderId}}
+                        <ion-note slot="end" style="margin: 0px;">
+                          <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
+                            (click)="deleteLALA(orderItem)"
+                            style="--background:#f16622; --background-activated:#f16622;">
+                            取消LALA</ion-button>
+                        </ion-note>
+                      </ion-item>
+                    </div>
+                  </div>
+                  <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
+                  <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
+                  <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+                  <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
+                </div>
+              </div>
+            </ng-container>
+          </ng-container>
+        </ng-template>
+        <!--===========================call===============================-->
+        <ng-container *ngIf="status=='deliver';">
+          <ng-container *ngIf="orderList['deliver']||orderList['call']; else noOrder;">
+            <ng-container *ngIf="orderList&&orderList['deliver']; then showOrder;"></ng-container>
+            <ng-container *ngIf="orderList&&orderList['call'];">
+              <ng-container *ngFor="let thisDay of objectValues(orderList['call']); let i = index;">
+                <ion-item-divider *ngIf="i==0">呼叫木柵快送</ion-item-divider>
+                <ion-item id="dateBar">取餐日期：{{objectKeys(orderList['call'])[i]}}
+                  ({{getLocalWeek(objectKeys(orderList['call'])[i])}})</ion-item>
+                <div *ngFor="let orderItem of orderByTime(thisDay); let idLast = last; trackBy: trackByOrderKey" class="equalParts blockCorner">
+                  <!--============================itemClass===========================-->
+                  <div *ngIf="itemClass&&itemClass[orderItem.orderKey]"
+                    style="padding:0.5rem; display: flex;flex-wrap: wrap;">
+                    <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                      <div id="classBtn">
+                        {{(objectValues(iClass)[0]['className']).substring(0,4)}}
+                      </div>
+                    </ng-container>
+                  </div>
+                  <!--============================number & mealStyle===========================-->
+                  <ion-item id="mealBar">
+                    <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
+                      <ng-container *ngIf="(orderItem.numberPlate).length<=3; else uberNum;">
+                        {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                      </ng-container>
+                      <ng-template #uberNum>
+                        <div
+                          style="display: flex;font-size: 2.0rem;font-weight: bold;color:black;text-align: center;margin-bottom: 5px;justify-content: center;flex-wrap: wrap;">
+                          <div>{{orderItem.numberPlate}}</div>
+                          <div>{{orderItem.mealStyle}}</div>
+                        </div>
+                      </ng-template>
+                      <div>
+                        <span>{{(orderItem.time).substring(0,5)}}</span>取餐
+                      </div>
+                      <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
+                        <span>
+                          <ng-container *ngIf="orderItem.payStatus">已收</ng-container>
+                          <ng-container *ngIf="!orderItem.payStatus">未收<ion-icon
+                              name="ios-arrow-down"></ion-icon></ng-container>
+                        </span>
+                      </div>
+                      <div *ngIf="orderItem.accNum5">
+                        <span class="gray_14p">末4碼{{orderItem.accNum5}}</span>
+                      </div>
+                    </div>
+                    <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
+                      <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
+                        <!-- <ng-container *ngIf="status=='new' && orderItem.notification; else greenBG_disable;">
+                        </ng-container>
+                        <ng-template #greenBG_disable> -->
+                        <div id="phone">
+                          <ng-container *ngIf="orderItem.phone">
+                            <a href="tel:{{orderItem.phone}}">
+                              <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                              <span style="color:#30ae30;">{{orderItem.phone}}</span>
+                              |{{orderItem.name}}
+                            </a>
+                          </ng-container>
+                          <ng-container *ngIf="!orderItem.phone">
+                            <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                            {{orderItem.name}}
+                          </ng-container>
+                        </div>
+                      </ng-container>
+                      <ng-template #orderOnTheSpot>
+                        <div>
+                          <ion-label>現場顧客</ion-label>
+                        </div>
+                      </ng-template>
+                      <!-- </ng-template> -->
+                      <div id="address">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          <a target="_blank"
+                            href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                            <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                          </a>
+                        </ng-container>
+                        <div *ngIf="orderItem.mealStyle=='外送'">
+                          {{orderItem.dist}}{{orderItem.road}}
+                          <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
+                        </div>
+                      </div>
+                    </div>
+                    <ng-template #noCust>
+                      <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
+                        <ion-label>無資料</ion-label>
+                      </div>
+                    </ng-template>
+                    <!--=============================icon receivable & more==============================-->
+                    <ng-container *ngIf="shareMore; else noShare;">
+                      <ion-note slot="end">
+                        <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                          value="checkMore(orderItem['orderKey'])">
+                        </ion-checkbox>
+                      </ion-note>
+                    </ng-container>
+                    <ng-template #noShare>
+                      <ion-note slot="end" style="width: 20vw;">
+                        <div class="payment_round" (click)="changeStatusTo(orderItem,'success')">
+                          退回
+                          <ion-icon name="ios-arrow-down"></ion-icon>
+                        </div>
+                        <div *ngIf="indexOf(orderItem.lalaOrderId,'_&$');" class="payment_round"
+                          (click)="patchmuzhafee(orderItem)" style="color: black;">
+                          木柵快送{{substrFee(orderItem.lalaOrderId)['fee']}}
+                          <ion-icon name="md-create"></ion-icon>
+                        </div>
+                      </ion-note>
+                    </ng-template>
+                  </ion-item>
+                  <!--===========================call===============================-->
+                  <div *ngIf="checkSomeKey(orderItem['orderKey']) && (status=='deliver')">
+                    <div class="gray_padding_05px"></div>
+                    <!--===========================itemDetail===============================-->
+                    <div id="divPadding">
+                      <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+                        <div class="itemDiv">
+                          <ion-checkbox style="visibility: hidden;"></ion-checkbox>
+                          <ion-item id="itemDetail" lines="none" style="width: 100%;">
+                            <div class="labelMiddle" style="font-weight:bold;display: flex;align-items: center;">
+                              {{countDrink(itemList[orderItem.orderKey])}}件</div>
+                            <ion-note slot="end" style="font-size:12px;  margin: 0px;">
+                              左滑停賣
+                            </ion-note>
+                          </ion-item>
+                        </div>
+                        <ng-container
+                          *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); let classI=index; let classLast=last;">
+                          <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                            <ng-container *ngIf="item.className!='價格調整'; then showItemDetail;">
+                            </ng-container>
+                            <ng-template #showItemDetail>
+                              <ion-item id="itemDetail">
+                                <span *ngIf="i==0"
+                                  style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                              </ion-item>
+                              <div class="itemDiv">
+                                <ion-item id="itemDetail">
+                                  <ion-checkbox></ion-checkbox>
+                                  <div style="width:9vw; height: 100%; color: black;" id="prodName"> x {{item.quan}}
+                                  </div>
+                                </ion-item>
+                                <!-- <ion-item-sliding #slidingItem> -->
+                                <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
+                                  style="width:100%">
+                                  <div class="labelStart" id="prodName" style="width:100%"
+                                    (click)="patchitemRemark(item)">
+                                    {{item.prodName}}
+                                    <div class="specName">
+                                      ({{item.specName}})
+                                      <div style="display: flex; align-items: center;">
+                                        <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                                        <ion-icon name="md-create"></ion-icon>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
+                                  <!-- (press)="checkDelete(item,i,orderItem)">-->
+                                  <ion-note color="dark" slot="end"
+                                    style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                                    <ng-container *ngIf="item.selling;">
+                                      <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
+                                        ${{item.quan*item.price}}
+                                      </div>
+                                    </ng-container>
+                                    <ng-container *ngIf="!item.selling;">
+                                      <div>${{item.quan*item.price}}</div>
+                                    </ng-container>
+                                  </ion-note>
+                                </ion-item>
+                                <!-- <ng-container *ngIf="item.selling;">
+                              <ion-item-options>
+                                <-- else itemStopSelling;"> ->
+                                <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">
+                                  <ng-container>停賣</ng-container>
+                                  <-- <ng-template #itemStopSelling>復原</ng-template> ->
+                                </ion-item-option>
+                              </ion-item-options>
+                            </ng-container>
+                          </ion-item-sliding> -->
+                              </div>
+                            </ng-template>
+                          </ng-container>
+                          <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                            <ng-container *ngIf="classLast&&itemLast then showTotal;">
+                            </ng-container>
+                            <ng-template #showTotal>
+                              <ion-item id="itemDetail">
+                                <div class="labelStart"><span style="font-weight:bold">小計</span></div>
+                                <div class="labelMiddle"></div>
+                                <ion-note color="dark" slot="end"
+                                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                                  <div>${{showSubtotal(orderItem)}}</div>
+                                </ion-note>
+                              </ion-item>
+                              <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                                <div class="labelStart">服務費</div>
+                                <div class="labelMiddle"></div>
+                                <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                                  ${{fee['serviceFee']}}</div>
+                                <ng-template #serviceFee0>
+                                  <div class="labelEnd">$0</div>
+                                </ng-template>
+                              </ion-item>
+                              <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                                <ion-item id="custData">
+                                  <ng-container
+                                    *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
+                                    <ng-container
+                                      *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                                      <div class="labelStart">外送費</div>
+                                      <div class="labelMiddle"></div>
+                                      <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                                    </ng-container>
+                                    <ng-template #otherFee>
+                                      <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                                        <div class="labelStart" style="width:17vw;">運費</div>
+                                        <div class="labelMiddle" style="width:50vw;">
+                                          {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                        <!-- <div class="labelEnd" style="width:18vw;display: flex;flex-direction: row; align-items: center;"> -->
+                                        <ion-note slot="end"
+                                          style="margin: 0px;display: flex;align-items: center;color: black;">
+                                          <!-- <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button> -->
+                                          <div>${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                                        </ion-note>
+                                        <!-- </div> -->
+                                      </ng-container>
+                                      <ng-template #showship>
+                                        <div class="labelStart" style="width:17vw;">運費</div>
+                                        <div class="labelMiddle" style="width:50vw;">
+                                          {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                        <div class="labelEnd"
+                                          style="width:18vw;display: flex;flex-direction: row; align-items: center;">
+                                          <div>${{ship[orderItem.deliveryFee]['fee']}}</div>
+                                        </div>
+                                      </ng-template>
+                                    </ng-template>
+                                  </ng-container>
+                                  <ng-template #deliveryFee0>
+                                    <div class="labelStart">外送費</div>
+                                    <div class="labelMiddle"></div>
+                                    <div class="labelEnd">$0</div>
+                                  </ng-template>
+                                </ion-item>
+                                <ng-container *ngIf="orderItem.freeShipping">
+                                  <ion-item id="itemDetail">
+                                    <ng-container
+                                      *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                                      <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                                      <div class="labelMiddle"></div>
+                                      <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+                                    </ng-container>
+                                    <ng-template #otherFeeShipp>
+                                      <div class="labelStart">店家免運</div>
+                                      <div class="labelMiddle"></div>
+                                      <div class="labelEnd">
+                                        <ng-container *ngIf="!indexOf(orderItem.deliveryFee,'_&$');">
+                                          - ${{ship[orderItem.deliveryFee]['fee']}}</ng-container>
+                                        <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$');">
+                                          - ${{substrFee(orderItem.deliveryFee)['fee']}}</ng-container>
+                                      </div>
+                                    </ng-template>
+                                  </ion-item>
+                                </ng-container>
+                                <!-- <ng-container *ngIf="!orderItem.freeShipping">
+                                  <ng-container *ngIf="orderItem.deliveryFee!='false' && orderItem.deliveryFee!='0';">
+                                    <ion-item id="itemDetail" style="--inner-padding-end:0px;">
+                                    <div class="labelStart">滿額免運</div>
+                                    <div class="labelMiddle"></div>
+                                    <div class="labelEnd">
+                                    <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button>
+                                    </div>
+                                    </ion-item>
+                                  </ng-container>
+                                </ng-container> -->
+                              </ng-container>
+                            </ng-template>
+                          </ng-container>
+                          <ng-container *ngIf="filterClass(itemClass[orderItem.orderKey])">
+                            <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                              <ng-container *ngIf="item.className=='價格調整'; then showdiscount;">
+                              </ng-container>
+                              <ng-template #showdiscount>
+                                <ion-item id="itemDetail">
+                                  <div class="labelStart">
+                                    <span style="font-weight:bold">價格調整</span>{{item.prodName}}
+                                  </div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd" (press)="deleteDiscount(orderItem,item)">
+                                    <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                                    <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                                  </div>
+                                </ion-item>
+                              </ng-template>
+                            </ng-container>
+                          </ng-container>
+                        </ng-container>
+
+                        <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                          <div class="labelStart">服務費</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                            ${{fee['serviceFee']}}</div>
+                          <!--orderItem.serviceFee}}</div>-->
+                          <ng-template #serviceFee0>
+                            <div class="labelEnd">$0</div>
+                          </ng-template>
+                        </ion-item>
+
+                        <ion-item id="itemDetail">
+                          <ion-note color="dark" slot="end"
+                            style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                            <div>${{orderItem.subtotal}}</div>
+                          </ion-note>
+                        </ion-item>
+                        <ion-item lines="none" style="--min-height:10px;"></ion-item>
+                      </div>
+                    </div>
+                    <div class="gray_padding_05px"></div>
+                    <div id="divPadding">
+                      <ion-item id="custData">
+                        <div class="labelStart">訂單備註:</div>
+                        <div id="div_remark">{{orderItem.orderRemarks}}</div>
+                        <ion-note slot="end" (click)="patchOrderData(orderItem,'orderRemarks')">
+                          <ion-icon name="md-create"></ion-icon>
+                        </ion-note>
+                      </ion-item>
+                    </div>
+                    <div class="gray_padding_05px"></div>
+                    <div id="divPadding">
+                      <div class="equalParts">
+                        <ion-item id="custData">
+                          <div class="labelStart">付款方式:</div>
+                          <div class="labelMiddle">
+                            <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                              <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                                貨到付款
+                              </ng-container>
+                              <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                                現金
+                              </ng-container>
+                            </ng-container>
+                            <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                              <ng-container *ngIf="orderItem.payment=='linepayMoney';else showorderItempayment;">
+                                iPassMoney
+                              </ng-container>
+                              <ng-template #showorderItempayment>
+                                {{orderItem.payment}}
+                              </ng-template>
+                            </ng-container>
+                          </div>
+                          <ion-note slot="end">
+                            <ion-button fill="clear">
+                              <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                            </ion-button>
+                          </ion-note>
+                        </ion-item>
+                        <ion-item id="custData">
+                          <div class="labelStart">客戶資訊:</div>
+                          <div class="labelMiddle">{{orderItem.name}} |
+                            <a href="tel:{{orderItem.phone}}" class="darkGreen">
+                              {{orderItem.phone}}
+                            </a>
+                          </div>
+                          <ion-note slot="end" style="margin: 0px;">
+                            <ion-button class="copyphone" data-clipboard-action="copy"
+                              data-clipboard-target="#targetphone" (click)="copyphone(orderItem)" size="small">
+                              複製
+                            </ion-button>
+                          </ion-note>
+                        </ion-item>
+                        <ion-item id="custData">
+                          <div class="labelStart">收餐地址:</div>
+                          <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                            {{orderItem.tableNo}}
+                            <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
+                          </div>
+                          <ng-template #showAddress>
+                            <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                              (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                              <a target="_blank" class="darkGreen"
+                                href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                                {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}} <ng-container
+                                  *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
+                              </a>
+                            </div>
+                            <ng-template #noAddress>
+                              <div class="labelMiddle dangerData" *ngIf="orderItem.mealStyle=='外送'">
+                                請事先確認外送地址
+                              </div>
+                              <div class="labelMiddle" *ngIf="orderItem.mealStyle!='外送'">
+                                {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}({{orderItem.custRemark}})</div>
+                            </ng-template>
+                          </ng-template>
+                          <ion-note slot="end" style="margin: 0px;">
+                            <ng-container *ngIf="orderItem;">
+                              <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                                (click)="copy(orderItem)" size="small">
+                                複製
+                              </ion-button>
+                            </ng-container>
+                          </ion-note>
+                        </ion-item>
+                      </div>
+                    </div>
+                    <div class="gray_padding_05px"></div>
+                    <div id="divPadding">
+                      <div class="equalParts">
+                        <ion-item id="custData">
+                          <div class="labelStart">下單時間:</div>
+                          <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
+                          <ion-note slot="end" style="margin: 0px;">
+                            <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1"
+                              (click)="copy_pre(orderItem)">分享</ion-button>
+                          </ion-note>
+                        </ion-item>
+                        <ion-item id="custData" *ngIf="orderItem.lalaOrderId&&!indexOf(orderItem.lalaOrderId,'_&$');">
+                          LALA訂單編號: {{orderItem.lalaOrderId}}
+                          <ion-note slot="end" style="margin: 0px;">
+                            <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
+                              (click)="deleteLALA(orderItem)"
+                              style="--background:#f16622; --background-activated:#f16622;">
+                              取消LALA</ion-button>
+                          </ion-note>
+                        </ion-item>
+                      </div>
+                    </div>
+                    <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
+                    <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
+                    <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+                    <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+        <!--==============================================================-->
+      </ng-template>
+      <ng-container *ngIf="status=='success'|| status=='cancel'; else otherStatus;">
+        <ng-container *ngIf="orderList&&orderList[status]; else noSuccessOrder">
+          <div *ngFor="let thisDay of orderByClientTime(orderList[status]); let i = index;">
+            <ion-item id="dateBar">取餐日期：{{objectValues(thisDay)[0]['date']}}
+              ({{getLocalWeek(objectValues(thisDay)[0]['date'])}})</ion-item>
+            <div *ngFor="let orderItem of objectValues(thisDay)" class="equalParts blockCorner">
+              <!--============================itemClass===========================-->
+              <!-- <div *ngIf="itemClass&&itemClass[orderItem.orderKey]"
+                style="padding:0.5rem; display: flex;flex-wrap: wrap;">
+                <ng-container *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); ">
+                  <div id="classBtn">
+                    {{(objectValues(iClass)[0]['className']).substring(0,4)}}
+                  </div>
+                </ng-container>
+              </div> -->
+              <!--============================number & mealStyle===========================-->
+              <ion-item id="mealBar" style="padding-top: 3px;">
+                <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
+                  <ng-container *ngIf="(orderItem.numberPlate).length<=3; else uberNum;">
+                    {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+                  </ng-container>
+                  <ng-template #uberNum>
+                    <div
+                      style="display: flex;font-size: 2.0rem;font-weight: bold;color:black;text-align: center;margin-bottom: 5px;justify-content: center;flex-wrap: wrap;">
+                      <div>{{orderItem.numberPlate}}</div>
+                      <div>{{orderItem.mealStyle}}</div>
+                    </div>
+                  </ng-template>
+                  <div>{{(orderItem.time).substring(0,5)}} <div style="color: #f04141;"
+                      (click)="changePayStatus(orderItem)">
+                      <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                        <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                          貨到付款
+                        </ng-container>
+                        <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                          現金
+                        </ng-container>
+                      </ng-container>
+                      <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                        <ng-container *ngIf="orderItem.payment=='linepayMoney';else showorderItempayment;">
+                          iPassMoney
+                        </ng-container>
+                        <ng-template #showorderItempayment>
+                          {{orderItem.payment}}
+                        </ng-template>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+                <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
+                  <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
+                    <div id="phone">
+                      <ng-container *ngIf="orderItem.phone">
+                        <a href="tel:{{orderItem.phone}}">
+                          <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                          <span style="color:#30ae30;">{{orderItem.phone}}</span>
+                          |{{orderItem.name}}
+                        </a>
+                      </ng-container>
+                      <ng-container *ngIf="!orderItem.phone">
+                        <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                        {{orderItem.name}}
+                      </ng-container>
+                    </div>
+                  </ng-container>
+                  <ng-template #orderOnTheSpot>
+                    <div>
+                      <ion-label>現場顧客</ion-label>
+                    </div>
+                  </ng-template>
+                  <div id="address">
+                    <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                      <a target="_blank"
+                        href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                        <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                      </a>
+                    </ng-container>
+                    <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                      <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                    </ng-container>
+                    <div *ngIf="orderItem.mealStyle=='內用'">
+                      {{orderItem.tableNo}}桌
+                    </div>
+                    <div *ngIf="orderItem.mealStyle=='外送';">
+                      {{orderItem.dist}}{{orderItem.road}}
+                      <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                    </div>
+                    <div *ngIf="orderItem.mealStyle=='自取';">
+                      {{orderItem.dist}}{{orderItem.road}}
+                      <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+                    </div>
+                  </div>
+
+                </div>
+                <ng-template #noCust>
+                  <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
+                    <ion-label>無資料</ion-label>
+                  </div>
+                </ng-template>
+                <!--=============================icon receivable & more==============================-->
+                <!--=============================success==============================-->
+                <ng-container *ngIf="status=='success'">
+                  <ng-container *ngIf="shareMore; else noShare;">
+                    <ion-note slot="end">
+                      <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                        value="checkMore(orderItem['orderKey'])">
+                      </ion-checkbox>
+                    </ion-note>
+                  </ng-container>
+                  <ng-template #noShare>
+                    <ion-note slot="end" style="width: 20vw;">
+                      <div (click)="changePayStatus(orderItem)" *ngIf="!orderItem.payStatus"
+                        [ngClass]="orderItem.payStatus ?'hide_Payment' :'payment_round'">
+                        未收
+                        <ion-icon name="ios-arrow-down"></ion-icon>
+                      </div>
+                      <ion-button *ngIf="orderItem.lalaOrderId" size="default" style="font-size: 1.2rem;" class="cancel"
+                        (click)="openShareLink(orderItem)">
+                        追蹤LALA
+                      </ion-button>
+                    </ion-note>
+                    <!-- <ion-note *ngIf="!orderItem.lalaOrderId" slot="end" (click)="checkPageStatus(orderItem)"
+                    style="height: 100%;display: flex;align-items: center;justify-content: center;">
+                    <ion-icon name="ios-arrow-down"></ion-icon>
+                  </ion-note> -->
+                    <!-- <ng-container *ngIf="!orderItem.payStatus"></ng-container>
+                 <ion-note slot="end" style="height: 100%;display: flex;align-items: center;"
+                    (click)="checkPageStatus(orderItem)">
+                    <ion-icon name="ios-arrow-down"></ion-icon>
+                  </ion-note> -->
+                  </ng-template>
+                </ng-container>
+                <!--=============================cancel==============================-->
+                <ion-note slot="end" *ngIf="status=='cancel'">
+                  <ion-button size="default" (click)="changeStatusTo(orderItem,'new')" fill="outline"
+                    class="actionButton">
+                    復原</ion-button>
+                </ion-note>
+              </ion-item>
+              <!--===========================itemDetail===============================-->
+              <div *ngIf="checkSomeKey(orderItem['orderKey'])">
+                <div class="gray_padding_05px"></div>
+                <div id="divPadding">
+                  <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+                    <ion-item id="itemDetail">
+                      <div class="labelMiddle" style="font-weight:bold">{{countDrink(itemList[orderItem.orderKey])}} 件
+                      </div>
+                    </ion-item>
+                    <ng-container
+                      *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); let classI=index; let classLast=last;">
+                      <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                        <ng-container *ngIf="item.className!='價格調整'; then showItemDetail;">
+                        </ng-container>
+                        <ng-template #showItemDetail>
+                          <ion-item id="itemDetail">
+                            <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                          </ion-item>
+                          <div class="itemDiv">
+                            <ion-item id="itemDetail">
+                              <ion-checkbox></ion-checkbox>
+                              <div style="width:9vw; height: 100%; color: black;" id="prodName"> x {{item.quan}}
+                              </div>
+                            </ion-item>
+                            <!-- <ion-item-sliding #slidingItem> -->
+                            <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
+                              style="width:100%">
+                              <div class="labelStart" id="prodName" style="width:100%" (click)="patchitemRemark(item)">
+                                {{item.prodName}}
+                                <div class="specName">
+                                  ({{item.specName}})
+                                  <div style="display: flex; align-items: center;">
+                                    <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                                    <ion-icon name="md-create"></ion-icon>
+                                  </div>
+                                </div>
+                              </div>
+                              <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
+                              <!-- (press)="checkDelete(item,i,orderItem)">-->
+                              <ion-note color="dark" slot="end"
+                                style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                                <ng-container *ngIf="item.selling;">
+                                  <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
+                                    ${{item.quan*item.price}}
+                                  </div>
+                                </ng-container>
+                                <ng-container *ngIf="!item.selling;">
+                                  <div>${{item.quan*item.price}}</div>
+                                </ng-container>
+                              </ion-note>
+                            </ion-item>
+                            <!-- <ng-container *ngIf="item.selling;">
+                          <ion-item-options>
+                            <-- else itemStopSelling;"> ->
+                            <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">
+                              <ng-container>停賣</ng-container>
+                              <-- <ng-template #itemStopSelling>復原</ng-template> ->
+                            </ion-item-option>
+                          </ion-item-options>
+                        </ng-container>
+                      </ion-item-sliding> -->
+                          </div>
+                        </ng-template>
+                      </ng-container>
+                      <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                        <ng-container *ngIf="classLast&&itemLast then showTotal;">
+                        </ng-container>
+                        <ng-template #showTotal>
+                          <ion-item id="itemDetail">
+                            <div class="labelStart"><span style="font-weight:bold">小計</span></div>
+                            <div class="labelMiddle"></div>
+                            <ion-note color="dark" slot="end"
+                              style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                              <div>${{showSubtotal(orderItem)}}</div>
+                            </ion-note>
+                          </ion-item>
+                          <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                            <div class="labelStart">服務費</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                              ${{fee['serviceFee']}}</div>
+                            <ng-template #serviceFee0>
+                              <div class="labelEnd">$0</div>
+                            </ng-template>
+                          </ion-item>
+                          <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                            <ion-item id="custData">
+                              <ng-container
+                                *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
+                                <ng-container
+                                  *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                                  <div class="labelStart">外送費</div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                                </ng-container>
+                                <ng-template #otherFee>
+                                  <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                                    <div class="labelStart" style="width:17vw;">運費</div>
+                                    <div class="labelMiddle" style="width:50vw;">
+                                      {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                    <!-- <div class="labelEnd" style="width:18vw;display: flex;flex-direction: row; align-items: center;"> -->
+                                    <ion-note slot="end"
+                                      style="margin: 0px;display: flex;align-items: center;color: black;">
+                                      <!-- <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button> -->
+                                      <div>${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                                    </ion-note>
+                                    <!-- </div> -->
+                                  </ng-container>
+                                  <ng-template #showship>
+                                    <div class="labelStart" style="width:17vw;">運費</div>
+                                    <div class="labelMiddle" style="width:50vw;">
+                                      {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                                    <div class="labelEnd"
+                                      style="width:18vw;display: flex;flex-direction: row; align-items: center;">
+                                      <div>${{ship[orderItem.deliveryFee]['fee']}}</div>
+                                    </div>
+                                  </ng-template>
+                                </ng-template>
+                              </ng-container>
+                              <ng-template #deliveryFee0>
+                                <div class="labelStart">外送費</div>
+                                <div class="labelMiddle"></div>
+                                <div class="labelEnd">$0</div>
+                              </ng-template>
+                            </ion-item>
+                            <ng-container *ngIf="orderItem.freeShipping">
+                              <ion-item id="itemDetail">
+                                <ng-container
+                                  *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                                  <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+                                </ng-container>
+                                <ng-template #otherFeeShipp>
+                                  <div class="labelStart">店家免運</div>
+                                  <div class="labelMiddle"></div>
+                                  <div class="labelEnd">
+                                    <ng-container *ngIf="!indexOf(orderItem.deliveryFee,'_&$');">
+                                      - ${{ship[orderItem.deliveryFee]['fee']}}</ng-container>
+                                    <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$');">
+                                      - ${{substrFee(orderItem.deliveryFee)['fee']}}</ng-container>
+                                  </div>
+                                </ng-template>
+                              </ion-item>
+                            </ng-container>
+                            <!-- <ng-container *ngIf="!orderItem.freeShipping">
+                          <ng-container *ngIf="orderItem.deliveryFee!='false' && orderItem.deliveryFee!='0';">
+                            <ion-item id="itemDetail" style="--inner-padding-end:0px;">
+                              <div class="labelStart">滿額免運</div>
+                              <div class="labelMiddle"></div>
+                              <div class="labelEnd">
+                                <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button>
+                              </div>
+                            </ion-item>
+                          </ng-container>
+                        </ng-container> -->
+                          </ng-container>
+                        </ng-template>
+                      </ng-container>
+                      <ng-container *ngIf="filterClass(itemClass[orderItem.orderKey])">
+                        <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                          <ng-container *ngIf="item.className=='價格調整'; then showdiscount;">
+                          </ng-container>
+                          <ng-template #showdiscount>
+                            <ion-item id="itemDetail">
+                              <div class="labelStart">
+                                <span style="font-weight:bold">價格調整</span>{{item.prodName}}
+                              </div>
+                              <div class="labelMiddle"></div>
+                              <div class="labelEnd" (press)="deleteDiscount(orderItem,item)">
+                                <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                                <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                              </div>
+                            </ion-item>
+                          </ng-template>
+                        </ng-container>
+                      </ng-container>
+                    </ng-container>
+
+                    <ion-item id="itemDetail">
+                      <div class="labelStart"><span style="font-weight:bold">總額</span></div>
+                      <div class="labelMiddle"></div>
+                      <ion-note color="dark" slot="end"
+                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                        <div>${{orderItem.subtotal}}</div>
+                      </ion-note>
+                    </ion-item>
+                    <ion-item lines="none" style="--min-height:10px;"></ion-item>
+                  </div>
+                </div>
+                <div class="gray_padding_05px"></div>
+                <div id="divPadding">
+                  <div class="equalParts">
+                    <ion-item id="custData">
+                      <div id="div_remark" class="labelStart">訂單備註:</div>
+                      <div>{{orderItem.orderRemarks}}</div>
+                      <ion-note slot="end" (click)="patchOrderData(orderItem,'orderRemarks')">
+                        <ion-icon name="md-create"></ion-icon>
+                      </ion-note>
+                    </ion-item>
+                  </div>
+                </div>
+                <div class="gray_padding_05px"></div>
+                <div id="divPadding">
+                  <div class="equalParts">
+                    <ion-item id="custData">
+                      <div class="labelStart">付款方式:</div>
+                      <div class="labelMiddle">
+                        <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                          <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                            貨到付款
+                          </ng-container>
+                          <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                            現金
+                          </ng-container>
+                        </ng-container>
+                        <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                          <ng-container *ngIf="orderItem.payment=='linepayMoney';else showorderItempayment;">
+                            iPassMoney
+                          </ng-container>
+                          <ng-template #showorderItempayment>
+                            {{orderItem.payment}}
+                          </ng-template>
+                        </ng-container>
+                      </div>
+                      <ion-note slot="end">
+                        <ion-button fill="clear">
+                          <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                        </ion-button>
+                      </ion-note>
+                    </ion-item>
+                    <ion-item id="custData">
+                      <div class="labelStart">客戶資訊:</div>
+                      <div class="labelMiddle">{{orderItem.name}} |
+                        <a href="tel:{{orderItem.phone}}" class="darkGreen">
+                          {{orderItem.phone}}
+                        </a>
+                      </div>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ion-button class="copyphone" data-clipboard-action="copy" data-clipboard-target="#targetphone"
+                          (click)="copyphone(orderItem)" size="small">
+                          複製
+                        </ion-button>
+                      </ion-note>
+                    </ion-item>
+                    <ion-item id="custData">
+                      <div class="labelStart">收餐地址:</div>
+                      <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                        {{orderItem.tableNo}}
+                        <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
+                      </div>
+                      <ng-template #showAddress>
+                        <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                          (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                          <a target="_blank" class="darkGreen"
+                            href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                            {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}
+                            <ng-container *ngIf="orderItem.custRemark"> ({{orderItem.custRemark}})</ng-container>
+                          </a>
+                        </div>
+                        <ng-template #noAddress>
+                          <div class="labelMiddle dangerData" *ngIf="orderItem.mealStyle=='外送'">
+                            請事先確認外送地址
+                          </div>
+                          <div class="labelMiddle" *ngIf="orderItem.mealStyle!='外送'">
+                            {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}({{orderItem.custRemark}})</div>
+                        </ng-template>
+                      </ng-template>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ng-container *ngIf="orderItem;">
+                          <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                            (click)="copy(orderItem)" size="small">
+                            複製
+                          </ion-button>
+                        </ng-container>
+                      </ion-note>
+                    </ion-item>
+                  </div>
+                </div>
+                <div class="gray_padding_05px"></div>
+                <div id="divPadding">
+                  <div class="equalParts">
+                    <ion-item id="custData">
+                      <div class="labelStart">下單時間:</div>
+                      <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1"
+                          (click)="copy_pre(orderItem)">分享</ion-button>
+                      </ion-note>
+                    </ion-item>
+                    <ion-item id="custData" *ngIf="orderItem.lalaOrderId">
+                      <div class="labelStart">LALA訂單編號:</div>
+                      <div class="labelMiddle">{{orderItem.lalaOrderId}}</div>
+                      <ion-note slot="end" style="margin: 0px;">
+                        <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
+                          (click)="deleteLALA(orderItem.lalaOrderId)"
+                          style="--background:#f16622; --background-activated:#f16622;">取消LALA</ion-button>
+                      </ion-note>
+                    </ion-item>
+                  </div>
+                </div>
+                <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
+                <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
+                <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+                <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #noSuccessOrder>
+          <ng-container *ngIf="status=='success'">
+            <div id="div_content">
+              <div class="div_content">歷史訂單請至「財報」查看</div>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="status=='cancel'">
+            <div id="div_content">
+              <div class="div_content">無「已取消」訂單</div>
+            </div>
+          </ng-container>
+          <!-- <div id="remind"><ion-label>
+              <ng-container *ngIf="status=='success'">________ 本日無「已完成」訂單 ________</ng-container>
+              <ng-container *ngIf="status=='cancel'">________ 無「已取消」訂單 ________</ng-container>
+            </ion-label></div>-->
+        </ng-template>
+      </ng-container>
+      <div id="remind">
+        <ion-label>
+          <ng-container>下拉更新。上次更新:
+            <ng-container *ngIf="updateTime; else showDFUT;">{{updateTime.substring(11,16)}}</ng-container>
+            <ng-template #showDFUT>更新中</ng-template>
+          </ng-container>
+        </ion-label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="pageType=='kitchen'">
+    <ng-container *ngIf="orderList&&orderList[status];">
+      <ng-container *ngFor="let thisDay of objectValues(orderList[status]); let i = index;">
+        <ion-item id="dateBar">取餐日期：{{objectKeys(orderList[status])[i]}}
+          ({{getLocalWeek(objectKeys(orderList[status])[i])}})</ion-item>
+        <div *ngFor="let orderItem of orderByTime(thisDay); let idLast = last; trackBy: trackByOrderKey" class="equalParts blockCorner">
+          <ion-item id="mealBar" style="font-size:2.0rem; font-weight:bold;"
+            [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
+            <div class="labelStart width_25vw" style="justify-content: center;padding-left: 8px;">
+              <ng-container *ngIf="(orderItem.numberPlate).length<=3; else uberNum;">
+                {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+              </ng-container>
+              <ng-template #uberNum>
+                <div
+                  style="display: flex;font-size: 2.0rem;font-weight: bold;color:black;text-align: center;margin-bottom: 5px;justify-content: center;flex-wrap: wrap;">
+                  <div>{{orderItem.numberPlate}}</div>
+                  <div>{{orderItem.mealStyle}}</div>
+                </div>
+              </ng-template>
+            </div>
+            <ion-label style="padding-left: 5px;">{{(orderItem.time).substring(0,5)}}
+              共{{countDrink(itemList[orderItem.orderKey])}}件</ion-label>
+            <!--=============================icon receivable & more==============================-->
+            <ion-note slot="end" *ngIf="status=='new'&& (!orderItem.notification)">
+              <ng-container *ngIf="shareMore; else noShare;">
+                <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                  value="checkMore(orderItem['orderKey'])">
+                </ion-checkbox>
+              </ng-container>
+              <ng-template #noShare>
+                <ng-container *ngIf="orderItem.date == today; else noToday;">
+                  <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
+                    <ion-button size="default" class="cancel actionButton" (click)="presentTable(orderItem)">排位
+                    </ion-button>
+                  </ng-container>
+                  <ng-template #tableReady>
+                    <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                      <ion-button size="default" class="cancel actionButton"
+                        (click)="changeStatusTo(orderItem,'deliver')">
+                        配送
+                      </ion-button>
+                    </ng-container>
+                    <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                      <ion-button size="default" (click)="changeStatusTo(orderItem,'success')"
+                        class="cancel actionButton">
+                        完成
+                      </ion-button>
+                    </ng-container>
+                  </ng-template>
+                </ng-container>
+                <ng-template #noToday>
+                  <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
+                    出貨
+                  </ion-button>
+                </ng-template>
+              </ng-template>
+            </ion-note>
+          </ion-item>
+          <!--============================itemDetail===========================-->
+          <div class="gray_padding_05px"></div>
+          <div id="divPadding">
+            <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+              <div class="itemDiv">
+                <ion-item id="itemDetail" lines="none" style="width: 100%;">
+                  <ion-note slot="end" style="font-size:12px;  margin: 0px;">
+                    長按價格停賣
+                  </ion-note>
+                </ion-item>
+              </div>
+              <ng-container
+                *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); let classI=index; let classLast=last;">
+                <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                  <ng-container *ngIf="item.className!='價格調整'; then showItemDetail;">
+                  </ng-container>
+                  <ng-template #showItemDetail>
+                    <ion-item id="itemDetail">
+                      <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                    </ion-item>
+                    <div class="itemDiv">
+                      <ion-item id="itemDetail">
+                        <ion-checkbox></ion-checkbox>
+                        <div style="width:9vw; height: 100%; color: black;" id="prodName"> x {{item.quan}}
+                        </div>
+                      </ion-item>
+                      <!-- <ion-item-sliding #slidingItem> -->
+                      <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
+                        style="width:100%">
+                        <div class="labelStart" id="prodName" style="width:100%" (click)="patchitemRemark(item)">
+                          {{item.prodName}}
+                          <div class="specName">
+                            ({{item.specName}})
+                            <div style="display: flex; align-items: center;">
+                              <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                              <ion-icon name="md-create"></ion-icon>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
+                        <!-- (press)="checkDelete(item,i,orderItem)">-->
+                        <ion-note color="dark" slot="end"
+                          style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                          <ng-container *ngIf="item.selling;">
+                            <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
+                              ${{item.quan*item.price}}
+                            </div>
+                          </ng-container>
+                          <ng-container *ngIf="!item.selling;">
+                            <div>${{item.quan*item.price}}</div>
+                          </ng-container>
+                        </ion-note>
+                      </ion-item>
+                      <!-- <ng-container *ngIf="item.selling;">
+                    <ion-item-options>
+                      <-- else itemStopSelling;"> ->
+                      <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">
+                        <ng-container>停賣</ng-container>
+                        <-- <ng-template #itemStopSelling>復原</ng-template> ->
+                      </ion-item-option>
+                    </ion-item-options>
+                  </ng-container>
+                </ion-item-sliding> -->
+                    </div>
+                  </ng-template>
+                </ng-container>
+                <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                  <ng-container *ngIf="classLast&&itemLast then showTotal;">
+                  </ng-container>
+                  <ng-template #showTotal>
+                    <ion-item id="itemDetail">
+                      <div class="labelStart"><span style="font-weight:bold">小計</span></div>
+                      <div class="labelMiddle"></div>
+                      <ion-note color="dark" slot="end"
+                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                        <div>${{showSubtotal(orderItem)}}</div>
+                      </ion-note>
+                    </ion-item>
+                    <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                      <div class="labelStart">服務費</div>
+                      <div class="labelMiddle"></div>
+                      <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                        ${{fee['serviceFee']}}</div>
+                      <ng-template #serviceFee0>
+                        <div class="labelEnd">$0</div>
+                      </ng-template>
+                    </ion-item>
+                    <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                      <ion-item id="custData">
+                        <ng-container
+                          *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
+                          <ng-container
+                            *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                            <div class="labelStart">外送費</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                          </ng-container>
+                          <ng-template #otherFee>
+                            <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                              <div class="labelStart" style="width:17vw;">運費</div>
+                              <div class="labelMiddle" style="width:50vw;">
+                                {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                              <!-- <div class="labelEnd" style="width:18vw;display: flex;flex-direction: row; align-items: center;"> -->
+                              <ion-note slot="end" style="margin: 0px;display: flex;align-items: center;color: black;">
+                                <!-- <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button> -->
+                                <div>${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                              </ion-note>
+                              <!-- </div> -->
+                            </ng-container>
+                            <ng-template #showship>
+                              <div class="labelStart" style="width:17vw;">運費</div>
+                              <div class="labelMiddle" style="width:50vw;">
+                                {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                              <div class="labelEnd"
+                                style="width:18vw;display: flex;flex-direction: row; align-items: center;">
+                                <div>${{ship[orderItem.deliveryFee]['fee']}}</div>
+                              </div>
+                            </ng-template>
+                          </ng-template>
+                        </ng-container>
+                        <ng-template #deliveryFee0>
+                          <div class="labelStart">外送費</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">$0</div>
+                        </ng-template>
+                      </ion-item>
+                      <ng-container *ngIf="orderItem.freeShipping">
+                        <ion-item id="itemDetail">
+                          <ng-container
+                            *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                            <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+                          </ng-container>
+                          <ng-template #otherFeeShipp>
+                            <div class="labelStart">店家免運</div>
+                            <div class="labelMiddle"></div>
+                            <div class="labelEnd">
+                              <ng-container *ngIf="!indexOf(orderItem.deliveryFee,'_&$');">
+                                - ${{ship[orderItem.deliveryFee]['fee']}}</ng-container>
+                              <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$');">
+                                - ${{substrFee(orderItem.deliveryFee)['fee']}}</ng-container>
+                            </div>
+                          </ng-template>
+                        </ion-item>
+                      </ng-container>
+                      <!-- <ng-container *ngIf="!orderItem.freeShipping">
+                    <ng-container *ngIf="orderItem.deliveryFee!='false' && orderItem.deliveryFee!='0';">
+                      <ion-item id="itemDetail" style="--inner-padding-end:0px;">
+                        <div class="labelStart">滿額免運</div>
+                        <div class="labelMiddle"></div>
+                        <div class="labelEnd">
+                          <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button>
+                        </div>
+                      </ion-item>
+                    </ng-container>
+                  </ng-container> -->
+                    </ng-container>
+                  </ng-template>
+                </ng-container>
+                <ng-container *ngIf="filterClass(itemClass[orderItem.orderKey])">
+                  <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                    <ng-container *ngIf="item.className=='價格調整'; then showdiscount;">
+                    </ng-container>
+                    <ng-template #showdiscount>
+                      <ion-item id="itemDetail">
+                        <div class="labelStart">
+                          <span style="font-weight:bold">價格調整</span>{{item.prodName}}
+                        </div>
+                        <div class="labelMiddle"></div>
+                        <div class="labelEnd" (press)="deleteDiscount(orderItem,item)">
+                          <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                          <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                        </div>
+                      </ion-item>
+                    </ng-template>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+              <ion-item id="itemDetail">
+                <div class="labelStart"><span style="font-weight:bold">總額</span></div>
+                <div class="labelMiddle"></div>
+                <ion-note color="dark" slot="end"
+                  style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                  <div>${{orderItem.subtotal}}</div>
+                </ion-note>
+              </ion-item>
+              <ion-item lines="none" style="--min-height:10px;"></ion-item>
+            </div>
+          </div>
+          <div class="gray_padding_05px"></div>
+          <div id="divPadding">
+            <ion-item id="custData">
+              <div class="labelStart">訂單備註:</div>
+              <div id="div_remark">{{orderItem.orderRemarks}}</div>
+              <ion-note slot="end" (click)="patchOrderData(orderItem,'orderRemarks')">
+                <ion-icon name="md-create"></ion-icon>
+              </ion-note>
+            </ion-item>
+          </div>
+          <div class="gray_padding_05px"></div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+</ion-content>
+<!--======================================shoptypeCard========================================-->
+<div *ngIf='shoptypeCard' [ngClass]="shoptypeCard ?'div_shoptypeCard':''">
+  <ion-card *ngIf='shoptypeCard' id="shoptypeCard">
+    <ion-item lines="none" style=" margin-top: 3px;">
+      <div>
+        <div>老闆好：</div>
+        <div>請協助確認商店/餐廳類型，以便調整更符合貴店類型之介面</div>
+        <div>再請老闆撥空回覆</div>
+      </div>
+    </ion-item>
+    <div id="cardContent">
+      <ion-radio-group [(ngModel)]="shopType">
+        <ion-item>
+          <ion-icon name="ios-information-circle-outline"></ion-icon>
+          <ion-label>請選擇最符合貴店類型</ion-label>
+        </ion-item>
+
+        <ion-item (click)="selectT('restaur')">
+          <ion-label>餐廳（早餐、午餐、晚餐、宵夜）</ion-label>
+          <ion-radio slot="start" value="restaur"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('drinksdesserts')">
+          <ion-label>咖啡廳、飲料店、甜點店</ion-label>
+          <ion-radio slot="start" value="drinksdesserts"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('nightmarket')">
+          <ion-label>小吃、夜市（非店面）</ion-label>
+          <ion-radio slot="start" value="nightmarket"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('groupbuy')">
+          <ion-label>團購（生鮮、甜點、水果）</ion-label>
+          <ion-radio slot="start" value="groupbuy"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('daily')">
+          <ion-label>團購（生活用品）</ion-label>
+          <ion-radio slot="start" value="daily"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('retail')">
+          <ion-label>零售百貨選品</ion-label>
+          <ion-radio slot="start" value="retail"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectT('other')">
+          <ion-label>其他</ion-label>
+          <ion-radio slot="start" value="other"></ion-radio>
+        </ion-item>
+
+      </ion-radio-group>
+
+    </div>
+    <ion-item lines="none" id="cardFooter" (click)="sendType()">
+      <ion-label style="text-align: center;height: 100%;display: flex; justify-content: center;align-items: center;"
+        [ngClass]="isUber && isPanda ?'selectTable':'selectRequest'">送出</ion-label>
+    </ion-item>
+  </ion-card>
+</div>
+<!--======================================UberCard========================================-->
+<!-- <div *ngIf='UberCard' [ngClass]="UberCard ?'div_UberCard':''">
+  <ion-card *ngIf='UberCard' id="UberCard">
+    <ion-item lines="none" style=" margin-top: 3px;">
+      <div>
+        <div>老闆好：</div>
+        <div>近期將會與uber合作，會將uber訂單匯入快速點餐</div>
+        <div>再請老闆撥空回覆</div>
+      </div>
+    </ion-item>
+    <div id="cardContent">
+      <ion-radio-group [(ngModel)]="isUber">
+        <ion-item>
+          <ion-icon name="ios-information-circle-outline"></ion-icon>
+          <ion-label>是否已和Uber Eats合作</ion-label>
+        </ion-item>
+
+        <ion-item (click)="selectU('want')">
+          <ion-label>還沒，想合作</ion-label>
+          <ion-radio slot="start" value="want"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectU('work')">
+          <ion-label>是，已合作</ion-label>
+          <ion-radio slot="start" value="work"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectU('no')">
+          <ion-label>否，目前還不想合作</ion-label>
+          <ion-radio slot="start" value="no"></ion-radio>
+        </ion-item>
+      </ion-radio-group>
+
+      <ion-radio-group [(ngModel)]="isPanda">
+        <ion-item>
+          <ion-icon name="ios-information-circle-outline"></ion-icon>
+          <ion-label>是否已和Food Panda合作</ion-label>
+        </ion-item>
+
+        <ion-item (click)="selectP('want')">
+          <ion-label>還沒，想合作</ion-label>
+          <ion-radio slot="start" value="want"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectP('work')">
+          <ion-label>是，已合作</ion-label>
+          <ion-radio slot="start" value="work"></ion-radio>
+        </ion-item>
+        <ion-item (click)="selectP('no')">
+          <ion-label>否，目前還不想合作</ion-label>
+          <ion-radio slot="start" value="no"></ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </div>
+    <ion-item lines="none" id="cardFooter" (click)="sendShip()">
+      <ion-label style="text-align: center;height: 100%;display: flex; justify-content: center;align-items: center;"
+        [ngClass]="isUber && isPanda ?'selectTable':'selectRequest'">送出</ion-label>
+    </ion-item>
+  </ion-card>
+</div> -->
+<!--======================================deliverCard========================================-->
+<div *ngIf='deliverCard' [ngClass]="deliverCard ?'div_deliverCard':''">
+  <ion-card *ngIf='deliverCard' id="deliverCard">
+    <ion-item lines="none" style="--min-height:1px; margin-top: 3px;" (click)="presentDeliver()">
+      <ion-note slot="end">
+        <ion-icon style=" width:35px; height:35px;color: black;" name="ios-close"></ion-icon>
+      </ion-note>
+    </ion-item>
+    <div id="cardContent">
+      <div id="stops">
+        <ion-item>
+          <ion-icon name="pin" class="greenIcon"></ion-icon>
+          <div style="display: flex; flex-direction: column;">
+            <div>{{shopInfo.city}}{{shopInfo.dist}}{{shopInfo.road}}</div>
+            <div class="gray_14p">
+              <div>{{shopInfo.shopName}} | {{shopInfo.shopPhone}}</div>
+            </div>
+          </div>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="pin" class="greenIcon"></ion-icon>
+          <div style="display: flex; flex-direction: column;">
+            <div>{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}</div>
+            <div class="gray_14p">
+              <div>備註：{{orderItem.custRemark}}</div>
+              <div>{{orderItem.name}} | {{orderItem.phone}}</div>
+            </div>
+          </div>
+        </ion-item>
+      </div>
+      <ion-item id="scheduleAt">
+        <div id="fieldLabel">時間</div>
+        <ion-label id="timeLabel">
+          <ion-button id="timeButton" [ngClass]="deliverTime=='即刻' ?'selectTime' :'cancelTime'"
+            (click)="selectDeliverTime('即刻')">即刻</ion-button>
+          <ion-button id="timeButton" [ngClass]="deliverTime=='預約' ?'selectTime' :'cancelTime'"
+            (click)="selectDeliverTime('預約')">預約</ion-button>
+          <ion-label *ngIf="showDate">{{moment(showDate).format('MM/DD HH:mm 取')}}</ion-label>
+        </ion-label>
+      </ion-item>
+      <ng-container *ngIf="shopInfo['dist']=='文山區'">
+        <div id="carList">
+          <ion-item lines="none">
+            <div>推薦起步價 85元＋</div>
+          </ion-item>
+          <div id="specialRequests">
+            <ion-item>
+              請輸入運費
+              <ion-label id="inputLabel">
+                <input type="tel" placeholder="請輸入運費" [(ngModel)]="deliveryFee" id="accNum5" style="max-width:90%;"
+                  [ngClass]="deliveryFee>0 ?'readyplaceholder':'nullplaceholder'">
+              </ion-label>
+            </ion-item>
+            <!-- {{deliveryFee}}|{{orderItem['deliveryFee']}} -->
+            <ion-item lines="none">
+              <ion-label style="color: gray;">
+                提醒老闆貨品、運費現場點交清楚。
+              </ion-label>
+            </ion-item>
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="!shopInfo['dist']=='文山區'">
+        <div id="carList">
+          <ion-item lines="none">
+            <div>額外服務</div>
+          </ion-item>
+          <div id="specialRequests">
+            <ion-item lines="none" [ngClass]="checkRequired('THERMAL_BAG_1') ?'selectRequest':'cancelRequest'"
+              (click)="pickerService('THERMAL_BAG_1')">
+              Lalamove專用保溫袋
+              <ion-note slot="end" color="dark">NT$0</ion-note>
+            </ion-item>
+            <!-- <ion-item lines="none" [ngClass]="checkRequired('COD') ?'selectRequest':'cancelRequest'"
+            (click)="pickerService('COD')">
+            收件人付服務費
+            <ion-note slot="end" color="dark">NT$0</ion-note>
+          </ion-item> -->
+            <ion-item lines="none" [ngClass]="checkRequired('PURCHASE_SERVICE_1') ?'selectRequest' :'cancelRequest'"
+              (click)="pickerService('PURCHASE_SERVICE_1')">
+              代買代付（現金訂單最多$2000,企業儲值 訂單最多$5000元）
+              <ion-note slot="end" color="dark">NT$25</ion-note>
+            </ion-item>
+          </div>
+          <ion-item lines="none">
+            <div id="fieldLabel">車型</div>
+          </ion-item>
+          <div id="carType">
+            <!-- selectRequest  cancelRequest-->
+            <ion-item lines="none" detail [ngClass]="carType=='MOTORCYCLE' ?'selectRequest' :'cancelRequest'"
+              (click)="pickerCarType('MOTORCYCLE')">
+              機車
+            </ion-item>
+            <ng-container *ngIf="openCarType">
+              <!--<ion-item lines="none" class="selectRequest" (click)="pickerService('')">不可壓/易碎<ion-note slot="end" color="dark">NT$0</ion-note></ion-item>-->
+            </ng-container>
+          </div>
+          <div id="carType">
+            <ion-item lines="none" [ngClass]="carType=='SUV' ?'selectRequest' :'cancelRequest'" detail
+              (click)="pickerCarType('SUV')">
+              廂型貨車（半車）
+            </ion-item>
+            <!-- <ng-container *ngIf="openCarType">
+            <div id="specialRequests" padding *ngIf="(carType && carType=='SUV')">
+              <ion-label>額外服務</ion-label>
+              <ion-item lines="none" [ngClass]="checkRequired('LALABAG') ?'selectRequest':'cancelRequest'"
+                (click)="pickerService('LALABAG')">
+                Lalamove專用保溫袋
+                <ion-note slot="end" color="dark">NT$0</ion-note>
+              </ion-item>
+              <ion-item lines="none" [ngClass]="checkRequired('COD') ?'selectRequest':'cancelRequest'"
+                (click)="pickerService('COD')">
+                收件人付服務費
+                <ion-note slot="end" color="dark">NT$0</ion-note>
+              </ion-item>
+              <ion-item lines="none" [ngClass]="checkRequired('HELP_BUY') ?'selectRequest' :'cancelRequest'"
+                (click)="pickerService('HELP_BUY')">
+                代買代付（現金訂單最多$2000,企業儲值 訂單最多$5000元）
+                <ion-note slot="end" color="dark">NT$25</ion-note>
+              </ion-item>
+              <ion-item lines="none" class="selectRequest" (click)="pickerService('')">
+            搬運上下樓(需有電梯) NT$200
+            <ion-note slot="end" color="dark">NT$0</ion-note>
+          </ion-item>
+            </div>
+          </ng-container> -->
+          </div>
+        </div>
+        <!-- <ion-item style="--min-height:1px;"> </ion-item> -->
+        <ng-container *ngIf="lala[orderItem['orderKey']]">
+          <div id="lalaPrice" *ngIf="!priceDetail&&lala[orderItem['orderKey']][carType]">
+            <ion-item detail detailIcon="ios-arrow-down" (click)="openPriceDetail()">
+              <ion-label>價格詳情</ion-label>
+              <ion-note slot="end" color="dark">
+                <ng-container>
+                  <!--*ngIf="lala[orderItem['orderKey']][carType].priceBreakdown.specialRequests">-->
+                  ${{lala[orderItem['orderKey']][carType].priceBreakdown.total}}
+                </ng-container>
+                <!-- <ng-container *ngIf="!lala[orderItem['orderKey']][carType].priceBreakdown.specialRequests">
+                <ng-container *ngIf="!checkRequired('PURCHASE_SERVICE_1')">
+                  ${{lala[orderItem['orderKey']][carType].priceBreakdown.total}}</ng-container>
+                <ng-container *ngIf="checkRequired('PURCHASE_SERVICE_1')">
+                  ${{parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.total)+25}}</ng-container>
+              </ng-container> -->
+              </ion-note>
+            </ion-item>
+          </div>
+          <div id="lalaPrice" *ngIf="carType&&priceDetail&&lala[orderItem['orderKey']][carType]">
+            <!-- <ion-item lines="none">
+            <ion-label>價格詳情</ion-label>
+            <ion-note slot="end" color="dark">${{lala[orderItem['orderKey']][carType].priceBreakdown.total}}</ion-note>
+          </ion-item> -->
+            <ion-item lines="none">
+              <ion-label>
+                <ng-container *ngIf="carType=='MOTORCYCLE'">起始價（機車）</ng-container>
+                <ng-container *ngIf="carType=='SUV'">起始價（廂型貨車（半車））</ng-container>
+              </ion-label>
+              <ion-note slot="end" color="dark">${{lala[orderItem['orderKey']][carType].priceBreakdown.base}}</ion-note>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-label>里程費</ion-label>
+              <ion-note slot="end" color="dark">
+                <span *ngIf="lala[orderItem['orderKey']][carType].priceBreakdown.extraMileage; else extraMileage0;">
+                  ${{lala[orderItem['orderKey']][carType].priceBreakdown.extraMileage}}</span>
+                <ng-template #extraMileage0>$0</ng-template>
+              </ion-note>
+            </ion-item>
+            <ion-item lines="none"
+              *ngIf="parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.surcharge)+parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.vat)">
+              <ion-label>尖峰加成費</ion-label>
+              <ion-note slot="end" color="dark">
+                ${{parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.surcharge)+parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.vat)}}
+              </ion-note>
+            </ion-item>
+            <ion-item lines="none" *ngIf="lala[orderItem['orderKey']][carType].priceBreakdown.specialRequests">
+              <!--checkRequired('PURCHASE_SERVICE_1')">-->
+              <div>代買代付（現金訂單最多$2000,企業儲值 訂單最多$5000元）</div>
+              <ion-note slot="end" color="dark">$25</ion-note>
+            </ion-item>
+            <div class="graybg1px"></div>
+            <ion-item lines="none">
+              <ion-label>總共</ion-label>
+              <ion-note slot="end" color="dark">
+                <ng-container>
+                  <!--*ngIf="lala[orderItem['orderKey']][carType].priceBreakdown.specialRequests">-->
+                  ${{lala[orderItem['orderKey']][carType].priceBreakdown.total}}
+                </ng-container>
+                <!-- <ng-container *ngIf="!lala[orderItem['orderKey']][carType].priceBreakdown.specialRequests">
+                <ng-container *ngIf="!checkRequired('PURCHASE_SERVICE_1')">
+                  ${{lala[orderItem['orderKey']][carType].priceBreakdown.total}}</ng-container>
+                <ng-container *ngIf="checkRequired('PURCHASE_SERVICE_1')">
+                  ${{parseInt(lala[orderItem['orderKey']][carType].priceBreakdown.total)+25}}</ng-container>
+              </ng-container> -->
+              </ion-note>
+            </ion-item>
+            <ion-item lines="none" class="gray_14p">
+              <ion-label>請與司機確認收費，收費詳情請參照
+                <a href="https://www.lalamove.com/zh-tw/all-vehicle-pricing-detail">定價標準</a>
+              </ion-label>
+            </ion-item>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+    <ion-item lines="none" id="cardFooter">
+      <!-- <div class="cancelTable actionButton" (click)="changeStatusTo(orderItem,'deliver')"
+        style="border:1px solid black;">
+        商家自配送</div> -->
+      <ng-container *ngIf="shopInfo['dist']=='文山區'">
+        <div (click)="orderMuzha(orderItem,'call')" class="actionButton" style="width:100%;"
+          [ngClass]="deliveryFee>0 ?'selectTable':'selectRequest'">
+          呼叫木柵送
+        </div>
+      </ng-container>
+      <ng-container *ngIf="!shopInfo['dist']=='文山區'">
+        <div (click)="orderLALA()" class="actionButton" style="width:100%;"
+          [ngClass]="lala[orderItem['orderKey']]&&lala[orderItem['orderKey']][carType] ?'selectTable':'selectRequest'">
+          呼叫拉拉外送
+        </div>
+      </ng-container>
+
+    </ion-item>
+  </ion-card>
+</div>
+<!--======================================tableCard========================================-->
+<ion-card *ngIf='tableCard' id="tableCard">
+  <div class="equalParts">
+    <ion-item id="cardTitle">
+      <div class="labelStart"></div>
+      <div class="labelMiddle">選擇桌號</div>
+      <div class="labelEnd" (click)="presentTable()">
+        <ion-button fill="clear">
+          <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </div>
+  <div id="cardContent">
+    <ion-item-divider>
+      <ion-label>排位取號</ion-label>
+    </ion-item-divider>
+    <div class='classList' style="padding-top: 4vw;">
+      <div id="divSpeClass">
+        <ion-item id="members">
+          <div class="specButton" [ngClass]="chooseItem=='排位取號' ?'selectTable' :'cancelTable'"
+            (click)="chooseTable('排位取號')">排位取號</div>
+          <ion-item>
+            <ion-input [(ngModel)]="adults" placeholder="人數" type="tel"></ion-input>大
+          </ion-item>
+          <ion-item>
+            <ion-input [(ngModel)]="kids" placeholder="人數" type="tel"></ion-input>小
+          </ion-item>
+        </ion-item>
+      </div>
+    </div>
+    <ion-item-divider>
+      <ion-label>選擇桌號</ion-label>
+    </ion-item-divider>
+    <ng-container *ngIf="tableClassList">
+      <div class='classList' *ngFor="let tableItem of orderByTime(tableClassList)">
+        <ion-label (click)="deleteTable(tableItem.className)"> {{tableItem.className}}
+          <ion-icon name="md-create"></ion-icon>
+        </ion-label>
+        <div id="divSpeClass">
+          <div class="specButton" *ngFor="let item of orderByTime(tableItem.tableList)"
+            [ngClass]="chooseItem==item.tableNo ?'selectTable' :'cancelTable'" (click)="chooseTable(item.tableNo)">
+            <div>{{item.tableNo}}</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+    <div id="addNewButton">
+      <ion-button fill="outline" (click)="addTable('group')">
+        <ion-icon name="ios-add"></ion-icon>
+        <ion-label>新增區域</ion-label>
+      </ion-button>
+    </div>
+  </div>
+  <div class="equalParts">
+    <ion-item id="cardFooter">
+      <ion-note slot="end">
+        <ion-button id="selectButton" (click)='selectTable()'>確認桌號</ion-button>
+      </ion-note>
+    </ion-item>
+  </div>
+</ion-card>
+<!--=======================================orderCard=======================================-->
+<div *ngIf='orderCard' [ngClass]="orderCard ?'div_orderCard':''">
+  <ion-card *ngIf='orderCard' id="orderCard">
+    <ion-item lines="none" style="--min-height:1px; margin-top: 3px;" (click)="openOrder(false)">
+      <ion-note slot="end">
+        <ion-icon style=" width:35px; height:35px;color: black;" name="ios-close"></ion-icon>
+      </ion-note>
+    </ion-item>
+    <div id="cardContent">
+      <ng-container *ngIf="orderList['new'][openGroup['date']][orderCard];then showDetail;"></ng-container>
+      <ng-template #showDetail>
+        <ion-item id="mealBar" [ngClass]="(status=='new' && orderItem.notification) ?'greenBG':''">
+          <div class="labelStart width_25vw" (click)="checkPageStatus(orderItem)">
+            {{orderItem.numberPlate}}{{orderItem.mealStyle}}
+            <div>
+              <!-- <span *ngIf="orderItem.arrivalNotice" style="color: #f04141;">到貨通知</span>  *ngIf="!orderItem.arrivalNotice"-->
+              <span [ngClass]="checkTime(orderItem) ?'gray_14p':'gray_14p'">{{(orderItem.time).substring(0,5)}}</span>取餐
+            </div>
+            <div style="color: #f04141;" (click)="changePayStatus(orderItem)">
+              <span>
+                <ng-container *ngIf="orderItem.payStatus">
+                  已收
+                </ng-container>
+                <ng-container *ngIf="!orderItem.payStatus">
+                  未收
+                  <ion-icon name="ios-arrow-down"></ion-icon>
+                </ng-container>
+              </span>
+            </div>
+            <div *ngIf="orderItem.accNum5">
+              <span class="gray_14p">末4碼{{orderItem.accNum5}}</span>
+            </div>
+          </div>
+          <div class="labelMiddle" *ngIf="orderItem; else noCust;" (click)="checkPageStatus(orderItem)">
+            <ng-container *ngIf="orderItem.phone||orderItem.name; else orderOnTheSpot">
+              <ng-container *ngIf="status=='new' && orderItem.notification; else greenBG_disable;">
+              </ng-container>
+              <ng-template #greenBG_disable>
+                <div id="phone">
+                  <ng-container *ngIf="orderItem.phone">
+                    <a href="tel:{{orderItem.phone}}">
+                      <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                      <span style="color:#30ae30;">{{orderItem.phone}}</span>
+                      |{{orderItem.name}}
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="!orderItem.phone">
+                    <ion-icon name="ios-call" id="mealBarIcon"></ion-icon>
+                    {{orderItem.name}}
+                  </ng-container>
+                </div>
+              </ng-template>
+            </ng-container>
+            <ng-template #orderOnTheSpot>
+              <div>
+                <ion-label>現場顧客</ion-label>
+              </div>
+            </ng-template>
+            <div id="address">
+              <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                <a target="_blank"
+                  href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                  <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+                </a>
+              </ng-container>
+              <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                <ion-icon name="ios-pin" id="mealBarIcon" class="greenIcon"></ion-icon>
+              </ng-container>
+              <div *ngIf="orderItem.mealStyle=='內用'">
+                {{orderItem.tableNo}}桌
+              </div>
+              <div *ngIf="orderItem.mealStyle=='外送'">
+                {{orderItem.dist}}{{orderItem.road}}
+                <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+              </div>
+              <div *ngIf="orderItem.mealStyle=='自取';">
+                {{orderItem.dist}}{{orderItem.road}}
+                <ng-container *ngIf="orderItem.custRemark">({{orderItem.custRemark}})</ng-container>
+              </div>
+            </div>
+
+          </div>
+          <ng-template #noCust>
+            <div class="labelMiddle" (click)="checkPageStatus(orderItem)">
+              <ion-label>無資料</ion-label>
+            </div>
+          </ng-template>
+          <!--=============================icon receivable & more==============================-->
+          <ion-note slot="end" *ngIf="status=='new'&& (!orderItem.notification)">
+            <ng-container *ngIf="shareMore; else noShare;">
+              <ion-checkbox style="margin-right: 10px;" (click)="selectMore(orderItem)"
+                value="checkMore(orderItem['orderKey'])">
+              </ion-checkbox>
+            </ng-container>
+            <ng-template #noShare>
+              <ion-button size="default" class="actionButton" fill="outline" style="--margin-top:0px;"
+                (click)="changeStatusTo(orderItem,'cancel')">
+                修改
+              </ion-button>
+              <ng-container *ngIf="orderItem.date == today; else noToday;">
+                <ng-container *ngIf="orderItem.tableNo=='排位取號';else tableReady;">
+                  <ion-button size="default" class="cancel actionButton" (click)="presentTable(orderItem)">排位
+                  </ion-button>
+                </ng-container>
+                <ng-template #tableReady>
+                  <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                    <ion-button size="default" class="cancel actionButton" style="--margin-top:0px;"
+                      (click)="changeStatusTo(orderItem,'deliver')">
+                      配送
+                    </ion-button>
+                  </ng-container>
+                  <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                    <ion-button size="default" (click)="changeStatusTo(orderItem,'success')"
+                      class="cancel actionButton">
+                      完成
+                    </ion-button>
+                  </ng-container>
+                </ng-template>
+              </ng-container>
+              <ng-template #noToday>
+                <ion-button size="default" class="cancel actionButton" (click)="selectTimeButton(orderItem)">
+                  出貨
+                </ion-button>
+              </ng-template>
+            </ng-template>
+          </ion-note>
+        </ion-item>
+      </ng-template>
+      <!--===========================orderCard===============================-->
+      <!--===========================itemDetail===============================-->
+      <div>
+        <div class="gray_padding_05px"></div>
+        <div id="divPadding">
+          <div class="equalParts" *ngIf="itemClass[orderItem.orderKey]&&itemList[orderItem.orderKey]">
+            <div class="itemDiv">
+              <ion-item id="itemDetail" lines="none" style="--min-height:1px;">
+                <ion-checkbox style="visibility: hidden;"></ion-checkbox>
+                <div class="labelMiddle" style="font-weight:bold;display: flex; align-items: center;">
+                  {{countDrink(itemList[orderItem.orderKey])}}件</div>
+                <ion-note slot="end" style="font-size:12px;  margin: 0px;">
+                  左滑停賣
+                  <!--刪除-->
+                </ion-note>
+              </ion-item>
+            </div>
+            <ng-container
+              *ngFor="let iClass of objectValues(itemClass[orderItem.orderKey]); let classI=index; let classLast=last;">
+              <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                <ng-container *ngIf="item.className!='價格調整'; then showItemDetail;">
+                </ng-container>
+                <ng-template #showItemDetail>
+                  <ion-item id="itemDetail">
+                    <span *ngIf="i==0" style="font-weight:bold">{{objectValues(iClass)[i]['className']}}</span>
+                  </ion-item>
+                  <div class="itemDiv">
+                    <ion-item id="itemDetail">
+                      <ion-checkbox></ion-checkbox>
+                      <div style="width:9vw; height: 100%; color: black;" id="prodName"> x {{item.quan}}
+                      </div>
+                    </ion-item>
+                    <!-- <ion-item-sliding #slidingItem> -->
+                    <ion-item id="itemDetail" [ngClass]="item.selling ?'itemSelling' :'itemStopSelling'"
+                      style="width:100%">
+                      <div class="labelStart" id="prodName" style="width:100%" (click)="patchitemRemark(item)">
+                        {{item.prodName}}
+                        <div class="specName">
+                          ({{item.specName}})
+                          <div style="display: flex; align-items: center;">
+                            <div *ngIf="item.itemRemark">({{item.itemRemark}})</div>
+                            <ion-icon name="md-create"></ion-icon>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- <div class="labelEnd">${{item.quan*item.price}}</div> -->
+                      <!-- (press)="checkDelete(item,i,orderItem)">-->
+                      <ion-note color="dark" slot="end"
+                        style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;padding-right: 8px;">
+                        <ng-container *ngIf="item.selling;">
+                          <div style="height:100%;" (press)="checkDelete(item,i,orderItem)">
+                            ${{item.quan*item.price}}
+                          </div>
+                        </ng-container>
+                        <ng-container *ngIf="!item.selling;">
+                          <div>${{item.quan*item.price}}</div>
+                        </ng-container>
+                      </ion-note>
+                    </ion-item>
+                    <!-- <ng-container *ngIf="item.selling;">
+                  <ion-item-options>
+                    <-- else itemStopSelling;"> ->
+                    <ion-item-option (click)="checkDelete(slidingItem,item,i,orderItem)">
+                      <ng-container>停賣</ng-container>
+                      <-- <ng-template #itemStopSelling>復原</ng-template> ->
+                    </ion-item-option>
+                  </ion-item-options>
+                </ng-container>
+              </ion-item-sliding> -->
+                  </div>
+                </ng-template>
+              </ng-container>
+              <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                <ng-container *ngIf="classLast&&itemLast then showTotal;">
+                </ng-container>
+                <ng-template #showTotal>
+                  <ion-item id="itemDetail">
+                    <div class="labelStart"><span style="font-weight:bold">小計</span></div>
+                    <div class="labelMiddle"></div>
+                    <ion-note color="dark" slot="end"
+                      style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                      <div>${{showSubtotal(orderItem)}}</div>
+                    </ion-note>
+                  </ion-item>
+                  <ion-item id="itemDetail" *ngIf="orderItem.mealStyle=='內用'">
+                    <div class="labelStart">服務費</div>
+                    <div class="labelMiddle"></div>
+                    <div class="labelEnd" *ngIf="orderItem.serviceFee; else serviceFee0">
+                      ${{fee['serviceFee']}}</div>
+                    <ng-template #serviceFee0>
+                      <div class="labelEnd">$0</div>
+                    </ng-template>
+                  </ion-item>
+                  <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                    <ion-item id="custData">
+                      <ng-container *ngIf="orderItem.deliveryFee&&(orderItem.deliveryFee!='false'); else deliveryFee0;">
+                        <ng-container
+                          *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFee;">
+                          <div class="labelStart">外送費</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">${{fee['deliveryFee']}}</div>
+                        </ng-container>
+                        <ng-template #otherFee>
+                          <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$'); else showship;">
+                            <div class="labelStart" style="width:17vw;">運費</div>
+                            <div class="labelMiddle" style="width:50vw;">
+                              {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                            <!-- <div class="labelEnd" style="width:18vw;display: flex;flex-direction: row; align-items: center;"> -->
+                            <ion-note slot="end" style="margin: 0px;display: flex;align-items: center;color: black;">
+                              <!-- <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button> -->
+                              <div>${{substrFee(orderItem.deliveryFee)['fee']}}</div>
+                            </ion-note>
+                            <!-- </div> -->
+                          </ng-container>
+                          <ng-template #showship>
+                            <div class="labelStart" style="width:17vw;">運費</div>
+                            <div class="labelMiddle" style="width:50vw;">
+                              {{substrFee(orderItem.deliveryFee)['feeName']}}</div>
+                            <div class="labelEnd"
+                              style="width:18vw;display: flex;flex-direction: row; align-items: center;">
+                              <div>${{ship[orderItem.deliveryFee]['fee']}}</div>
+                            </div>
+                          </ng-template>
+                        </ng-template>
+                      </ng-container>
+                      <ng-template #deliveryFee0>
+                        <div class="labelStart">外送費</div>
+                        <div class="labelMiddle"></div>
+                        <div class="labelEnd">$0</div>
+                      </ng-template>
+                    </ion-item>
+                    <ng-container *ngIf="orderItem.freeShipping">
+                      <ion-item id="itemDetail">
+                        <ng-container
+                          *ngIf="orderItem.deliveryFee=='deliveryFee'||orderItem.deliveryFee==1||orderItem.deliveryFee==0;else otherFeeShipp;">
+                          <div class="labelStart">滿${{fee['freeShipping']}}免運</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">- ${{fee['deliveryFee']}}</div>
+                        </ng-container>
+                        <ng-template #otherFeeShipp>
+                          <div class="labelStart">店家免運</div>
+                          <div class="labelMiddle"></div>
+                          <div class="labelEnd">
+                            <ng-container *ngIf="!indexOf(orderItem.deliveryFee,'_&$');">
+                              - ${{ship[orderItem.deliveryFee]['fee']}}</ng-container>
+                            <ng-container *ngIf="indexOf(orderItem.deliveryFee,'_&$');">
+                              - ${{substrFee(orderItem.deliveryFee)['fee']}}</ng-container>
+                          </div>
+                        </ng-template>
+                      </ion-item>
+                    </ng-container>
+                    <!-- <ng-container *ngIf="!orderItem.freeShipping">
+                  <ng-container *ngIf="orderItem.deliveryFee!='false' && orderItem.deliveryFee!='0';">
+                    <ion-item id="itemDetail" style="--inner-padding-end:0px;">
+                      <div class="labelStart">滿額免運</div>
+                      <div class="labelMiddle"></div>
+                      <div class="labelEnd">
+                        <ion-button size="small" (click)="openFreeShip(orderItem)">免運</ion-button>
+                      </div>
+                    </ion-item>
+                  </ng-container>
+                </ng-container> -->
+                  </ng-container>
+                </ng-template>
+              </ng-container>
+              <ng-container *ngIf="filterClass(itemClass[orderItem.orderKey])">
+                <ng-container *ngFor="let item of objectValues(iClass); let i=index; let itemLast=last; trackBy: trackByItemKey">
+                  <ng-container *ngIf="item.className=='價格調整'; then showdiscount;">
+                  </ng-container>
+                  <ng-template #showdiscount>
+                    <ion-item id="itemDetail">
+                      <div class="labelStart">
+                        <span style="font-weight:bold">價格調整</span>{{item.prodName}}
+                      </div>
+                      <div class="labelMiddle"></div>
+                      <div class="labelEnd" (press)="deleteDiscount(orderItem,item)">
+                        <ng-container *ngIf="item.price>=0">${{item.price}}</ng-container>
+                        <ng-container *ngIf="item.price<0">{{minusDiscount(item.price)}}</ng-container>
+                      </div>
+                    </ion-item>
+                  </ng-template>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+
+            <ion-item id="itemDetail">
+              <ion-note color="dark" slot="end"
+                style="display: flex; align-items: flex-start; height: 100%; margin: 0px; padding-left: 8px;">
+                <div>${{orderItem.subtotal}}</div>
+              </ion-note>
+            </ion-item>
+            <ion-item lines="none" style="--min-height:10px;"></ion-item>
+          </div>
+        </div>
+        <div class="gray_padding_05px"></div>
+        <div id="divPadding">
+          <ion-item id="custData">
+            <div class="labelStart">訂單備註:</div>
+            <div id="div_remark">{{orderItem.orderRemarks}}</div>
+            <ion-note slot="end" (click)="patchRemark(orderItem)">
+              <ion-icon name="md-create"></ion-icon>
+            </ion-note>
+          </ion-item>
+        </div>
+        <div class="gray_padding_05px"></div>
+        <div id="divPadding">
+          <div class="equalParts">
+            <ion-item id="custData">
+              <div class="labelStart">付款方式:</div>
+              <div class="labelMiddle">
+                <ng-container *ngIf="report[orderItem.payment]=='現金'">
+                  <ng-container *ngIf="orderItem.mealStyle=='外送'">
+                    貨到付款
+                  </ng-container>
+                  <ng-container *ngIf="orderItem.mealStyle!='外送'">
+                    現金
+                  </ng-container>
+                </ng-container>
+                <ng-container *ngIf="report[orderItem.payment]!='現金'">
+                  <ng-container *ngIf="orderItem.payment=='linepayMoney';else showorderItempayment;">
+                    iPassMoney
+                  </ng-container>
+                  <ng-template #showorderItempayment>
+                    {{orderItem.payment}}
+                  </ng-template>
+                </ng-container>
+              </div>
+              <ion-note slot="end">
+                <ion-button fill="clear">
+                  <ion-icon name="ios-pin" style="color:white;"></ion-icon>
+                </ion-button>
+              </ion-note>
+            </ion-item>
+            <ion-item id="custData">
+              <div class="labelStart">客戶資訊:</div>
+              <div class="labelMiddle">{{orderItem.name}} |
+                <a href="tel:{{orderItem.phone}}" class="darkGreen">
+                  {{orderItem.phone}}
+                </a>
+              </div>
+              <ion-note slot="end" style="margin: 0px;">
+                <ion-button class="copyphone" data-clipboard-action="copy" data-clipboard-target="#targetphone"
+                  (click)="copyphone(orderItem)" size="small">
+                  複製
+                </ion-button>
+              </ion-note>
+            </ion-item>
+            <ion-item id="custData">
+              <div class="labelStart">收餐地址:</div>
+              <div class="labelMiddle  darkGreen" *ngIf="orderItem.mealStyle=='內用';else showAddress;">
+                {{orderItem.tableNo}}
+                <ng-container *ngIf="orderItem.tableNo!='排位取號'">桌</ng-container>
+              </div>
+              <ng-template #showAddress>
+                <div class="labelMiddle btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                  (click)="copy(orderItem)" *ngIf="orderItem && orderItem.road; else noAddress;">
+                  <a target="_blank" class="darkGreen"
+                    href="https://www.google.com.tw/maps/place/{{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}">
+                    {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}} <ng-container *ngIf="orderItem.custRemark">
+                      ({{orderItem.custRemark}})</ng-container>
+                  </a>
+                </div>
+                <ng-template #noAddress>
+                  <div class="labelMiddle dangerData" *ngIf="orderItem.mealStyle=='外送'">
+                    請事先確認外送地址
+                  </div>
+                  <div class="labelMiddle" *ngIf="orderItem.mealStyle!='外送'">
+                    {{orderItem.city}}{{orderItem.dist}}{{orderItem.road}}({{orderItem.custRemark}})</div>
+                </ng-template>
+              </ng-template>
+              <ion-note slot="end" style="margin: 0px;">
+                <ng-container *ngIf="orderItem;">
+                  <ion-button class="btn" data-clipboard-action="copy" data-clipboard-target="#target"
+                    (click)="copy(orderItem)" size="small">
+                    複製
+                  </ion-button>
+                </ng-container>
+              </ion-note>
+            </ion-item>
+          </div>
+        </div>
+        <div class="gray_padding_05px"></div>
+        <div id="divPadding">
+          <div class="equalParts">
+            <ion-item id="custData">
+              <div class="labelStart">下單時間:</div>
+              <div class="labelMiddle">{{getlocalTime(orderItem.createOrderTime)}}</div>
+              <ion-note slot="end" style="margin: 0px;">
+                <ion-button class="btn1" data-clipboard-action="copy" data-clipboard-target="#target1"
+                  (click)="copy_pre(orderItem)">分享</ion-button>
+              </ion-note>
+            </ion-item>
+            <ion-item id="custData" *ngIf="orderItem.lalaOrderId">
+              LALA訂單編號: {{orderItem.lalaOrderId}}
+              <ion-note slot="end" style="margin: 0px;">
+                <ion-button class="btn2" data-clipboard-action="copy" data-clipboard-target="#target2"
+                  (click)="deleteLALA(orderItem)" style="--background:#f16622; --background-activated:#f16622;">
+                  取消LALA</ion-button>
+              </ion-note>
+            </ion-item>
+          </div>
+        </div>
+        <textarea id="target" class="target" readonly="true" value="{{address}}"></textarea>
+        <textarea id="target1" class="target" readonly="true" value="{{shareOrder}}"></textarea>
+        <textarea id="target2" class="target" readonly="true" value="{{orderItem.lalaOrderId}}"></textarea>
+        <textarea id="targetphone" class="target" readonly="true" value="{{targetphone}}"></textarea>
+      </div>
+    </div>
+  </ion-card>
+</div>
+<!--==============================================================================-->
+
+<ion-footer id="remind" *ngIf="(status=='success') && !(orderList['success'])">
+  <ion-label> ________ 本日無「已完成」訂單 ________ </ion-label>
+</ion-footer>
+<ion-footer id="remind" *ngIf="shareMore">
+  <ion-item id="footer" lines="none">
+    <!--*ngIf="cartTotal != 0; else cartNoData;">-->
+    <ion-label>已選擇 {{objectValues(moreOrderList).length}} 筆</ion-label>
+    <ion-note slot="end">
+      <div class="btnmore" style="background: #0054e9; " data-clipboard-action="copy" data-clipboard-target="#btnmore"
+        (click)="changeMoreStatus()">
+        改為已完成
+      </div>
+    </ion-note>
+    <ion-note slot="end">
+      <div class="btnmore" style="background:#f16622; " data-clipboard-action="copy" data-clipboard-target="#btnmore"
+        (click)="copyMore()">
+        複製並分享
+      </div>
+    </ion-note>
+  </ion-item>
+  <textarea id="btnmore" class="target" readonly="true" value="{{moreOrder}}"></textarea>
+</ion-footer>

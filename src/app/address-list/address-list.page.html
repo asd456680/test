@@ -1,0 +1,250 @@
+<ion-header>
+  <div id="header">
+
+  </div>
+  <!-- <div>
+    <ion-item lines="none" *ngIf="dist=='文山區'">
+      <ion-label style="text-align: center; color: gray;">
+        {{dist}}外送費40
+      </ion-label>
+    </ion-item>
+    <ion-item lines="none" *ngIf="(dist&&city)&&(city!='台北市'||dist!='文山區')">
+      <ion-label style="text-align: center; color: gray;">
+        {{dist}}。外送費有變動，請與店家確認運費。
+      </ion-label>
+    </ion-item>
+  </div> -->
+</ion-header>
+<ion-content>
+  <ion-backdrop *ngIf='tableCard' (ionBackdropTap)='ionBackdropTap($event)'></ion-backdrop>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="arrow-dropdown" pullingText="下拉更新" refreshingSpinner="circles">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <ion-item id="title">
+    <div class="labelStart">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
+      </ion-button>
+    </div>
+    <div class="labelMiddle">
+      <ion-label>客戶資料</ion-label>
+    </div>
+    <div class="labelEnd">
+    </div>
+  </ion-item>
+  <!-- </ng-template> -->
+  <ng-container *ngIf="identity=='store'">
+    <div class="divBlock"> </div>
+
+    <ion-searchbar (ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)" [(ngModel)]="searchPhone"
+      placeholder="搜尋電話、姓名、地址"></ion-searchbar>
+    <!--<ion-item (click)="editCust('orderOnTheSpot')">
+      <div>無資料 / 現場顧客</div>
+    </ion-item>-->
+
+    <!-- <ion-item (click)="editCust(false)">新增收件地址</ion-item> -->
+    <!-- <ion-item (click)="editCust(false)">
+      <div>清空 / 重新選擇</div>
+      <ion-note slot="end" style="margin-right:0px;">
+        <ion-button fill="clear" color="dark">
+          <ion-icon name="ios-close" style="font-size: 30px;"></ion-icon>
+        </ion-button>
+      </ion-note>
+    </ion-item> -->
+    <ion-item (click)="presentCustcard()" *ngIf="lastPage=='report'">
+      <span style="color: #32cd32; font-weight: bold;">＋新增收件地址</span></ion-item>
+    <div *ngIf="custDetail">
+      <ion-item *ngFor="let itemDetail of orderBy('name',custDetail)" button detailIcon="false">
+        <div id='cust' (click)="chooseORcheck(itemDetail)">
+          <div> {{itemDetail.name}} {{itemDetail.phone}} <div id="address">{{itemDetail.custRemark}}</div>
+          </div>
+          <div id="address" *ngIf="itemDetail.city; else noAddress;">
+            {{itemDetail.city}}{{itemDetail.dist}}{{itemDetail.road}} </div>
+          <ng-template #noAddress>
+            <div id="address"> 新增地址 </div>
+          </ng-template>
+        </div>
+        <ion-note slot="end" (click)="chooseCustAction(itemDetail)">
+          <ion-button fill="clear" color="dark">
+            <ion-icon name="ios-more"></ion-icon>
+          </ion-button>
+        </ion-note>
+      </ion-item>
+    </div>
+  </ng-container>
+  <div style="padding-bottom: 10px;"></div>
+</ion-content>
+
+
+<!--======================================tableCard========================================-->
+<div *ngIf='tableCard' [ngClass]="tableCard ?'div_tableCard':''">
+  <ion-card id="tableCard">
+    <div class="equalParts">
+      <ion-item id="cardTitle">
+        <div class="labelStart"></div>
+        <div class="labelMiddle">排位取號 / 選擇桌號</div>
+        <div class="labelEnd" (click)="presentTable()">
+          <ion-button fill="clear">
+            <ion-icon id="cardTitleIcon" name="ios-close"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </div>
+    <div id="cardContent">
+      <ion-item-divider>
+        <ion-label>排位取號</ion-label>
+      </ion-item-divider>
+      <div class='classList' style="padding-top: 4vw;">
+        <div id="divSpeClass">
+          <ion-item id="members">
+            <div class="specButton" [ngClass]="chooseItem=='排位取號' ?'selectTable' :'cancelTable'"
+              (click)="chooseTable('排位取號')">排位取號</div>
+            <ion-item>
+              <ion-input [(ngModel)]="adults" placeholder="人數" type="tel"></ion-input>大
+            </ion-item>
+            <ion-item>
+              <ion-input [(ngModel)]="kids" placeholder="人數" type="tel"></ion-input>小
+            </ion-item>
+          </ion-item>
+        </div>
+      </div>
+
+      <ion-item-divider>
+        <ion-label>選擇桌號</ion-label>
+      </ion-item-divider>
+      <ng-container *ngIf="objectValues(tableClassList).length">
+        <div class='classList' *ngFor="let detail of orderByTime(tableClassList)">
+          <ion-label (click)="deleteTable(detail.tableClass)"> {{detail.tableClass}}
+            <ion-icon name="md-create"></ion-icon>
+          </ion-label>
+          <div id="divSpeClass" *ngIf="detail.tableList">
+            <div class="specButton" *ngFor="let item of orderByTime(detail.tableList)"
+              [ngClass]="chooseItem==item.tableNo ?'selectTable' :'cancelTable'" (click)="chooseTable(item.tableNo)">
+              <div>{{item.tableNo}}</div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <div id="addNewButton">
+        <ion-button fill="outline" (click)="addTable('group')">
+          <ion-icon name="ios-add"></ion-icon>
+          <ion-label>新增區域</ion-label>
+        </ion-button>
+      </div>
+    </div>
+    <div class="equalParts">
+      <ion-item id="cardFooter">
+        <ion-note slot="end">
+          <ion-button id="selectButton" (click)='selectTable()'>確認桌號</ion-button>
+        </ion-note>
+      </ion-item>
+    </div>
+  </ion-card>
+</div>
+
+<!--======================================custCard========================================-->
+<div *ngIf="custCard" [ngClass]="custCard ?'div_custCard':''"
+  style="filter: drop-shadow(12px 12px 7px rgba(0, 0, 0, 0.3))">
+  <ion-card id="custCard">
+    <!-- <ng-container *ngIf="lastPage!='report'; else reportPage;"> -->
+    <div [ngClass]="showKeyboard ?'cardC91':'cardC85'"><!-- id="cardContent"> -->
+      <div class="equalParts">
+        <ion-item lines="none">
+          <ion-note slot="end" (click)="presentCustcard()">
+            <ion-button fill="clear">
+              <ion-icon id="cardTitleIcon" style="color: black;" name="ios-close"></ion-icon>
+            </ion-button>
+          </ion-note>
+        </ion-item>
+      </div>
+      <div id="addNewCust">
+        <ion-item id="field">
+          <div id="fieldLabel">電話</div>
+          <ion-label id="inputLabel">
+            <input type="tel" placeholder="如電話無效商家將保留製作權利" [(ngModel)]="phone" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">
+          </ion-label>
+          <!--(ionChange)="searchInput($event)" (ionBlur)="searchBlur($event)">-->
+        </ion-item>
+        <ion-item id="field">
+          <div id="fieldLabel">姓名</div>
+          <ion-label id="inputLabel">
+            <input placeholder="訂購人姓名 / line名稱" [(ngModel)]="name" (focus)="focuskeyboard()" (blur)="blurkeyboard()">
+          </ion-label>
+        </ion-item>
+        <ion-item id="field">
+          <div id="fieldLabel">地址</div>
+          <ion-item lines="none" (click)="chooseCity()" button detailIcon="ios-arrow-down">
+            <div *ngIf="!city" style="color:gray;">縣/市</div>
+            <div>{{city}}</div>
+          </ion-item>
+          <ion-item lines="none" (click)="chooseDist()" button detailIcon="ios-arrow-down">
+            <div *ngIf="!dist" style="color:gray;">鄉/鎮/區</div>
+            <div>{{dist}}</div>
+          </ion-item>
+          <ion-label id="inputLabel">
+            <!-- addressList -->
+            <input placeholder="路 / 街 / 道 / 段" [(ngModel)]="Rd" (focus)="focuskeyboard()" (blur)="blurkeyboard()">
+          </ion-label>
+        </ion-item>
+        <ion-item id="field">
+          <div id="fieldLabel"></div>
+          <!--<input placeholder="地址至門牌號，如：信義路五段7號" [(ngModel)]="road">號-->
+          <ion-label id="inputLabel">
+            <!-- addressList -->
+            <input style="width:15%" type="tel" placeholder="253" [(ngModel)]="Ln" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">巷
+            <input style="width:15%" type="tel" placeholder="13" [(ngModel)]="Aly" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">弄
+            <input style="width:15%" type="tel" placeholder="20" [(ngModel)]="No" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">號之
+            <input style="width:12%" type="tel" placeholder="10" [(ngModel)]="No2" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">
+          </ion-label>
+        </ion-item>
+        <ion-item id="field" lines="none">
+          <div id="fieldLabel"></div>
+          <!-- <input placeholder="樓層或門牌號碼，如：7-1號5樓101室" [(ngModel)]="custRemark"> -->
+          <ion-label id="inputLabel">
+            <!-- addressList -->
+            <input style="width:12%" type="tel" placeholder="5" [(ngModel)]="Floor" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">樓
+            <!--<input style="width:10%" placeholder="5" [(ngModel)]="Floor2"> -->
+            <input style="width:65%" placeholder="社區名稱 / 警衛室收" [(ngModel)]="custRemark" (focus)="focuskeyboard()"
+              (blur)="blurkeyboard()">
+          </ion-label>
+        </ion-item>
+      </div>
+    </div>
+    <ion-footer style="padding-bottom:0px; background: #f5f5f5; padding-left: 3vw;padding-right: 3vw;z-index: 15;"
+      *ngIf="showKeyboard; else hidekeyboard;">
+      <ion-item lines="none" style="background: #f5f5f5;">
+        <!-- color: #32cd32; text-align: center;">-->
+        <!-- <ion-label>新增完成</ion-label> -->
+        <ng-container *ngIf="showNext">
+          <ion-note slot="end" style="color:#32cd32; font-size: 1.6rem; font-weight: bold;" (click)="blurTofocus()">下一步
+          </ion-note>
+        </ng-container>
+        <ng-container *ngIf="!showNext">
+          <ion-note slot="end" style="color:#32cd32; font-size: 1.6rem; font-weight: bold;"
+            (click)="presentAddSpeCard(false)">完成</ion-note>
+        </ng-container>
+      </ion-item>
+    </ion-footer>
+    <!-- </ion-footer> -->
+    <ng-template #hidekeyboard>
+      <ion-footer style="background:white; padding:2vw;z-index: 15;">
+        <div *ngIf="(!tableCard)">
+          <ion-button expand="full" (click)="saveAddress(false)">{{showButton}}</ion-button>
+        </div>
+      </ion-footer>
+    </ng-template>
+  </ion-card>
+</div>
+
+<!-- <ng-template #reportPage> -->
+<!-- <ion-footer *ngIf="showKeyboard; else hidekeyboard;" style="padding-bottom:0px; background: #f5f5f5;"> -->
+
+<!--==============================================================================-->

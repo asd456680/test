@@ -1,0 +1,260 @@
+// http://ionicframework.com/docs/theming/
+@import "~@ionic/angular/css/core.css";
+@import "~@ionic/angular/css/normalize.css";
+@import "~@ionic/angular/css/structure.css";
+@import "~@ionic/angular/css/typography.css";
+
+@import "~@ionic/angular/css/padding.css";
+@import "~@ionic/angular/css/float-elements.css";
+@import "~@ionic/angular/css/text-alignment.css";
+@import "~@ionic/angular/css/text-transformation.css";
+@import "~@ionic/angular/css/flex-utils.css";
+
+@media (min-width: 768px) { //ipad&網頁
+    html {
+        font-size: 16px;
+    }
+
+    app-show-menu {
+        display: flex;
+        align-items: center;
+    }
+
+    app-menu {
+        display: flex;
+        align-items: center;
+    }
+
+    ion-item {
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 768px) {
+    html {
+        font-size: 10px;
+    }
+}
+input::placeholder {
+    color: #d6d6d6; 
+  }
+.qrsize{
+    width:500px;
+}
+.changeViewSheet {
+}
+
+.changeViewSheet > .action-sheet-wrapper > .action-sheet-container {
+    justify-content:center;
+}
+
+ion-content {
+    font-size: 1.6rem;
+    // 確保滾動內容不被底部 tab bar 遮住（Ionic 預設會加 safe area，這裡補強）
+    --padding-bottom: 8px;
+}
+
+/* 修正 WKWebView shadow DOM slot hit-test 穿透失敗的問題：
+   ion-router-outlet 的 shadow DOM slot 在 CARenderServer 失敗時無法正確 hit-test，
+   設 pointer-events:none 讓 WKWebView 跳過 host，直接對 light DOM 子元素 (.ion-page) 做 hit-test */
+ion-router-outlet {
+    pointer-events: none;
+}
+.ion-page {
+    pointer-events: auto !important;
+}
+.ion-page.ion-page-invisible {
+    opacity: 1 !important;
+}
+
+ion-footer {
+    padding-bottom: 25px;
+    background: white;
+}
+
+#backBtn {
+    --width: 6.0rem;
+    padding-right: 10px;
+
+    // --background:yellow;
+}
+
+#backBtn > ion-icon {
+    color: black;
+    font-size: 25px;
+}
+
+.dangerData {
+    color: #f04141 !important;
+}
+
+#inputLabel {
+    height: 100%;
+    margin-right: 0px;
+}
+
+input {
+    border: none;
+    height: 88%;
+    width: 96%;
+    margin-top: 3px;
+    margin-bottom: 3px;
+    margin-left: 3px;
+}
+
+::-webkit-input-placeholder { /* Chrome/Opera/Safari */
+    color: gray;
+}
+
+::-moz-placeholder { /* Firefox 19+ */
+    color: gray;
+}
+
+:-ms-input-placeholder { /* IE 10+ */
+    color: gray;
+}
+
+:-moz-placeholder { /* Firefox 18- */
+    color: gray;
+}
+
+.newOrderToast {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.toastBlack_sm {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    //padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.toastNewOrder {
+    --background: #222422;
+    --color:white;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+}
+.toastBlack {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.toastBlack_i {
+    --background: #222422;
+    --color:white;
+    width: 70vw;
+    margin-left: 15vw;
+    text-align: center;
+
+    //height:30vh;
+    padding: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    white-space: pre-line !important;
+}
+
+.blockCorner {
+    //border: 1px solid white;
+    border-radius: 10px;
+    background: white;
+    margin: 5px;
+}
+
+.whiteBlock {
+    background: white;
+    border-top: 1px solid #d6d6d6;
+    border-bottom: 1px solid #d6d6d6;
+}
+
+.itemGrayTitle {
+    font-size: 14px;
+    --border-style: none;
+    --color: #888888;
+}
+
+// //PICKER
+// .picker-wrapper {
+//     background: var(--ion-color-primary) !important; // colors the highlight
+//     // --border-width: 1px 0 0;
+//     --border-width: 0;
+//     --border-color: var(--ion-inactive-on-red, var(--ion-inactive-on-red, var(--ion-inactive-on-red, #ffb3b3)));
+// }
+
+// Picker Toolbar and Buttons
+
+// .picker-toolbar {
+//     background: var(--ion-color-primary-shade) !important; //buttons
+//     border-bottom: none !important;
+// }
+
+// .picker-button {
+//     border: 0;
+//     font-family: inherit;
+//     color: var(--ion-color-light) !important;
+// }
+
+// .picker-button {
+//     &:active,
+//     &:focus {
+//         outline: none;
+//     }
+// }
+
+// // Picker Column
+
+// .picker-col {
+//     display: flex;
+//     position: relative;
+//     flex: 1;
+//     justify-content: center;
+//     height: 100%;
+//     box-sizing: content-box;
+//     contain: content;
+// }
+
+// .picker-opts {
+// 	text-align: center;
+//     position: relative;
+//     flex: 1;
+//     max-width: 100%;
+//     .picker-opt {
+// 		background: chocolate;
+//         font-size: 15px;
+//         color: black !important;
+//     }
+// }
+
+// .picker-above-highlight {
+//     border-bottom: 1px solid var(--ion-color-dark);
+//     background: linear-gradient( to bottom, var(--ion-color-dark) 20%, var(--ion-color-primary) 100%) !important;
+//     opacity: 0.6;
+// }

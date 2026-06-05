@@ -1,0 +1,177 @@
+//----------------header-------------------
+ion-header {
+    background: white;
+}
+
+#header {
+    background: white;
+    margin-left: 8vw;
+    text-align: center;
+    margin-top: 0px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+}
+
+#headerImg {
+    width: 30vw; //width: 35vw;
+}
+
+// #header > div {
+//     font-size: 3.0rem;
+//     font-weight: bold; //font-family字體
+// }
+
+ion-content {
+    background: white;
+}
+
+//=====================feature===========================
+
+#feature {
+    display: flex;
+    flex-direction: column;
+
+    // align-items: center;
+    // margin-left: 50px;
+}
+
+#feature > ion-item {
+    --min-height: 1px;
+    font-size: 1.4rem;
+}
+
+#feature > ion-item > ion-icon {
+    margin: 0px;
+    font-size: 2.3rem;
+}
+
+//================================================
+
+ion-icon {
+    margin-right: 3vw;
+}
+
+#loginData {
+    padding-left: 3vw;
+    padding-right: 3vw;
+}
+
+.loginButton {
+    /* margin-left: 4vw; */
+    /* margin-right: 4vw; */
+    width: 45%;
+    margin: 3%;
+}
+
+.loginButton > div {
+    font-weight: bold;
+    width: 100%;
+    --border-radius: 0px;
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+#loginBT {
+    background: #32cd32;
+    color: white;
+}
+
+#registerBT {
+    border: 1px solid #32cd32;
+    color: #32cd32;
+}
+
+#loginRemarks {
+    text-align: center;
+    color: gray;
+    margin-bottom: 20px;
+}
+
+#helpers {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1vw;
+    margin-top: 5px; //2vw;
+}
+
+#helpers > img {
+    width: 10vw;
+}
+
+#helpers > div {
+    font-size: 1.2rem;
+    color: #25b94f;
+    font-weight: bold;
+}
+
+//=====================mealBar===========================
+#mealBar {
+    --padding-start: 0px;
+    --min-height: 8%; //vh;
+    --border-style: none;
+}
+
+#mealBar > ion-label {
+    // text-align: right;
+    margin-right: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+
+    //font-size: 24px;
+}
+
+#mealBar > ion-label > div {
+    display: flex;
+    align-items: center;
+
+    //justify-content: flex-end;
+}
+
+#lineButton {
+    //border: 1px solid;
+    width: 38%; //44%;//38%;
+    height: 15vw;
+    font-size: 2.0rem;
+    font-weight: bold;
+    border-radius: 10px;
+    background: white;
+    color: #00c854;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5%;
+    margin-left: 5%;
+}
+
+#lineButton > img {
+    height: 3.5rem; //35px; //40px;
+    width: 3.5rem; //35px; //40px;
+}
+
+#lineBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#lineTitle {
+    //border-bottom: 1px solid #00c854;
+    display: inline-flex;
+    align-items: center;
+}
+
+#lineTitle > ion-icon {
+    margin: 0px;
+}
+
+#lineContent {
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}

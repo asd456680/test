@@ -1,0 +1,73 @@
+<!-- <ion-header>
+  <div id="header">
+    <div class="equalParts">
+      <ion-item id="title">
+        <div class="labelStart">
+          <ion-button fill="clear" (click)="goBack()">
+            <ion-icon name="ios-arrow-back"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="labelMiddle" *ngIf="orderItem">
+          <ion-label style="font-size: 2.0rem; font-weight: bold;">{{print.printName}}</ion-label>
+        </div>
+        <div class="labelEnd">
+
+        </div>
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content padding>
+
+
+  <ion-label style="font-size: 2.0rem; font-weight: bold;">{{print.printName}}</ion-label>
+
+  <ion-item lines="none" class="itemTitle">
+    <div>選擇此印表機列印的分類</div>
+  </ion-item>
+  <ion-list>
+    <ion-radio-group [(ngModel)]="printType" (ionChange)="selectPrintType()">
+      <ion-item>
+        <ion-label>完整訂單</ion-label>
+        <ion-radio slot="start" value="receipt"></ion-radio>
+        <ion-note (click)="showTestPrint('receipt')">
+          <ion-button size="small" fill="outline">預覽</ion-button>
+        </ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>後廚明細</ion-label>
+        <ion-radio slot="start" value="kitchen"></ion-radio>
+        <ion-note (click)="showTestPrint('kitchen')">
+          <ion-button size="small" fill="outline">預覽</ion-button>
+        </ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>單品貼紙標籤機</ion-label>
+        <ion-radio slot="start" value="sticker"></ion-radio>
+        <ion-note (click)="showTestPrint('sticker')">
+          <ion-button size="small" fill="outline">預覽</ion-button>
+        </ion-note>
+      </ion-item>
+    </ion-radio-group>
+  </ion-list>
+  <ion-item lines="none" class="itemTitle">
+    <div>出單方式</div>
+  </ion-item>
+  <ion-list>
+    <ion-radio-group [(ngModel)]="isAuto" (ionChange)="selectIsAuto()">
+      <ion-item>
+        <ion-label>新訂單點擊展開即出單</ion-label>
+        <ion-radio slot="start" value="autoPrint"></ion-radio>
+      </ion-item>
+      <ion-item>
+        <ion-label>點列印按鈕後出單</ion-label>
+        <ion-radio slot="start" value="manualPrint"></ion-radio>
+      </ion-item>
+    </ion-radio-group>
+    <ion-img src="assets/images/orderList.jpg" style="margin-left: 10%; margin-right: 10%;"> </ion-img>
+  </ion-list>
+  <ion-button expand="full" (click)="printNewOrder(print)">測試列印</ion-button>
+  <ion-button expand="full" color="danger" (click)="deleteBlueT(print.deviceId)">解除綁定</ion-button>
+
+</ion-content> -->

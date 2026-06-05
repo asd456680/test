@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-toolbar id="profile-toolbar">
+    <div id="profile-card">
+      <div id="profile-icon-wrap">
+        <ion-icon name="md-business"></ion-icon>
+      </div>
+      <div id="profile-info">
+        <div id="profile-name">{{shopName}}</div>
+        <div id="profile-id">{{storeId}}</div>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- ── 營業設定 ── -->
+  <div class="section-label">營業設定</div>
+  <div class="section-card">
+    <ion-item (click)="checkPage('shopOnline')" button lines="none" [detail]="false">
+      <ion-icon name="md-megaphone" slot="start" class="item-icon green"></ion-icon>
+      <ion-label>營業聯繫、公告設定</ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+    <div class="item-divider"></div>
+    <ion-item (click)="checkPage('QRcode')" button lines="none" [detail]="false">
+      <ion-icon name="ios-qr-scanner" slot="start" class="item-icon green"></ion-icon>
+      <ion-label>線上點餐、運費規則</ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+  </div>
+
+  <!-- ── 金流與設備 ── -->
+  <div class="section-label">金流與設備</div>
+  <div class="section-card">
+    <ion-item (click)="goToAddBank()" button lines="none" [detail]="false">
+      <ion-icon name="ios-card" slot="start" class="item-icon blue"></ion-icon>
+      <ion-label>收付款設定</ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+    <div class="item-divider"></div>
+    <ion-item (click)="checkPage('printArea')" button lines="none" [detail]="false">
+      <ion-icon name="ios-print" slot="start" class="item-icon blue"></ion-icon>
+      <ion-label>印表機<span class="sub-label">連線 設定 購買</span></ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+  </div>
+
+  <!-- ── 串接服務 ── -->
+  <div class="section-label">串接服務</div>
+  <div class="section-card">
+    <ng-container
+      *ngIf="storeId == 'x01f5l4t' || storeId == 'store111' || storeId == '23n7pgwr' || storeId == 'hi4n5qgb' ||
+             storeId == '94gev4b5' || storeId == '0mgn8rop' || storeId == 'soydik14' || storeId == '6tivbapa' ||
+             uber == 'apply' || uber == 'stop' || (uber && uber !== 'no' && uber !== 'want' && uber !== 'work' && uber !== 'null');
+             else comingSoon">
+      <ion-item button (click)="checkPage('plugIn')" lines="none" [detail]="false">
+        <ion-icon name="md-git-network" slot="start" class="item-icon orange"></ion-icon>
+        <ion-label>串接服務申請<span class="sub-label">UberEats / Lalamove / LinePay</span></ion-label>
+        <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+      </ion-item>
+    </ng-container>
+    <ng-template #comingSoon>
+      <ion-item button (click)="presentToast('即將開放！！')" lines="none" [detail]="false">
+        <ion-icon name="md-git-network" slot="start" class="item-icon gray"></ion-icon>
+        <ion-label>串接服務申請<span class="sub-label">UberEats / Lalamove / LinePay</span></ion-label>
+        <ion-badge color="medium" style="font-size: 11px; margin: auto 0;">即將開放</ion-badge>
+      </ion-item>
+    </ng-template>
+  </div>
+
+  <!-- ── 帳戶與支援 ── -->
+  <div class="section-label">帳戶與支援</div>
+  <div class="section-card">
+    <ion-item (click)="checkPage('modifyPSW')" button lines="none" [detail]="false">
+      <ion-icon name="ios-settings" slot="start" class="item-icon dark"></ion-icon>
+      <ion-label>帳戶設定<span class="sub-label">密碼 註銷</span></ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+    <div class="item-divider"></div>
+    <ion-item button lines="none" [detail]="false" (click)="openLine()">
+      <img slot="start" style="width: 22px; margin-right: 14px;" src="assets/images/LINE_outline.jpg">
+      <ion-label style="color: #06c755;">詢問快速點餐</ion-label>
+      <ion-icon name="ios-arrow-forward" slot="end" class="arrow-icon"></ion-icon>
+    </ion-item>
+  </div>
+
+  <!-- ── 登出 ── -->
+  <div class="logout-wrap">
+    <ion-button expand="block" fill="outline" color="danger" (click)="logout()">
+      <ion-icon name="ios-log-out" slot="start"></ion-icon>
+      {{shopName}} 登出
+    </ion-button>
+  </div>
+
+  <!-- ── 開發用：切換店鋪 ── -->
+  <ng-container *ngIf="storeId=='store111' || storeId=='freeshops' || storeId=='faf3zmd8' || storeId=='x01f5l4t'">
+    <div class="section-label">切換帳號（開發用）</div>
+    <div class="section-card">
+      <ion-item (click)="changeStore1('faf3zmd8')" button lines="none" [detail]="false"
+        *ngIf="storeId=='store111' || storeId=='freeshops'">
+        <ion-label>切換為 建國晨光</ion-label>
+      </ion-item>
+      <ion-item (click)="changeStore1('freeshops')" button lines="none" [detail]="false"
+        *ngIf="storeId=='faf3zmd8' || storeId=='store111'">
+        <ion-label>切換為 快速點餐設備</ion-label>
+      </ion-item>
+      <ion-item (click)="changeStore1('store111')" button lines="none" [detail]="false"
+        *ngIf="storeId=='freeshops' || storeId=='faf3zmd8'">
+        <ion-label>切換為 酪農初茶</ion-label>
+      </ion-item>
+      <ion-item (click)="changeStore()" button lines="none" [detail]="false"
+        *ngIf="storeId=='x01f5l4t'">
+        <ion-label>切換為 酪農初茶</ion-label>
+      </ion-item>
+    </div>
+  </ng-container>
+
+  <!-- 版本號 -->
+  <div *ngIf="version" class="version-label" (click)="versionTap()">v{{version}}</div>
+
+</ion-content>

@@ -1,0 +1,279 @@
+@media (min-width: 900px) { //寬度在900px以上，最小900
+    #content {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+    }
+
+    #calDiv {
+        width: 50vw;
+    }
+
+    #week {
+        width: 7vw !important;
+    }
+
+    .days {
+        padding: 1vw !important;
+        width: 5vw !important;
+        height: 5vw !important;
+        margin-top: 1vw !important;
+        margin-bottom: 1vw !important;
+    }
+
+    #listDiv {
+        width: 50vw;
+    }
+}
+
+//====================單獨=====================
+.graybg {
+    border: 2px solid #d7d8da;
+}
+
+//  <div class="graybg"></div>
+.graybg1px {
+    border: 0.5px solid #d7d8da;
+}
+
+//  <div class="graybg1px"></div>
+.yellowButton {
+    --background:#32CD32;
+    background: #32CD32;
+}
+
+.yellowColor {
+    --color:#32CD32;
+    color: #32CD32;
+}
+
+ion-content {
+    --background:white;
+    background: white;
+}
+
+//====================三均等====================
+.equalParts > ion-item {
+    --border-style: none;
+    --min-height: 1px;
+}
+
+.equalParts > ion-item > div {
+    display: inline-block;
+    margin: 0px;
+}
+
+.labelStart {
+    width: 25vw;
+    margin-right: 1vw;
+
+    //background:yellow;
+}
+
+.labelMiddle {
+    width: 50vw;
+    text-align: center;
+
+    //background:skyblue;
+}
+
+.labelEnd {
+    width: 25vw;
+    text-align: right;
+
+    //margin-right:1vw; 
+    //padding-right:1vw; 
+    //background:salmon;
+}
+
+.equalParts > ion-item > div > ion-label > ion-label {
+    display: inline-block;
+}
+
+//=============================================
+#addNew {
+    //background: white;
+    border: 1px solid black;
+    border-radius: 100%;
+    height: 60px;
+    width: 60px;
+    margin-left: 10px;
+}
+
+#addNew > ion-icon {
+    font-size: 3.5rem;
+    margin-top: 5px;
+}
+
+#addNew > div {
+    margin-top: -10px;
+    font-size: 1.2rem;
+}
+
+//----------------header-------------------
+#title {
+    --padding-start:0px;
+    --inner-padding-end:0px;
+    --border-style: none;
+    color: #32cd32;
+
+    //padding-top: 14px;
+}
+
+#title > .labelMiddle {
+    width: 50vw;
+}
+
+#title > .labelEnd {
+    width: 50vw;
+}
+
+#title > div > ion-label {
+    margin-right: 0px;
+    margin-bottom: 0px;
+}
+
+#title > .labelStart > ion-label > ion-icon {
+    font-size: 4.0rem;
+}
+
+#dateIcon {
+    font-size: 2.5rem;
+    width: 10vw;
+}
+
+#titleDate {
+    display: inline-block;
+    font-weight: bold;
+    font-size: 2.0rem;
+    vertical-align: top;
+}
+
+#title > ion-note {
+    display: flex;
+}
+
+#titleIcon {
+    color: #32cd32;
+    font-size: 3.0rem;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+#titleIcon > ion-icon {
+    font-size: 3.0rem;
+}
+
+#titleIcon > div {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+#header {
+    background: white;
+    border-bottom: 0.5px solid #d7d8da;
+    color: #32cd32;
+}
+
+#weeks {
+    text-align: center;
+
+    //background: #32CD32;
+    font-size: 0.8rem;
+    color: black;
+}
+
+#week {
+    display: inline-block;
+    width: 14vw;
+}
+
+//-------------------calendar---------------------
+
+#calendar {
+    //overflow: hidden;
+    //height: 72vw;
+    background: white;
+    font-size: 1.6rem;
+
+    //height:40vh;
+    text-align: center;
+
+    //border-bottom: 3px solid #d7d8da;
+}
+
+.days {
+    display: inline-block;
+    text-align: center;
+    padding: 3vw;
+    width: 12vw;
+    height: 12vw;
+    margin-left: 1vw;
+    margin-right: 1vw;
+}
+
+.today {
+    background: #32CD32;
+    border-radius: 100%;
+}
+
+.lastNextMon {
+    color: #d7d8da;
+}
+
+.thisDayNoData {
+    color: gray;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thisDayHasData {
+    color: black;
+    font-weight: bold;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+//-------------------detail---------------------
+#statement {
+    --min-height:1px;
+    padding-top: 1vw;
+    padding-bottom: 1vw;
+    font-size: 1.0rem;
+    color: #555555;
+    background: #F5F5F5;
+}
+
+#statement > ion-label {
+    margin: 0px;
+}
+
+#remark {
+    //display: inline-block;
+    font-size: 1.4rem;
+    color: #555555;
+}
+
+#account {
+    text-align: right;
+    font-size: 1.4rem;
+    color: #555555;
+}
+
+#orderItem > ion-label {
+    color: #444444;
+}
+
+#orderItem > ion-note {
+    --color:#444444;
+}
+
+ion-note > div {
+    text-align: right;
+}

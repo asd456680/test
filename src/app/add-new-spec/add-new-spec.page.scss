@@ -1,0 +1,515 @@
+//====================單獨=====================
+.graybg {
+    border: 2px solid #d7d8da;
+}
+
+//  <div class="graybg"></div>
+.graybg1px {
+    border: 0.5px solid #d7d8da;
+}
+
+//  <div class="graybg1px"></div>
+.greenButton {
+    --background: #32cd32;
+    background: #32cd32;
+}
+
+.greenColor {
+    --color: #32cd32;
+    color: #32cd32;
+}
+
+.redColor {
+    color: #f04141;
+}
+
+//====================三均等====================
+.equalParts > ion-item {
+    --border-style: none;
+
+    //--min-height: 1px;
+}
+
+.equalParts > ion-item > div {
+    display: inline-block;
+}
+
+.labelStart {
+    width: 15vw;
+
+    //background:yellow;
+}
+
+.labelMiddle {
+    width: 60vw;
+
+    //background:skyblue;
+}
+
+.labelEnd {
+    width: 25vw;
+    text-align: right;
+
+    //background:salmon;
+}
+
+//=============================================
+
+//----------------header-------------------
+#title {
+    --border-style: none;
+
+    //--padding-start: 0px;
+    --padding-start: 10px;
+    padding-right: 0px;
+    padding-top: 10px;
+}
+
+#title > .labelStart {
+    width: 20vw;
+
+    //background:yellow;
+}
+
+#title > .labelMiddle {
+    width: 60vw;
+    font-weight: bold;
+    text-align: center;
+
+    //background:skyblue;
+}
+
+#title > .labelMiddle > ion-label {
+    margin-right: 0px;
+}
+
+#title > .labelEnd {
+    width: 20vw;
+
+    //background:salmon;
+}
+
+#title > div > ion-button {
+    font-size: 16px;
+    color: black;
+    --color-activated: black;
+
+    //width: 20vw;
+}
+
+#title > .labelEnd > ion-button {
+    color: white;
+    --color-activated: white;
+    --background-activated: #32cd32;
+    --background: #32cd32;
+}
+
+#header {
+    background: white;
+
+    //border-bottom: 1px solid #d7d8da;
+}
+
+#backButton {
+    //font-size: 30px;
+    color: black;
+}
+
+#prodName {
+    margin-left: 15px;
+    text-align: right;
+}
+
+#saveButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    height: 35px;
+    width: 60px;
+    font-size: 16px;
+    border-radius: 10px;
+    background: #32cd32;
+    color: white;
+}
+
+//=====================photo=========================
+
+#photo {
+    display: inline-flex;
+    align-items: flex-start;
+    height: 29vh;
+    width: 100%;
+    justify-content: center;
+}
+
+.imgIcon > div {
+    display: inline-flex;
+    align-items: flex-end;
+    height: 27vh;
+}
+
+#photoDeleteIcon {
+    color: #222222;
+    font-size: 30px; //25px;
+}
+
+#prodImg {
+    width: 25vh;
+    height: 25vh;
+    display: inline-block;
+}
+
+#addNewImages {
+    height: 25vh;
+    width: 35vh;
+    padding: 5vh;
+    margin: 1vh;
+    background: #f4f5f8;
+    text-align: center;
+}
+
+#addNewImages > ion-label {
+    margin-right: 0px;
+    color: #00aa00;
+}
+
+#addNewImages > ion-icon {
+    font-size: 40px;
+    color: #00aa00;
+}
+
+//---------------------desc---------------------
+#itemName {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.fieldLabel {
+    //padding: 10px;
+    //margin-left: 10px;
+    //display: inline-flex;
+    --padding-start:16px;
+    font-size: 16px;
+    width: 95vw;
+}
+
+#desc {
+    height: 5vh;
+    padding: 1vh;
+    margin: 2vh;
+    margin-top: 0px;
+}
+
+#desc > ion-input {
+    background: #f4f5f8;
+}
+
+//=====================sepc=========================
+
+.speClassList {
+    border-bottom: 1px solid #f4f5f8;
+    margin: 16px;
+    margin-top: 0px;
+    font-size: 1.6rem;
+}
+
+#divSpeClass {
+    padding-left: 3%;
+    width: 90vw;
+}
+
+#specButton {
+    display: inline-block;
+}
+
+.specButton {
+    border: 1px solid #f4f5f8;
+    border-radius: 10px;
+    margin-right: 2vw;
+    margin-bottom: 2vw;
+    padding: 2vw;
+    width: 27vw;
+    min-height: 12vw;
+
+    //text-align: center;
+    vertical-align: top;
+    display: inline-block;
+}
+
+.spec_opt {
+    display: flex;
+}
+
+#spec_name {
+    justify-content: flex-start;
+    width: 100%;
+}
+
+#spec_setting {
+    justify-content: flex-end;
+    align-items: center;
+}
+
+#editSpecButton {
+    background: #f4f5f8;
+    --background: #f4f5f8;
+    --background-activated: #f4f5f8;
+    --color: black;
+    --color-activated: black;
+}
+
+#editSpecButton > ion-label {
+    margin: 0px;
+}
+
+#iconAddSpec {
+    //color: #32cd32;
+    //font-weight: bold;
+}
+
+#iconAddOtherSpec {
+    margin: 4vw;
+    margin-top: 0px;
+    text-align: center;
+}
+
+#iconAddOtherSpec > ion-button {
+    --background: #32cd32;
+    --background-activated: #32cd32;
+    --color: white;
+    font-size: 20px;
+    margin-right: 20px;
+}
+
+.stopSelling {
+    opacity: 0.3;
+}
+
+.select {
+    background: #32cd32;
+    --background-activated: #32cd32;
+    color: white;
+}
+
+.cancel {
+    background: #f4f5f8;
+    --background-activated: #32cd32;
+    color: black;
+}
+
+//-------------------footer---------------------
+
+#toolbar {
+    height: 6vh;
+}
+
+#toolbar > div {
+    display: inline-block;
+    color: white;
+    height: 6vh;
+}
+
+#saveProduct {
+    text-align: center;
+    width: 100vw;
+    background: #32cd32;
+    color: white;
+}
+
+#footerLeft {
+    position: absolute;
+    background: white;
+    width: 75%;
+}
+
+#footerRight {
+    margin-left: 75%;
+    background: #32cd32;
+    width: 25%;
+    padding-left: 10px;
+}
+
+#footerLeft > ion-label {
+    margin: 0px;
+    text-align: right;
+}
+
+#footerRight > ion-label {
+    text-align: center;
+}
+
+#footerLeft > ion-label > ion-label {
+    text-align: right;
+    padding-right: 10px;
+    display: inline-block;
+    margin: 0px;
+}
+
+#footerRight > ion-label > ion-label {
+    margin: 0px;
+    display: inline-block;
+    text-align: center;
+}
+
+#footerLeft > ion-label > ion-label > ion-icon {
+    font-size: 25px;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+#footerLeft > ion-label > ion-label > ion-label {
+    color: black;
+    margin: 0px;
+    font-size: 20px;
+}
+
+//====================card======================
+ion-card > ion-toolbar {
+    --padding-bottom: 0px;
+    --padding-end: 0px;
+    --padding-start: 0px;
+    --padding-top: 0px;
+    --min-height: 1px;
+}
+
+.twoEqualParts {
+    display: inline-flex;
+
+    //color: black;
+    //border: 1px solid gray;
+    border-radius: 5px;
+    width: 30%;
+    height: 40px;
+    margin-right: 5px;
+}
+
+.grayfont {
+    color: #d7d8da;
+    border: 1px solid #f5f5f5;
+}
+
+.blackfont {
+    color: black;
+    border: 1px solid gray;
+}
+
+.endIcon {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.endIcon > ion-icon {
+    font-size: 20px;
+    margin-left: 20px;
+}
+
+//====================addSpeCard======================
+.div_addSpeCard {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+
+    /* justify-content: center; */
+    background: #f5f5f58f;
+}
+
+#addSpeCard {
+    margin: 0px;
+    height: 82%; //74%;//82%;//74vh;
+    margin-left: 3vw;
+    margin-right: 3vw;
+    margin-bottom: 25px;//20px;
+    background: white;
+}
+
+#addSpeCard > #cardContent {
+    height: 83%; //74%;//60vh;
+}
+
+#addSpeCard > #cardButton {
+    min-height: 50px; //7vh;
+    max-height: 9%; //11%;
+    height: 100%;
+
+    //height: 9%;//50px; //9%;//7vh;
+    background: #32cd32;
+    color: white;
+    font-size: 17px;
+}
+
+#addSpeCard > #cardButton > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+//====================syncCard======================
+#syncCard {
+    margin: 0px;
+    height: 74vh;
+    margin-left: 3vw;
+    margin-right: 3vw;
+}
+
+//===================================================
+
+#cardTitle {
+    --min-height: 7vh;//50px;//7vh;
+    //font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+#cardTitleIcon {
+    font-size: 35px;
+}
+
+.blackColor {
+    color: black;
+}
+
+.whiteColor {
+    color: white;
+}
+
+#cardContent {
+    height: 67vh;
+    overflow: scroll;
+}
+
+#cardButton {
+    text-align: center;
+}
+
+#cardButton > ion-button {
+    --width: 35vw;
+}
+
+//=======================input============================
+#addressList > input {
+    border-bottom: 1px solid #32cd32;
+}
+
+//=======================footer============================
+
+ion-footer {
+    // margin-top: 10px;
+    // margin-bottom: 20px;
+    background: white;
+}
+
+#footerButton {
+    border-radius: 10px;
+    margin-left: 5vw;
+    margin-right: 5vw;
+    height: 40px;
+    width: 40vw;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

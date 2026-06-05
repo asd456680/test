@@ -1,0 +1,508 @@
+import { environment } from '../../environments/environment';
+import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs/Observable';
+
+import { NavController } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { NavigationEnd } from '@angular/router';
+
+
+import { AlertController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
+import { LocalNotifications } from '@ionic-native/local-notifications/ngx';
+
+import { ActionSheetController } from '@ionic/angular';
+import { PickerController } from '@ionic/angular';
+
+import * as moment from 'moment';
+
+import { LoadingController } from '@ionic/angular';
+import { NativeStorage } from '@ionic-native/native-storage/ngx';
+import { HTTP } from '@ionic-native/http/ngx';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import 'rxjs/add/observable/interval';
+import 'rxjs/add/operator/mergeMapTo';
+import 'rxjs/add/operator/map';
+
+import { format, resolve } from 'url';
+import { rejects } from 'assert';
+import { ChangeDetectorRef } from '@angular/core'
+import { promise } from 'protractor';
+import { Platform } from '@ionic/angular';
+
+@Component({
+  selector: 'app-trade',
+  templateUrl: './trade.page.html',
+  styleUrls: ['./trade.page.scss'],
+})
+export class TradePage implements OnInit {
+
+  objectValues = Object.values;
+  objectKeys = Object.keys;
+
+  orderBy(prop) {
+    var item = Object.values(prop).sort(function (one, two) {
+      if (one['time'] == two['time']) {
+        return one['other']['numberPlate'] > two['other']['numberPlate'] ? 1 : -1;
+      }
+      return one['time'] > two['time'] ? 1 : -1;
+    });
+    return item;
+  }
+  orderByDay(prop) {
+    //console.log(prop);
+    var item = Object.values(prop).sort(function (one, two) {
+      //console.log(Boolean(Object.keys(one)< Object.keys(two)));
+      return Object.keys(one) > Object.keys(two) ? 1 : -1;
+    });
+    return item;
+  }
+
+  orderByTime(prop: string) {
+    var spec = Object.values(prop).sort(function (one, two) {
+      return one['date'] - two['date'];
+    });
+    return spec;
+  }
+
+  orderByClientTime(prop: object) {
+    var item: any[] = Object.values(prop).sort(function (one, two) {
+      if (one['date'] == two['date']) {
+        return one['time'] < two['time'] ? 1 : -1;
+      }
+      return one['date'] < two['date'] ? 1 : -1;
+    });
+    return item;
+  }
+  dateToMonDate(prop: string) {
+    //format('YYYY-MM-DDTHH:mm:ss');
+    var year = prop.substring(0, 4);
+    var mon = prop.substring(5, 7);
+    var day = prop.substring(8);
+    //    console.log(year, mon, date);
+    var date = {};
+    date['year'] = year;
+    date['mon'] = mon;
+    date['day'] = day;
+    //  console.log(format['year'], format['mon'], format['date']);
+    return date;
+  }
+  getlocalTime(prop: string) {
+    return moment(prop)/*.add(9, 'h')*/.format('YYYY-MM-DD HH:mm');
+  }
+
+
+  countDrink(orderItem) {
+    console.log(orderItem);
+    if (this.status == 'prepare') {
+      return orderItem.reduce((pre, item, i, array) => {
+        console.log('pre', pre, "item", item, item['quan']);
+        return pre + item['quan'];
+      }, 0);
+    } else {
+      var itemList = orderItem;
+      return Object.values(itemList).reduce((pre, item, i, array) => {
+        console.log('pre', pre, "item", item, item['quan']);
+        return pre + item['quan'];
+      }, 0);
+    }
+
+  }
+  url = environment.apiUrl;
+
+  storeId;
+  identity;
+  userId;
+  status = 'new';
+  orderList = {};
+  orderList_client = {};
+
+  //custDetail = {};
+
+  openDetail = false;
+  itemList = {};
+  itemList_prepare = {};
+
+
+  today = moment().format('YYYY-MM-DD');
+
+  subscription;
+  //=-------------------tableCard--------------------=
+
+  tableCard;
+  chooseItem;
+  tableClassList;
+  nameList;
+  table;
+  tableUpdate;
+  orderKey;
+
+  //=-------------------------------------------------=
+  // statusCN = {
+  //   new: '新訂單',
+  //   prepare: '準備中',
+  //   success: '已完成',
+  //   cancel: '已取消'
+  // }
+  statusCN = {
+    new: '進行中',
+    prepare: '進行中',
+    success: '已完成',
+    cancel: '已取消'
+  };
+  moment = moment;
+  constructor(private localNotifications: LocalNotifications,
+    public alertController: AlertController, public toastController: ToastController,
+    public navCtrl: NavController, private router: Router, private route: ActivatedRoute,
+    public actionSheetController: ActionSheetController, private picker: PickerController,
+    private platform: Platform, private navStorage: NativeStorage,
+    private http: HTTP, private httpClient: HttpClient, public loading: LoadingController,
+    private changeRef: ChangeDetectorRef// this.changeRef.detectChanges();
+  ) { }
+
+  ngOnInit() { console.log('ngOnInit'); }
+
+
+  doRefresh(event) {
+    this.ionViewWillEnter();
+    setTimeout(() => {
+      event.target.complete();
+    }, 2000);
+  }
+
+  ionViewWillEnter() {
+    this.platform.ready().then(() => {
+      this.navStorage.getItem('nowUser').then(
+        data => {//alert(JSON.stringify(data));
+          this.identity = data['identity'];
+          this.userId = data['nowUser'];
+          this.storeId = data['storeId'];
+          this.status = data['status'];
+          this.initData();
+          //============================================
+        }, error => {
+          console.log(error);
+           /*
+          this.userId = '3zb2cbmi';
+          this.storeId = 'store111';
+          this.identity = 'client';
+          this.initData();
+          //  
+        
+          if (this.storeId) {
+            this.router.navigateByUrl('/cs/' + this.storeId); console.log('goToLogin'); alert('請關閉視窗重新再試'); window.close();
+          } else {
+            this.router.navigateByUrl('/brand'); console.log('goToLogin'); alert('請關閉視窗重新再試'); window.close();
+          } */
+          //   /* */
+        });
+    });
+
+  }
+
+  initData() {
+    this.showStatus('new');
+    // this.getOrder();
+    //status = 'new';
+    //this.getCustDetail();
+    this.getFee();
+    this.setReportAccount();
+  }
+
+  ionViewDidEnter() { console.log('ionViewDidEnter'); }
+  ionViewWillLeave() { console.log('ionViewWillLeave'); }
+  ionViewDidLeave() { console.log('ionViewDidLeave'); }
+  ngOnDestroy() {
+    console.log('ngOnDestroy');
+    //this.subscription.unsubscribe();
+  }
+
+  report = {};
+  setReportAccount() {
+    var path = this.url + '/accountList/' + this.storeId;
+    this.fetchURL('get', path, {})
+      .then(res => {
+        for (const key in res) {
+          var account = res[key];
+          if (account['accounType'] == '支付方式' || account['accounType'] == '收款方式' || account['accounType'] == '員工代付') {
+            if (account['account'] == '未收帳款') {
+              this.report[account['account']] = '貨到付款';
+            } else { this.report[account['account']] = account['account']; }
+          } else {
+            this.report[account['account']] = account['accounType'];
+          }
+        } console.log('report', this.report);
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+  showStatus(status) {
+    //console.log(status);
+    this.status = status;
+    if (this.openDetail) { this.openDetail = false; }
+    this.loading.create({ message: '正在取得歷史訂單...' })
+      .then((response) => {
+        response.present();
+        this.getOrder().then(() => {//console.log('getOrder().then')
+          this.changeRef.detectChanges();
+        }).catch(e => {// console.log('getOrder().catch')
+          this.presentToast('請致電向商家確認訂單狀態。');
+        })
+      });
+  }
+  getOrder() {
+    return new Promise<void>((resovle, reject) => {
+      var path = this.url + '/orderList/trade/client/' + this.userId;
+      this.fetchURL('get', path, {})
+        .then(data => {
+          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          //console.log(data);
+          this.orderList_client = data;
+          resovle();
+          //console.log(this.orderByClientTime(data));
+        }).catch(e => {
+          this.loading.dismiss().then(res => { /*console.log(res);*/ }).catch(e => { this.presentToast('網路不穩請重新嘗試') })
+          this.orderList_client = false;
+          reject();
+          //console.log('httpClient_error', e);
+        });
+    });
+
+  }
+
+  fee = {};
+  getFee() {
+    var path = this.url + '/fee/' + this.storeId;
+
+    this.fetchURL('get', path, {})
+      .then(res => {//console.log(res);
+        Object.values(res).forEach(item => {
+          if (item['feeKey'] == 'deliveryFee') {
+            this.fee['deliveryFee'] = item['fee'];
+          }
+          if (item['feeKey'] == 'serviceFee') {
+            this.fee['serviceFee'] = item['fee'];
+          }
+          if (item['feeKey'] == 'freeShipping') {
+            this.fee['freeShipping'] = item['fee'];
+          }
+        });
+      }).catch(e => { console.log('httpClient_error', e); });
+  }
+
+  openItemDetail(orderItem) {
+    console.log(orderItem, this.openDetail, orderItem.orderKey, this.status);
+    if (this.openDetail) {
+      if (this.openDetail == orderItem['orderKey']) {
+        this.openDetail = false;
+      } else {
+        this.openDetail = orderItem['orderKey'];
+        this.getItemList('new', orderItem);
+      }
+    } else {
+      this.openDetail = orderItem['orderKey'];
+      this.getItemList('new', orderItem);
+    } console.log('openDetail', this.openDetail);
+  }
+
+  getItemList(status, orderItem) {
+    console.log(this.itemList, this.openDetail, orderItem['orderKey'])
+    if (this.itemList[orderItem['orderKey']]) {
+    } else {
+      var path = this.url + '/itemList/order/' + orderItem['storeId'] + '/' + orderItem['orderKey'];
+      this.fetchURL('get', path, {})
+        .then(res => {
+          if (status == 'prepare') {
+            this.itemList_prepare[orderItem['orderKey']] = res;
+            console.log('itemList_prepare', res);
+            this.changeRef.detectChanges();
+
+          } else {
+            this.itemList[orderItem['orderKey']] = res;
+            console.log('itemList', res);
+            this.changeRef.detectChanges();
+
+          }
+        }).catch(e => { console.log('httpClient_error', e); });
+    }
+  }
+
+
+  changeReserve(id) {
+    // var DBorderDay = this.userId + '/orderList/' + id['date'] + '/' + id['date_'];
+    // this.afDB.list(DBorderDay + '/new/' + id['key'] + '/other').set('reserve', '已預約');
+  }
+
+  checkPageStatus(orderItem) {
+    if (this.identity == 'store') {
+      if (this.status == 'new') {
+        this.openItemDetail(orderItem);
+      } else if (this.status == 'prepare') {
+      } else if (this.status == 'success') {
+        this.openItemDetail(orderItem);
+        //this.goToDetail(orderItem);
+      } else if (this.status == 'cancel') {
+        this.goToDetail(orderItem);
+      } else { }
+    } else {
+      this.goToDetail(orderItem);
+    }
+
+  }
+
+
+  //====================================fetchURL====================================================
+  fetchURL(method, path, body) {
+    return new Promise<object>((resolve, reject) => {
+      var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'charset': 'utf-8' };
+      if (method == 'get') {
+        //this.http.get(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('get', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'post') {
+        //this.http.post(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('post', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //  });
+      } else if (method == 'patch') {
+        //this.http.patch(path, body, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('patch', path, body)
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else if (method == 'delete') {
+        //this.http.delete(path, {}, headers).then(res => {resolve(res.data);}).catch(e => {
+        this.http_client('delete', path, {})
+          .then(res => {
+            resolve(res);
+          }).catch(e => { reject(e); console.log('httpClient_error', e); });
+        //   });
+      } else { alert('method不屬於其中'); }
+    });
+  }
+  //====================================http_client====================================================
+
+  http_client(method: string, path: string, body: Object) {
+    var option = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    var proxy = '';//'https://cors-anywhere.herokuapp.com/';
+    if (method == 'get') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.get(proxy + path)
+            .map(res => {
+              resolve(res);//console.log('map___' ,res)
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'post') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.post(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'patch') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.patch(proxy + path, body, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else if (method == 'delete') {
+      return new Promise<Object>((resolve, reject) => {
+        try {
+          this.httpClient.delete(proxy + path, option)
+            .map(res => {
+              resolve(res);
+            }).subscribe(res => { }, error => { reject(error); });
+        } catch (error) { console.log('httpClient_error', error); reject(error); }
+      });
+    } else {
+
+    }
+  }
+
+
+
+
+  formatDate(date: string) {
+    //2021 04 27 14 11 28 //moment("2014-02-27T10:00:00");
+    var newDate = date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + 'T' + date.substring(8, 10) + ':' + date.substring(10, 12) + ':' + date.substring(12);
+    return newDate;
+  }
+
+  dateFormat(orderDate) {
+    //format('YYYY-MM-DDTHH:mm:ss');
+    var year = orderDate.substring(0, 4);
+    var mon = orderDate.substring(5, 7);
+    var day = orderDate.substring(8);
+    //    console.log(year, mon, date);
+    var date = {};
+    date['year'] = year;
+    date['mon'] = mon;
+    date['day'] = day;
+    //  console.log(format['year'], format['mon'], format['date']);
+    return date;
+  }
+  goToShareOrder(orderItem) {
+    var key = orderItem['orderKey'];
+    this.router.navigateByUrl('/order/' + orderItem['storeId'] + '/' + key);
+  }
+
+  goToDetail(orderItem) {
+    // if (this.identity == 'store') {
+    //   console.log(orderItem);
+    //   var key = orderItem['orderKey'];
+    //   var format = this.dateFormat(orderItem.date);
+    //   this.router.navigateByUrl('/orderDetail/' + format['year'] + format['mon'] + format['day'] + '/' + key);
+    // } else {
+    console.log(orderItem);
+    var key = orderItem['orderKey'];
+    // this.router.navigateByUrl('/order/' + orderItem['storeId'] + '/' + key);
+    this.router.navigateByUrl('/orderDetails/' + key); //+ orderItem['identity']);
+    this.navStorage.setItem('orderDetail', orderItem);
+    // }
+  }
+  goToScheduleOrder() {
+    console.log('scheduleOrder');
+    this.router.navigateByUrl('/scheduleOrder');
+  }
+
+  goToMenu() {
+    this.router.navigateByUrl('/cs/' + this.storeId);
+  }
+
+  async presentToast(message) {
+    const toast = await this.toastController.create({
+      position: 'middle',
+      message: message,
+      duration: 1500,
+      cssClass: 'toastBlack'
+    });
+    toast.present();
+  }
+  /*
+  getCustDetail() {
+    var path = this.url + '/custDetail/' + this.userId;
+  
+        this.fetchURL('get', path, {})
+          .then(res => {
+            for (const key in res) {
+              const custItem = res[key];
+              this.custDetail[custItem['custKey']] = custItem;
+            }
+            console.log(this.custDetail);
+          }).catch(e => { console.log('httpClient_error', e); });
+  } */
+}
+

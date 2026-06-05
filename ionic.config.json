@@ -1,0 +1,13 @@
+{
+  "name": "easypos",
+  "integrations": {
+    "cordova": {}
+  },
+  "type": "angular",
+  "proxies": [
+    {
+      "path": "/api",
+      "proxyUrl": "https://www.freeshops.co:3001"
+    }
+  ]
+}

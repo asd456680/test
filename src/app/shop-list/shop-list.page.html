@@ -1,0 +1,226 @@
+<ion-header>
+  <div id="header" class="whiteHeader">
+    <div class="equalParts">
+      <ion-item id="title">
+        <!-- (click)="presentToast('其他地區即將開放')" >-->
+        <ion-icon name="ios-pin" color="limegreen"></ion-icon>
+        <ion-label>
+          <span style="color: #32CD32;">快速點餐</span>
+          <!-- <span style="color: #32CD32;">快速點餐 | 木柵政大 (文山區開放中)</span> -->
+        </ion-label>
+        <ion-note id="helpers" slot="end" (click)="goToShopLINE()" style="color:#32CD32; font-weight: bold;">
+          <img src='assets/images/LINE_outline.jpg'>
+          <div>商家列表</div>
+        </ion-note>
+
+
+      </ion-item>
+      <!--<ion-button fill="clear" (click)="goToShopList()"><ion-icon name="ios-home"></ion-icon></ion-button>      
+        <ion-button (click)="goToOrderList()">追蹤訂單</ion-button>-->
+      <!--<ion-button fill="clear" (click)="presentShopInfo()">
+          <ion-icon name="ios-home"></ion-icon>
+        </ion-button>-->
+
+
+
+      <!-- <ion-button expand="block" (click)="chooseCity()">選擇縣市 (用 Picker)</ion-button> -->
+      <ion-item lines="none" style="margin-bottom: 5px;">
+        <div id="pickAddress">
+          <ion-label>縣市</ion-label>
+          <ion-select [(ngModel)]="city" (ionChange)="onCityChange()" placeholder="請選擇縣市" style="width: 50vw;">
+            <ion-select-option *ngFor="let c of cities" [value]="c.value">{{ c.text }}</ion-select-option>
+          </ion-select>
+
+          <!-- <div>行政區</div>
+          <ion-select name="dist" [(ngModel)]="dist" (ionChange)="chooseDist()" placeholder="請先選縣市"
+            [disabled]="!dists.length">
+            <ion-select-option *ngFor="let d of dists" [value]="d.value">{{ d.text }}</ion-select-option>
+          </ion-select> -->
+          <!-- <span style="padding-right: 10px;">區域</span>
+          <ion-item button detailIcon="ios-arrow-down" lines="none" (click)="chooseCity()">
+            <div *ngIf="!city">縣市</div>
+            <div>{{city}}</div>
+          </ion-item>
+          <ion-item button detailIcon="ios-arrow-down" lines="none" (click)="chooseDist()">
+            <div *ngIf="!dist">鄉/鎮/區</div>
+            <div>{{dist}}</div>
+          </ion-item> -->
+        </div>
+        <!----padding-start:0px;">-->
+        <!-- <div id="mealStyleBar">
+          <ion-button id="timeButton" [ngClass]="shopType=='nightmarket' ?'select':'cancel'"
+          (click)="changeType('nightmarket')">夜市</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='drinksdesserts' ?'select':'cancel'"
+            (click)="changeType('drinksdesserts')">甜點</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='daily' ?'select':'cancel'"
+            (click)="changeType('daily')">日用品</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='other' ?'select':'cancel'"
+            (click)="changeType('other')">其他</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='restaur' ?'select':'cancel'"
+            (click)="changeType('restaur')">餐飲</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='restaurant' ?'select':'cancel'"
+            (click)="changeType('restaurant')">新上線</ion-button>
+          <ion-button id="timeButton" [ngClass]="shopType=='fresh' ?'select':'cancel'"
+            (click)="changeType('fresh')">生鮮</ion-button>
+        </div> -->
+
+      </ion-item>
+    </div>
+  </div>
+</ion-header>
+
+
+<ion-content>
+  <div *ngIf="isLoading" class="loading-overlay">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+  <ng-container *ngIf="shopList">
+  <ng-container *ngFor="let dist of objectKeys(getGroupedShopsByDist(shopList)); let i = index;">
+    <ion-item id="dateBar">{{dist}}</ion-item>
+    <ng-container *ngFor="let shop of getGroupedShopsByDist(shopList)[dist]; let j = index;">
+      <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
+        <ion-thumbnail id="prodImg">
+          <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
+          <ng-template #showDefaultPhoto>
+            <img src='assets/images/breakfast.jpg'>
+          </ng-template>
+        </ion-thumbnail>
+        <div id="shopDetail">
+          <ion-label id="shopName">{{shop.shopName}}</ion-label>
+          <ion-label id="address" *ngIf="shop.road?.includes('號')">{{shop.city}} {{shop.dist}} {{shop.road}}</ion-label>
+  
+          <ng-container *ngIf="shop.openTakeOut;">
+            <ion-button id="timeButton" class="cancelMealStyle">
+              <ion-icon name="ios-basket"></ion-icon> 自取
+            </ion-button>
+          </ng-container>
+  
+          <ng-container *ngIf="shop.openDelivery;">
+            <ion-button id="timeButton" class="cancelMealStyle">
+              <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img> 外送
+            </ion-button>
+          </ng-container>
+  
+          <ng-container *ngIf="shop.openStayIn;">
+            <ion-button id="timeButton" class="cancelMealStyle">
+              <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img> 內用
+            </ion-button>
+          </ng-container>
+  
+          <div style="color: gray;font-size: 10px;">
+            <span>上次訂單：{{ shop.updateOrder?.substring(0,16) || '無紀錄' }}</span>
+          </div>
+        </div>
+      </ion-item>
+    </ng-container>
+  </ng-container>
+</ng-container>
+  <!-- <ng-container *ngIf="shopArea&&shopArea[city]"> -->
+    <!--  <ng-container *ngFor="let shop of objectValuesSorted(shopList); let i = index;">
+    <ion-item id="shopItem" class="listItem" (click)="goToMenu(shop)" button>
+    <ion-thumbnail id="prodImg">
+      <img *ngIf="shop.shopLogo; else showDefaultPhoto" [src]="shop.shopLogo">
+      <ng-template #showDefaultPhoto>
+        <img src='assets/images/breakfast.jpg'>
+      </ng-template>
+    </ion-thumbnail>
+    <div id="shopDetail">
+      <ion-label id="shopName">{{shop.shopName}}</ion-label>
+      <ion-label id="address" *ngIf="shop.road?.includes('號')">{{shop.city}} {{shop.dist}} {{shop.road}} </ion-label>
+      <ng-container>
+        <ng-container *ngIf="shop.openTakeOut;">
+          <ion-button id="timeButton" class="cancelMealStyle">
+            <ion-icon name="ios-basket"></ion-icon>
+            自取
+          </ion-button>
+        </ng-container>
+
+        <ng-container *ngIf="shop.openDelivery;">
+          <ion-button id="timeButton" class="cancelMealStyle">
+            <ion-img style="width:30px;" src="assets/images/1650733-200.png"> </ion-img>
+            外送
+          </ion-button>
+        </ng-container>
+
+        <ng-container *ngIf="shop.openStayIn;">
+          <ion-button id="timeButton" class="cancelMealStyle">
+            <ion-img id="mealStyleImg" src="assets/images/chair.png"> </ion-img>
+            內用
+          </ion-button>
+        </ng-container>
+        <div style="color: gray;font-size: 10px;"><span>上次訂單：</span><span>{{(shop.updateOrder).substr(0,16)}}</span></div>
+
+        <div class="clicksBar">
+          <span id="address" *ngIf="shop.clicks">{{shop.clicks}} 人看過</span> 
+        </div>
+      </ng-container>
+    </div>
+  </ion-item>
+  </ng-container>-->
+<!-- </ng-container> -->
+
+
+
+
+
+  <!-- ===========================生鮮列表============================= -->
+
+
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+  <!-- ===========================生鮮列表============================= -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+
+  <!--
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item> </ion-item>
+  <ion-item>登入身份: {{userId}}
+    <ion-button color="danger" (click)="logout()">登出</ion-button>
+  </ion-item>-->
+</ion-content>
